@@ -32,8 +32,19 @@ struct Game {
         if (!room.init("assets/motion.bin"))
             return false;
 #endif
-        window =
-            SDL_CreateWindow("Travessia", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, 0);
+        int viewWidth = width, viewHeight = height;
+#ifdef _WIN32
+        SDL_Rect desktop{};
+        if (!SDL_GetDisplayUsableBounds(0, &desktop)) {
+            int unit = int(fminf((desktop.w - 16) / 16.f, (desktop.h - 52) / 9.f));
+            if (unit > 0 && unit < 120) {
+                viewWidth = 16 * unit;
+                viewHeight = 9 * unit;
+            }
+        }
+#endif
+        window = SDL_CreateWindow("Travessia", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, viewWidth,
+                                  viewHeight, 0);
         if (!window)
             return false;
         screen = SDL_GetWindowSurface(window);
@@ -66,7 +77,7 @@ struct Game {
             while (steps--) {
                 combat.step(m, input, controls.request);
                 controls.request = Cut::None;
-                input.tap = false;
+                input.tap = input.dash = input.hurt = false;
             }
             sound.trigger(combat.sounds, combat.lab.volume);
             combat.sounds = 0;
@@ -78,7 +89,10 @@ struct Game {
             }
             if (show)
                 fps(rate);
-            if (SDL_BlitSurface(buffer, nullptr, screen, nullptr) || SDL_UpdateWindowSurface(window))
+            int blit = screen->w == width && screen->h == height
+                           ? SDL_BlitSurface(buffer, nullptr, screen, nullptr)
+                           : SDL_BlitScaled(buffer, nullptr, screen, nullptr);
+            if (blit || SDL_UpdateWindowSurface(window))
                 return false;
             ++frames;
         }

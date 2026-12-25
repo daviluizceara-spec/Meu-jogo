@@ -2,6 +2,7 @@
 #include <SDL2/SDL.h>
 #include <stdio.h>
 #include <stdint.h>
+#include "data.h"
 struct Sound {
     static constexpr int length = 17280;
     int16_t clips[2][length]{};
@@ -21,12 +22,8 @@ struct Sound {
 #ifdef PS4
             path = i ? "/app0/audio/impact.pcm" : "/app0/audio/whoosh.pcm";
 #endif
-            FILE *f = fopen(path, "rb");
-            if (!f)
-                return false;
-            bool ok = fread(clips[i], 2, length, f) == length;
-            fclose(f);
-            if (!ok)
+            Data f(path);
+            if (!f.read(clips[i], sizeof clips[i]))
                 return false;
         }
         return true;
@@ -36,10 +33,13 @@ struct Sound {
             return;
         if (device)
             SDL_LockAudioDevice(device);
-        const int pitch[] = {256, 309, 214, 256};
-        for (int i = 0; i < 4; ++i)
+        const int pitch[] = {256, 309, 214, 256, 182, 151, 365};
+        for (int i = 0; i < 7; ++i)
             if (mask & (1 << i))
-                voices[next++ % 8] = {i == 3, 0, pitch[i], volume * (i == 3 ? 80 : 94)};
+                voices[next++ % 8] = {i == 3 || i == 5, 0, pitch[i],
+                                      volume * (i >= 4   ? 62
+                                                : i == 3 ? 80
+                                                         : 94)};
         if (device)
             SDL_UnlockAudioDevice(device);
     }

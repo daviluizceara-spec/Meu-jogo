@@ -133,8 +133,10 @@ struct Room {
             ink.gong(t);
         if (fight->action.kind != Cut::None)
             m.face = fight->action.direction;
+        ink.spectral(m);
         ink.trail(m, fight->action);
         actor.draw(dst, m, fight->action, zoom);
+        ink.recoil(m);
         ink.effects(*fight);
         ink.debug(m, *fight);
         ink.zoom = 1;

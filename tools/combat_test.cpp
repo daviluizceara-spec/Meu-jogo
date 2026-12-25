@@ -43,6 +43,16 @@ static void strike(Cut kind, int face, bool air, bool miss) {
     assert(c.action.kind == Cut::None && !c.freeze && !c.shakeLife && !c.flash);
 }
 int main() {
+    {
+        Motion turn;
+        Combat chain;
+        chain.action = {Cut::Across, 1, 30, false};
+        chain.step(turn, {1, false, false}, Cut::Up);
+        for (int n = 0; n < 7; ++n)
+            chain.step(turn, {-1, false, false}, Cut::None);
+        assert(chain.action.kind == Cut::Up && chain.action.direction == 1);
+        puts("Queued attack keeps the direction at button press OK");
+    }
     for (auto k : {Cut::Across, Cut::Up, Cut::Down})
         for (int d : {-1, 1})
             for (bool air : {false, true})
@@ -118,15 +128,16 @@ int main() {
     puts("Lab toggles, parameter limits and attack edge detection OK");
     Sound sound;
     assert(sound.load());
-    std::vector<int16_t> samples(48000);
-    for (int mask : {1, 2, 4, 8}) {
+    // The lower damage pitch plays a 360 ms source in about 611 ms.
+    std::vector<int16_t> samples(2*48000);
+    for (int mask : {1, 2, 4, 8, 16, 32, 64}) {
         sound.trigger(mask, 75);
-        sound.mixFrames(samples.data(), 24000);
+        sound.mixFrames(samples.data(), 48000);
         assert(*std::max_element(samples.begin(), samples.end()) > 500);
         sound.trigger(mask, 0);
-        sound.mixFrames(samples.data(), 24000);
+        sound.mixFrames(samples.data(), 48000);
         for (auto v : samples)
             assert(!v);
     }
-    puts("4 audio events at 48 kHz, playback and mute OK");
+    puts("7 audio events at 48 kHz, playback and mute OK");
 }

@@ -1,18 +1,21 @@
 #include "../room.h"
 #include "../sound.h"
 #include <cassert>
+#include "advanced_route.h"
 unsigned fb[width * height];
-int main(int argc, char **) {
+int main(int argc, char **argv) {
+    bool advanced = argc > 1 && !strcmp(argv[1], "advanced");
+    bool render = argc > (advanced ? 2 : 1);
     Room room;
     assert(room.init("assets/motion.bin"));
     Sound sound;
     assert(sound.load());
     Motion m;
     Combat c;
-    FILE *audio = argc > 1 ? fopen("build/combat.pcm", "wb") : nullptr;
-    if (argc > 1 && !audio)
+    FILE *audio = render ? fopen("build/combat.pcm", "wb") : nullptr;
+    if (render && !audio)
         return 1;
-    for (int k = 0; k < 738; ++k) {
+    for (int k = 0; k < (advanced ? 794 : 738); ++k) {
         float dir = k >= 92 && k < 135    ? 1
                     : k >= 198 && k < 257 ? 1
                     : k >= 382 && k < 421 ? 1
@@ -27,16 +30,25 @@ int main(int argc, char **) {
             cut = Cut::Up;
         if (k == 68 || k == 336)
             cut = Cut::Down;
-        c.lab.boxes = k >= 590 && k < 708;
-        c.lab.open = k >= 606 && k < 714;
-        if (k == 618)
-            c.lab.change(1);
-        if (k == 633) {
-            c.lab.cursor = 1;
-            c.lab.change(-1);
+        Input in = {dir, jump, false};
+        if (advanced)
+            in = advancedRoute(k, c.lab, cut);
+        else {
+            c.lab.boxes = k >= 590 && k < 708;
+            c.lab.open = k >= 606 && k < 714;
+            if (k == 618)
+                c.lab.change(1);
+            if (k == 633) {
+                c.lab.cursor = 1;
+                c.lab.change(-1);
+            }
         }
         for (int s = 0; s < 2; s++) {
-            c.step(m, {dir, jump, false}, s ? Cut::None : cut);
+            int wasWall = m.wall;
+            c.step(m, in, s ? Cut::None : cut);
+            in.hurt = in.dash = false;
+            if (!wasWall && m.wall)
+                fprintf(stderr, "%d slide %d\n", k, m.wall);
             if (c.sounds)
                 fprintf(stderr, "%d cue %d x%.0f y%.0f %s\n", k, c.sounds, m.x, m.y,
                         m.grounded ? "ground" : "air");

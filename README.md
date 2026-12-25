@@ -1,12 +1,20 @@
 # Meu jogo · Travessia
 
-Sala de teste do protagonista. [Prévia atual 01.03](docs/combate/103/combate-103.mp4) · [Combate 01.02 com som e câmera lenta](docs/combate/combate.mp4) · [Prévia da movimentação](docs/movimento/travessia.mp4) · [Histórico do idle](IDLE.md)
+**Travessia 01.04** · [Windows x64 portátil](docs/avancado/Travessia-104.exe) · [PS4 OpenOrbis](docs/avancado/Travessia-104.pkg) · [Prévia 1080p60](docs/avancado/travessia-104.mp4)
+
+No Windows, baixe o executável pelo botão de download do GitHub e abra-o diretamente. A SDL2, o personagem e os sons estão incorporados. O pacote de PS4 usa o mesmo título MOVE02601 das versões anteriores.
+
+[Enquadramento 01.03](docs/combate/103/combate-103.mp4) · [Combate 01.02 com som e câmera lenta](docs/combate/combate.mp4) · [Prévia da movimentação](docs/movimento/travessia.mp4) · [Histórico do idle](IDLE.md)
 
 | Ação | DualShock 4 | Teclado |
 | --- | --- | --- |
 | Caminhar | Inclinar parcialmente o analógico esquerdo | Shift e A/D ou setas |
 | Correr | Inclinação total ou direcional | A/D ou setas |
 | Saltar | Cruz (×) | Espaço |
+| Dash terrestre ou aéreo | R1 | K |
+| Deslizar ao cair junto à parede | Segurar em direção à parede | A ou D em direção à parede |
+| Saltar da parede | Cruz durante o contato | Espaço durante o contato |
+| Simular dano | Círculo | H |
 | Corte horizontal | Quadrado | J |
 | Corte ascendente ou descendente | Cima ou baixo + Quadrado | W ou S + J ou setas verticais + J |
 | Alternar áreas de colisão | L1 | F2 |
@@ -14,6 +22,24 @@ Sala de teste do protagonista. [Prévia atual 01.03](docs/combate/103/combate-10
 | Alternar contador de FPS | Options | F3 |
 
 Solte cedo para encurtar o salto. Esc fecha a versão de computador. No PS4 a leitura usa scePad. No computador usa SDL GameController. O deslocamento usa aceleração, frenagem e mudança de sentido com física a 120 Hz e meta de apresentação a 60 Hz. A janela após sair da borda é de 12 passos (100 ms). O comando de salto fica guardado por 14 passos (cerca de 117 ms). As plataformas suspensas permitem a passagem por baixo. Os blocos e as extremidades são sólidos. A colisão usa o corpo, sem incluir manto, chifres ou espada.
+
+## Movimentação avançada 01.04
+
+Experimente correr para a esquerda, saltar junto à parede da sala, manter a direção até deslizar e apertar salto novamente. Use o dash no ar para atravessar a sala e atacar o alvo suspenso. A janela para saltar após perder contato com a parede é de até 8 passos. O impulso diminui perto do teto. Cada dash dura até 20 passos (167 ms), com intervalo de 39 passos entre inícios. O dash aéreo recarrega ao tocar o chão. Um golpe enfileirado mantém a direção escolhida quando se pressionou o botão.
+
+A simulação de dano interrompe golpes e dashes, aplica recuo e impede novo impacto por 82 passos. Funciona também com o painel fechado. O laboratório conserva as quatro opções de combate e adiciona cinco ajustes de velocidade em unidades da simulação por segundo. Use cima e baixo para escolher, esquerda e direita para ajustar. Feche o painel para voltar a controlar a direção de deslocamento.
+
+| Ajuste | Inicial | Faixa |
+| --- | ---: | ---: |
+| Dash solo | 1800 | 950 a 2400 |
+| Dash ar | 1650 | 950 a 2400 |
+| Deslize | 185 | 60 a 400 |
+| Impulso de parede | 1120 | 800 a 1250 |
+| Recuo | 650 | 250 a 950 |
+
+[Resultados](docs/avancado/testes.txt) · [Eventos da prévia](docs/avancado/demo.log) · [Dependências do Windows](docs/avancado/windows.txt) · [Validação e extração do PKG](docs/avancado/pkg.txt) · [SHA-256](docs/avancado/arquivos.sha256)
+
+Os testes de execução usaram Linux com SDL virtual e o leitor de recursos incorporados. A prévia usa comandos programados, o motor e o mixer do jogo. No registro de eventos, 16 indica dash, 32 indica reação ao dano e 64 indica salto de parede. A execução nativa no Windows e no PS4 ainda precisa ser avaliada nos aparelhos.
 
 ## Enquadramento e combate 01.03
 
@@ -54,29 +80,11 @@ No Linux x64 com GCC, libpng, SDL2 de desenvolvimento e FFmpeg, execute na raiz
 
 ```sh
 bash tools/build-rig.sh
-g++ -O2 -fsanitize=undefined tools/motion_test.cpp -o build/physics
-build/physics
-g++ -O3 -std=c++14 tools/pose_test.cpp -o build/poses
-build/poses
-g++ -O3 -std=c++14 tools/controller_test.cpp -lSDL2 -o build/controller
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy build/controller
-g++ -O3 -std=c++14 -fsanitize=undefined -fno-sanitize-recover=all tools/combat_test.cpp -lSDL2 -o build/combat_test
-build/combat_test
-g++ -std=c++14 -O2 -fsanitize=address,undefined -fno-sanitize-recover=all tools/framing_test.cpp -o build/framing
-build/framing
-bash tools/combat-preview.sh
-bash tools/preview.sh
+bash tools/test-advanced.sh
+bash tools/combat-preview.sh advanced
 ```
 
-O teste de controle virtual requer SDL 2.0.14 ou superior. A prévia de movimentação usa entradas programadas no mesmo simulador e renderizador. O vídeo tem 750 imagens a 60 FPS, com saída reduzida de 1920 × 1080 para 1280 × 720.
-
-Mantenha a pasta audio com os dois arquivos PCM mono de 48 kHz junto ao executável. Para Windows x64, depois de gerar assets/motion.bin, defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW e use LLVM-MinGW
-
-```bat
-x86_64-w64-mingw32-clang++ -std=c++14 -O2 -static -I"%SDL2_DIR%\include" main.cpp "%SDL2_DIR%\lib\libSDL2.dll.a" -o travessia.exe
-copy "%SDL2_DIR%\bin\SDL2.dll" .
-testar.cmd
-```
+O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere assets/motion.bin com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-104.exe`.
 
 Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
 

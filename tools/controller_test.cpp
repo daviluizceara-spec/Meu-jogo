@@ -15,6 +15,9 @@ static int countPresent(SDL_Window *window) {
     SDL_JoystickSetVirtualAxis(active, 0, presented < 130 ? 32767 : -32767);
     SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_A, presented >= 55 && presented < 96);
     SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_X, presented % 35 == 1);
+    SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER,
+                                 presented == 29 || presented == 77);
+    SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_B, presented == 121);
     if (presented == 181) {
         SDL_Event event{};
         event.type = SDL_QUIT;
@@ -39,6 +42,13 @@ int main() {
         controls.poll(show, done);
         assert(controls.pad);
         Settings lab;
+        SDL_JoystickSetVirtualButton(pad, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, 1);
+        assert(controls.poll(show, done, &lab).dash);
+        assert(!controls.poll(show, done, &lab).dash);
+        SDL_JoystickSetVirtualButton(pad, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, 0);
+        SDL_JoystickSetVirtualButton(pad, SDL_CONTROLLER_BUTTON_B, 1);
+        assert(controls.poll(show, done, &lab).hurt);
+        SDL_JoystickSetVirtualButton(pad, SDL_CONTROLLER_BUTTON_B, 0);
         SDL_JoystickSetVirtualAxis(pad, 1, -27000);
         SDL_JoystickSetVirtualButton(pad, SDL_CONTROLLER_BUTTON_X, 1);
         controls.poll(show, done, &lab);
@@ -60,7 +70,8 @@ int main() {
         SDL_JoystickDetachVirtual(index);
         controls.poll(show, done);
         assert(!controls.pad);
-        puts("SDL virtual pad: stick, up strike, hold, jump, release, D-pad, FPS toggle, disconnect OK");
+        puts("SDL virtual pad: dash, damage, stick, up strike, hold, jump, release, D-pad, FPS toggle, "
+             "disconnect OK");
     }
     {
         Game game;
@@ -69,8 +80,8 @@ int main() {
         assert(active);
         assert(game.play());
         double seconds = double(lastFrame - firstFrame) / SDL_GetPerformanceFrequency();
-        printf("%d updates incl. quit; %.3f s between first and last updates; %.2f FPS (SDL %s)\n", presented, seconds,
-               (presented - 1) / seconds, SDL_GetCurrentVideoDriver());
+        printf("%d updates incl. quit; %.3f s between first and last updates; %.2f FPS (SDL %s)\n", presented,
+               seconds, (presented - 1) / seconds, SDL_GetCurrentVideoDriver());
         SDL_JoystickClose(active);
         SDL_JoystickDetachVirtual(index);
     }

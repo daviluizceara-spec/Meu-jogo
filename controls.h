@@ -3,7 +3,17 @@
 struct LabButtons {
     Cut request = Cut::None;
     unsigned prev = 0;
-    enum { Attack = 1, Debug = 2, Panel = 4, Left = 8, Right = 16, Up = 32, Down = 64 };
+    enum {
+        Attack = 1,
+        Debug = 2,
+        Panel = 4,
+        Left = 8,
+        Right = 16,
+        Up = 32,
+        Down = 64,
+        Dash = 128,
+        Hurt = 256
+    };
     Input route(Input in, unsigned buttons, Settings *lab, bool quick = false) {
         request = Cut::None;
         unsigned pressed = buttons & ~prev;
@@ -14,18 +24,21 @@ struct LabButtons {
             lab->open = !lab->open;
         if (pressed & Debug)
             lab->boxes = !lab->boxes;
+        in.dash |= bool(pressed & Dash);
+        in.hurt |= bool(pressed & Hurt);
         if (lab->open) {
             if ((pressed & Attack) || quick)
                 request = Cut::Across;
             if (pressed & Up)
-                lab->cursor = (lab->cursor + 3) % 4;
+                lab->cursor = (lab->cursor + Settings::rows - 1) % Settings::rows;
             if (pressed & Down)
-                lab->cursor = (lab->cursor + 1) % 4;
+                lab->cursor = (lab->cursor + 1) % Settings::rows;
             if (pressed & Left)
                 lab->change(-1);
             if (pressed & Right)
                 lab->change(1);
-            return {};
+            in.axis = 0;
+            return in;
         }
         if (pressed & Attack || quick)
             request = buttons & Up ? Cut::Up : buttons & Down ? Cut::Down : Cut::Across;
@@ -71,7 +84,8 @@ struct Controls : LabButtons {
             show = !show;
         options = opt;
         int dir = !!(b & ORBIS_PAD_BUTTON_RIGHT) - !!(b & ORBIS_PAD_BUTTON_LEFT);
-        unsigned buttons = (b & ORBIS_PAD_BUTTON_SQUARE ? Attack : 0) |
+        unsigned buttons = (b & ORBIS_PAD_BUTTON_R1 ? Dash : 0) | (b & ORBIS_PAD_BUTTON_CIRCLE ? Hurt : 0) |
+                           (b & ORBIS_PAD_BUTTON_SQUARE ? Attack : 0) |
                            (b & ORBIS_PAD_BUTTON_L1 ? Debug : 0) |
                            (b & ORBIS_PAD_BUTTON_TRIANGLE ? Panel : 0) |
                            (dir < 0   ? Left
@@ -96,11 +110,13 @@ struct Controls : LabButtons {
         request = Cut::None;
         SDL_Event e;
         bool tap = false;
-        bool quick = false;
+        bool quick = false, dashTap = false, hurtTap = false;
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT)
                 done = true;
             if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+                dashTap |= e.key.keysym.sym == SDLK_k;
+                hurtTap |= e.key.keysym.sym == SDLK_h;
                 if (e.key.keysym.sym == SDLK_ESCAPE)
                     done = true;
                 if (e.key.keysym.sym == SDLK_F3)
@@ -117,6 +133,8 @@ struct Controls : LabButtons {
                 pad = nullptr;
             }
             if (e.type == SDL_CONTROLLERBUTTONDOWN) {
+                dashTap |= e.cbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER;
+                hurtTap |= e.cbutton.button == SDL_CONTROLLER_BUTTON_B;
                 if (e.cbutton.button == SDL_CONTROLLER_BUTTON_START)
                     show = !show;
                 if (e.cbutton.button == SDL_CONTROLLER_BUTTON_X)
@@ -141,7 +159,9 @@ struct Controls : LabButtons {
         }
         auto pressed = [&](SDL_GameControllerButton k) { return pad && SDL_GameControllerGetButton(pad, k); };
         int vertical = pad ? SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) : 0;
-        unsigned buttons = (key[SDL_SCANCODE_J] || pressed(SDL_CONTROLLER_BUTTON_X) ? Attack : 0) |
+        unsigned buttons = (key[SDL_SCANCODE_K] || pressed(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) ? Dash : 0) |
+                           (key[SDL_SCANCODE_H] || pressed(SDL_CONTROLLER_BUTTON_B) ? Hurt : 0) |
+                           (key[SDL_SCANCODE_J] || pressed(SDL_CONTROLLER_BUTTON_X) ? Attack : 0) |
                            (key[SDL_SCANCODE_F1] || pressed(SDL_CONTROLLER_BUTTON_Y) ? Panel : 0) |
                            (key[SDL_SCANCODE_F2] || pressed(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) ? Debug : 0) |
                            ((key[SDL_SCANCODE_UP] || key[SDL_SCANCODE_W] ||
@@ -155,7 +175,7 @@ struct Controls : LabButtons {
                            (axis < 0   ? Left
                             : axis > 0 ? Right
                                        : 0);
-        return route({axis, jump, tap}, buttons, lab, quick);
+        return route({axis, jump, tap, dashTap, hurtTap}, buttons, lab, quick);
     }
 };
 #endif

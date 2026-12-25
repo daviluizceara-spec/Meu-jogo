@@ -1,6 +1,7 @@
 #pragma once
 #include "motion.h"
 #include "combat.h"
+#include "data.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,9 +29,9 @@ struct Piece {
     int l, t, w, h;
     unsigned *pixels = nullptr;
     ~Piece() { free(pixels); }
-    bool read(FILE *f) {
+    bool read(Data &f) {
         int v[4];
-        if (fread(v, 4, 4, f) != 4)
+        if (!f.read(v, sizeof v))
             return false;
         l = v[0];
         t = v[1];
@@ -39,7 +40,7 @@ struct Piece {
         if (w < 2 || w > 320 || h < 2 || h > 320 || l < -1 || t < -1 || l > 315 || t > 315)
             return false;
         pixels = (unsigned *)malloc(w * h * 4);
-        return pixels && fread(pixels, 4, w * h, f) == unsigned(w * h);
+        return pixels && f.read(pixels, w * h * 4);
     }
     float zoom = 1;
     unsigned sample(float u, float v, int y0, int y1) const {
@@ -116,9 +117,27 @@ inline Skeleton stance(const Motion &m, const Action &cut, float x, float y) {
     tilt = tilt * (1 - .62f * w) + cut.lean();
     hip += cut.dip();
     float drive = cut.weight() * (cut.kind == Cut::Up ? mix(6, -3, cut.sweep()) : mix(-9, 14, cut.sweep()));
+    // Blend each action into the gait before solving the legs. The mask stays rigid.
+    float dash = m.dashPose, wall = m.wallPose, kick = m.kickPose, hurt = m.hurtPose;
+    float waveBack = sinf(m.stun * pi / 26.f);
+    tilt = mix(tilt, (m.airDash ? .51f : .42f) + .28f * m.surge, dash);
+    hip = mix(hip, y - (m.airDash ? 65 : 51) + 7 * m.surge, dash);
+    drive += dash * (11 + 9 * m.surge);
+    tilt = mix(tilt, -.12f + .05f * sinf(m.time * 10), wall);
+    drive -= wall * 13;
+    hip = mix(hip, y - 58 + 4 * cosf(m.time * 11), wall);
+    tilt = mix(tilt, .37f - .52f * kick, kick);
+    drive += kick * 9;
+    tilt = mix(tilt, -.57f + .42f * waveBack, hurt);
+    hip += hurt * (13 * waveBack - 5);
+    drive -= hurt * 16;
     Joint trunk(tilt, {164, 234}, {x + drive, hip});
     float rest = tilt - .29f * run - .045f * step - .125f * rising - .20f * apex - .07f * falling -
                  .11f * m.lean + .085f * step * sinf(wave) - .29f * squash;
+    rest = mix(rest, -1.28f + .58f * m.surge, dash);
+    rest = mix(rest, .55f + .06f * sinf(m.time * 10), wall);
+    rest = mix(rest, -1.78f * kick, kick);
+    rest = mix(rest, -1.6f + .93f * waveBack, hurt);
     return {tilt, hip, trunk,
             Joint(mix(rest, cut.angle(), w), {157, 173},
                   trunk.at(157 + (cut.kind == Cut::Up ? 11.f : 0.f) * w, 173))};
@@ -133,10 +152,13 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         --shakeLife;
     if (request != Cut::None) {
         pending = request;
+        pendingFace = fabsf(input.axis) > .3f ? (input.axis > 0 ? 1 : -1) : m.face;
         queue = 14;
     }
     if (freeze) {
         --freeze;
+        dashQueued |= input.dash;
+        hurtQueued |= input.hurt;
         jumpQueued |= input.tap || (input.jump && !m.held);
         return;
     }
@@ -155,12 +177,27 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         }
     input.tap |= jumpQueued;
     jumpQueued = false;
-    m.step(input);
+    input.dash |= dashQueued;
+    input.hurt |= hurtQueued;
+    dashQueued = hurtQueued = false;
+    m.step(input, lab);
+    if (m.struck) {
+        action = {};
+        queue = 0;
+        shakeLife = 15;
+        sounds |= 32;
+    }
+    if (m.started) {
+        action = {};
+        sounds |= 16;
+    }
+    if (m.kicked)
+        sounds |= 64;
     if (action.kind != Cut::None && ++action.tick >= 38)
         action = {};
     if (queue) {
-        if (action.kind == Cut::None) {
-            action = {pending, fabsf(input.axis) > .3f ? (input.axis > 0 ? 1 : -1) : m.face, 1, !m.grounded};
+        if (action.kind == Cut::None && !m.stun && !m.burst) {
+            action = {pending, pendingFace, 1, !m.grounded};
             for (auto &t : targets)
                 t.struck = false;
             queue = 0;
@@ -179,13 +216,11 @@ struct Actor {
     enum { Head, Ribbon, Arm, Rear, Mantle, Body, Leg };
     Piece piece[7];
     bool load(const char *path) {
-        FILE *f = fopen(path, "rb");
-        if (!f)
-            return false;
+        Data f(path);
         bool ok = true;
         for (auto &p : piece)
             ok = ok && p.read(f);
-        fclose(f);
+
         return ok;
     }
     void draw(unsigned *fb, const Motion &m, const Action &cut = {}, float zoom = 1) {
@@ -236,20 +271,25 @@ struct Actor {
             float force = cut.kind == Cut::Up ? -.24f : cut.kind == Cut::Down ? .30f : .23f;
             return force * sinf(pi * t) * sinf(2 * pi * t - .55f);
         };
-        layer(Ribbon, 139, 130, wavelet(7) + .18f * m.lag + flutter * 1.45f * sinf(beat - .8f));
+        float gust = .13f * m.dashPose * sinf(.37f * m.burst) + .29f * m.kickPose + .39f * m.hurtPose +
+                     .24f * m.wallPose;
+        layer(Ribbon, 139, 130,
+              gust * 1.22f + wavelet(7) + .18f * m.lag + flutter * 1.45f * sinf(beat - .8f));
         layer(Rear, 146, 155,
-              wavelet(4) + .33f * cut.weight() * (1 - cut.sweep()) + .085f * m.wind +
+              gust + wavelet(4) + .33f * cut.weight() * (1 - cut.sweep()) + .085f * m.wind +
                   flutter * sinf(beat - .4f));
-        layer(Body, 164, 185, .25f * cut.weight() * (1 - cut.sweep()));
+        layer(Body, 164, 185,
+              .45f * m.hurtPose + .21f * m.wallPose + .25f * cut.weight() * (1 - cut.sweep()));
         layer(Mantle, 166, 151,
-              wavelet(1) + .29f * cut.weight() * (1 - cut.sweep()) + .060f * m.lag +
+              gust * .67f + wavelet(1) + .29f * cut.weight() * (1 - cut.sweep()) + .060f * m.lag +
                   flutter * .5f * sinf(beat));
         if (cut.kind != Cut::Up)
             piece[Arm].paint(fb, pose.arm, m.face);
         layer(Head, 185, 125,
-              cut.weight() * (cut.kind == Cut::Up     ? -.13f
-                              : cut.kind == Cut::Down ? .13f
-                                                      : .035f) -
+              -.17f * m.dashPose - .12f * m.kickPose + .16f * m.wallPose - .19f * m.hurtPose +
+                  cut.weight() * (cut.kind == Cut::Up     ? -.13f
+                                  : cut.kind == Cut::Down ? .13f
+                                                          : .035f) -
                   .50f * tilt + .052f * (falling - rising) + .009f * step * cosf(2 * wave));
         if (cut.kind == Cut::Up)
             piece[Arm].paint(fb, pose.arm, m.face);

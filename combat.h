@@ -58,14 +58,17 @@ struct Shard {
     float x, y, vx, vy;
     int age = 0;
 };
-struct Settings {
+struct Settings : Tuning {
+    static constexpr int rows = 9;
     int stop = 5, shake = 5, edge = 12, volume = 75;
     bool boxes = false, open = false;
     int cursor = 0;
     void change(int dir) {
-        int *items[] = {&stop, &shake, &edge, &volume};
-        const int bounds[] = {12, 12, 25, 100};
-        *items[cursor] = int(limit(*items[cursor] + dir * (cursor == 3 ? 5 : 1), 0, bounds[cursor]));
+        int *items[] = {&stop, &shake, &edge, &volume, &rush, &flight, &slide, &kick, &recoil};
+        const int bounds[] = {12, 12, 25, 100, 2400, 2400, 400, 1250, 950};
+        const int minimum[] = {0, 0, 0, 0, 950, 950, 60, 800, 250};
+        const int steps[] = {1, 1, 1, 5, 50, 50, 25, 30, 50};
+        *items[cursor] = int(limit(*items[cursor] + dir * steps[cursor], minimum[cursor], bounds[cursor]));
     }
 };
 struct Combat {
@@ -75,8 +78,9 @@ struct Combat {
     Shard sparks[64]{};
     unsigned nextSpark = 0;
     int freeze = 0, shakeLife = 0, queue = 0;
+    int pendingFace = 1;
     Cut pending = Cut::None;
-    bool jumpQueued = false;
+    bool jumpQueued = false, dashQueued = false, hurtQueued = false;
     unsigned seed = 41;
     int sounds = 0;
     Blade blade{};

@@ -276,15 +276,24 @@ struct Ink {
     void panel(const Settings &lab) {
         if (!lab.open)
             return;
-        int x = width - 518, y = 54;
-        for (int i = 0; i < 284; i++)
-            for (int j = 0; j < 464; j++)
+        int x = width - 550, y = 54;
+        for (int i = 0; i < 512; i++)
+            for (int j = 0; j < 500; j++)
                 pixel(x + j, y + i, i < 3 ? 0xecc782 : 0x0d1927, 237);
-        text(x + 24, y + 24, "LAB  -  COMBATE", 0xffe1a2);
-        const char *names[] = {"HITSTOP MS", "TREMOR PX", "RAIO PX", "VOLUME"};
-        int values[] = {int(lab.stop * 1000 / 120.f + .5f), lab.shake, lab.edge, lab.volume};
-        int maxs[] = {100, 12, 25, 100};
-        for (int i = 0; i < 4; i++) {
+        text(x + 24, y + 24, "LAB  -  TRAVESSIA", 0xffe1a2);
+        const char *names[] = {"HITSTOP MS", "TREMOR PX", "RAIO PX", "VOLUME", "DASH SOLO",
+                               "DASH AR",    "DESLIZE",   "IMPULSO", "RECUO"};
+        int values[] = {int(lab.stop * 1000 / 120.f + .5f),
+                        lab.shake,
+                        lab.edge,
+                        lab.volume,
+                        lab.rush,
+                        lab.flight,
+                        lab.slide,
+                        lab.kick,
+                        lab.recoil};
+        int maxs[] = {100, 12, 25, 100, 2400, 2400, 400, 1250, 950};
+        for (int i = 0; i < Settings::rows; i++) {
             int yy = y + 75 + i * 41, clr = lab.cursor == i ? 0x75ffec : 0xdcdde1;
             text(x + 24, yy, names[i], clr);
             char n[8];
@@ -293,7 +302,86 @@ struct Ink {
             line(x + 230, yy + 10, x + 350, yy + 10, 0x3b5067, 256, 2);
             diamond(x + 230 + 120 * values[i] / maxs[i], yy + 10, 5, 8, clr);
         }
-        text(x + 26, y + 248, "CIMA BAIXO   -   ESQ DIR", 0xeac290, 2);
+#ifdef PS4
+        text(x + 26, y + 478, "R1 - DASH   CIRCULO - DANO", 0x86d6db, 2);
+#else
+        text(x + 26, y + 478, "K - DASH    H - DANO", 0x86d6db, 2);
+#endif
+        text(x + 26, y + 455, "CIMA BAIXO   -   ESQ DIR", 0xeac290, 2);
+    }
+    // World-anchored strands unwind from each dash sample. Color follows the takeoff surface.
+    void spectral(const Motion &m) {
+        // One flowing wake between the oldest and newest samples; fade in world space.
+        const Motion::Echo *head = nullptr, *tail = nullptr;
+        for (const auto &e : m.echoes)
+            if (e.life) {
+                if (!head || e.life > head->life)
+                    head = &e;
+                if (!tail || e.life < tail->life)
+                    tail = &e;
+                int id = int(&e - m.echoes);
+                float t = 1 - e.life / 18.f;
+                int x = int(e.x - 65 * e.face * t) - cx,
+                    y = int(e.y - 58 - (id * 37) % 112 - t * t * 85) - cy;
+                diamond(x, y, 2 + id % 3, 5 + id % 5, id % 3 ? 0xfffbdb : 0x9dfaff, int(226 * (1 - t)));
+            }
+        if (head) {
+            float strength = head->life / 18.f;
+            int length = project(int(fabsf(head->x - tail->x)) + 55);
+            for (int strand = 0; strand < 5; strand++) {
+                int col = strand == 3 ? 0xffedaf
+                          : head->air ? (strand % 2 ? 0xbcd8ff : 0x7661e8)
+                                      : (strand % 2 ? 0xa4ffec : 0x118ca0);
+                for (int k = 0; k < length; ++k) {
+                    float u = k / float(length);
+                    float t = pi * u;
+                    int x = project(int(head->x - head->face * 40) - cx) - head->face * k;
+                    int y = int(head->y - 75 - 19 * strand + u * (22 - 10 * strand) +
+                                (11 + 14 * u) * sinf(t * 1.73f + strand * .78f + m.time * 14) - 36 * u * u) -
+                            cy;
+                    y = project(y);
+                    float radius =
+                        zoom * (strand % 2 ? 4 : 13) * (1 - u) * (.8f + .45f * sinf(t * 2 + strand));
+                    int alpha = int(207 * strength * (1 - u * u));
+                    for (int j = -int(radius); j <= radius; j++)
+                        screenPixel(x, y + j, col, int(alpha * (1 - abs(j) / (radius + 1))));
+                    if (strand == 2 || strand == 1)
+                        screenPixel(x, y - int(radius), 0xeefffe, alpha);
+                }
+            }
+        }
+        if (m.wall || m.kickAge) {
+            int dir = m.wall ? m.wall : m.lastWall;
+            int x = int(m.wall ? m.x + dir * Motion::half : m.kickX) - cx;
+            int y = int(m.wall ? m.y : m.kickY) - cy;
+            for (int j = 0; j < 12; j++) {
+                float t = m.wall ? fmodf(m.time * 3 + j * .31f, 1.f) : 1 - m.kickAge / 32.f;
+                int X = x - dir * int(t * (m.wall ? 28 : 110) * (1 + .55f * cosf(j * 5)));
+                int Y = y - 25 - int((m.wall ? 120 : -90) * t + 25 * sinf(j * 8));
+                line(X, Y, X + dir * (m.wall ? 3 : 14), Y + (m.wall ? 11 : -9), j % 2 ? 0x88fff8 : 0xffdc98,
+                     int(215 * (1 - t)), 1);
+                diamond(X, Y, 2, 5, 0xfff9cf, int(240 * (1 - t)));
+            }
+        }
+    }
+    void recoil(const Motion &m) {
+        if (!m.stun)
+            return;
+        float u = 1 - m.stun / 26.f;
+        int x = int(m.hitX) - cx, y = int(m.hitY) - cy - 135;
+        for (int j = 0; j < 15; j++) {
+            float a = 2 * pi * j / 15 + .18f;
+            float r = (1 - (1 - u) * (1 - u)) * (95 + j % 4 * 23);
+            int X = x + int(r * cosf(a)), Y = y + int(r * sinf(a));
+            line(X, Y, X + int(36 * (1 - u) * cosf(a)), Y + int(36 * (1 - u) * sinf(a)),
+                 j % 2 ? 0xff8b79 : 0xffdfb4, int(225 * (1 - u)), 1);
+            diamond(X, Y, 3, 7, 0xffeed9, int(225 * (1 - u)));
+        }
+        if (u < .36f) {
+            int f = int(245 * (1 - u / .36f));
+            diamond(x, y, 12, 105, 0xffbc85, f);
+            diamond(x, y, 93, 9, 0xffffef, f);
+        }
     }
     void effects(const Combat &c) {
         for (auto &p : c.sparks)

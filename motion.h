@@ -17,6 +17,10 @@ struct Input {
     float axis;
     bool jump;
     bool tap;
+    bool dash = false, hurt = false;
+};
+struct Tuning {
+    int rush = 1800, flight = 1650, slide = 185, kick = 1120, recoil = 650;
 };
 struct Motion {
     // Feet are the pivot. Vertical coordinates increase downwards.
@@ -27,6 +31,18 @@ struct Motion {
     float force = 0, phase = .66f, time = 0, stride = 0, sprint = 0, air = 0, fall = 0, impact = 0, wind = 0,
           windV = 0;
     float lag = 0, lagV = 0;
+    int burst = 0, cooldown = 0, wall = 0, kickAge = 0, stun = 0, immunity = 0;
+    float hitX = 0, hitY = 0, kickX = 0, kickY = 0;
+    int lastWall = 0, wallGrace = 0, dashFace = 1, dashBuffer = 0;
+    bool airUsed = false, airDash = false, started = false, kicked = false, struck = false;
+    float dashPose = 0, wallPose = 0, kickPose = 0, hurtPose = 0, surge = 0;
+    struct Echo {
+        float x, y;
+        int face, life;
+        bool air;
+    };
+    Echo echoes[9]{};
+    unsigned nextEcho = 0;
     int launches = 0, landings = 0;
     struct Foot {
         float offset, lift = 0, pitch = 0, plantedX = 0;
@@ -86,7 +102,7 @@ struct Motion {
         }
         float accel = limit((vx - oldVelocity) * face / (dt * 5200), -1, 1);
         spring(lean, leanV, accel * (grounded ? 1.f : .38f), 24);
-        spring(wind, windV, speed / 600 + limit(vy / 1600, -.45f, .9f) + .28f * accel, 16);
+        spring(wind, windV, fminf(speed / 600, 1.65f) + limit(vy / 1600, -.45f, .9f) + .28f * accel, 16);
         spring(lag, lagV, wind, 11);
         stride = approach(stride, limit(speed / 160, 0, 1), dt * 10);
         sprint = approach(sprint, ease((speed - 250) / 325), dt * 8);
@@ -138,7 +154,23 @@ struct Motion {
                 up = mix(f.lift, jumpY * (1 - brace), u);
                 pitch = mix(f.pitch, (.40f - .26f * forward + .22f * rise) * (1 - brace), u);
             }
-            bool support = grounded && ph < stance && speed > 0;
+            if (burst) {
+                target = j ? 14 : -47;
+                up = j ? (airDash ? 44 : 24) : (airDash ? 19 : 4);
+                pitch = j ? -.45f : .86f;
+            } else if (wall) {
+                target = j ? 43 : 39;
+                up = (j ? 49 : 17) + 5 * sinf(time * 12 + j * pi);
+                pitch = -.76f;
+            } else if (kickAge) {
+                target = mix(target, j ? 34 : -54, kickPose);
+                up = mix(up, j ? 47 : 11, kickPose);
+            } else if (stun) {
+                target = j ? 35 : -4;
+                up = j ? 10 : 34;
+                pitch = j ? -.5f : .35f;
+            }
+            bool support = !burst && grounded && ph < stance && speed > 0;
             if (support) {
                 if (!f.planted) {
                     f.plantedX = x + face * (landed ? contact : limit(target, f.offset - 9, f.offset + 9));
@@ -159,7 +191,7 @@ struct Motion {
             f.planted = support;
         }
         // Filter the lead separately so braking does not snap the view backwards.
-        lookAhead = mix(lookAhead, vx * .32f, .041f);
+        lookAhead = mix(lookAhead, limit(vx, -600, 600) * .32f, .041f);
         followX = mix(followX, limit(x - width * .5f + lookAhead, -148, room - width + 148), .092f);
         cam = mix(cam, followX, .076f);
         float predicted = y + limit(vy * .116f, 0, 170);
@@ -190,23 +222,103 @@ struct Motion {
         v += ((target - a) * f * f - 1.55f * f * v) * dt;
         a += v * dt;
     }
-    void step(Input input) {
+    // Only solid vertical faces provide support. One-way platforms never catch the player.
+    int beside() const {
+        for (auto b : blocks)
+            if (!b.ledge && y > b.y && y - tall < b.y + b.h) {
+                if (fabsf(x + half - b.x) < .01f)
+                    return 1;
+                if (fabsf(x - half - b.x - b.w) < .01f)
+                    return -1;
+            }
+        return 0;
+    }
+    void step(Input input, const Tuning &tune = {}) {
         const bool was = grounded;
         float oldVelocity = vx;
         int previousFace = face;
+        started = kicked = struck = false;
+        for (auto &e : echoes)
+            if (e.life)
+                --e.life;
+        if (cooldown)
+            --cooldown;
+        if (immunity)
+            --immunity;
+        if (stun)
+            --stun;
+        if (kickAge)
+            --kickAge;
+        if (wallGrace)
+            --wallGrace;
+        if (burst > 0 && --burst == 0)
+            vx = dashFace * 480;
+        if (input.hurt && !immunity) {
+            struck = true;
+            hitX = x;
+            hitY = y;
+            burst = kickAge = buffer = dashBuffer = wallGrace = grace = 0;
+            stun = 26;
+            immunity = 82;
+            vx = -face * tune.recoil;
+            vy = -fminf(410, sqrtf(5300 * fmaxf(0, y - 85)));
+            grounded = false;
+        }
+        if (input.dash)
+            dashBuffer = 10;
         if (input.tap || (input.jump && !held))
             buffer = 14;
         held = input.jump;
+        int side = beside();
+        if (!grounded && side && !kickAge && !stun && input.axis * side > .15f) {
+            wallGrace = 8;
+            lastWall = side;
+        }
         if (grounded)
             grace = 12;
-        if (buffer && grace)
+        if (!stun && buffer && (grace || wallGrace)) {
+            if (burst) {
+                vx = dashFace * 480;
+                burst = 0;
+            }
+            bool push = !grace;
             launch();
-        if (!held && vy < -580)
+            if (push) {
+                kicked = true;
+                kickX = x + lastWall * half;
+                kickY = y;
+                kickAge = 32;
+                vx = -lastWall * 710;
+                vy = -fminf(tune.kick, sqrtf(5300 * fmaxf(0, y - 85)));
+            }
+            wallGrace = 0;
+        }
+        if (!stun && !kickAge && !held && vy < -580)
             vy = -580;
-        float aim = input.axis * 600;
-        float accel = aim * vx < 0 ? 9000 : aim == 0 ? (grounded ? 6000 : 3400) : (grounded ? 5200 : 4200);
-        vx = approach(vx, aim, accel * dt);
-        if (fabsf(vx) > 5)
+        if (!stun && !cooldown && dashBuffer && (grounded || !airUsed)) {
+            dashFace = fabsf(input.axis) > .15f ? (input.axis > 0 ? 1 : -1) : face;
+            if (side != dashFace) {
+                burst = 20;
+                cooldown = 39;
+                dashBuffer = kickAge = wallGrace = 0;
+                airDash = !grounded;
+                if (airDash)
+                    airUsed = true;
+                started = true;
+            }
+        }
+        if (stun) {
+            vx = approach(vx, 0, dt * 1850);
+        } else if (burst) {
+            float u = (20 - burst) / 19.f;
+            vx = dashFace * (airDash ? tune.flight : tune.rush) * (1.16f - .67f * ease((u - .45f) / .55f));
+            vy = 0;
+        } else if (kickAge <= 18) {
+            float aim = input.axis * 600;
+            float accel = aim * vx < 0 ? 9000 : aim == 0 ? (grounded ? 6000 : 3400) : 5200;
+            vx = approach(vx, aim, accel * dt);
+        }
+        if (!stun && fabsf(vx) > 5)
             face = vx > 0 ? 1 : -1;
         float nx = x + vx * dt;
         for (auto b : blocks) {
@@ -223,7 +335,18 @@ struct Motion {
         }
         float speed = fabsf(nx - x) / dt;
         x = nx;
-        vy = limit(vy + 2650 * dt, -1300, 1580);
+        side = beside();
+        if (side && burst && !vx)
+            burst = 0;
+        wall = (!stun && !grounded && side && input.axis * side > .15f && vy >= 0) ? side : 0;
+        if (!burst)
+            vy = limit(vy + 2650 * dt, -1300, 1580);
+        if (wall) {
+            face = wall;
+            vy = fminf(vy, tune.slide);
+            wallGrace = 8;
+            lastWall = wall;
+        }
         float ny = y + vy * dt;
         grounded = false;
         for (auto b : blocks)
@@ -240,6 +363,8 @@ struct Motion {
         y = ny;
         impact = approach(impact, 0, dt * 5.4f);
         if (grounded) {
+            airUsed = false;
+            wall = wallGrace = kickAge = 0;
             if (!was) {
 
                 impact = 1;
@@ -247,13 +372,22 @@ struct Motion {
                 ++landings;
             }
             vy = 0;
-            if (buffer)
+            if (buffer && !stun)
                 launch();
         }
         if (grace && !grounded)
             --grace;
         if (buffer)
             --buffer;
+        if (dashBuffer)
+            --dashBuffer;
+        if (burst && burst % 2 == 0)
+            echoes[nextEcho++ % 9] = {x, y, face, 18, airDash};
+        dashPose = approach(dashPose, burst ? 1 : 0, burst ? .21f : .085f);
+        surge = burst ? sinf(pi * (20 - burst) / 20.f) : 0;
+        wallPose = approach(wallPose, wall ? 1 : 0, wall ? .14f : .18f);
+        kickPose = ease((32 - kickAge) / 5.f) * ease(kickAge / 22.f);
+        hurtPose = ease((26 - stun) / 4.f) * ease(stun / 18.f);
         time += dt;
         animate(speed, oldVelocity, previousFace, !was && grounded);
     }

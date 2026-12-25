@@ -1,0 +1,7 @@
+30 frames disk=6684509 buffers=8928029 load=0.329 ms
+decode per tick 0.032 ms
+60 frames disk=11312311 buffers=13555831 load=0.508 ms
+decode per tick 0.068 ms
+150 frames disk=22592816 buffers=24836336 load=1.283 ms
+decode per tick 0.179 ms
+450 RGB checks passed

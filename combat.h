@@ -16,24 +16,24 @@ struct Action {
     }
     float lean() const {
         if (kind == Cut::Down)
-            return weight() * mix(-.08f, .18f, sweep());
+            return weight() * mix(-.17f, .30f, sweep());
         if (kind == Cut::Up)
-            return weight() * mix(.15f, -.145f, sweep());
-        return weight() * mix(-.09f, .213f, sweep());
+            return weight() * mix(.22f, -.155f, sweep());
+        return weight() * mix(-.16f, .31f, sweep());
     }
     float dip() const {
         if (kind == Cut::Down)
-            return weight() * mix(-7, aerial ? -2 : 12, sweep());
+            return weight() * mix(-4, aerial ? 3 : 19, sweep());
         if (kind == Cut::Up)
-            return weight() * mix(14, -5, sweep());
-        return weight() * 6;
+            return weight() * mix(23, -4, sweep());
+        return weight() * mix(17, 8, sweep());
     }
     float angle() const {
         if (kind == Cut::Down)
             return mix(-1.36f, aerial ? mix(-.25f, .86f, clearance) : -.15f, sweep());
         if (kind == Cut::Up)
             return mix(-.31f, -2.39f, sweep());
-        return mix(-1.57f, -.67f, sweep());
+        return mix(-1.72f, -.61f, sweep());
     }
     float arc() const {
         if (kind == Cut::Down)

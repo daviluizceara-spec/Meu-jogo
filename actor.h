@@ -41,11 +41,21 @@ struct Piece {
         pixels = (unsigned *)malloc(w * h * 4);
         return pixels && fread(pixels, 4, w * h, f) == unsigned(w * h);
     }
+    float zoom = 1;
+    unsigned sample(float u, float v, int y0, int y1) const {
+        if (u < 0 || u >= w - 1 || v < y0 - t || v >= y1 - t || v >= h - 1)
+            return 0;
+        auto p = pixels + int(v) * w + int(u);
+        unsigned f = int(u * 256) & 255, g = int(v * 256) & 255;
+        return blend2(blend2(p[0], p[1], f), blend2(p[w], p[w + 1], f), g);
+    }
     void paint(unsigned *fb, const Joint &bone, int face, int top = 0, int bottom = 320, int shade = 256) {
         int y0 = top > t ? top : t, y1 = bottom < t + h ? bottom : t + h;
         float xmin = 1e5, ymin = 1e5, xmax = -1e5, ymax = -1e5;
         for (int i = 0; i < 4; ++i) {
             Vec p = bone.at(i & 1 ? l : l + w, i & 2 ? y0 : y1);
+            p.x *= zoom;
+            p.y *= zoom;
             if (p.x < xmin)
                 xmin = p.x;
             if (p.y < ymin)
@@ -59,18 +69,25 @@ struct Piece {
         for (int y = int(ymin); y <= ymax; ++y) {
             if (y < 0 || y >= height)
                 continue;
-            float dx = first - bone.point.x, dy = y - bone.point.y;
+            float dx = first / zoom - bone.point.x, dy = y / zoom - bone.point.y;
             float u = bone.pivot.x + dx * bone.c + dy * bone.s - l;
             float v = bone.pivot.y - dx * bone.s + dy * bone.c - t;
-            for (int x = first; x <= xmax; x++, u += bone.c, v -= bone.s) {
+            for (int x = first; x <= xmax; x++, u += bone.c / zoom, v -= bone.s / zoom) {
                 int sx = x * face;
-                if (sx < 0 || sx >= width || u < 0 || u >= w - 1 || v < y0 - t || v >= y1 - t || v >= h - 1)
+                if (sx < 0 || sx >= width)
                     continue;
-                auto p = pixels + int(v) * w + int(u);
-                if (!(p[0] | p[1] | p[w] | p[w + 1]))
+                unsigned color;
+                if (zoom == 1)
+                    color = sample(u, v, y0, y1);
+                else {
+                    // Four filtered source samples keep the fine sword and mask edges stable.
+                    const float d = .36f;
+                    color =
+                        blend2(blend2(sample(u - d, v - d, y0, y1), sample(u + d, v - d, y0, y1), 128),
+                               blend2(sample(u - d, v + d, y0, y1), sample(u + d, v + d, y0, y1), 128), 128);
+                }
+                if (!color)
                     continue;
-                unsigned f = int(u * 256) & 255, g = int(v * 256) & 255;
-                unsigned color = blend2(blend2(p[0], p[1], f), blend2(p[w], p[w + 1], f), g);
                 unsigned &dst = fb[y * width + sx];
                 unsigned a = color >> 24;
                 if (shade != 256)
@@ -96,9 +113,10 @@ inline Skeleton stance(const Motion &m, const Action &cut, float x, float y) {
     float hip =
         y - 72 + bob + 16 * squash + 2 * (breath - 1) * (1 - step) + 5 * apex + 4 * rising - 2 * m.brace;
     float w = cut.weight();
-    tilt += cut.lean();
+    tilt = tilt * (1 - .62f * w) + cut.lean();
     hip += cut.dip();
-    Joint trunk(tilt, {164, 234}, {x, hip});
+    float drive = cut.weight() * (cut.kind == Cut::Up ? mix(6, -3, cut.sweep()) : mix(-9, 14, cut.sweep()));
+    Joint trunk(tilt, {164, 234}, {x + drive, hip});
     float rest = tilt - .29f * run - .045f * step - .125f * rising - .20f * apex - .07f * falling -
                  .11f * m.lean + .085f * step * sinf(wave) - .29f * squash;
     return {tilt, hip, trunk,
@@ -170,7 +188,9 @@ struct Actor {
         fclose(f);
         return ok;
     }
-    void draw(unsigned *fb, const Motion &m, const Action &cut = {}) {
+    void draw(unsigned *fb, const Motion &m, const Action &cut = {}, float zoom = 1) {
+        for (auto &part : piece)
+            part.zoom = zoom;
         float x = (m.x - floorf(m.cam + .5f)) * m.face, y = m.y - floorf(m.camY + .5f);
         float a = Motion::ease(m.air), run = m.sprint, step = m.stride * (1 - a);
         float wave = 2 * pi * m.phase;
@@ -182,12 +202,14 @@ struct Actor {
             auto &f = m.feet[j];
             float home = j ? 16 : -17;
             float foot = x + f.offset;
-            float ankle = y - 6.5f - f.lift;
-            Vec root = {x + home * .36f, hip - 3};
+            float tuck = cut.weight() * a * (1 - m.brace);
+            foot += tuck * (j ? -15 : 10);
+            float ankle = y - 6.5f - f.lift - tuck * (j ? 6 : 20);
+            Vec root = {trunk.point.x + home * .36f, hip - 3};
             float vx = foot - root.x, vy = ankle - root.y;
             float len = limit(sqrtf(vx * vx + vy * vy), .1f, 200);
-            float bend =
-                sqrtf(limit(34 * 34 - .25f * len * len, 0, 1156)) * limit(step + a + m.impact + .1f, 0, 1);
+            float bend = sqrtf(limit(34 * 34 - .25f * len * len, 0, 1156)) *
+                         limit(step + a + m.impact + cut.weight() + .1f, 0, 1);
             Vec knee = {root.x + .5f * vx + bend * vy / len, root.y + .5f * vy - bend * vx / len};
             // Anchor the calf to the ankle and keep the knee inside its textured reach.
             float calf = hypotf(knee.x - foot, knee.y - ankle);
@@ -208,13 +230,27 @@ struct Actor {
         };
         float flutter = .013f + .034f * fabsf(m.wind);
         float beat = m.time * 5;
-        layer(Ribbon, 139, 130, .18f * m.lag + flutter * 1.45f * sinf(beat - .8f));
-        layer(Rear, 146, 155, .085f * m.wind + flutter * sinf(beat - .4f));
-        piece[Body].paint(fb, trunk, m.face);
-        layer(Mantle, 166, 151, .060f * m.lag + flutter * .5f * sinf(beat));
+        // The hem lags behind the shoulder, then settles after the blade.
+        auto wavelet = [&](float delay) {
+            float t = limit((cut.tick - delay) / (38 - delay), 0, 1);
+            float force = cut.kind == Cut::Up ? -.24f : cut.kind == Cut::Down ? .30f : .23f;
+            return force * sinf(pi * t) * sinf(2 * pi * t - .55f);
+        };
+        layer(Ribbon, 139, 130, wavelet(7) + .18f * m.lag + flutter * 1.45f * sinf(beat - .8f));
+        layer(Rear, 146, 155,
+              wavelet(4) + .33f * cut.weight() * (1 - cut.sweep()) + .085f * m.wind +
+                  flutter * sinf(beat - .4f));
+        layer(Body, 164, 185, .25f * cut.weight() * (1 - cut.sweep()));
+        layer(Mantle, 166, 151,
+              wavelet(1) + .29f * cut.weight() * (1 - cut.sweep()) + .060f * m.lag +
+                  flutter * .5f * sinf(beat));
         if (cut.kind != Cut::Up)
             piece[Arm].paint(fb, pose.arm, m.face);
-        layer(Head, 185, 125, -.50f * tilt + .052f * (falling - rising) + .009f * step * cosf(2 * wave));
+        layer(Head, 185, 125,
+              cut.weight() * (cut.kind == Cut::Up     ? -.13f
+                              : cut.kind == Cut::Down ? .13f
+                                                      : .035f) -
+                  .50f * tilt + .052f * (falling - rising) + .009f * step * cosf(2 * wave));
         if (cut.kind == Cut::Up)
             piece[Arm].paint(fb, pose.arm, m.face);
     }

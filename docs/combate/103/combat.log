@@ -1,0 +1,33 @@
+0 pos 455 900
+36 cue 1 x455 y900 ground
+40 cue 8 x455 y900 ground
+60 pos 455 900
+69 cue 4 x455 y900 ground
+71 cue 8 x455 y900 ground
+120 pos 713 900
+154 cue 2 x880 y900 ground
+160 cue 8 x880 y900 ground
+179 cue 2 x880 y900 ground
+180 pos 880 900
+184 cue 8 x880 y900 ground
+237 cue 2 x1248 y616 air
+240 pos 1278 611
+300 pos 1477 598
+337 cue 4 x1477 y529 air
+342 cue 8 x1477 y589 air
+360 pos 1477 725
+413 cue 1 x1761 y437 air
+418 cue 8 x1806 y451 air
+420 pos 1806 451
+480 pos 1856 545
+529 cue 1 x1529 y259 air
+540 pos 1419 327
+600 pos 820 900
+658 cue 1 x801 y900 ground
+660 pos 801 900
+662 cue 8 x801 y900 ground
+720 pos 801 900
+gong 620: 3
+gong 925: 2
+gong 1525: 1
+gong 1940: 1

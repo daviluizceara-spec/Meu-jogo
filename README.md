@@ -1,6 +1,6 @@
 # Meu jogo · Travessia
 
-Sala de teste do protagonista. [Combate 01.02 com som e câmera lenta](docs/combate/combate.mp4) · [Prévia da movimentação](docs/movimento/travessia.mp4) · [Histórico do idle](IDLE.md)
+Sala de teste do protagonista. [Prévia atual 01.03](docs/combate/103/combate-103.mp4) · [Combate 01.02 com som e câmera lenta](docs/combate/combate.mp4) · [Prévia da movimentação](docs/movimento/travessia.mp4) · [Histórico do idle](IDLE.md)
 
 | Ação | DualShock 4 | Teclado |
 | --- | --- | --- |
@@ -14,6 +14,14 @@ Sala de teste do protagonista. [Combate 01.02 com som e câmera lenta](docs/comb
 | Alternar contador de FPS | Options | F3 |
 
 Solte cedo para encurtar o salto. Esc fecha a versão de computador. No PS4 a leitura usa scePad. No computador usa SDL GameController. O deslocamento usa aceleração, frenagem e mudança de sentido com física a 120 Hz e meta de apresentação a 60 Hz. A janela após sair da borda é de 12 passos (100 ms). O comando de salto fica guardado por 14 passos (cerca de 117 ms). As plataformas suspensas permitem a passagem por baixo. Os blocos e as extremidades são sólidos. A colisão usa o corpo, sem incluir manto, chifres ou espada.
+
+## Enquadramento e combate 01.03
+
+[Vídeo em 1080p60](docs/combate/103/combate-103.mp4) · [Testes](docs/combate/103/testes.txt) · [Validação do pacote](docs/combate/103/validacao.txt)
+
+A câmera usa escala constante de dois terços. A silhueta em repouso passou de 304 para 203 pixels de altura. A arte original permanece na resolução aprovada, com quatro amostras filtradas por pixel. A interface conserva o tamanho anterior.
+
+Cada golpe combina a transferência de peso com a flexão dos joelhos, o giro da máscara e a reação defasada do tecido. A direção do brilho acompanha o ângulo efetivo do braço. A prévia mostra a mesma sequência de comandos da 01.02 em tempo real, sem ampliações. O teste local usa vídeo, áudio e controle virtuais. A execução no PS4 e no Windows ainda requer avaliação física.
 
 ## Combate 01.02
 
@@ -54,6 +62,8 @@ g++ -O3 -std=c++14 tools/controller_test.cpp -lSDL2 -o build/controller
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy build/controller
 g++ -O3 -std=c++14 -fsanitize=undefined -fno-sanitize-recover=all tools/combat_test.cpp -lSDL2 -o build/combat_test
 build/combat_test
+g++ -std=c++14 -O2 -fsanitize=address,undefined -fno-sanitize-recover=all tools/framing_test.cpp -o build/framing
+build/framing
 bash tools/combat-preview.sh
 bash tools/preview.sh
 ```

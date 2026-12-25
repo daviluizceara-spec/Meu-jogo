@@ -36,7 +36,13 @@ struct Room {
             }
         return true;
     }
+    static constexpr float zoom = 2.f / 3;
+    static int screen(int v) { return int(floorf(v * zoom + .5f)); }
     static void box(unsigned *dst, int x, int y, int w, int h, unsigned col) {
+        w = screen(x + w) - screen(x);
+        h = screen(y + h) - screen(y);
+        x = screen(x);
+        y = screen(y);
         int x1 = x + w < width ? x + w : width, y1 = y + h < height ? y + h : height;
         if (x < 0)
             x = 0;
@@ -48,22 +54,25 @@ struct Room {
     }
     void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr) {
         Motion m = source;
+        // Widen the view while retaining the original damped follow and room boundaries.
+        m.cam = -148 + (m.cam + 148) * (room + 296 - width / zoom) / (room + 296 - width);
+        m.camY = m.camY * .78f - 315;
         if (fight && fight->shakeLife) {
             float t = fight->shakeLife;
-            float amount = fight->lab.shake * t / 15;
+            float amount = fight->lab.shake * t / (15 * zoom);
             m.cam += amount * sinf(1.67f * t);
             m.camY += amount * .63f * cosf(1.2f * t);
         }
-        int off = 48 + int(m.cam * .25f + .5f), row = int(246 + m.camY * .45f);
+        int off = 48 + int(m.cam * .25f + .5f), row = int(246 + (m.camY + 315) * .45f);
         for (int i = 0; i < height; i++)
             memcpy(dst + i * width, sky + bw * (row + i) + off, width * 4);
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
         for (auto b : blocks) {
             int x = b.x - cx, y = b.y - cy;
-            if (x + b.w <= 0 || x >= width || y >= height)
+            if (x + b.w <= 0 || x >= width / zoom || y >= height / zoom)
                 continue;
             if (b.x < 0 || b.x >= room) {
-                box(dst, x, 0, b.w, height, 0x1e2a38);
+                box(dst, x, 0, b.w, height / zoom, 0x1e2a38);
                 continue;
             }
             box(dst, x, y, b.w, b.h, 0x18212e);
@@ -97,10 +106,10 @@ struct Room {
         for (const auto &p : m.dust)
             if (p.life > 0) {
                 float life = p.life / p.duration;
-                float radius = p.radius * (.4f + .6f * life);
+                float radius = zoom * p.radius * (.4f + .6f * life);
                 int alpha = int(200 * life);
                 unsigned color = p.radius > 4 ? 0xfff4ddb5 : 0xffece8d9;
-                int u = int(p.x) - cx, v = int(p.y) - cy;
+                int u = screen(int(p.x) - cx), v = screen(int(p.y) - cy);
                 for (int j = -int(radius); j <= int(radius); j++) {
                     int r = int((radius - abs(j)) * 1.45f);
                     int Y = v + j;
@@ -116,18 +125,19 @@ struct Room {
                 }
             }
         if (!fight) {
-            actor.draw(dst, m);
+            actor.draw(dst, m, {}, zoom);
             return;
         }
-        Ink ink{dst, cx, cy};
+        Ink ink{dst, cx, cy, zoom};
         for (auto &t : fight->targets)
             ink.gong(t);
         if (fight->action.kind != Cut::None)
             m.face = fight->action.direction;
         ink.trail(m, fight->action);
-        actor.draw(dst, m, fight->action);
+        actor.draw(dst, m, fight->action, zoom);
         ink.effects(*fight);
         ink.debug(m, *fight);
+        ink.zoom = 1;
         ink.panel(fight->lab);
     }
 };

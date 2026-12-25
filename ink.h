@@ -3,21 +3,30 @@
 struct Ink {
     unsigned *buf;
     int cx, cy;
+    float zoom = 1;
     void pixel(int x, int y, unsigned col, int alpha = 256) {
+        screenPixel(project(x), project(y), col, alpha);
+    }
+    int project(int v) const { return int(floorf(v * zoom + .5f)); }
+    void screenPixel(int x, int y, unsigned col, int alpha) {
         if (unsigned(x) >= width || unsigned(y) >= height || alpha <= 0)
             return;
         auto &dest = buf[y * width + x];
         dest = blend2(dest, col | 0xff000000, alpha);
     }
     void disc(int x, int y, int r, unsigned col, int opacity = 256, int rim = 0) {
-        if (x + r < 0 || x - r >= width || y + r < 0 || y - r >= height)
+        if (x + r < 0 || x - r >= width / zoom || y + r < 0 || y - r >= height / zoom)
             return;
+        x = project(x);
+        y = project(y);
+        r = project(r);
+        rim = project(rim);
         for (int j = -r; j <= r; ++j) {
             int span = int(sqrtf(float(r * r - j * j)));
             int hole = (rim && abs(j) < r - rim) ? int(sqrtf(float((r - rim) * (r - rim) - j * j))) : -1;
             for (int i = -span; i <= span; i++)
                 if (abs(i) > hole)
-                    pixel(x + i, y + j, col, opacity);
+                    screenPixel(x + i, y + j, col, opacity);
         }
     }
     void line(int x, int y, int u, int v, unsigned col, int alpha = 256, int thick = 0) {
@@ -31,15 +40,21 @@ struct Ink {
         }
     }
     void diamond(int x, int y, int w, int h, unsigned c, int a = 256) {
+        x = project(x);
+        y = project(y);
+        w = project(w);
+        h = project(h);
+        if (!h)
+            return;
         for (int j = -h; j <= h; ++j) {
             int r = w * (h - abs(j)) / h;
             for (int i = -r; i <= r; i++)
-                pixel(x + i, y + j, c, a);
+                screenPixel(x + i, y + j, c, a);
         }
     }
     void gong(const Target &t) {
         int x = int(t.x) - cx, y = int(t.y) - cy;
-        if (x < -90 || x > width + 90)
+        if (x < -90 || x > width / zoom + 90)
             return;
         for (int a = -1; a <= 1; a += 2) {
             line(x + a * 21, -10, x + a * 21, y - 37, 0x252d3a, 256, 1);
@@ -76,12 +91,23 @@ struct Ink {
         }
     };
     void trail(const Motion &m, const Action &cut) {
-        if (cut.tick < 5 || cut.tick > 29)
+        if (cut.tick < 5 || cut.tick > 25)
             return;
         auto arm = stance(m, cut, m.x * m.face, m.y).arm;
-        float a = cut.angle() + .89f, co = cosf(a), si = sinf(a);
-        float opacity = 1 - Motion::ease((cut.tick - 16) / 13.f);
+        float a = atan2f(arm.s, arm.c) + .89f, co = cosf(a), si = sinf(a);
+        float opacity = 1 - Motion::ease((cut.tick - 16) / 9.f);
         float reach = limit(.08f + cut.sweep() * 1.6f, 0, 1);
+        // Flecks peel away from the leading edge at different points of the sweep.
+        for (int i = 0; i < 9; i++) {
+            float t = (cut.tick - 5 - i) / 14.f;
+            if (t <= 0 || t >= 1)
+                continue;
+            float theta = a - cut.arc() * t * .86f;
+            float r = 157 + (i * 17) % 44 + t * 32;
+            int x = int((arm.point.x + r * cosf(theta)) * m.face) - cx,
+                y = int(arm.point.y + r * sinf(theta)) - cy;
+            diamond(x, y, 2 + i % 3, 4 + i % 5, i % 3 ? 0xfaffeb : 0xffcf81, int(245 * sinf(pi * t)));
+        }
         // Long horizontal brush tip with a swept-back fork and two hairlines.
         auto brush = [&](Curve outside, Curve inside, int col, int alpha) {
             auto world = [&](Vec p) {
@@ -91,7 +117,8 @@ struct Ink {
                     x = mix(159, p.x, reach);
                     y = p.y * reach;
                 }
-                return Vec{(arm.point.x + x * co - y * si) * m.face - cx, arm.point.y + x * si + y * co - cy};
+                return Vec{((arm.point.x + x * co - y * si) * m.face - cx) * zoom,
+                           (arm.point.y + x * si + y * co - cy) * zoom};
             };
             Vec upper{}, lower{};
             for (int i = 0; i <= 96; i++) {
@@ -121,7 +148,7 @@ struct Ink {
                                 r = x;
                         }
                         for (int x = int(l + .5f); x < int(r + .5f); x++)
-                            pixel(x, j, col, int(alpha * opacity * (1 - .65f * s * s)));
+                            screenPixel(x, j, col, int(alpha * opacity * (1 - .65f * s * s)));
                     }
                 }
                 upper = p;
@@ -279,6 +306,12 @@ struct Ink {
             }
         if (c.flash) {
             int x = int(c.point.x) - cx, y = int(c.point.y) - cy, n = c.flash;
+            for (int k = 0; k < 6; k++) {
+                float a = k * pi / 3 + .35f;
+                float r = 22 + (12 - n) * 4;
+                line(x + int(r * cosf(a)), y + int(r * sinf(a)), x + int((r + 2 * n) * cosf(a)),
+                     y + int((r + 2 * n) * sinf(a)), 0xfff3ac, n * 18, 1);
+            }
             diamond(x, y, 7, n * 5, 0xffdfa0, n * 17);
             diamond(x, y, n * 7, 6, 0xffdfa0, n * 17);
             diamond(x, y, n, 4 * n, 0xffffed, n * 21);

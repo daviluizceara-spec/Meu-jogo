@@ -58,12 +58,13 @@ struct MothArt {
                         : 0;
         int x = int(v.x) - ink.cx, y = int(v.y) - ink.cy;
         int mirror = -v.face;
-        unsigned tint = v.high ? 0x97eeff : 0xffac46;
+        unsigned tint = v.backswing() ? 0xff4260 : v.high ? 0x97eeff : 0xffac46;
         float beatShape = sinf(beat) + .19f * sinf(2 * beat + .4f);
         float compact = v.phase == Vespera::Fall ? v.progress(30) * (1 - v.progress(79)) : 0;
         float recoil = v.stagger(), tuck = v.tuck(), brake = sinf(pi * v.release());
         float turn = v.turn ? sinf(pi * v.turn / 20.f) : 0;
-        float pitch = .18f * (1 - cosf(beat)) + .24f * coil + .18f * tuck + .25f * turn;
+        float fan = v.backswing() ? coil : 0;
+        float pitch = -.35f * fan + .18f * (1 - cosf(beat)) + .24f * coil + .18f * tuck + .25f * turn;
         auto local = [&](float a, float b) { return v.local(a, b, v.tilt()); };
         auto paint = [&](int index, Point2 pos, float angle, float px, float py, int shade = 256) {
             auto &piece = parts[index];
@@ -83,25 +84,25 @@ struct MothArt {
                      0x160e21, shadow);
         float flap = beatShape * (.32f - .22f * coil - .16f * strike - .18f * fall);
         float flex = v.reaction == Cut::Up ? -.29f : v.reaction == Cut::Down ? .54f : .31f;
-        float wing =
-            flap + .67f * coil - .15f * strike + flex * recoil + .75f * fall + .47f * compact - .19f * tuck;
+        float wing = flap - 1.02f * fan + .67f * coil - .15f * strike + flex * recoil + .75f * fall +
+                     .47f * compact - .19f * tuck;
         float lag = sinf(beat - .84f);
         float drift = .12f * sinf(beat * .5f - .5f) + .08f * lag - .18f * coil - .32f * strike +
                       .15f * brake + .20f * recoil;
         auto wingBase = local(-22, -21);
         paint(0, local(-40, -23), wing - .42f + .17f * lag - .14f * flap, 36, 268, 154);
         paint(5, local(1, -22), .14f + .17f * lag + fall * .57f, 25, 134, 148);
-        paint(4, local(67, 8), drift + .24f + .09f * sinf(beat * .5f), 15, 122, 168);
-        paint(4, local(74, 4), drift - .26f + .14f * sinf(beat * .5f - 1.4f), 15, 122);
+        paint(4, local(67, 8), drift + .4f * fan + .24f + .09f * sinf(beat * .5f), 15, 122, 168);
+        paint(4, local(74, 4), drift - .28f * fan - .26f + .14f * sinf(beat * .5f - 1.4f), 15, 122);
         paint(3, local(-53, -5), v.hookAngle() + .38f + .17f * lag, 95, 58, 127);
         paint(5, local(3, 8), .41f + .16f * lag + .22f * coil + .15f * fall - .15f * brake, 32, 135, 202);
         paint(0, wingBase, wing, 36, 268);
         paint(1, {v.x, v.y}, v.tilt(), 150, 154);
-        paint(3, v.hinge(), v.hookAngle(), 95, 58);
         paint(2, v.head(),
               v.tilt() + (v.high ? .18f : -.14f) * coil + .076f * cosf(beat * .53f) + .25f * fall -
                   .16f * brake - .18f * recoil,
               115, 165);
+        paint(3, v.hinge(), v.hookAngle(), 95, 58);
         auto lamp = local(83, 4);
         float glow = limit(.16f + .1f * sinf(beat) + coil * .84f, 0, 1) * (1 - vanish);
         for (int i = 5; i > 0; i--)
@@ -109,12 +110,33 @@ struct MothArt {
                      int(47 * glow));
         if (v.phase == Vespera::Notice || v.phase == Vespera::Coil) {
             auto h = v.head();
-            int ex = int(h.x) - ink.cx, ey = int(h.y) - ink.cy + 8;
+            int ex = int(h.x) - ink.cx, ey = int(h.y) - ink.cy + 10;
             float a = v.phase == Vespera::Notice ? sinf(pi * v.age / 44) : coil;
             ink.diamond(ex, ey, 13, int(14 + 32 * a), tint, int(194 * a));
-            ink.diamond(ex, ey, int(13 + 90 * a), 6, 0xfff9c9, int(245 * a));
+            ink.diamond(ex, ey, int(13 + 63 * a), 4, 0xfff9c9, int(245 * a));
         }
         if (v.phase == Vespera::Coil) {
+            if (v.returning) {
+                // Two converging crescents also distinguish the reply without color.
+                float t = v.progress(v.windup);
+                for (int side = -1; side <= 1; side += 2) {
+                    float r = 259 - 93 * t;
+                    float fade = sinf(pi * t);
+                    for (int j = 0; j < 48; ++j) {
+                        float a = (j - 24) * .044f + side * (.45f - .72f * t);
+                        float b = a + .044f;
+                        float bulge = sinf(pi * j / 48);
+                        int u = x + int(side * r * cosf(a)), w = y + int(r * sinf(a));
+                        int endX = x + int(side * r * cosf(b)), endY = y + int(r * sinf(b));
+                        ink.line(u, w, endX, endY, 0xc82a54, int(7 * fade), int(12 * bulge));
+                        ink.line(u, w, endX, endY, tint, int(48 * fade), int(5 * bulge));
+                        ink.line(u, w, endX, endY, 0xffe4b0, int(195 * bulge * fade));
+                        if (j % 12 == 0)
+                            scale(ink, u + int(side * 24 * cosf(a)), w + int(24 * sinf(a)),
+                                  pi * .5f + side * a, 14 * fade, int(220 * fade), 0xff7580);
+                    }
+                }
+            }
             auto tip = v.edge(2);
             int u = int(tip.x) - ink.cx, w = int(tip.y) - ink.cy;
             for (int i = 0; i < 12; ++i) {

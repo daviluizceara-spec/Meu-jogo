@@ -1,71 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
 <defs>
- <linearGradient id="copper" x2=".15" y2="1"><stop stop-color="#ffdda0"/><stop offset=".23" stop-color="#e18b52"/><stop offset=".52" stop-color="#a04139"/><stop offset=".86" stop-color="#602b3b"/><stop offset="1" stop-color="#301f36"/></linearGradient>
- <linearGradient id="night" x2=".3" y2="1"><stop stop-color="#674159"/><stop offset=".45" stop-color="#332038"/><stop offset="1" stop-color="#140f23"/></linearGradient>
- <linearGradient id="bone" x2=".35" y2="1"><stop stop-color="#fff4c8"/><stop offset=".48" stop-color="#dca968"/><stop offset="1" stop-color="#7c3d38"/></linearGradient>
+ <linearGradient id="ember" x2=".3" y2="1"><stop stop-color="#fbb079"/><stop offset=".32" stop-color="#c3484a"/><stop offset=".72" stop-color="#70203d"/><stop offset="1" stop-color="#220e2d"/></linearGradient>
+ <linearGradient id="night" x2=".2" y2="1"><stop stop-color="#553454"/><stop offset=".47" stop-color="#281937"/><stop offset="1" stop-color="#0e0b20"/></linearGradient>
+ <linearGradient id="bone" x2=".42" y2="1"><stop stop-color="#fffade"/><stop offset=".43" stop-color="#fff1c5"/><stop offset=".7" stop-color="#d5b084"/><stop offset="1" stop-color="#8a4650"/></linearGradient>
+ <linearGradient id="silk" x1="0" x2=".72" y1=".4" y2="1"><stop stop-color="#241731"/><stop offset=".46" stop-color="#543358"/><stop offset=".8" stop-color="#a24556"/><stop offset="1" stop-color="#eb895a"/></linearGradient>
  <radialGradient id="fire"><stop stop-color="#fffed7"/><stop offset=".4" stop-color="#ffcf60"/><stop offset=".75" stop-color="#fc7738"/><stop offset="1" stop-color="#bd3935"/></radialGradient>
 </defs>
-<g stroke="#180f22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-<!-- Forewing, shoulder at 36 268 -->
+<g stroke="#130e20" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round">
+<!-- Crescent forewing. The gaps in the trailing edge separate the primary feathers in flight. -->
 <g>
-<path fill="url(#night)" d="M22 293 Q12 133 114 67 C163 36 252 54 309 11 Q295 35 286 43 L298 40 Q262 107 203 120 Q246 117 268 99 Q241 148 179 164 Q219 162 232 151 Q193 208 150 211 Q168 220 183 211 Q145 257 89 249 L106 254 Q88 277 49 273Z"/>
-<path fill="url(#copper)" d="M29 276 Q23 97 146 63 Q212 47 282 34 Q259 62 242 70 Q249 74 260 70 Q236 95 202 103 Q213 112 218 109 Q183 135 165 132 Q199 146 220 138 Q191 159 145 166 L157 179 Q120 205 101 209 L113 216 Q82 230 65 232Z"/>
-<path fill="#ffda8c" stroke="none" d="M31 249 C43 67 151 57 244 51 Q70 78 31 249"/>
-<path fill="none" stroke-width="2.4" d="M34 264 Q84 91 236 64 Q94 104 51 235 M40 256 Q96 148 203 103 M55 239 Q112 184 176 158 M58 239 Q96 226 133 201"/>
-<path fill="#281627" d="M86 189 Q81 104 174 89 Q184 161 86 189Z"/>
-<path fill="#ae5540" stroke="#fcbb6d" stroke-width="2" d="M93 181 Q98 115 167 96 Q169 156 93 181Z"/>
-<path fill="#281527" d="M103 168 Q98 128 158 106 Q164 153 103 168Z"/>
-<path fill="url(#fire)" stroke="none" d="M116 155 Q121 124 147 117 Q140 148 116 155"/>
-<path fill="#fff6be" stroke="none" d="M122 148 L136 125 130 141Z M179 73 l26 -9 -19 13Z M218 85 l14 -7 -11 10Z M175 174 l20 -6 -17 13Z M130 220 l22 -3 -19 10Z"/>
-<path fill="none" stroke="#cc7651" stroke-width="2" d="M89 241 Q154 228 173 187 M195 111 Q246 103 272 66 M52 268 Q71 248 85 246"/>
+<path fill="url(#night)" d="M19 296 C4 180 17 71 129 37 Q164 25 215 27 L197 36 Q262 36 312 7 Q300 56 259 77 L286 73 Q258 123 210 139 L241 132 Q226 174 176 193 L200 193 Q178 227 130 232 L150 239 Q117 265 67 263 L81 275Z"/>
+<path fill="url(#silk)" stroke="#d67c5a" stroke-width="2.8" d="M28 270 C15 69 110 52 194 48 Q255 48 292 28 Q256 79 225 86 L251 86 Q220 130 184 142 L204 145 Q175 183 138 187 L156 193 Q122 223 79 228 L92 234Z"/>
+<path fill="#ffcc83" stroke="none" d="M20 233 Q11 45 181 34 Q31 53 20 233 M32 250 Q75 88 197 58 Q86 101 32 250 M106 84 Q146 51 244 50 Q152 64 106 84"/>
+<path fill="none" stroke-width="3.5" d="M29 268 Q80 135 225 86 M42 248 Q96 174 185 141 M59 240 Q91 207 138 187 M53 252 Q139 253 179 199 M207 129 Q251 111 268 83"/>
+<path fill="#191128" stroke="#ed9c66" stroke-width="3" d="M54 214 C52 129 103 68 211 64 Q185 189 54 214Z"/>
+<path fill="url(#ember)" stroke="none" d="M63 203 Q85 81 198 74 Q160 189 63 203"/>
+<path fill="#150e25" d="M75 191 C85 123 122 94 187 82 Q153 177 75 191Z"/>
+<path fill="#ffd38b" stroke="none" d="M167 98 C97 99 70 184 136 157 C108 157 118 113 167 98Z"/>
+<path fill="#fff8ce" stroke="none" d="M150 110 Q146 129 154 132 Q142 132 131 152 Q135 134 126 130 Q139 129 150 110 M94 167 l5 4 -10 7Z M242 58 l17 -8 -14 13Z M227 108 l12 -9 -7 13Z M168 166 l14 -9 -9 13Z M116 212 l17 -9 -10 12Z M78 245 l10 -3 -6 6Z"/>
+<path fill="#cb6460" stroke="none" d="M267 57 L302 21 290 45Z M201 134 L267 88 239 118Z M156 187 L221 147 200 173Z M111 227 L178 201 151 222Z M59 259 L125 244 103 255Z"/>
 </g>
-<!-- Thorax and reliquary -->
+<!-- Lantern, layered carapace and ermine collar -->
 <g transform="translate(320)">
-<path fill="url(#night)" d="M51 145 C59 98 145 85 203 118 L289 153 262 165 274 174 Q220 212 139 207 Q80 212 51 145Z"/>
-<path fill="url(#fire)" d="M123 133 Q186 102 270 155 Q219 211 132 185Z"/>
-<path fill="url(#copper)" d="M105 126 Q165 85 240 131 L301 151 Q264 163 253 179 L264 154 Q239 145 220 145 Q241 165 220 191 Q229 150 184 140 Q199 172 183 195 Q183 152 166 144 L112 174Z"/>
-<path fill="#572a3d" d="M125 179 Q223 217 268 164 Q250 196 229 196 L239 200 Q176 222 125 199Z"/>
-<path fill="url(#bone)" d="M88 109 Q139 74 195 101 Q143 107 136 136 L176 118 Q178 141 144 162 L162 154 Q149 201 101 210Z"/>
-<path fill="#602237" d="M55 132 Q90 94 148 99 L128 132 156 131 Q143 164 120 168 L150 171 Q135 215 92 211 L106 199 Q54 195 55 132Z"/>
-<path fill="url(#copper)" d="M69 116 Q100 90 135 101 Q104 118 108 139 L137 122 Q134 156 115 168 L131 171 Q111 203 76 184Z"/>
-<path fill="none" stroke="#f6bd74" stroke-width="3" d="M128 116 Q118 127 118 134 M160 110 Q213 112 236 135 M188 199 Q214 201 232 190"/>
+<path fill="url(#night)" d="M44 141 C73 82 141 90 201 118 Q271 157 311 142 Q274 182 233 196 L258 197 Q113 252 44 141Z"/>
+<path fill="url(#fire)" d="M122 126 Q182 104 273 158 Q220 213 132 185Z"/>
+<path fill="url(#night)" d="M117 130 Q156 74 222 121 L207 101 Q251 135 303 143 L263 157 230 143 Q239 170 222 191 Q231 153 184 140 Q199 172 181 205 Q182 153 161 144 L112 174Z"/>
+<path fill="none" stroke="#f7b579" stroke-width="3" d="M152 113 Q183 92 227 132 M200 120 L241 137 M181 207 Q212 210 246 191"/>
+<path fill="url(#ember)" d="M64 140 Q79 62 173 68 L148 98 Q170 112 203 80 Q195 121 154 143 Q169 168 180 157 Q175 203 123 215 L133 232 Q69 214 64 140Z"/>
+<path fill="url(#bone)" d="M50 141 Q87 64 125 66 L113 99 Q150 94 164 58 Q167 95 140 117 Q155 130 183 103 Q169 141 127 146 L144 162 Q134 191 104 191 L137 199 Q125 213 87 209 L104 222 Q47 211 50 141Z"/>
+<path fill="#87424b" stroke="none" d="M136 101 L155 81 130 117 M109 156 L159 128 126 138 M102 180 L131 163 114 184"/>
 </g>
-<!-- Visor and antennae, anterior points left -->
+<!-- Ivory funeral mask. Antennae and cheek spines are outside the vulnerable circle. -->
 <g transform="translate(640)">
-<path fill="none" stroke-width="5" d="M133 132 Q78 33 16 66 M150 120 Q140 43 74 24"/>
-<path fill="url(#bone)" d="M61 61 Q26 54 9 81 Q12 51 43 57Z M108 45 Q87 24 51 26 L71 17 Q94 19 108 45Z"/>
-<path fill="url(#night)" d="M60 167 Q64 101 147 95 Q204 112 196 160 Q192 215 100 243 Q68 232 60 167Z"/>
-<path fill="url(#copper)" d="M63 192 Q26 127 110 88 Q187 53 232 109 Q197 97 188 120 Q210 109 227 119 L182 143 Q208 162 217 147 Q218 192 158 222 L151 178 102 155Z"/>
-<path fill="url(#bone)" d="M66 200 Q19 103 172 79 Q136 91 119 133 Q79 144 66 200Z"/>
-<path fill="url(#bone)" d="M105 156 Q160 96 212 105 Q172 116 163 153 Q152 201 107 241 L119 208 Q81 199 105 156Z"/>
-<path fill="#211323" d="M62 153 Q128 161 178 128 Q157 213 90 208 Q61 195 62 153Z"/>
-<path fill="url(#fire)" stroke="none" d="M91 190 Q107 162 151 154 Q128 198 91 190 M68 165 Q82 174 81 193 Q67 188 68 165"/>
-<path fill="#fffcd3" stroke="none" d="M96 188 Q111 173 136 164 Q125 188 96 188"/>
-<path fill="url(#bone)" d="M75 197 L98 215 77 255 Q81 227 75 197Z M105 214 L147 192 Q139 235 92 259 Q116 228 105 214Z"/>
-<path fill="none" stroke="#ffdf92" stroke-width="3" d="M80 114 Q106 91 151 87 M154 93 L172 92 M171 184 Q195 171 204 160"/>
+<path fill="none" stroke-width="5" d="M113 123 Q55 45 13 89 M131 127 Q147 68 89 28"/>
+<path fill="url(#bone)" d="M74 77 Q26 59 6 112 Q3 77 23 67 L16 63 Q44 55 74 77Z M126 81 Q116 37 58 12 Q104 12 110 33 L111 21 Q129 38 126 81Z"/>
+<path fill="url(#night)" d="M60 158 C77 93 163 102 203 125 Q177 138 223 155 Q191 180 162 181 L192 201 Q146 238 107 237 L80 254Z"/>
+<path fill="url(#bone)" d="M53 193 Q23 115 110 93 C161 81 191 105 227 47 Q230 87 201 114 L224 104 Q210 134 180 146 Q180 207 102 247 L126 219 84 258 71 214 65 227Z"/>
+<path fill="#fff9da" stroke="none" d="M49 169 Q41 108 121 94 Q196 94 218 68 Q188 120 113 114 Q67 115 49 169Z"/>
+<path fill="#a05b56" stroke="none" d="M96 231 Q161 183 164 140 L188 126 Q166 142 170 156 Q164 198 96 231 M153 121 Q205 102 211 82 Q199 109 153 121"/>
+<path fill="#130d20" d="M90 201 Q78 147 168 136 Q158 177 137 187 L130 211 126 193 Q109 203 90 201Z M49 153 Q64 161 66 189 L63 202 Q48 179 49 153"/>
+<path fill="url(#fire)" stroke="none" d="M97 194 Q108 161 149 149 Q134 192 97 194 M54 168 Q60 174 61 188 Q56 185 54 168"/>
+<path fill="#fffee0" stroke="none" d="M100 191 Q109 174 134 161 Q121 188 100 191"/>
+<path fill="#733040" stroke="none" d="M88 106 Q81 130 106 126 Q80 136 78 156 Q76 133 67 132 Q78 125 88 106 M116 114 L107 123 114 123 95 142 105 126 99 125Z"/>
+<path fill="#ffd577" stroke="none" d="M84 119 L86 130 78 137Z"/>
 </g>
-<!-- Hook and plated tibia, origin 95 58 -->
+<!-- Sickle edge aligns with the three collision samples -->
 <g transform="translate(0 320)">
-<path fill="#291d2e" d="M79 72 Q84 31 113 48 L188 126 157 144Z"/>
-<path fill="url(#copper)" d="M92 72 Q119 60 156 81 L201 132 172 157 118 91Z"/>
-<path fill="url(#bone)" d="M155 128 Q128 176 20 224 Q122 207 184 161 L199 152 190 129Z"/>
-<path fill="#773841" stroke-width="2" d="M52 214 Q148 178 161 151 L170 163 Q109 201 52 214"/>
-<path fill="url(#copper)" d="M158 106 L215 114 193 144 161 156 141 135Z"/>
-<path fill="#ffdc89" stroke="none" d="M156 119 L197 119 168 132Z"/>
+<path fill="url(#night)" d="M79 72 Q76 35 110 39 L152 74 132 75 195 125 158 144Z"/>
+<path fill="url(#ember)" d="M90 72 Q111 61 155 78 L197 105 182 100 201 132 172 157 118 91Z"/>
+<path fill="url(#bone)" d="M150 128 Q125 192 12 225 Q126 225 186 162 L198 147 185 129Z"/>
+<path fill="#fff8d7" stroke="none" d="M36 220 Q122 199 172 152 Q127 206 36 220Z"/>
+<path fill="url(#night)" d="M157 99 L211 103 188 125 219 128 167 159 133 145 160 137Z"/>
+<path fill="#ffa752" stroke="none" d="M166 111 L193 110 170 132 164 140Z"/>
 </g>
-<!-- pennant -->
+<!-- Split swallowtail -->
 <g transform="translate(320 320)">
-<path fill="url(#copper)" d="M15 107 C93 105 117 216 197 174 Q257 142 310 181 Q261 173 235 199 L261 195 Q208 239 156 218 L172 235 C86 224 94 143 15 137Z"/>
-<path stroke="none" fill="#e59458" d="M22 119 C128 152 115 220 219 182 Q168 214 137 196 Q102 180 84 155Z"/>
-<path fill="#301b32" d="M134 199 Q165 191 192 205 Q153 219 134 199"/>
-<path stroke="none" fill="#ffbc64" d="M148 202 L175 204 155 207Z"/>
+<path fill="url(#ember)" d="M12 101 C91 78 108 223 208 158 Q266 121 313 167 Q270 150 243 179 L269 170 Q218 227 151 210 L174 232 C80 226 103 138 12 141Z"/>
+<path fill="url(#night)" d="M18 123 C99 107 89 211 196 188 Q165 202 128 188 L144 208 Q107 198 88 160 Q58 129 18 128"/>
+<path fill="#ffbf7b" stroke="none" d="M27 108 Q63 101 96 147 Q63 117 27 108 M145 175 Q193 195 249 146 Q210 197 145 175 M204 192 L238 172 227 187Z"/>
 </g>
 <!-- Hindwing -->
 <g transform="translate(640 320)">
-<path fill="url(#night)" d="M25 134 Q117 36 294 96 L272 107 310 115 Q268 160 249 151 L268 161 Q229 203 199 191 L207 209 Q141 228 85 184 L86 199Z"/>
-<path fill="url(#copper)" d="M41 130 Q144 70 264 103 L239 119 268 125 Q244 150 197 146 L211 168 Q134 195 97 161 L102 172Z"/>
-<path fill="none" stroke-width="2" d="M51 133 Q161 115 255 105 M73 139 Q151 166 215 145"/>
-<path fill="#231928" d="M125 131 Q170 97 216 125 Q175 157 125 131Z"/>
-<path fill="#fdb768" stroke="none" d="M155 131 Q174 116 194 126 Q172 136 155 131"/>
+<path fill="url(#night)" d="M25 134 Q105 45 232 87 L219 91 310 105 Q288 147 252 151 L270 161 Q220 213 196 199 L198 224 Q135 239 88 188 L91 211Z"/>
+<path fill="url(#silk)" d="M41 130 Q145 64 271 111 L236 128 256 136 Q223 170 193 159 L202 182 Q134 207 92 160 L101 182Z"/>
+<path fill="none" stroke="#e2946c" stroke-width="3" d="M44 131 Q137 84 265 109 M83 152 Q144 223 198 183"/>
+<path fill="#160f27" stroke="#eb9559" stroke-width="2.5" d="M108 123 Q177 87 230 137 Q169 184 108 123Z"/>
+<path fill="#ffc879" stroke="none" d="M143 125 Q181 151 202 128 Q179 168 143 125 M170 112 L184 126 169 133 161 122Z M214 180 l17 -10 -8 12Z M153 205 l20 4 -15 5Z"/>
 </g>
 </g></svg>

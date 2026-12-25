@@ -13,19 +13,19 @@ inline Input duelRoute(int k, Cut &attack) {
         attack = Cut::Down;
     if (k >= 341 && k < 372)
         cmd.jump = true;
-    if (k >= 434 && k < 441)
+    if (k >= 426 && k < 446) {
         cmd.axis = 1;
-    if (k == 442)
-        attack = Cut::Up;
-    if (k >= 487 && k < 510) {
-        cmd.axis = 1;
-        cmd.dash = k == 487;
+        cmd.dash = k == 426;
     }
-    if (k >= 530 && k < 546) {
+    if (k >= 459 && k < 472)
         cmd.axis = -1;
-        cmd.jump = k >= 542;
-    }
-    if (k == 543)
+    if (k == 472)
+        attack = Cut::Up;
+    if (k >= 552 && k < 582)
+        cmd.jump = true;
+    if (k >= 554 && k < 567)
+        cmd.axis = -1;
+    if (k == 571)
         attack = Cut::Across;
     return cmd;
 }

@@ -26,7 +26,8 @@ struct Vespera {
         Crush = 8192,
         Flutter = 16384,
         Scatter = 32768,
-        High = 65536
+        High = 65536,
+        Answer = 131072
     };
     Phase phase = Hover;
     int age = 0, face = -1, hp = 4, unseen = 0, repel = 1;
@@ -34,7 +35,9 @@ struct Vespera {
     bool spent = false, tagged = false;
 
     // Choose a line once at the wind-up. A late dodge cannot bend the dive.
-    bool high = false, airHit = false;
+    bool high = false, airHit = false, returning = false, perched = false;
+    float liftOff = 0;
+    bool backswing() const { return returning && (phase == Coil || phase == Dive); }
     Cut reaction = Cut::None;
     int escape = 222, windup = 64, recovery = 82, woundLength = 30, recent = 0, combo = 0, turn = 0;
     float setback = 74, lineY = 704, moveLean = 0, pulse = 0, inheritedCoil = 0, inheritedSwing = 0;
@@ -42,7 +45,7 @@ struct Vespera {
     int samples = 0;
 
     bool alive() const { return hp > 0; }
-    bool dangerous() const { return phase == Dive && age >= (high ? 15 : 8) && age <= 32; }
+    bool dangerous() const { return phase == Dive && age >= (high || returning ? 15 : 8) && age <= 32; }
     float progress(float end) const { return Motion::ease(age / end); }
     float release() const { return phase == Recover ? progress(recovery) : 0; }
     float coil() const {
@@ -55,6 +58,8 @@ struct Vespera {
         return 0;
     }
     float swing() const {
+        if (phase == Coil && returning)
+            return 1 - progress(17);
         if (phase == Dive)
             return Motion::ease((age - 4) / 20.f);
         if (phase == Recover)
@@ -109,6 +114,7 @@ struct Vespera {
         inheritedCoil = coil();
         inheritedSwing = swing();
         tagged = true;
+        perched = false;
         reaction = kind;
         airHit = aerial;
         repel = direction;
@@ -117,18 +123,28 @@ struct Vespera {
         woundLength = kind == Cut::Up ? 37 : kind == Cut::Down ? 32 : 28;
         if (combo >= 2)
             woundLength = 15;
+        else if (hp == 2)
+            woundLength = 19;
         vx = direction * (kind == Cut::Across ? (aerial ? 760 : 655) : kind == Cut::Up ? 246 : 315);
         --hp;
         enter(hp ? Wound : Fall);
         return !hp ? Fade : kind == Cut::Up ? Lift : kind == Cut::Down ? Crush : Crack;
     }
-    void aim(const Motion &m, float range) {
-        high = !m.grounded && m.y < 775 && m.vy < 350;
+    void aim(const Motion &m, float range, bool answer = false) {
+        samples = 0;
+        returning = answer;
+        perched = false;
+        high = !answer && !m.grounded && m.y < 775 && m.vy < 350;
         lineY = high ? limit(m.y - 165, 468, 502) : 704;
-        windup = (hp <= 2 ? 56 : 66) + (high ? 10 : 0);
-        setback = limit(305 - range, 74, 215);
+        windup = answer ? 52 : (hp <= 2 ? 54 : 62) + (high ? 10 : 0);
+        liftOff = answer ? y - 475 : fminf(y - 455, high ? 119 : hp <= 2 ? 146 : 85);
+        setback = limit((answer ? 405 : 305) - range, 74, answer ? 315 : 215);
         float lead = limit(m.vx * face * .15f, -50, 65);
-        distance = limit(range + setback - 150 + lead, 90, 457);
+        distance = limit(range + setback - 150 + lead, 90, answer ? 570 : 457);
+        // At a wall, use the actual room to retreat when computing the endpoint.
+        float available = face == 1 ? x - 180 : room - 180 - x;
+        distance = fmaxf(0, distance - fmaxf(0, setback - available));
+        setback = fminf(setback, available);
         vx = 0;
         spent = false;
         enter(Coil);
@@ -204,6 +220,7 @@ struct Vespera {
             if (unseen > 100) {
                 face = x > 2400 ? -1 : 1;
                 vx = 0;
+                perched = false;
                 unseen = 0;
                 enter(Patrol);
                 break;
@@ -216,7 +233,7 @@ struct Vespera {
             }
             vx = approach(vx, face * (hp <= 2 ? 467.f : 417.f), 13);
             x += vx * dt;
-            y = approach(y, 657 + bob, 2.2f);
+            y = approach(y, (perched ? 525 : 657) + bob, 2.2f);
             if (age > 12 && range < 470 && (face == toward || range < 42)) {
                 aim(m, range);
                 cue = high ? High : Charge;
@@ -224,7 +241,7 @@ struct Vespera {
             break;
         case Coil:
             x = startX - face * setback * coil();
-            y = startY - (high ? 119 : 85) * coil() + 9 * sinf(2 * pi * age / windup);
+            y = startY - liftOff * coil() + 9 * sinf(2 * pi * age / windup);
             if (age >= windup) {
                 enter(Dive);
                 cue = Slice;
@@ -236,7 +253,15 @@ struct Vespera {
             y = mix(startY, lineY, progress(25)) - 22 * sinf(pi * t);
             trail();
             if (age >= 38) {
-                recovery = spent ? 68 : 94;
+                // A missed first pass at half health leaves enough time to dodge the reply.
+                // Commit to one new line; a second miss always opens a punish window.
+                if (!spent && hp <= 2 && !returning && range <= 570) {
+                    face = toward;
+                    aim(m, range, true);
+                    cue = Answer;
+                    break;
+                }
+                recovery = returning ? 100 : spent ? 60 : 82;
                 enter(Recover);
             }
             break;
@@ -263,9 +288,9 @@ struct Vespera {
             y = fminf(725, y);
             if (age >= woundLength) {
                 vx = 0;
-                if (combo >= 2 || range < 120) {
+                if (combo >= 2 || hp == 1 || range < 120) {
                     repel = range > 1 ? -toward : -face;
-                    escape = combo >= 2 ? 378 : 222;
+                    escape = combo >= 2 || hp == 1 ? 494 : 222;
                     if (x + repel * escape < 180 || x + repel * escape > room - 180)
                         repel = -repel;
                     combo = 0;
@@ -278,7 +303,9 @@ struct Vespera {
         }
         case BreakAway:
             x = startX + repel * escape * progress(42);
-            y = startY - (escape > 222 ? 187 : 108) * tuck();
+            // Stay above repeated ground swings after breaking a rapid pair.
+            perched = escape > 222;
+            y = startY - (perched ? 214 * progress(25) : 108 * tuck());
             if (age >= 42)
                 enter(Hunt);
             break;

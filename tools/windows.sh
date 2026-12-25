@@ -16,4 +16,4 @@ if not target.exists() or any(Path(f).stat().st_mtime>target.stat().st_mtime for
             out.write('};\n')
 PY
 ${CXX:-x86_64-w64-mingw32-clang++} -std=c++14 -O2 -s -mwindows -static -DPORTABLE -Ibuild -I"$SDL2_DIR/include" main.cpp \
-    "$SDL2_DIR/lib/libSDL2.a" -ldinput8 -ldxguid -ldxerr8 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lshell32 -lsetupapi -lversion -luuid -o build/Travessia-106.exe
+    "$SDL2_DIR/lib/libSDL2.a" -ldinput8 -ldxguid -ldxerr8 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lshell32 -lsetupapi -lversion -luuid -o build/Travessia-107.exe

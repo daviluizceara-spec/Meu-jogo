@@ -75,27 +75,80 @@ static void lanes() {
                             assert(!v.dangerous() && !v.spent);
                     }
                     assert(v.spent == ((height == 900) == (after == 900)));
-                    assert(v.phase == Vespera::Recover && v.recovery == (v.spent ? 68 : 94));
+                    assert(v.phase == Vespera::Recover && v.recovery == (v.spent ? 60 : 82));
                 }
     puts("228 lane cases: 19 starting ranges, both sides, 3 initial and 2 final heights. Locked aim, "
          "avoidance and recovery OK");
+}
+static void reply() {
+    // Simulate the entire pair. The first, locked pass misses.
+    // On the second, try standing still, a held jump or dashing through.
+    for (int face : {-1, 1})
+        for (int hp : {1, 2})
+            for (bool high : {false, true})
+                for (int choice = 0; choice < 3; ++choice) {
+                    Motion m;
+                    Combat c;
+                    c.restart(m, true);
+                    m.x = 1920;
+                    auto &v = c.foe;
+                    v.x = m.x - face * 305;
+                    v.y = 640;
+                    v.hp = hp;
+                    v.face = face;
+                    m.grounded = !high;
+                    m.y = high ? 650 : 900;
+                    v.aim(m, 305);
+                    assert(v.high == high && !v.returning);
+                    m.y = high ? 900 : 610;
+                    for (int j = v.windup + 38; j; --j)
+                        c.duel(m, {});
+                    assert(v.backswing() && !v.high && v.windup == 52 && (c.sounds & Vespera::Answer));
+                    m.y = 900;
+                    m.grounded = true;
+                    c.sounds = 0;
+                    int hit = 0, launches = 0;
+                    for (int n = 0; n < 110 && v.phase != Vespera::Recover; n++) {
+                        Input cmd{};
+                        if (choice == 1)
+                            cmd.jump = n >= 18;
+                        if (choice == 2 && n >= 18) {
+                            cmd.axis = -face;
+                            cmd.dash = n == 18;
+                        }
+                        c.step(m, cmd, Cut::None);
+                        assert(v.face == face && !(c.sounds & Vespera::Answer));
+                        if (c.sounds & 32)
+                            ++hit;
+                        if (c.sounds & Vespera::Slice)
+                            ++launches;
+                        c.sounds = 0;
+                    }
+                    assert(launches == 1 && hit == (choice == 0));
+                    assert(v.phase == Vespera::Recover && v.recovery == 100);
+                }
+    puts("24 paired dives: high/low, both sides, 1/2 HP, stationary/jump/dash. One warning, locked return "
+         "and recovery OK");
 }
 static void pressure() {
     Motion m;
     Combat c;
     c.restart(m, true);
     m.x = 1920;
-    bool escaped = false;
-    for (int k = 0; k < 410 && c.foe.alive(); k++) {
+    int climbs = 0, recoil = 0;
+    for (int k = 0; k < 600 && c.foe.alive(); k++) {
         float dx = c.foe.x - m.x;
         float axis = fabsf(dx) > 170 ? (dx > 0 ? 1.f : -1.f) : 0;
         c.step(m, {axis, false, false}, k % 38 ? Cut::None : Cut::Up);
+        if (c.sounds & 32)
+            ++recoil;
+        c.sounds = 0;
         if (c.foe.phase == Vespera::BreakAway && c.foe.age == 22) {
-            assert(c.foe.y < 480 && c.foe.hp == 2);
-            escaped = true;
+            assert(c.foe.y < 480 && c.foe.hp == 2 - climbs);
+            ++climbs;
         }
     }
-    assert(escaped);
+    assert(climbs == 2 && recoil == 2 && !c.foe.alive());
     c.restart(m, true);
     c.lab.stop = 0;
     auto &v = c.foe;
@@ -112,6 +165,7 @@ static void pressure() {
 int main() {
     strikes();
     lanes();
+    reply();
     pressure();
     Combat c;
     Motion m;
@@ -145,14 +199,15 @@ int main() {
             c.sounds = 0;
         }
     }
-    assert(phaseMask == 2047 && contacts == 4 && dive == 4 && reactions == 1 && misses == 3 &&
-           duration == 66 + 66 + 66 + 56);
-    assert((signals & 130944) == 130944);
+    assert(phaseMask == 2047 && contacts == 4 && dive == 5 && reactions == 1 && misses == 2 &&
+           duration == 62 + 62 + 64 + 52 + 54);
+    assert((signals & 262016) == 262016);
     assert(c.foe.phase == Vespera::Gone && !c.foe.alive());
     for (int i = 0; i < 250; i++)
         c.step(m, {}, i % 44 ? Cut::None : Cut::Across);
     assert(c.foe.hp == 0 && !m.stun);
-    puts("Demo: 11 states, 4 dives, 3 dodges, 1 recoil, 4 blade hits, death, all ten enemy cues OK");
+    puts("Demo: 11 states, 5 dives, 3 dodges, 1 interruption, 1 recoil, 4 blade hits, death, all eleven "
+         "enemy cues OK");
     for (int f : {-1, 1}) {
         c.restart(m, true);
         auto &v = c.foe;

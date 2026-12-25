@@ -33,6 +33,11 @@ struct Layer {
 Layer parts[Count];
 
 // Trace internal seams only. All exterior coverage comes from the approved alpha.
+#ifndef RIG_ONLY
+constexpr int seamDepth=21;
+#else
+constexpr int seamDepth=48;
+#endif
 void separate(Image& src, Part id, vector<Point> path) {
     auto& dst=parts[id].texture;
     dst.resize(N*N);
@@ -59,7 +64,7 @@ void separate(Image& src, Part id, vector<Point> path) {
     for(int j=N+1;j<N*N-N-1;++j) if(cut[j] && j%N>0 && j%N<N-1) {
         for(int d:delta) if(!cut[j+d]) { edge.push_back(j); cut[j]=2; break; }
     }
-    for(int pass=0;pass<21;++pass) {
+    for(int pass=0;pass<seamDepth;++pass) {
         for(int j:edge) {
             Color sum; float w=0;
             for(int d:delta) if(!cut[j+d]) {
@@ -199,6 +204,7 @@ void composite(Image& out,Part id,double phase) {
         dest=col+dest*(1-col.a);
     }
 }
+#ifndef RIG_ONLY
 int main(int argc,char**argv) {
     if(argc!=5){fprintf(stderr,"bake source.png output_dir first last\n");return 1;}
     png_image file{}; file.version=PNG_IMAGE_VERSION;
@@ -226,3 +232,4 @@ int main(int argc,char**argv) {
         if(!png_image_write_to_file(&file,path,0,raw.data(),0,nullptr))return 4;
     }
 }
+#endif

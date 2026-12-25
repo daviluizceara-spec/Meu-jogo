@@ -1,64 +1,50 @@
-# Meu-jogo
+# Meu jogo · Travessia
 
-## Protagonista em repouso
+Sala de teste do protagonista. [Prévia da movimentação](docs/movimento/travessia.mp4) · [Histórico do idle](IDLE.md)
 
-A etapa atual cobre apenas o ciclo de 2,5 segundos. O PS4 usa 150 quadros. A instalação, a exibição do contador e a estabilidade a 60 FPS ainda dependem de teste no console.
+| Ação | DualShock 4 | Teclado |
+| --- | --- | --- |
+| Caminhar | Inclinar parcialmente o analógico esquerdo | Shift e A/D ou setas |
+| Correr | Inclinação total ou direcional | A/D ou setas |
+| Saltar | Cruz (×) | Espaço |
+| Alternar contador de FPS | Options | F3 |
 
-- [Comparação em vídeo](docs/comparar.mp4)
-- [Avaliação de tecnologias e compatibilidade](docs/Tecnologias.md)
-- [Medições iniciais e critérios](docs/Metricas.md)
-- [Teste de regressão em Linux](docs/teste-linux.txt)
-- [Validação do pacote](docs/pkg-check.txt) e [SHA-256](docs/PS4.sha256)
+Solte cedo para encurtar o salto. Esc fecha a versão de computador. No PS4 a leitura usa scePad. No computador usa SDL GameController. O deslocamento usa aceleração, frenagem e mudança de sentido com física a 120 Hz e meta de apresentação a 60 Hz. A janela após sair da borda é de 12 passos (100 ms). O comando de salto fica guardado por 14 passos (cerca de 117 ms). As plataformas suspensas permitem a passagem por baixo. Os blocos e as extremidades são sólidos. A colisão usa o corpo, sem incluir manto, chifres ou espada.
 
-O commit `6e2bb16` preserva a implementação original. O desenho aprovado e o gerador permanecem em tools. Os arquivos intermediários são gerados localmente.
+## Arte e memória
 
-### Preparação no Linux
+O desenho em tools/approved.png é a única fonte artística do protagonista. O gerador reutiliza os recortes do idle. Sete peças com alfa pré-multiplicado ocupam 401.296 bytes no arquivo. Uma perna serve aos dois lados, com tons e fases diferentes. Os pés seguem a distância percorrida e a articulação do joelho é calculada a cada pose. O tronco acompanha o impulso e a aterrissagem. A máscara permanece rígida. Duas respostas amortecidas movimentam as camadas do tecido.
 
-Use GCC com C++17, libpng 1.6 e SDL2 de desenvolvimento. Gere os PNGs somente na primeira execução ou após alterar o desenho ou o ciclo.
+A sala usa repouso articulado para misturar poses sem carregar os antigos 150 quadros. O resultado em repouso pode diferir em detalhes da sequência anterior. O arquivo da animação exclui memória da sala, superfícies de vídeo e código. O cenário pré-calculado ocupa cerca de 15,3 MiB e a superfície de desenho cerca de 7,9 MiB.
 
-```sh
-mkdir -p build assets/idle
-g++ -O3 -std=c++17 tools/bake.cpp -lpng -o build/bake
-build/bake tools/approved.png assets/idle 0 149
-```
+## Compilar e testar
 
-Após alterar os PNGs ou o formato dos dados, atualize os três arquivos de reprodução.
+No Linux x64 com GCC, libpng, SDL2 de desenvolvimento e FFmpeg, execute na raiz
 
 ```sh
-gcc -O3 -c third_party/lz4.c -o build/lz4.o
-gcc -O3 -c third_party/lz4hc.c -o build/lz4hc.o
-g++ -O3 -std=c++14 tools/pack.cpp build/lz4.o build/lz4hc.o -lSDL2 -o build/pack
-build/pack assets/idle
+bash tools/build-rig.sh
+g++ -O2 -fsanitize=undefined tools/motion_test.cpp -o build/physics
+build/physics
+g++ -O3 -std=c++14 tools/controller_test.cpp -lSDL2 -o build/controller
+SDL_VIDEODRIVER=dummy build/controller
+bash tools/preview.sh
 ```
 
-### Testes
+O teste de controle virtual requer SDL 2.0.14 ou superior. A prévia usa entradas programadas no mesmo simulador e renderizador. O vídeo tem 750 imagens a 60 FPS, com saída reduzida de 1920 × 1080 para 1280 × 720.
 
-Para conferir pés, recorte e continuidade após alterar a arte, compile tools/check.cpp com C++17 e libpng. Para comparar as três variantes com o renderizador original, execute na raiz do projeto
-
-```sh
-g++ -O3 -std=c++14 tools/test.cpp build/lz4.o -lSDL2 -o build/test
-SDL_VIDEODRIVER=dummy build/test
-```
-
-O teste confere as cores da tela em cada uma das 450 apresentações. Os tempos variam com o cache e a carga do computador. Não compile os testes com NDEBUG.
-
-### Execução
-#### PS4
-
-O pacote de teste OpenOrbis usa o título IDLE02601, versão 01.00. Destina-se a um PS4 que aceite homebrew OpenOrbis. O pacote inclui somente a variante de 150 quadros. O contador começa ligado e um botão do controle alterna a exibição se o SDL2 detectar o controle na abertura. A primeira leitura completa aparece após um segundo e indica apresentações por segundo. O teste em hardware permanece pendente.
-
-Para a avaliação, observe a estabilidade após alguns ciclos, o apoio dos pés e o movimento do manto quando a respiração recomeça. Verifique se o contador permanece próximo a 60 com a sobreposição ligada.
-
-#### Windows
-
-Depois da compilação, copie SDL2.dll da distribuição de desenvolvimento para junto de idle.exe e execute testar.cmd. F3 alterna o contador e Esc encerra. Na linha de comando, use idle.exe 30, idle.exe 60 ou idle.exe 150 e acrescente --fps para iniciar com o contador. O programa usa uma textura dinâmica ARGB8888 quando o SDL2 permite aceleração. Se o renderizador estiver indisponível, usa a superfície da janela. A tela de teste continua com 1920 × 1080.
-
-#### Reconstrução
-
-Use versões de 64 bits. Para recompilar no Windows com LLVM-MinGW e SDL2_DIR apontando para a pasta x86_64-w64-mingw32 da SDL2 2.32.4, execute
+Para Windows x64, depois de gerar assets/motion.bin, defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW e use LLVM-MinGW
 
 ```bat
-x86_64-w64-mingw32-clang++ -std=c++14 -O2 -static -I"%SDL2_DIR%\include" main.cpp -x c++ third_party/lz4.c -x none "%SDL2_DIR%\lib\libSDL2.dll.a" -o idle.exe
+x86_64-w64-mingw32-clang++ -std=c++14 -O2 -static -I"%SDL2_DIR%\include" main.cpp "%SDL2_DIR%\lib\libSDL2.dll.a" -o travessia.exe
+copy "%SDL2_DIR%\bin\SDL2.dll" .
+testar.cmd
 ```
 
-Para PS4 no Linux, defina OO_PS4_TOOLCHAIN como o diretório absoluto PS4Toolchain do OpenOrbis v0.5.4. Execute make com clang++ e ld.lld. Para gerar o PKG execute bash package.sh. O PkgTool.Core desta versão depende de libssl 1.1 e o script define o modo de globalização invariável.
+Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
+
+## Evidências
+
+- [Física e colisões](docs/movimento/fisica.txt) e [trajetória programada](docs/movimento/demo.log).
+- [Controle virtual e cadência local](docs/movimento/realtime.log). A medição cobre cerca de três segundos no Linux sem saída física.
+- [Validação do PKG](docs/movimento/validation.txt) e [SHA-256](docs/movimento/arquivos.sha256). O executável e as peças extraídos coincidiram byte a byte com os originais.
+- Windows e PS4 foram compilados. A instalação, a resposta do DualShock 4 real e a cadência no console aguardam teste físico.

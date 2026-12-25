@@ -2,8 +2,8 @@
 set -eu
 export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 bin="$OO_PS4_TOOLCHAIN/bin/linux"
-id=IDLE02601
-cid=IV0000-${id}_00-IDLEPREVIEW00001
+id=MOVE02601
+cid=IV0000-${id}_00-MOVEMENTTEST0001
 sfo=sce_sys/param.sfo
 mkdir -p sce_sys/about sce_module
 sample="$OO_PS4_TOOLCHAIN/samples/SDL2"
@@ -20,9 +20,9 @@ entry CATEGORY Utf8 4 gd
 entry CONTENT_ID Utf8 48 "$cid"
 entry DOWNLOAD_DATA_SIZE Integer 4 0
 entry SYSTEM_VER Integer 4 0
-entry TITLE Utf8 128 "Idle - 150"
+entry TITLE Utf8 128 "Travessia"
 entry TITLE_ID Utf8 12 "$id"
 entry VERSION Utf8 8 01.00
-"$bin/create-gp4" -out pkg.gp4 --content-id="$cid" --files "eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libSceFios2.prx sce_module/libc.prx assets/150.bin"
+"$bin/create-gp4" -out pkg.gp4 --content-id="$cid" --files "eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libSceFios2.prx sce_module/libc.prx assets/motion.bin"
 "$pkg" pkg_build pkg.gp4 .
 "$pkg" pkg_validate "$cid.pkg"

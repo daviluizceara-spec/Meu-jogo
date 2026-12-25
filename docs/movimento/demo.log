@@ -1,0 +1,40 @@
+  0 x= 455 y= 900 screen 603 900 vx=   0
+ 30 x= 455 y= 900 screen 603 900 vx=   0
+ 60 x= 550 y= 900 screen 698 900 vx= 240
+ 75 x= 610 y= 880 screen 758 880 vx= 240 UP
+ 90 x= 670 y= 780 screen 818 820 vx= 240
+108 x= 742 y= 900 screen 890 939 vx= 240 LAND
+120 x= 790 y= 900 screen 918 916 vx= 240
+150 x= 941 y= 900 screen 917 902 vx= 600
+158 x=1021 y= 880 screen 904 882 vx= 600 UP
+180 x=1241 y= 620 screen 893 723 vx= 600
+203 x=1471 y= 725 screen 892 868 vx= 600 LAND
+210 x=1541 y= 725 screen 891 857 vx= 600
+212 x=1561 y= 705 screen 891 835 vx= 600 UP
+240 x=1841 y= 436 screen 891 680 vx= 600
+257 x=2011 y= 545 screen 891 802 vx= 600 LAND
+270 x=2141 y= 545 screen 891 785 vx= 600
+274 x=2181 y= 525 screen 891 762 vx= 600 UP
+300 x=2441 y= 256 screen 891 606 vx= 600
+320 x=2641 y= 378 screen 891 747 vx= 600 LAND
+330 x=2741 y= 378 screen 891 730 vx= 600
+360 x=3041 y= 400 screen 891 734 vx= 600
+381 x=3251 y= 673 screen 891 925 vx= 600 LAND
+390 x=3341 y= 653 screen 891 858 vx= 600 UP
+420 x=3641 y= 387 screen 891 676 vx= 600
+435 x=3791 y= 490 screen 955 782 vx= 600 LAND
+450 x=3941 y= 490 screen 1082 764 vx= 600
+452 x=3961 y= 470 screen 1100 743 vx= 600 UP
+480 x=4241 y= 273 screen 1374 646 vx= 600
+510 x=4523 y= 714 screen 1655 945 vx= 238 LAND
+540 x=4527 y= 714 screen 1659 848 vx=   0
+570 x=4449 y= 714 screen 1581 835 vx=-600
+600 x=4149 y= 731 screen 1281 849 vx=-600
+616 x=3989 y= 900 screen 1123 952 vx=-600 LAND
+630 x=3849 y= 900 screen 1056 916 vx=-600
+636 x=3789 y= 880 screen 1045 891 vx=-600 UP
+660 x=3549 y= 614 screen 1031 729 vx=-600
+677 x=3379 y= 673 screen 1029 824 vx=-600 LAND
+690 x=3250 y= 673 screen 1028 821 vx=-500
+720 x=3231 y= 673 screen 966 819 vx=   0
+draw time 1329.491 ms total

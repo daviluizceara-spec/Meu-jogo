@@ -1,5 +1,5 @@
 #define TEST_IDLE
-#include "../main.cpp"
+#include "../idle.cpp"
 #include <cassert>
 int main(){
  SDL_SetMainReady();assert(SDL_Init(SDL_INIT_VIDEO)==0);

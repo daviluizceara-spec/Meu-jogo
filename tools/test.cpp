@@ -8,7 +8,7 @@
 #include "../preview.h"
 #include <cstdlib>
 #define TEST_IDLE
-#include "../main.cpp"
+#include "../idle.cpp"
 #include <cassert>
 #include <algorithm>
 int main(){

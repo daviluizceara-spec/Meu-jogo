@@ -395,6 +395,19 @@ struct Ink {
             }
         if (c.flash) {
             int x = int(c.point.x) - cx, y = int(c.point.y) - cy, n = c.flash;
+            if (c.foe.tagged) {
+                bool lift = c.foe.reaction == Cut::Up, crush = c.foe.reaction == Cut::Down;
+                unsigned col = lift ? 0x88fdf7 : crush ? 0xff9255 : 0xffda75;
+                float angle = lift ? -1.39f : crush ? 1.24f : -.24f;
+                float strength = c.foe.alive() ? 1.f : 1.45f;
+                for (int j = -5; j <= 5; j++) {
+                    float reach = (6 - abs(j)) * n * 1.48f * strength;
+                    int dx = int(reach * cosf(angle) * c.foe.repel), dy = int(reach * sinf(angle));
+                    int u = x + int(-j * sinf(angle)), v = y + int(j * cosf(angle) * c.foe.repel);
+                    line(u - dx, v - dy, u + dx, v + dy, j ? col : 0xffffeb, n * 19);
+                }
+                disc(x, y, 10 + int(strength * (13 - n) * 8), col, n * 14, 2);
+            }
             for (int k = 0; k < 6; k++) {
                 float a = k * pi / 3 + .35f;
                 float r = 22 + (12 - n) * 4;

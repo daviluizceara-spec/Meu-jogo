@@ -6,7 +6,7 @@
 #include "data.h"
 struct Sound {
     static constexpr int length = 17280;
-    int16_t clips[7][length]{};
+    int16_t clips[10][length]{};
     struct Voice {
         int sound, offset, pitch, gain;
     };
@@ -39,13 +39,28 @@ struct Sound {
             low += .044f * (noise - low);
             float wave = air - low, env = sinf(3.14159265f * u);
             float wing = .55f + .45f * cosf(160 * t + 82 * t * t);
-            clips[2][i] = int16_t(env * wing * (7200 * sinf(t * (2020 + 2100 * u)) + 4700 * wave));
-            clips[3][i] = int16_t(env * (19000 * low + 6300 * wing * sinf(t * (950 + 1800 * u))));
-            clips[4][i] = int16_t(env * (15800 * wave + 21800 * low));
+            float ripple = .5f + .5f * cosf(102 * t + 4 * sinf(17 * t));
+            float rasp = sinf(3960 * t + 1.7f * sinf(320 * t) + u * 17);
+            clips[2][i] = int16_t(env * ripple * (4400 * rasp + 10200 * wave + 2400 * sinf(5981 * t)));
+            clips[3][i] = int16_t(
+                env * (18100 * low + 4400 * wing * sinf(t * (945 + 1800 * u)) + 5100 * wave * ripple));
+            clips[4][i] =
+                int16_t(env * (15100 * wave + 17200 * low + 4800 * sinf(2090 * t - 750 * u * u) * wing));
             clips[5][i] =
-                int16_t((1 - u) * (1 - u) * (10300 * sinf(6225 * t) + 5200 * sinf(9693 * t) + 6800 * wave));
-            clips[6][i] = int16_t(env * (6400 * sinf(t * (4530 - 1950 * u)) +
-                                         5600 * sinf(t * (7020 - 2100 * u)) + 8900 * wave));
+                int16_t((1 - u) * (1 - u) * (9100 * sinf(6225 * t) + 5300 * sinf(9693 * t) + 8800 * wave));
+            clips[6][i] = int16_t(
+                env * (6100 * sinf(t * (2530 - 930 * u)) + 3200 * sinf(3571 * t) + 11500 * wave * wing));
+            // Low chitin thump, flapping membrane and a shower of resonant scales.
+            clips[7][i] = int16_t((1 - u) * (1 - u) *
+                                  (14400 * sinf(805 * t - 114 * u * u) + 11300 * low + 2700 * rasp));
+            clips[8][i] = int16_t(env * ripple * ripple * (19200 * wave + 9000 * low));
+            float shards = 0;
+            for (int j = 0; j < 6; j++) {
+                float life = u - j * .117f;
+                if (life >= 0)
+                    shards += sinf((2351 + 997 * j + 83 * j * j) * life) * expf(-life * 9);
+            }
+            clips[9][i] = int16_t((1 - u) * (7200 * shards + 8700 * wave));
         }
         return true;
     }
@@ -54,13 +69,19 @@ struct Sound {
             return;
         if (device)
             SDL_LockAudioDevice(device);
-        const int pitch[] = {256, 309, 214, 256, 182, 151, 365, 256, 180, 288, 273, 121};
-        for (int i = 0; i < 12; ++i)
-            if (mask & (1 << i))
-                voices[next++ % 8] = {i >= 7 ? i - 5 : int(i == 3 || i == 5), 0, pitch[i],
-                                      volume * (i >= 4   ? 62
-                                                : i == 3 ? 80
-                                                         : 94)};
+        // Each bit has an independent clip, pitch (8.8 fixed point) and gain.
+        struct Cue {
+            int sample, pitch, gain;
+        };
+        static const Cue map[] = {{0, 256, 94}, {0, 309, 94}, {0, 214, 94}, {1, 256, 80}, {0, 182, 62},
+                                  {1, 151, 62}, {0, 365, 62}, {2, 246, 68}, {3, 182, 65}, {4, 294, 77},
+                                  {5, 273, 67}, {6, 121, 79}, {5, 351, 74}, {7, 224, 72}, {8, 238, 49},
+                                  {9, 119, 72}, {3, 292, 78}};
+        for (unsigned i = 0; i < sizeof(map) / sizeof(map[0]); ++i)
+            if (mask & (1 << i)) {
+                const auto &cue = map[i];
+                voices[next++ % 8] = {cue.sample, 0, cue.pitch, volume * cue.gain};
+            }
         if (device)
             SDL_UnlockAudioDevice(device);
     }

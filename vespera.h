@@ -12,25 +12,67 @@ struct Disc {
     float radius;
 };
 
+enum class Cut { None, Across, Up, Down };
+
 struct Vespera {
-    enum Phase { Hover, Patrol, Notice, Hunt, Coil, Dive, Recover, Wound, Fall, Gone };
-    enum Cue { Call = 128, Charge = 256, Slice = 512, Crack = 1024, Fade = 2048 };
+    enum Phase { Hover, Patrol, Notice, Hunt, Coil, Dive, Recover, Wound, Fall, Gone, BreakAway };
+    enum Cue {
+        Call = 128,
+        Charge = 256,
+        Slice = 512,
+        Crack = 1024,
+        Fade = 2048,
+        Lift = 4096,
+        Crush = 8192,
+        Flutter = 16384,
+        Scatter = 32768,
+        High = 65536
+    };
     Phase phase = Hover;
     int age = 0, face = -1, hp = 4, unseen = 0, repel = 1;
     float x = 2650, y = 610, vx = 0, beat = 0, time = 0, startX = 0, startY = 0, distance = 0;
     bool spent = false, tagged = false;
 
+    // Choose a line once at the wind-up. A late dodge cannot bend the dive.
+    bool high = false, airHit = false;
+    Cut reaction = Cut::None;
+    int escape = 222, windup = 64, recovery = 82, woundLength = 30, recent = 0, combo = 0, turn = 0;
+    float setback = 74, lineY = 704, moveLean = 0, pulse = 0, inheritedCoil = 0, inheritedSwing = 0;
+    Point2 wake[10]{};
+    int samples = 0;
+
     bool alive() const { return hp > 0; }
-    bool dangerous() const { return phase == Dive && age >= 7 && age <= 33; }
+    bool dangerous() const { return phase == Dive && age >= (high ? 15 : 8) && age <= 32; }
     float progress(float end) const { return Motion::ease(age / end); }
-    float coil() const { return phase == Coil ? progress(52) : phase == Dive ? 1 - progress(14) : 0; }
-    float swing() const {
-        return phase == Dive ? Motion::ease((age - 4) / 22.f) : phase == Recover ? 1 - progress(31) : 0;
+    float release() const { return phase == Recover ? progress(recovery) : 0; }
+    float coil() const {
+        if (phase == Coil)
+            return progress(windup * .79f);
+        if (phase == Dive)
+            return 1 - progress(13);
+        if (phase == Wound || phase == Fall)
+            return inheritedCoil * (1 - progress(12));
+        return 0;
     }
-    float stagger() const { return phase == Wound ? sinf(pi * age / 30.f) : 0; }
-    float fall() const { return phase == Fall ? progress(78) : 0; }
+    float swing() const {
+        if (phase == Dive)
+            return Motion::ease((age - 4) / 20.f);
+        if (phase == Recover)
+            return 1 - Motion::ease((age - 7) / (recovery * .42f));
+        if (phase == Wound || phase == Fall)
+            return inheritedSwing * (1 - progress(12));
+        return 0;
+    }
+    float stagger() const {
+        return phase == Wound ? progress(7) * (1 - Motion::ease((age - 7) / float(woundLength - 7))) : 0;
+    }
+    float fall() const { return phase == Fall ? Motion::ease((age - 16) / 75.f) : 0; }
+    float tuck() const { return phase == BreakAway ? sinf(pi * age / 42.f) : 0; }
     float tilt() const {
-        return .055f * sinf(time * 4) + .14f * coil() - .23f * swing() + .32f * stagger() - .85f * fall();
+        float kick = reaction == Cut::Up ? .54f : reaction == Cut::Down ? -.38f : .31f * (-face * repel);
+        return .047f * sinf(time * 4) + .026f * sinf(beat - .45f) + moveLean + .16f * coil() -
+               (high ? .10f : .21f) * swing() + kick * stagger() - .72f * fall() + .19f * tuck() +
+               .16f * sinf(2 * pi * release());
     }
     Point2 local(float dx, float dy, float angle) const {
         return {x - face * (dx * cosf(angle) - dy * sinf(angle)), y + dx * sinf(angle) + dy * cosf(angle)};
@@ -38,7 +80,8 @@ struct Vespera {
     Point2 head() const { return local(-84, -9, tilt()); }
     Point2 hinge() const { return local(-44, 17, tilt()); }
     float hookAngle() const {
-        return .29f + .08f * sinf(beat * .5f) - .34f * coil() + 1.09f * swing() + .69f * fall();
+        return .32f + .094f * sinf(beat * .5f) - .42f * coil() + (high ? 1.29f : 1.07f) * swing() +
+               .71f * fall() + .28f * tuck() + .39f * stagger();
     }
     Point2 claw(float u, float v) const {
         auto h = hinge();
@@ -60,13 +103,42 @@ struct Vespera {
         startX = x;
         startY = y;
     }
-    int hurt(int direction) {
+    int hurt(int direction, Cut kind, bool aerial) {
+        if (!alive() || tagged)
+            return 0;
+        inheritedCoil = coil();
+        inheritedSwing = swing();
         tagged = true;
+        reaction = kind;
+        airHit = aerial;
         repel = direction;
-        vx = direction * 510;
+        combo = recent ? combo + 1 : 1;
+        recent = 102;
+        woundLength = kind == Cut::Up ? 37 : kind == Cut::Down ? 32 : 28;
+        if (combo >= 2)
+            woundLength = 15;
+        vx = direction * (kind == Cut::Across ? (aerial ? 760 : 655) : kind == Cut::Up ? 246 : 315);
         --hp;
         enter(hp ? Wound : Fall);
-        return hp ? Crack : Fade;
+        return !hp ? Fade : kind == Cut::Up ? Lift : kind == Cut::Down ? Crush : Crack;
+    }
+    void aim(const Motion &m, float range) {
+        high = !m.grounded && m.y < 775 && m.vy < 350;
+        lineY = high ? limit(m.y - 165, 468, 502) : 704;
+        windup = (hp <= 2 ? 56 : 66) + (high ? 10 : 0);
+        setback = limit(305 - range, 74, 215);
+        float lead = limit(m.vx * face * .15f, -50, 65);
+        distance = limit(range + setback - 150 + lead, 90, 457);
+        vx = 0;
+        spent = false;
+        enter(Coil);
+    }
+    void trail() {
+        if (samples < 10)
+            ++samples;
+        for (int i = samples - 1; i > 0; --i)
+            wake[i] = wake[i - 1];
+        wake[0] = edge(2);
     }
     int step(const Motion &m) {
         if (phase == Gone)
@@ -76,15 +148,37 @@ struct Vespera {
         float dx = m.x - x, range = fabsf(dx);
         int toward = dx > 0 ? 1 : -1;
         int cue = 0;
-        beat += dt * (phase == Notice ? 23 : phase == Hunt ? 16 : phase == Coil ? 5 : phase == Fall ? 3 : 10);
-        float bob = 11 * sinf(time * 3.5f) + 4 * cosf(beat);
+        if (recent)
+            --recent;
+        if (turn)
+            --turn;
+        float speed = phase == Notice      ? 25
+                      : phase == Hunt      ? 17
+                      : phase == Coil      ? 5
+                      : phase == Dive      ? 22
+                      : phase == Fall      ? 2
+                      : phase == BreakAway ? 26
+                      : phase == Recover   ? 6 + 9 * release()
+                                           : 10;
+        pulse = mix(pulse, speed, .18f);
+        beat += dt * pulse;
+        moveLean = mix(moveLean, phase == Hunt || phase == Patrol ? -.00029f * face * vx : 0, .12f);
+        float bob = 12 * sinf(time * 3.5f) + 5 * cosf(beat - .7f);
+        if (phase == Dive || phase == Recover) {
+            if (phase == Recover && age > 10)
+                samples = 0;
+        } else
+            samples = 0;
         if ((phase == Hover || phase == Patrol) && range < (dx * face >= 0 ? 815 : 410)) {
             face = toward;
+            unseen = 0;
+            vx = 0;
             enter(Notice);
             cue = Call;
         }
         switch (phase) {
         case Hover:
+            x += .40f * face * sinf(2 * pi * age / 108.f);
             y = approach(y, 610 + bob, 1.3f);
             if (age >= 108)
                 enter(Patrol);
@@ -96,6 +190,7 @@ struct Vespera {
             if ((x < 1950 && face < 0) || (x > 3030 && face > 0) || age >= 320) {
                 face = x < 1950 ? 1 : x > 3030 ? -1 : -face;
                 vx = 0;
+                turn = 20;
                 enter(Hover);
             }
             break;
@@ -108,52 +203,92 @@ struct Vespera {
             unseen = range > 1230 ? unseen + 1 : 0;
             if (unseen > 100) {
                 face = x > 2400 ? -1 : 1;
+                vx = 0;
+                unseen = 0;
                 enter(Patrol);
                 break;
             }
-            face = toward;
-            vx = approach(vx, face * 417.f, 13);
+            // Hysteresis prevents repeated left/right flips directly above the player.
+            if (face != toward && range > 42 && !turn) {
+                face = toward;
+                turn = 16;
+                vx = 0;
+            }
+            vx = approach(vx, face * (hp <= 2 ? 467.f : 417.f), 13);
             x += vx * dt;
             y = approach(y, 657 + bob, 2.2f);
-            if (range < 470 && age > 12) {
-                distance = limit(range - 80, 104, 400);
-                vx = 0;
-                spent = false;
-                enter(Coil);
-                cue = Charge;
+            if (age > 12 && range < 470 && (face == toward || range < 42)) {
+                aim(m, range);
+                cue = high ? High : Charge;
             }
             break;
         case Coil:
-            x = startX - face * 74 * coil();
-            y = startY - 85 * coil();
-            if (age >= 64) {
+            x = startX - face * setback * coil();
+            y = startY - (high ? 119 : 85) * coil() + 9 * sinf(2 * pi * age / windup);
+            if (age >= windup) {
                 enter(Dive);
                 cue = Slice;
             }
             break;
-        case Dive:
-            x = startX + face * distance * progress(35);
-            y = mix(startY, 708, progress(23));
-            if (age >= 37)
+        case Dive: {
+            float t = progress(36);
+            x = startX + face * distance * t;
+            y = mix(startY, lineY, progress(25)) - 22 * sinf(pi * t);
+            trail();
+            if (age >= 38) {
+                recovery = spent ? 68 : 94;
                 enter(Recover);
+            }
             break;
-        case Recover:
-            y = mix(startY, 650 + bob, Motion::ease((age - 39) / 41.f));
-            if (age >= 82)
+        }
+        case Recover: {
+            // Glide past the apex, brake, then gather the wings before taking off.
+            float t = release();
+            x = startX + face * (26 * sinf(pi * progress(46)) - 39 * t);
+            y = mix(startY, 651 + bob, Motion::ease((t - .34f) / .66f)) + 7 * sinf(pi * t);
+            if (age >= recovery) {
                 enter(Hunt);
+                cue = Flutter;
+            }
             break;
-        case Wound:
+        }
+        case Wound: {
             x += vx * dt;
-            vx *= .91f;
-            y = mix(startY, 655, progress(30)) - 38 * stagger();
-            if (age >= 30)
+            vx *= .92f;
+            float arc = reaction == Cut::Up     ? -108
+                        : reaction == Cut::Down ? limit(728 - startY, 12, 109)
+                        : airHit                ? -52
+                                                : -31;
+            y = mix(startY, 651, progress(woundLength)) + arc * stagger();
+            y = fminf(725, y);
+            if (age >= woundLength) {
+                vx = 0;
+                if (combo >= 2 || range < 120) {
+                    repel = range > 1 ? -toward : -face;
+                    escape = combo >= 2 ? 378 : 222;
+                    if (x + repel * escape < 180 || x + repel * escape > room - 180)
+                        repel = -repel;
+                    combo = 0;
+                    enter(BreakAway);
+                    cue = Flutter;
+                } else
+                    enter(Hunt);
+            }
+            break;
+        }
+        case BreakAway:
+            x = startX + repel * escape * progress(42);
+            y = startY - (escape > 222 ? 187 : 108) * tuck();
+            if (age >= 42)
                 enter(Hunt);
             break;
         case Fall:
             x += vx * dt;
-            vx *= .94f;
-            y = mix(startY, 739, fall()) - 56 * sinf(pi * fall());
-            if (age >= 117)
+            vx *= .939f;
+            y = mix(startY, 720, fall()) - 48 * sinf(pi * progress(54));
+            if (age == 75)
+                cue = Scatter;
+            if (age >= 159)
                 enter(Gone);
             break;
         case Gone:

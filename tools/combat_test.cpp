@@ -128,9 +128,9 @@ int main() {
     puts("Lab toggles, parameter limits and attack edge detection OK");
     Sound sound;
     assert(sound.load());
-    // The slowest cue plays a 360 ms source in about 762 ms.
+    // The slowest cue plays a 360 ms source in about 775 ms.
     std::vector<int16_t> samples(2 * 48000);
-    for (int mask : {1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048}) {
+    for (int mask = 1; mask <= 65536; mask *= 2) {
         sound.trigger(mask, 75);
         sound.mixFrames(samples.data(), 48000);
         assert(*std::max_element(samples.begin(), samples.end()) > 500);
@@ -139,5 +139,5 @@ int main() {
         for (auto v : samples)
             assert(!v);
     }
-    puts("12 audio events at 48 kHz, playback and mute OK");
+    puts("17 audio events at 48 kHz, playback and mute OK");
 }

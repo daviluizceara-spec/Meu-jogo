@@ -1,7 +1,6 @@
 #pragma once
 #include "vespera.h"
 
-enum class Cut { None, Across, Up, Down };
 struct Action {
     Cut kind = Cut::None;
     int direction = 1, tick = 0;
@@ -184,7 +183,21 @@ inline void Combat::duel(Motion &m, Blade next) {
                 auto p = nearest(sample, center.x, center.y);
                 if (hypotf(p.x - center.x, p.y - center.y) <= part.radius + lab.edge) {
                     burstAt(p);
-                    sounds |= foe.hurt(action.direction);
+                    sounds |= foe.hurt(action.direction, action.kind, action.aerial);
+                    int weight = !foe.alive()                                ? 215
+                                 : action.kind == Cut::Down && action.aerial ? 155
+                                 : action.kind == Cut::Up                    ? 130
+                                 : action.aerial                             ? 112
+                                                                             : 100;
+                    freeze = (lab.stop * weight + 50) / 100;
+                    for (int n = 0; n < 23; n++) {
+                        auto &p = sparks[(nextSpark - 1 - n) % 64];
+                        float impulse = 175.f + noise() * 290;
+                        if (action.kind == Cut::Across)
+                            p.vx += action.direction * impulse;
+                        else
+                            p.vy += (action.kind == Cut::Up ? -1 : 1) * impulse;
+                    }
                     break;
                 }
             }

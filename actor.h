@@ -43,6 +43,8 @@ struct Piece {
         return pixels && f.read(pixels, w * h * 4);
     }
     float zoom = 1;
+    // Project the wing span about its hinge, keeping the head and body rigid.
+    float span = 1, dissolve = 0;
     int opacity = 256, light = 0;
     unsigned sample(float u, float v, int y0, int y1) const {
         if (u < 0 || u >= w - 1 || v < y0 - t || v >= y1 - t || v >= h - 1)
@@ -55,7 +57,8 @@ struct Piece {
         int y0 = top > t ? top : t, y1 = bottom < t + h ? bottom : t + h;
         float xmin = 1e5, ymin = 1e5, xmax = -1e5, ymax = -1e5;
         for (int i = 0; i < 4; ++i) {
-            Vec p = bone.at(i & 1 ? l : l + w, i & 2 ? y0 : y1);
+            float edge = i & 1 ? l : l + w;
+            Vec p = bone.at(mix(bone.pivot.x, edge, span), i & 2 ? y0 : y1);
             p.x *= zoom;
             p.y *= zoom;
             if (p.x < xmin)
@@ -72,9 +75,9 @@ struct Piece {
             if (y < 0 || y >= height)
                 continue;
             float dx = first / zoom - bone.point.x, dy = y / zoom - bone.point.y;
-            float u = bone.pivot.x + dx * bone.c + dy * bone.s - l;
+            float u = bone.pivot.x + (dx * bone.c + dy * bone.s) / span - l;
             float v = bone.pivot.y - dx * bone.s + dy * bone.c - t;
-            for (int x = first; x <= xmax; x++, u += bone.c / zoom, v -= bone.s / zoom) {
+            for (int x = first; x <= xmax; x++, u += bone.c / (zoom * span), v -= bone.s / zoom) {
                 int sx = x * face;
                 if (sx < 0 || sx >= width)
                     continue;
@@ -91,6 +94,16 @@ struct Piece {
                 if (!color)
                     continue;
                 unsigned &dst = fb[y * width + sx];
+                if (dissolve > 0) {
+                    // The glow travels from the wing tips into the thorax in small facets.
+                    unsigned grain = unsigned(int(u) / 4) * 312871u + unsigned(int(v) / 4) * 7789u;
+                    grain = (grain ^ (grain >> 5)) * 2654435761u;
+                    float boundary = .60f * (1 - u / w) + .4f * float(grain >> 16) / 65536;
+                    if (boundary < dissolve)
+                        continue;
+                    if (boundary < dissolve + .055f)
+                        color = blend2(0, 0xffffc572, color >> 24);
+                }
                 if (opacity < 256)
                     color = blend2(0, color, opacity);
                 unsigned a = color >> 24;

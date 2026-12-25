@@ -6,7 +6,113 @@
 #include <cassert>
 #include <cstdio>
 #include <initializer_list>
+// Exercise the actual arm animation against the vulnerable volumes in both directions.
+static void strikes() {
+    for (int dir : {-1, 1})
+        for (bool air : {false, true})
+            for (auto kind : {Cut::Across, Cut::Up, Cut::Down}) {
+                Motion m;
+                Combat c;
+                c.restart(m, true);
+                m.face = dir;
+                m.y = air ? 590 : 900;
+                m.grounded = !air;
+                m.air = air;
+                m.grace = 0;
+                auto &v = c.foe;
+                v.face = -dir;
+                v.x = m.x + dir * (kind == Cut::Across ? 247 : kind == Cut::Up ? 122 : 168);
+                v.y = air               ? (kind == Cut::Across ? 460
+                                           : kind == Cut::Up   ? 322
+                                                               : 640)
+                      : kind == Cut::Up ? 594
+                                        : 720;
+                v.enter(Vespera::Recover);
+                int count = 0, paused = 0;
+                for (int n = 0; n < 46; n++) {
+                    bool frozen = c.freeze > 0;
+                    float t = v.time;
+                    int hp = v.hp;
+                    c.step(m, {}, n ? Cut::None : kind);
+                    if (frozen) {
+                        assert(v.time == t);
+                        paused++;
+                    }
+                    if (hp != v.hp) {
+                        assert(c.action.active() && v.reaction == kind && v.airHit == air && v.vx * dir > 0);
+                        count++;
+                    }
+                }
+                int expected = kind == Cut::Across ? (air ? 6 : 5) : kind == Cut::Up ? 7 : air ? 8 : 5;
+                assert(paused == expected && count == 1 && v.hp == 3);
+            }
+    puts("12 animated sword cases: ground and air, left and right, horizontal/up/down; distinct recoil, one "
+         "hit and exact pause OK");
+}
+static void lanes() {
+    // Hold a stationary target at standing height or jump apex after takeoff.
+    for (int dir : {1, -1})
+        for (int range = 100; range < 480; range += 20)
+            for (int height : {645, 770, 900})
+                for (int after : {610, 900}) {
+                    Motion m;
+                    Combat c;
+                    c.restart(m, true);
+                    auto &v = c.foe;
+                    v.x = m.x - dir * range;
+                    v.face = dir;
+                    v.y = 655;
+                    m.y = height;
+                    m.grounded = height == 900;
+                    v.aim(m, range);
+                    float targetY = v.lineY;
+                    m.y = after;
+                    int duration = v.windup;
+                    for (int n = 0; n < duration + 38; n++) {
+                        c.duel(m, {});
+                        assert(v.face == dir && v.lineY == targetY);
+                        if (n + 1 < duration)
+                            assert(!v.dangerous() && !v.spent);
+                    }
+                    assert(v.spent == ((height == 900) == (after == 900)));
+                    assert(v.phase == Vespera::Recover && v.recovery == (v.spent ? 68 : 94));
+                }
+    puts("228 lane cases: 19 starting ranges, both sides, 3 initial and 2 final heights. Locked aim, "
+         "avoidance and recovery OK");
+}
+static void pressure() {
+    Motion m;
+    Combat c;
+    c.restart(m, true);
+    m.x = 1920;
+    bool escaped = false;
+    for (int k = 0; k < 410 && c.foe.alive(); k++) {
+        float dx = c.foe.x - m.x;
+        float axis = fabsf(dx) > 170 ? (dx > 0 ? 1.f : -1.f) : 0;
+        c.step(m, {axis, false, false}, k % 38 ? Cut::None : Cut::Up);
+        if (c.foe.phase == Vespera::BreakAway && c.foe.age == 22) {
+            assert(c.foe.y < 480 && c.foe.hp == 2);
+            escaped = true;
+        }
+    }
+    assert(escaped);
+    c.restart(m, true);
+    c.lab.stop = 0;
+    auto &v = c.foe;
+    v.enter(Vespera::Dive);
+    v.age = 15;
+    v.distance = 140;
+    v.hp = 1;
+    c.action = {Cut::Up, 1, 9, false};
+    c.blade = {v.head(), v.head()};
+    c.duel(m, c.blade);
+    assert(v.phase == Vespera::Fall && !v.dangerous() && !c.freeze);
+    puts("Rapid repeated uppercuts trigger evasive climb. Last hit interrupts dive with hitstop disabled OK");
+}
 int main() {
+    strikes();
+    lanes();
+    pressure();
     Combat c;
     Motion m;
     c.lab.edge = 14;
@@ -15,7 +121,7 @@ int main() {
     c.lab.edge = 12;
     int contacts = 0, reactions = 0, dive = 0, phaseMask = 0, signals = 0;
     int duration = 0, misses = 0;
-    for (int k = 0; k < 550; k++) {
+    for (int k = 0; k < 678; k++) {
         Cut cut = Cut::None;
         Input cmd = duelRoute(k, cut);
         for (int j = 0; j < 2; j++) {
@@ -39,14 +145,14 @@ int main() {
             c.sounds = 0;
         }
     }
-    assert(phaseMask == 1023 && contacts == 4 && dive == 3 && reactions == 1 && misses == 2 &&
-           duration >= 3 * 64);
-    assert((signals & 3968) == 3968);
+    assert(phaseMask == 2047 && contacts == 4 && dive == 4 && reactions == 1 && misses == 3 &&
+           duration == 66 + 66 + 66 + 56);
+    assert((signals & 130944) == 130944);
     assert(c.foe.phase == Vespera::Gone && !c.foe.alive());
     for (int i = 0; i < 250; i++)
         c.step(m, {}, i % 44 ? Cut::None : Cut::Across);
     assert(c.foe.hp == 0 && !m.stun);
-    puts("Demo: 10 states, 3 dives, 2 dodges, 1 recoil, 4 blade hits, death, all five enemy cues OK");
+    puts("Demo: 11 states, 4 dives, 3 dodges, 1 recoil, 4 blade hits, death, all ten enemy cues OK");
     for (int f : {-1, 1}) {
         c.restart(m, true);
         auto &v = c.foe;

@@ -19,7 +19,7 @@ int main(int argc, char **argv) {
     FILE *audio = render ? fopen("build/combat.pcm", "wb") : nullptr;
     if (render && !audio)
         return 1;
-    for (int k = 0; k < (duel ? 550 : advanced ? 794 : 738); ++k) {
+    for (int k = 0; k < (duel ? 678 : advanced ? 794 : 738); ++k) {
         float dir = k >= 92 && k < 135    ? 1
                     : k >= 198 && k < 257 ? 1
                     : k >= 382 && k < 421 ? 1

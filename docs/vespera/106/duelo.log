@@ -1,0 +1,57 @@
+0 pos 1480 900
+53 phase=1 hp=4 x=2650.0 y=609.6
+60 pos 1480 900
+120 pos 1658 900
+122 phase=2 hp=4 x=2487.6 y=619.5
+122 cue 128 x1673 y900 ground
+144 phase=3 hp=4 x=2487.6 y=619.5
+166 phase=4 hp=4 x=2388.7 y=648.6
+166 cue 256 x1925 y900 ground
+180 pos 1925 900
+199 phase=5 hp=4 x=2462.7 y=563.6
+199 cue 512 x1925 y900 ground
+210 cue 32 x1925 y900 air
+220 phase=6 hp=4 x=2071.9 y=704.0
+235 cue 1 x1875 y900 ground
+236 phase=7 hp=3 x=2070.4 y=708.3
+236 cue 1032 x1878 y900 ground
+240 pos 1884 900
+252 phase=3 hp=3 x=2132.1 y=651.0
+259 phase=4 hp=3 x=2122.2 y=671.1
+259 cue 256 x1884 y900 ground
+292 phase=5 hp=3 x=2196.2 y=586.1
+292 cue 512 x1937 y622 air
+300 pos 2014 614
+311 phase=6 hp=3 x=2032.8 y=704.0
+313 cue 4 x2033 y704 air
+316 phase=7 hp=2 x=2022.9 y=704.8
+316 cue 8200 x2033 y743 air
+336 phase=10 hp=2 x=2053.5 y=651.0
+336 cue 16384 x2033 y900 ground
+357 phase=3 hp=2 x=2275.5 y=651.0
+360 pos 2033 634
+364 phase=4 hp=2 x=2265.6 y=670.1
+364 cue 65536 x2033 y618 air
+397 phase=5 hp=2 x=2339.6 y=551.1
+397 cue 512 x2033 y900 ground
+416 phase=6 hp=2 x=2181.2 y=468.0
+420 pos 2033 900
+443 cue 2 x2092 y900 ground
+448 phase=7 hp=1 x=2210.8 y=607.0
+448 cue 4104 x2098 y900 ground
+470 phase=3 hp=1 x=2235.2 y=651.0
+476 phase=4 hp=1 x=2225.4 y=671.9
+476 cue 256 x2098 y900 ground
+480 pos 2098 900
+487 cue 16 x2115 y900 ground
+504 phase=5 hp=1 x=2401.5 y=586.9
+504 cue 512 x2467 y900 ground
+523 phase=6 hp=1 x=2246.5 y=704.0
+540 pos 2467 900
+544 cue 1 x2427 y841 air
+545 phase=8 hp=0 x=2262.5 y=707.7
+545 cue 2056 x2422 y832 air
+588 cue 32768 x2372 y900 ground
+600 pos 2372 900
+630 phase=9 hp=0 x=2158.7 y=720.0
+660 pos 2372 900

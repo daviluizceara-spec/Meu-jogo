@@ -50,7 +50,7 @@ Para a avaliação, observe a estabilidade após alguns ciclos, o apoio dos pés
 
 #### Windows
 
-Extraia o ZIP e execute testar.cmd. F3 alterna o contador e Esc encerra. Na linha de comando, use idle.exe 30, idle.exe 60 ou idle.exe 150 e acrescente --fps para iniciar com o contador. O programa usa uma textura dinâmica ARGB8888 quando o SDL2 permite aceleração. Se o renderizador estiver indisponível, usa a superfície da janela. A tela de teste continua com 1920 × 1080.
+Depois da compilação, copie SDL2.dll da distribuição de desenvolvimento para junto de idle.exe e execute testar.cmd. F3 alterna o contador e Esc encerra. Na linha de comando, use idle.exe 30, idle.exe 60 ou idle.exe 150 e acrescente --fps para iniciar com o contador. O programa usa uma textura dinâmica ARGB8888 quando o SDL2 permite aceleração. Se o renderizador estiver indisponível, usa a superfície da janela. A tela de teste continua com 1920 × 1080.
 
 #### Reconstrução
 
@@ -60,4 +60,4 @@ Use versões de 64 bits. Para recompilar no Windows com LLVM-MinGW e SDL2_DIR ap
 x86_64-w64-mingw32-clang++ -std=c++14 -O2 -static -I"%SDL2_DIR%\include" main.cpp -x c++ third_party/lz4.c -x none "%SDL2_DIR%\lib\libSDL2.dll.a" -o idle.exe
 ```
 
-Para PS4 no Linux, defina OO_PS4_TOOLCHAIN como o diretório absoluto PS4Toolchain do OpenOrbis v0.5.4. Execute make -B com clang++ e ld.lld. Para gerar o PKG execute bash package.sh. O PkgTool.Core desta versão depende de libssl 1.1 e o script define o modo de globalização invariável.
+Para PS4 no Linux, defina OO_PS4_TOOLCHAIN como o diretório absoluto PS4Toolchain do OpenOrbis v0.5.4. Execute make com clang++ e ld.lld. Para gerar o PKG execute bash package.sh. O PkgTool.Core desta versão depende de libssl 1.1 e o script define o modo de globalização invariável.

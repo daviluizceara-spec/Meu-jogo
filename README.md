@@ -5,6 +5,7 @@
 A etapa atual cobre apenas o ciclo de 2,5 segundos. O PS4 usa 150 quadros. A instalação, a exibição do contador e a estabilidade a 60 FPS ainda dependem de teste no console.
 
 - [Comparação em vídeo](docs/comparar.mp4)
+- [Avaliação de tecnologias e compatibilidade](docs/Tecnologias.md)
 - [Medições iniciais e critérios](docs/Metricas.md)
 - [Teste de regressão em Linux](docs/teste-linux.txt)
 - [Validação do pacote](docs/pkg-check.txt) e [SHA-256](docs/PS4.sha256)

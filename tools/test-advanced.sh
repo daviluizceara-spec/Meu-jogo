@@ -2,7 +2,7 @@
 set -eo pipefail
 mkdir -p build
 export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
-for test in motion combat advanced duel pose framing controller; do
+for test in motion combat advanced duel survival pose framing controller; do
     opts="-O2 -fsanitize=undefined -fno-sanitize-recover=all"
     case "$test" in
         pose|controller) opts="-O3" ;;

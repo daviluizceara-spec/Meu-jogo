@@ -15,7 +15,8 @@ struct LabButtons {
         Dash = 128,
         Hurt = 256,
         Reset = 512,
-        Swap = 1024
+        Swap = 1024,
+        Heal = 2048
     };
     Input route(Input in, unsigned buttons, Settings *lab, bool quick = false) {
         reset = swap = false;
@@ -32,6 +33,7 @@ struct LabButtons {
             lab->boxes = !lab->boxes;
         in.dash |= bool(pressed & Dash);
         in.hurt |= bool(pressed & Hurt);
+        in.heal |= bool(buttons & Heal);
         if (lab->open) {
             if ((pressed & Attack) || quick)
                 request = Cut::Across;
@@ -93,7 +95,7 @@ struct Controls : LabButtons {
         int dir = !!(b & ORBIS_PAD_BUTTON_RIGHT) - !!(b & ORBIS_PAD_BUTTON_LEFT);
         unsigned buttons = (b & ORBIS_PAD_BUTTON_L3 ? Reset : 0) | (b & ORBIS_PAD_BUTTON_R3 ? Swap : 0) |
                            (b & ORBIS_PAD_BUTTON_R1 ? Dash : 0) | (b & ORBIS_PAD_BUTTON_CIRCLE ? Hurt : 0) |
-                           (b & ORBIS_PAD_BUTTON_SQUARE ? Attack : 0) |
+                           (b & ORBIS_PAD_BUTTON_L2 ? Heal : 0) | (b & ORBIS_PAD_BUTTON_SQUARE ? Attack : 0) |
                            (b & ORBIS_PAD_BUTTON_L1 ? Debug : 0) |
                            (b & ORBIS_PAD_BUTTON_TRIANGLE ? Panel : 0) |
                            (dir < 0   ? Left
@@ -168,24 +170,29 @@ struct Controls : LabButtons {
         }
         auto pressed = [&](SDL_GameControllerButton k) { return pad && SDL_GameControllerGetButton(pad, k); };
         int vertical = pad ? SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) : 0;
-        unsigned buttons = (key[SDL_SCANCODE_R] || pressed(SDL_CONTROLLER_BUTTON_LEFTSTICK) ? Reset : 0) |
-                           (key[SDL_SCANCODE_F4] || pressed(SDL_CONTROLLER_BUTTON_RIGHTSTICK) ? Swap : 0) |
-                           (key[SDL_SCANCODE_K] || pressed(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) ? Dash : 0) |
-                           (key[SDL_SCANCODE_H] || pressed(SDL_CONTROLLER_BUTTON_B) ? Hurt : 0) |
-                           (key[SDL_SCANCODE_J] || pressed(SDL_CONTROLLER_BUTTON_X) ? Attack : 0) |
-                           (key[SDL_SCANCODE_F1] || pressed(SDL_CONTROLLER_BUTTON_Y) ? Panel : 0) |
-                           (key[SDL_SCANCODE_F2] || pressed(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) ? Debug : 0) |
-                           ((key[SDL_SCANCODE_UP] || key[SDL_SCANCODE_W] ||
-                             pressed(SDL_CONTROLLER_BUTTON_DPAD_UP) || vertical < -16000)
-                                ? Up
-                                : 0) |
-                           ((key[SDL_SCANCODE_DOWN] || key[SDL_SCANCODE_S] ||
-                             pressed(SDL_CONTROLLER_BUTTON_DPAD_DOWN) || vertical > 16000)
-                                ? Down
-                                : 0) |
-                           (axis < 0   ? Left
-                            : axis > 0 ? Right
-                                       : 0);
+        unsigned buttons =
+            (key[SDL_SCANCODE_Q] ||
+                     (pad && SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 15000)
+                 ? Heal
+                 : 0) |
+            (key[SDL_SCANCODE_R] || pressed(SDL_CONTROLLER_BUTTON_LEFTSTICK) ? Reset : 0) |
+            (key[SDL_SCANCODE_F4] || pressed(SDL_CONTROLLER_BUTTON_RIGHTSTICK) ? Swap : 0) |
+            (key[SDL_SCANCODE_K] || pressed(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) ? Dash : 0) |
+            (key[SDL_SCANCODE_H] || pressed(SDL_CONTROLLER_BUTTON_B) ? Hurt : 0) |
+            (key[SDL_SCANCODE_J] || pressed(SDL_CONTROLLER_BUTTON_X) ? Attack : 0) |
+            (key[SDL_SCANCODE_F1] || pressed(SDL_CONTROLLER_BUTTON_Y) ? Panel : 0) |
+            (key[SDL_SCANCODE_F2] || pressed(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) ? Debug : 0) |
+            ((key[SDL_SCANCODE_UP] || key[SDL_SCANCODE_W] || pressed(SDL_CONTROLLER_BUTTON_DPAD_UP) ||
+              vertical < -16000)
+                 ? Up
+                 : 0) |
+            ((key[SDL_SCANCODE_DOWN] || key[SDL_SCANCODE_S] || pressed(SDL_CONTROLLER_BUTTON_DPAD_DOWN) ||
+              vertical > 16000)
+                 ? Down
+                 : 0) |
+            (axis < 0   ? Left
+             : axis > 0 ? Right
+                        : 0);
         return route({axis, jump, tap, dashTap, hurtTap}, buttons, lab, quick);
     }
 };

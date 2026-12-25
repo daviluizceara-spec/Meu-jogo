@@ -6,7 +6,7 @@
 #include "data.h"
 struct Sound {
     static constexpr int length = 17280;
-    int16_t clips[10][length]{};
+    int16_t clips[12][length]{};
     struct Voice {
         int sound, offset, pitch, gain;
     };
@@ -54,6 +54,10 @@ struct Sound {
             clips[7][i] = int16_t((1 - u) * (1 - u) *
                                   (14400 * sinf(805 * t - 114 * u * u) + 11300 * low + 2700 * rasp));
             clips[8][i] = int16_t(env * ripple * ripple * (19200 * wave + 9000 * low));
+            // A rising breath and a glass resonance when the heal actually commits.
+            clips[10][i] = int16_t(env * (6100 * wave + 3000 * sinf(t * (1520 + 960 * u))));
+            clips[11][i] =
+                int16_t(env * (5700 * sinf(4167 * t) + 3100 * sinf(6372 * t) + 2400 * sinf(9103 * t)));
             float shards = 0;
             for (int j = 0; j < 6; j++) {
                 float life = u - j * .117f;
@@ -73,10 +77,11 @@ struct Sound {
         struct Cue {
             int sample, pitch, gain;
         };
-        static const Cue map[] = {{0, 256, 94}, {0, 309, 94}, {0, 214, 94}, {1, 256, 80}, {0, 182, 62},
-                                  {1, 151, 62}, {0, 365, 62}, {2, 246, 68}, {3, 182, 65}, {4, 294, 77},
-                                  {5, 273, 67}, {6, 121, 79}, {5, 351, 74}, {7, 224, 72}, {8, 238, 49},
-                                  {9, 119, 72}, {3, 292, 78}, {2, 328, 89}};
+        static const Cue map[] = {{0, 256, 94}, {0, 309, 94}, {0, 214, 94}, {1, 256, 80},  {0, 182, 62},
+                                  {1, 151, 62}, {0, 365, 62}, {2, 246, 68}, {3, 182, 65},  {4, 294, 77},
+                                  {5, 273, 67}, {6, 121, 79}, {5, 351, 74}, {7, 224, 72},  {8, 238, 49},
+                                  {9, 119, 72}, {3, 292, 78}, {2, 328, 89}, {10, 200, 68}, {11, 190, 83},
+                                  {7, 106, 99}};
         for (unsigned i = 0; i < sizeof(map) / sizeof(map[0]); ++i)
             if (mask & (1 << i)) {
                 const auto &cue = map[i];

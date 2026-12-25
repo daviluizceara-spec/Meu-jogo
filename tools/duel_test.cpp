@@ -282,11 +282,13 @@ int main() {
     unsigned seed = 38;
     for (int i = 0; i < 60000; ++i) {
         seed = 1664525 * seed + 1013904223;
-        if (c.foe.phase == Vespera::Gone)
+        if (c.foe.phase == Vespera::Gone || !c.life.alive())
             c.restart(m, true);
         float axis = (i / 240) % 2 ? -1.f : 1.f;
         c.step(m, {axis, seed % 11 == 0, false, seed % 141 == 0}, seed % 56 ? Cut::None : Cut(1 + seed % 3));
         assert(m.x >= 47 && m.x <= room - 47 && m.y > 0 && m.y <= 900);
+        assert(c.life.hp >= 0 && c.life.hp <= c.life.maximum && c.life.energy >= 0 &&
+               c.life.energy <= Vitality::capacity);
         assert(c.foe.hp >= 0 && c.foe.hp <= 4 && c.foe.x >= 180 && c.foe.x <= room - 180 && c.foe.y < 900);
     }
     puts("60000 mixed duel ticks with edges, interrupts and resets OK");

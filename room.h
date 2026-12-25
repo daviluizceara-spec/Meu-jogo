@@ -1,19 +1,21 @@
 #pragma once
 #include "actor.h"
 #include "moth_art.h"
+#include "hud.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
     unsigned *sky = nullptr;
     Actor actor;
     MothArt moth;
+    Hud hud;
     unsigned *dusk = nullptr;
     ~Room() {
         free(sky);
         free(dusk);
     }
     bool init(const char *path) {
-        if (!actor.load(path) || !moth.load())
+        if (!actor.load(path) || !moth.load() || !hud.load())
             return false;
         sky = (unsigned *)malloc(bw * bh * 4);
         dusk = (unsigned *)malloc(bw * bh * 4);
@@ -216,12 +218,13 @@ struct Room {
         ink.spectral(m);
         ink.trail(m, fight->action);
         actor.draw(dst, m, fight->action, zoom);
+        Hud::petals(ink,m,fight->life);
         ink.recoil(m);
         ink.effects(*fight);
         ink.debug(m, *fight);
         ink.zoom = 1;
         if (m.arena) {
-            if (fight->foe.alive()) {
+            if (fight->foe.alive() && fight->lab.foeHud) {
                 ink.text(897, 43, "VESPERA", 0xffdfaa);
                 for (int i = 0; i < 4; i++) {
                     int X = 918 + i * 28;
@@ -238,6 +241,7 @@ struct Room {
 #endif
             }
         }
-        ink.panel(fight->lab);
+        ink.panel(fight->lab, fight->life);
+        hud.draw(ink,fight->life);
     }
 };

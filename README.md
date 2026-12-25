@@ -1,5 +1,11 @@
 # Meu jogo · Travessia
 
+**Travessia 01.08 · Vida e Lume** · [Windows x64 portátil](docs/sobrevivencia/Travessia-108.exe) · [PS4 OpenOrbis](docs/sobrevivencia/Travessia-108.pkg) · [Gameplay 1080p60 com som](docs/sobrevivencia/travessia-108.mp4)
+
+As penas vermelhas mostram a vida. Cada par turquesa completo vale uma cura. Fique parado no chão e segure **Q** ou **L2** por 0,7 s. Solte e pressione de novo para outra cura. Para testar logo na entrada, use **H** ou **Círculo** para simular um golpe e espere o protagonista se firmar no chão.
+
+![Cura durante o duelo](docs/sobrevivencia/cura.png)
+
 **Travessia 01.07 · Véspera** · [Windows x64 portátil](docs/vespera/107/Travessia-107.exe) · [PS4 OpenOrbis](docs/vespera/107/Travessia-107.pkg) · [Gameplay 1080p60 com áudio](docs/vespera/107/vespera-107.mp4)
 
 Avance para a direita. Âmbar indica o mergulho baixo e azul indica o rasante alto. Quando restarem dois losangos, observe as asas depois de esquivar. Se elas se abrirem e dois arcos vermelhos aparecerem, prepare outro salto ou use o dash para passar por baixo. Depois da segunda passagem, você tem 833 ms para revidar. R ou L3 reinicia o treino.
@@ -30,6 +36,7 @@ No Windows, baixe o executável pelo botão de download do GitHub e abra-o diret
 | Dash terrestre ou aéreo | R1 | K |
 | Deslizar ao cair junto à parede | Segurar em direção à parede | A ou D em direção à parede |
 | Saltar da parede | Cruz durante o contato | Espaço durante o contato |
+| Curar, segurar por 0,7 s | L2 | Q |
 | Simular dano | Círculo | H |
 | Corte horizontal | Quadrado | J |
 | Corte ascendente ou descendente | Cima ou baixo + Quadrado | W ou S + J ou setas verticais + J |
@@ -38,6 +45,28 @@ No Windows, baixe o executável pelo botão de download do GitHub e abra-o diret
 | Alternar contador de FPS | Options | F3 |
 
 Solte cedo para encurtar o salto. Esc fecha a versão de computador. No PS4 a leitura usa scePad. No computador usa SDL GameController. O deslocamento usa aceleração, frenagem e mudança de sentido com física a 120 Hz e meta de apresentação a 60 Hz. A janela após sair da borda é de 12 passos (100 ms). O comando de salto fica guardado por 14 passos (cerca de 117 ms). As plataformas suspensas permitem a passagem por baixo. Os blocos e as extremidades são sólidos. A colisão usa o corpo, sem incluir manto, chifres ou espada.
+
+## Etapa 7 · Sobrevivência
+
+[Desenho do HUD](tools/hud.svg) · [Testes de sobrevivência](tools/survival_test.cpp) · [Resultados](docs/sobrevivencia/testes.txt) · [Roteiro da prévia](tools/survival_route.h) · [Eventos](docs/sobrevivencia/duelo.log) · [Verificação do pacote](docs/sobrevivencia/pkg.txt) · [Dependências do EXE](docs/sobrevivencia/windows.txt) · [SHA-256](docs/sobrevivencia/arquivos.sha256)
+
+A partida começa com cinco penas e dois pontos de Lume. Cada golpe recebido tira uma pena e ativa recuo e invulnerabilidade por 82 passos de simulação, cerca de 683 ms sem contar a pausa do impacto. Ao perder a última pena, o protagonista cai, os comandos de combate ficam bloqueados e a sala aguarda R ou L3.
+
+Cada acerto válido na Véspera ou nos alvos de treino concede um ponto de Lume, até seis. A mesma lâmina em contato contínuo com o mesmo alvo conta uma vez. Uma cura devolve uma pena e consome dois pontos no fim de 84 passos. O círculo no broche indica o progresso. Movimento, ataque, salto, dash, dano ou soltar o comando interrompem a cura sem custo. Um golpe no último passo tem prioridade. Com vida cheia, no ar, durante o recuo ou sem dois pontos disponíveis, a cura fica bloqueada.
+
+### Laboratório
+
+Abra com F1 ou Triângulo. Selecione com cima e baixo e ajuste com esquerda e direita. As últimas três linhas controlam a sobrevivência.
+
+| Opção | Efeito |
+| --- | --- |
+| VIDA MAX | Ajusta de uma a oito penas e preenche a vida enquanto o protagonista estiver vivo. |
+| LUME | Soma ou retira um ponto imediatamente, de zero a seis. |
+| HP VESPERA | 1 mostra a vida da Véspera e 0 oculta. A prévia usa 1. O jogo começa em 0. |
+
+R ou L3 reinicia a sala com a capacidade escolhida, dois pontos de Lume e o inimigo restaurado. Os ajustes do laboratório persistem durante a sessão. Para testar cura sem pressão, F4 ou R3 alterna para a sala de plataformas.
+
+A gravação usa o motor do jogo e comandos programados. O protagonista sofre dois golpes, acerta a Véspera quatro vezes e completa duas curas. O laboratório e os testes verificam também interrupção, derrota e reinício. A verificação dos pacotes cobre compilação e conteúdo. O desempenho em Windows e PS4 físicos permanece pendente.
 
 ## Etapa 6 · Revisão 01.07
 
@@ -57,7 +86,7 @@ O [ensaio](tools/duel_pressure.cpp) começa com o protagonista na posição 1920
 | Média de acertos sofridos pelo protagonista | 0,92 | 2,08 |
 | Vitórias sem sofrer dano | 1 | 0 |
 
-O treino mantém vidas ilimitadas. A repetição ainda vence se o jogador aceitar os impactos. Em outros 24 cenários, o teste alternou os dois sentidos, vida restante, altura inicial do ataque e resposta do protagonista. Salto e dash evitaram o segundo golpe nos tempos testados. A prévia mostra o aviso vermelho aos 6,9 s, a esquiva e o contra-ataque ascendente.
+Na versão 01.07, o treino mantinha vidas ilimitadas. A repetição ainda vence se o jogador aceitar os impactos. Em outros 24 cenários, o teste alternou os dois sentidos, vida restante, altura inicial do ataque e resposta do protagonista. Salto e dash evitaram o segundo golpe nos tempos testados. A prévia mostra o aviso vermelho aos 6,9 s, a esquiva e o contra-ataque ascendente.
 
 O teste de apresentação em Linux com SDL virtual registrou 60,02 FPS durante cerca de três segundos. As compilações Windows e PS4 tiveram o conteúdo verificado. O desempenho nas máquinas de destino ainda precisa ser medido.
 
@@ -150,12 +179,12 @@ No Linux x64 com GCC, libpng, SDL2 de desenvolvimento, FFmpeg, Python 3, librsvg
 ```sh
 bash tools/build-rig.sh
 bash tools/test-advanced.sh
-bash tools/combat-preview.sh duel
+bash tools/combat-preview.sh survival
 ```
 
-O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere assets/motion.bin com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-107.exe`.
+O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os três arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-108.exe`.
 
-Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin e assets/vespera.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
+Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin e assets/hud.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
 
 ## Evidências
 

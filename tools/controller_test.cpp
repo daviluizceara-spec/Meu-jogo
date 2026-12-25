@@ -42,6 +42,11 @@ int main() {
         controls.poll(show, done);
         assert(controls.pad);
         Settings lab;
+        SDL_JoystickSetVirtualAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT, 32767);
+        assert(controls.poll(show, done, &lab).heal);
+        assert(controls.poll(show, done, &lab).heal);
+        SDL_JoystickSetVirtualAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT, -32768);
+        assert(!controls.poll(show, done, &lab).heal);
         SDL_JoystickSetVirtualButton(pad, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, 1);
         assert(controls.poll(show, done, &lab).dash);
         assert(!controls.poll(show, done, &lab).dash);
@@ -70,7 +75,8 @@ int main() {
         SDL_JoystickDetachVirtual(index);
         controls.poll(show, done);
         assert(!controls.pad);
-        puts("SDL virtual pad: dash, damage, stick, up strike, hold, jump, release, D-pad, FPS toggle, "
+        puts("SDL virtual pad: heal trigger, dash, damage, stick, up strike, hold, jump, release, D-pad, FPS "
+             "toggle, "
              "disconnect OK");
     }
     {

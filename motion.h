@@ -17,7 +17,7 @@ struct Input {
     float axis;
     bool jump;
     bool tap;
-    bool dash = false, hurt = false;
+    bool dash = false, hurt = false, heal = false;
 };
 struct Tuning {
     int rush = 1800, flight = 1650, slide = 185, kick = 1120, recoil = 650;
@@ -40,6 +40,7 @@ struct Motion {
     float lag = 0, lagV = 0;
     int takeoff = 0;
     int burst = 0, cooldown = 0, wall = 0, kickAge = 0, stun = 0, immunity = 0;
+    float focus = 0, collapse = 0;
     float hitX = 0, hitY = 0, kickX = 0, kickY = 0;
     int lastWall = 0, wallGrace = 0, dashFace = 1, dashBuffer = 0;
     bool airUsed = false, airDash = false, started = false, kicked = false, struck = false;

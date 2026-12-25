@@ -149,6 +149,11 @@ inline Skeleton stance(const Motion &m, const Action &cut, float x, float y) {
     tilt = mix(tilt, -.57f + .42f * waveBack, hurt);
     hip += hurt * (13 * waveBack - 5);
     drive -= hurt * 16;
+    float bow = Motion::ease(m.focus), down = Motion::ease(m.collapse);
+    tilt = mix(tilt, .27f, bow);
+    tilt = mix(tilt, .68f, down);
+    hip += 24 * bow + 40 * down;
+    drive -= 11 * bow + 20 * down;
     Joint trunk(tilt, {164, 234}, {x + drive, hip});
     float rest = tilt - .29f * run - .045f * step - .125f * rising - .20f * apex - .07f * falling -
                  .11f * m.lean + .085f * step * sinf(wave) - .29f * squash;
@@ -156,6 +161,8 @@ inline Skeleton stance(const Motion &m, const Action &cut, float x, float y) {
     rest = mix(rest, .55f + .06f * sinf(m.time * 10), wall);
     rest = mix(rest, -1.78f * kick, kick);
     rest = mix(rest, -1.6f + .93f * waveBack, hurt);
+    rest = mix(rest, -1.52f, bow);
+    rest = mix(rest, -.40f, down);
     return {tilt, hip, trunk,
             Joint(mix(rest, cut.angle(), w), {157, 173},
                   trunk.at(157 + (cut.kind == Cut::Up ? 11.f : 0.f) * w, 173))};
@@ -168,6 +175,27 @@ inline Blade weapon(const Motion &m, const Action &cut) {
 inline void Combat::step(Motion &m, Input input, Cut request) {
     if (shakeLife)
         --shakeLife;
+    if (!life.alive()) {
+        lab.energyDelta = 0;
+        if (freeze) {
+            --freeze;
+            return;
+        }
+        life.tick();
+        if (life.fallen < 180)
+            ++life.fallen;
+        m.step({}, lab);
+        m.focus = approach(m.focus, 0, .1f);
+        m.collapse = approach(m.collapse, m.grounded ? 1.f : 0.f, 1.f / 42);
+        return;
+    }
+    if (life.maximum != lab.capacity) {
+        life.maximum = life.hp = lab.capacity;
+        life.shownHP = life.hp;
+        life.wound = life.bloom = 0;
+    }
+    life.add(lab.energyDelta);
+    lab.energyDelta = 0;
     if (request != Cut::None) {
         pending = request;
         pendingFace = fabsf(input.axis) > .3f ? (input.axis > 0 ? 1 : -1) : m.face;
@@ -180,6 +208,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         jumpQueued |= input.tap || (input.jump && !m.held);
         return;
     }
+    life.tick();
     if (flash)
         --flash;
     for (auto &t : targets)
@@ -200,10 +229,9 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     dashQueued = hurtQueued = false;
     m.step(input, lab);
     if (m.struck) {
-        action = {};
-        queue = 0;
-        shakeLife = 15;
-        sounds |= 32;
+        receive();
+        if (!life.alive())
+            return;
     }
     if (m.started) {
         action = {};
@@ -232,6 +260,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         duel(m, action.kind == Cut::None ? Blade{} : weapon(m, action));
     else if (action.kind != Cut::None)
         collide(weapon(m, action));
+    sounds |= life.heal(input, m, action.kind != Cut::None || queue || freeze);
 }
 struct Actor {
     enum { Head, Ribbon, Arm, Rear, Mantle, Body, Leg };
@@ -245,8 +274,13 @@ struct Actor {
         return ok;
     }
     void draw(unsigned *fb, const Motion &m, const Action &cut = {}, float zoom = 1) {
-        for (auto &part : piece)
+        for (auto &part : piece) {
             part.zoom = zoom;
+            part.light = m.immunity > 0 && !m.collapse
+                             ? int(155 * Motion::ease((m.immunity - 71) / 11.f) +
+                                   32 * (1 + cosf(.30f * m.immunity)) * Motion::ease(m.immunity / 20.f))
+                             : 0;
+        }
         float x = (m.x - floorf(m.cam + .5f)) * m.face, y = m.y - floorf(m.camY + .5f);
         float a = Motion::ease(m.air), run = m.sprint, step = m.stride * (1 - a);
         float wave = 2 * pi * m.phase;
@@ -265,7 +299,7 @@ struct Actor {
             float vx = foot - root.x, vy = ankle - root.y;
             float len = limit(sqrtf(vx * vx + vy * vy), .1f, 200);
             float bend = sqrtf(limit(34 * 34 - .25f * len * len, 0, 1156)) *
-                         limit(step + a + m.impact + cut.weight() + .1f, 0, 1);
+                         limit(step + a + m.impact + cut.weight() + m.focus + m.collapse + .1f, 0, 1);
             Vec knee = {root.x + .5f * vx + bend * vy / len, root.y + .5f * vy - bend * vx / len};
             // Anchor the calf to the ankle and keep the knee inside its textured reach.
             float calf = hypotf(knee.x - foot, knee.y - ankle);
@@ -293,7 +327,7 @@ struct Actor {
             return force * sinf(pi * t) * sinf(2 * pi * t - .55f);
         };
         float gust = .13f * m.dashPose * sinf(.37f * m.burst) + .29f * m.kickPose + .39f * m.hurtPose +
-                     .24f * m.wallPose;
+                     .24f * m.wallPose + m.focus * (.29f + .065f * sinf(beat * 2)) - .21f * m.collapse;
         layer(Ribbon, 139, 130,
               gust * 1.22f + wavelet(7) + .18f * m.lag + flutter * 1.45f * sinf(beat - .8f));
         layer(Rear, 146, 155,
@@ -304,15 +338,16 @@ struct Actor {
         layer(Mantle, 166, 151,
               gust * .67f + wavelet(1) + .29f * cut.weight() * (1 - cut.sweep()) + .060f * m.lag +
                   flutter * .5f * sinf(beat));
-        if (cut.kind != Cut::Up)
+        if (cut.kind != Cut::Up && m.focus < .55f)
             piece[Arm].paint(fb, pose.arm, m.face);
         layer(Head, 185, 125,
-              -.17f * m.dashPose - .12f * m.kickPose + .16f * m.wallPose - .19f * m.hurtPose +
+              .26f * m.focus + .36f * m.collapse - .17f * m.dashPose - .12f * m.kickPose + .16f * m.wallPose -
+                  .19f * m.hurtPose +
                   cut.weight() * (cut.kind == Cut::Up     ? -.13f
                                   : cut.kind == Cut::Down ? .13f
                                                           : .035f) -
                   .50f * tilt + .052f * (falling - rising) + .009f * step * cosf(2 * wave));
-        if (cut.kind == Cut::Up)
+        if (cut.kind == Cut::Up || m.focus >= .55f)
             piece[Arm].paint(fb, pose.arm, m.face);
     }
 };

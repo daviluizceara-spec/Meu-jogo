@@ -1,5 +1,6 @@
 #pragma once
 #include "vespera.h"
+#include "survival.h"
 
 struct Action {
     Cut kind = Cut::None;
@@ -52,11 +53,24 @@ struct Shard {
     int age = 0;
 };
 struct Settings : Tuning {
-    static constexpr int rows = 9;
+    static constexpr int rows = 12;
+    int capacity = Vitality::initial, energyDelta = 0, foeHud = 0;
     int stop = 5, shake = 5, edge = 12, volume = 75;
     bool boxes = false, open = false;
     int cursor = 0;
     void change(int dir) {
+        if (cursor == 9) {
+            capacity = int(limit(capacity + dir, 1, Vitality::slots));
+            return;
+        }
+        if (cursor == 10) {
+            energyDelta += dir;
+            return;
+        }
+        if (cursor == 11) {
+            foeHud = dir > 0;
+            return;
+        }
         int *items[] = {&stop, &shake, &edge, &volume, &rush, &flight, &slide, &kick, &recoil};
         const int bounds[] = {12, 12, 25, 100, 2400, 2400, 400, 1250, 950};
         const int minimum[] = {0, 0, 0, 0, 950, 950, 60, 800, 250};
@@ -67,10 +81,19 @@ struct Settings : Tuning {
 struct Combat {
     Settings lab;
     Vespera foe;
+    Vitality life;
+    void receive() {
+        sounds |= life.hit();
+        action = {};
+        queue = 0;
+        shakeLife = 15;
+    }
     void restart(Motion &m, bool arena) {
         Settings saved = lab;
         *this = Combat{};
         lab = saved;
+        lab.energyDelta = 0;
+        life.reset(lab.capacity);
         m = Motion{};
         if (arena) {
             m.arena = true;
@@ -99,6 +122,7 @@ struct Combat {
 
         target.struck = true;
         target.hits++;
+        life.add(1);
         target.flash = 24;
         burstAt(pos);
     }
@@ -183,6 +207,7 @@ inline void Combat::duel(Motion &m, Blade next) {
                 auto p = nearest(sample, center.x, center.y);
                 if (hypotf(p.x - center.x, p.y - center.y) <= part.radius + lab.edge) {
                     burstAt(p);
+                    life.add(1);
                     sounds |= foe.hurt(action.direction, action.kind, action.aerial);
                     int weight = !foe.alive()                                ? 215
                                  : action.kind == Cut::Down && action.aerial ? 155
@@ -210,11 +235,8 @@ inline void Combat::duel(Motion &m, Blade next) {
                 continue;
             foe.spent = true;
             m.recoil(foe.face, lab);
-            action = {};
-            queue = 0;
-            shakeLife = 15;
+            receive();
             freeze = lab.stop;
-            sounds |= 32;
             break;
         }
     }

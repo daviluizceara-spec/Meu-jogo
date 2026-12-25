@@ -1,7 +1,10 @@
 """Pack the six original ink layers as cropped, premultiplied ARGB for Piece."""
 import ctypes as c
 from pathlib import Path
-import struct
+import struct, sys
+
+sheet = sys.argv[1] if len(sys.argv) > 1 else "vespera"
+assert sheet in ("vespera", "hud")
 
 # Rasterize at 2x to keep thin antennae covered. Native Cairo ARGB32 is premultiplied.
 def bind(lib, name, ret, *args):
@@ -12,7 +15,7 @@ def bind(lib, name, ret, *args):
 rsvg=c.CDLL('librsvg-2.so.2')
 cairo=c.CDLL('libcairo.so.2')
 ptr,num=c.c_void_p,c.c_int
-doc=bind(rsvg,'rsvg_handle_new_from_file',ptr,c.c_char_p,ptr)(b'tools/vespera.svg',None)
+doc=bind(rsvg,'rsvg_handle_new_from_file',ptr,c.c_char_p,ptr)(f'tools/{sheet}.svg'.encode(),None)
 assert doc
 surface=bind(cairo,'cairo_image_surface_create',ptr,num,num,num)(0,1920,1280)
 ctx=bind(cairo,'cairo_create',ptr,ptr)(surface)
@@ -40,7 +43,7 @@ for index in range(6):
     for row in rows[t:b]:
         out.extend(row[l*4:r*4])
 Path('assets').mkdir(exist_ok=True)
-dest=Path('assets/vespera.bin')
+dest=Path(f'assets/{sheet}.bin')
 if not dest.exists() or dest.read_bytes()!=out:
     dest.write_bytes(out)
-print('Vespera:',len(out),'bytes')
+print(sheet,len(out),'bytes')

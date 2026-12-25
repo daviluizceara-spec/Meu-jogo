@@ -2,11 +2,12 @@
 #include "../sound.h"
 #include <cassert>
 #include "advanced_route.h"
-#include "duel_route.h"
+#include "survival_route.h"
 unsigned fb[width * height];
 int main(int argc, char **argv) {
     bool advanced = argc > 1 && !strcmp(argv[1], "advanced");
-    bool duel = argc > 1 && !strcmp(argv[1], "duel");
+    bool survival = argc > 1 && !strcmp(argv[1], "survival");
+    bool duel = survival || argc > 1 && !strcmp(argv[1], "duel");
     bool render = argc > (advanced || duel ? 2 : 1);
     Room room;
     assert(room.init("assets/motion.bin"));
@@ -16,10 +17,12 @@ int main(int argc, char **argv) {
     Combat c;
     if (duel)
         c.restart(m, true);
+    if (survival)
+        c.lab.foeHud = 1;
     FILE *audio = render ? fopen("build/combat.pcm", "wb") : nullptr;
     if (render && !audio)
         return 1;
-    for (int k = 0; k < (duel ? 678 : advanced ? 794 : 738); ++k) {
+    for (int k = 0; k < (survival ? 766 : duel ? 678 : advanced ? 794 : 738); ++k) {
         float dir = k >= 92 && k < 135    ? 1
                     : k >= 198 && k < 257 ? 1
                     : k >= 382 && k < 421 ? 1
@@ -37,7 +40,7 @@ int main(int argc, char **argv) {
         Input in = {dir, jump, false};
         if (duel) {
             cut = Cut::None;
-            in = duelRoute(k, cut);
+            in = survival ? survivalRoute(k, cut) : duelRoute(k, cut);
         } else if (advanced)
             in = advancedRoute(k, c.lab, cut);
         else {
@@ -63,6 +66,9 @@ int main(int argc, char **argv) {
             if (c.sounds)
                 fprintf(stderr, "%d cue %d x%.0f y%.0f %s\n", k, c.sounds, m.x, m.y,
                         m.grounded ? "ground" : "air");
+            if (survival && c.sounds)
+                fprintf(stderr, "%d vida=%d lume=%d inimigo=%d cura=%d\n", k, c.life.hp, c.life.energy,
+                        c.foe.hp, c.life.channel);
             sound.trigger(c.sounds, c.lab.volume);
             c.sounds = 0;
             if (audio) {

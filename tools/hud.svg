@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
+<defs>
+ <linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fff6c3"/><stop offset=".25" stop-color="#c98d57"/><stop offset=".57" stop-color="#ffe5a3"/><stop offset=".78" stop-color="#a36547"/><stop offset="1" stop-color="#ffd999"/></linearGradient>
+ <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#322337"/><stop offset=".68" stop-color="#120e21"/><stop offset="1" stop-color="#493043"/></linearGradient>
+ <linearGradient id="garnet" x2=".2" y2="1"><stop stop-color="#fff198"/><stop offset=".36" stop-color="#ff755a"/><stop offset=".73" stop-color="#d6304c"/><stop offset="1" stop-color="#6a163f"/></linearGradient>
+ <linearGradient id="sea" x2=".3" y2="1"><stop stop-color="#f4fff1"/><stop offset=".44" stop-color="#63fff0"/><stop offset="1" stop-color="#179bab"/></linearGradient>
+ <g id="quill">
+  <path fill="url(#ink)" d="M17 74 Q22 64 18 51 Q9 30 30 20 L25 32 Q39 27 57 5 Q67 35 45 52 L53 49 Q47 65 28 65Z"/>
+  <path fill="none" stroke="#b78259" stroke-width="2" d="M22 63 Q30 53 42 53 Q60 38 56 13 Q40 34 24 36 L25 31 Q17 39 22 53"/>
+  <path fill="#0d0d1c" d="M25 56 Q15 39 38 33 L53 20 Q56 48 36 50Z"/>
+  <path fill="#b79473" stroke="none" d="M29 58 Q40 58 47 56 L41 61 34 60Z M22 44 L25 39 30 37Z"/>
+ </g>
+</defs>
+<g stroke="#100c19" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
+<!-- Brooch. The two broken ivory prongs echo the hero's helmet. -->
+<g>
+ <path fill="url(#ink)" d="M73 9 Q69 29 106 37 L100 24 Q135 41 124 75 L152 83 126 92 Q133 116 106 128 L109 115 Q87 116 75 153 Q58 115 35 115 L41 127 Q14 113 24 91 L5 81 26 72 Q15 49 45 27 L41 42 Q68 33 73 9Z"/>
+ <path fill="none" stroke="url(#gold)" stroke-width="3" d="M75 24 C81 47 121 31 118 72 Q121 107 86 115 L74 133 65 116 Q31 107 31 74 Q30 48 56 42Z"/>
+ <path fill="#130f20" stroke="#79503f" stroke-width="2" d="M30 78 L73 32 122 78 74 122Z"/>
+ <path fill="url(#gold)" d="M75 111 Q44 94 41 66 L32 71 Q23 43 58 13 Q47 40 66 60 L55 53 Q59 83 75 86 Q94 71 95 57 L85 63 Q103 40 93 10 C126 38 123 61 113 68 L107 63 Q102 93 75 111Z"/>
+ <path fill="#fff4d1" stroke="none" d="M36 61 Q30 44 51 24 Q40 43 49 59 L42 53 48 75Z M101 24 Q122 46 112 56 L109 47 101 65Z"/>
+ <path fill="#563343" stroke="none" d="M40 54 L47 65 43 64 54 82 42 69 44 67Z M99 73 L107 60 101 83 97 81 90 92Z"/>
+ <path fill="url(#ink)" d="M41 77 Q52 85 62 71 L74 41 87 72 Q98 84 108 75 Q102 99 85 105 L75 128 63 105 Q48 99 41 77Z"/>
+ <path fill="#0b1322" stroke="url(#gold)" stroke-width="2.7" d="M74 55 Q79 76 93 85 Q81 92 75 113 Q69 95 56 85 Q70 73 74 55Z"/>
+ <path fill="url(#sea)" stroke="none" d="M74 65 Q78 77 87 85 Q78 90 75 104 Q71 91 62 85 Q71 79 74 65Z"/>
+ <path fill="#fff7d1" stroke="none" d="M75 76 L77 83 85 85 77 87 75 95 73 87 65 85 73 83Z M23 77 L34 82 23 86 15 82Z M123 78 L140 83 123 86 116 83Z M69 130 L75 136 81 130 75 145Z"/>
+</g>
+<!-- Empty socket and luminous heart feather -->
+<g transform="translate(320)"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#quill"/></g>
+<g transform="translate(640)">
+ <path stroke="#ffbd82" stroke-width="1.7" fill="url(#garnet)" d="M24 58 C18 32 37 42 54 16 Q57 39 43 47 L46 41 Q40 51 32 51Z"/>
+ <path fill="#fff8c9" stroke="none" d="M25 51 Q24 41 36 38 Q46 34 51 24 Q49 34 40 38 Q30 42 25 51 M37 41 L40 42 33 46Z"/>
+ <path fill="#ffabad" stroke="none" d="M44 36 L53 26 49 36 44 40Z"/>
+</g>
+<!-- Three sockets for two halves of a drop each -->
+<g transform="translate(0 320)">
+ <path fill="url(#ink)" d="M4 23 Q18 6 37 10 L43 4 49 10 Q67 5 82 23 Q69 40 50 36 L43 42 36 36 Q16 41 4 23Z"/>
+ <path fill="#0c1320" stroke="#b38460" stroke-width="2" d="M10 23 Q30 6 43 17 Q60 7 76 23 Q58 40 43 29 Q27 40 10 23Z"/>
+ <path fill="url(#gold)" stroke-width="2" d="M43 11 L48 23 43 35 38 23Z"/>
+</g>
+<g transform="translate(320 320)">
+ <path fill="url(#sea)" stroke="#63f9ec" stroke-width="1" d="M14 23 Q23 13 37 17 L34 23 37 29 Q23 33 14 23Z"/>
+ <path fill="#faffde" stroke="none" d="M16 23 Q23 16 33 18 L25 20Z"/>
+</g>
+<!-- Thorn finial -->
+<g transform="translate(640 320)">
+ <path fill="url(#ink)" d="M7 30 Q31 32 43 6 L44 18 58 10 48 28 71 35 44 42 Q39 59 16 61 L26 51 9 54 22 39 7 38Z"/>
+ <path fill="url(#gold)" stroke="none" d="M9 33 Q30 33 39 18 L35 29 47 21 36 34 28 36 34 40 24 47 30 45 24 54 39 42 60 35 42 33 39 36 34 34Z"/>
+</g>
+</g></svg>

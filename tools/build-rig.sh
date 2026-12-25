@@ -5,6 +5,8 @@ if [ ! -e assets/motion.bin ] || [ tools/approved.png -nt assets/motion.bin ] ||
     ${CXX:-g++} -std=c++17 -O3 tools/rig.cpp -lpng -o build/rig
     build/rig
 fi
-if [ ! -e assets/vespera.bin ] || [ tools/vespera.svg -nt assets/vespera.bin ] || [ tools/bake-vespera.py -nt assets/vespera.bin ]; then
-    python3 tools/bake-vespera.py
-fi
+for sheet in vespera hud; do
+    if [ ! -e "assets/$sheet.bin" ] || [ "tools/$sheet.svg" -nt "assets/$sheet.bin" ] || [ tools/bake-vespera.py -nt "assets/$sheet.bin" ]; then
+        python3 tools/bake-vespera.py "$sheet"
+    fi
+done

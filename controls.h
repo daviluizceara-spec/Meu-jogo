@@ -1,8 +1,41 @@
 #pragma once
+#include "combat.h"
+struct LabButtons {
+    Cut request = Cut::None;
+    unsigned prev = 0;
+    enum { Attack = 1, Debug = 2, Panel = 4, Left = 8, Right = 16, Up = 32, Down = 64 };
+    Input route(Input in, unsigned buttons, Settings *lab, bool quick = false) {
+        request = Cut::None;
+        unsigned pressed = buttons & ~prev;
+        prev = buttons;
+        if (!lab)
+            return in;
+        if (pressed & Panel)
+            lab->open = !lab->open;
+        if (pressed & Debug)
+            lab->boxes = !lab->boxes;
+        if (lab->open) {
+            if ((pressed & Attack) || quick)
+                request = Cut::Across;
+            if (pressed & Up)
+                lab->cursor = (lab->cursor + 3) % 4;
+            if (pressed & Down)
+                lab->cursor = (lab->cursor + 1) % 4;
+            if (pressed & Left)
+                lab->change(-1);
+            if (pressed & Right)
+                lab->change(1);
+            return {};
+        }
+        if (pressed & Attack || quick)
+            request = buttons & Up ? Cut::Up : buttons & Down ? Cut::Down : Cut::Across;
+        return in;
+    }
+};
 #ifdef PS4
 #include <orbis/Pad.h>
 #include <orbis/UserService.h>
-struct Controls {
+struct Controls : LabButtons {
     int handle = -1;
     bool options = false;
     unsigned retry = 0;
@@ -14,7 +47,8 @@ struct Controls {
         if (handle >= 0)
             scePadClose(handle);
     }
-    Input poll(bool &show, bool &done) {
+    Input poll(bool &show, bool &done, Settings *lab = nullptr) {
+        request = Cut::None;
         if (handle < 0) {
             if (retry++ % 30)
                 return {};
@@ -37,21 +71,32 @@ struct Controls {
             show = !show;
         options = opt;
         int dir = !!(b & ORBIS_PAD_BUTTON_RIGHT) - !!(b & ORBIS_PAD_BUTTON_LEFT);
-        return {dir ? float(dir) : stickAxis((d.leftStick.x - 128) / 127.f), bool(b & ORBIS_PAD_BUTTON_CROSS),
-                false};
+        unsigned buttons = (b & ORBIS_PAD_BUTTON_SQUARE ? Attack : 0) |
+                           (b & ORBIS_PAD_BUTTON_L1 ? Debug : 0) |
+                           (b & ORBIS_PAD_BUTTON_TRIANGLE ? Panel : 0) |
+                           (dir < 0   ? Left
+                            : dir > 0 ? Right
+                                      : 0) |
+                           ((b & ORBIS_PAD_BUTTON_UP) || d.leftStick.y < 64 ? Up : 0) |
+                           ((b & ORBIS_PAD_BUTTON_DOWN) || d.leftStick.y > 192 ? Down : 0);
+        return route({dir ? float(dir) : stickAxis((d.leftStick.x - 128) / 127.f),
+                      bool(b & ORBIS_PAD_BUTTON_CROSS), false},
+                     buttons, lab);
     }
 };
 #else
-struct Controls {
+struct Controls : LabButtons {
     SDL_GameController *pad = nullptr;
     Controls() { SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER); }
     ~Controls() {
         if (pad)
             SDL_GameControllerClose(pad);
     }
-    Input poll(bool &show, bool &done) {
+    Input poll(bool &show, bool &done, Settings *lab = nullptr) {
+        request = Cut::None;
         SDL_Event e;
         bool tap = false;
+        bool quick = false;
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT)
                 done = true;
@@ -60,6 +105,8 @@ struct Controls {
                     done = true;
                 if (e.key.keysym.sym == SDLK_F3)
                     show = !show;
+                if (e.key.keysym.sym == SDLK_j)
+                    quick = true;
                 if (e.key.keysym.sym == SDLK_SPACE)
                     tap = true;
             }
@@ -72,6 +119,8 @@ struct Controls {
             if (e.type == SDL_CONTROLLERBUTTONDOWN) {
                 if (e.cbutton.button == SDL_CONTROLLER_BUTTON_START)
                     show = !show;
+                if (e.cbutton.button == SDL_CONTROLLER_BUTTON_X)
+                    quick = true;
                 if (e.cbutton.button == SDL_CONTROLLER_BUTTON_A)
                     tap = true;
             }
@@ -90,7 +139,23 @@ struct Controls {
                            : stickAxis(SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.f);
             jump |= SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_A);
         }
-        return {axis, jump, tap};
+        auto pressed = [&](SDL_GameControllerButton k) { return pad && SDL_GameControllerGetButton(pad, k); };
+        int vertical = pad ? SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) : 0;
+        unsigned buttons = (key[SDL_SCANCODE_J] || pressed(SDL_CONTROLLER_BUTTON_X) ? Attack : 0) |
+                           (key[SDL_SCANCODE_F1] || pressed(SDL_CONTROLLER_BUTTON_Y) ? Panel : 0) |
+                           (key[SDL_SCANCODE_F2] || pressed(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) ? Debug : 0) |
+                           ((key[SDL_SCANCODE_UP] || key[SDL_SCANCODE_W] ||
+                             pressed(SDL_CONTROLLER_BUTTON_DPAD_UP) || vertical < -16000)
+                                ? Up
+                                : 0) |
+                           ((key[SDL_SCANCODE_DOWN] || key[SDL_SCANCODE_S] ||
+                             pressed(SDL_CONTROLLER_BUTTON_DPAD_DOWN) || vertical > 16000)
+                                ? Down
+                                : 0) |
+                           (axis < 0   ? Left
+                            : axis > 0 ? Right
+                                       : 0);
+        return route({axis, jump, tap}, buttons, lab, quick);
     }
 };
 #endif

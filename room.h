@@ -1,5 +1,6 @@
 #pragma once
 #include "actor.h"
+#include "ink.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -45,7 +46,14 @@ struct Room {
             for (int i = x; i < x1; i++)
                 dst[j * width + i] = col | 0xff000000;
     }
-    void draw(unsigned *dst, const Motion &m) {
+    void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr) {
+        Motion m = source;
+        if (fight && fight->shakeLife) {
+            float t = fight->shakeLife;
+            float amount = fight->lab.shake * t / 15;
+            m.cam += amount * sinf(1.67f * t);
+            m.camY += amount * .63f * cosf(1.2f * t);
+        }
         int off = 48 + int(m.cam * .25f + .5f), row = int(246 + m.camY * .45f);
         for (int i = 0; i < height; i++)
             memcpy(dst + i * width, sky + bw * (row + i) + off, width * 4);
@@ -107,6 +115,19 @@ struct Room {
                     }
                 }
             }
-        actor.draw(dst, m);
+        if (!fight) {
+            actor.draw(dst, m);
+            return;
+        }
+        Ink ink{dst, cx, cy};
+        for (auto &t : fight->targets)
+            ink.gong(t);
+        if (fight->action.kind != Cut::None)
+            m.face = fight->action.direction;
+        ink.trail(m, fight->action);
+        actor.draw(dst, m, fight->action);
+        ink.effects(*fight);
+        ink.debug(m, *fight);
+        ink.panel(fight->lab);
     }
 };

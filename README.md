@@ -1,15 +1,38 @@
 # Meu jogo · Travessia
 
-Sala de teste do protagonista. [Prévia da movimentação](docs/movimento/travessia.mp4) · [Histórico do idle](IDLE.md)
+Sala de teste do protagonista. [Combate 01.02 com som e câmera lenta](docs/combate/combate.mp4) · [Prévia da movimentação](docs/movimento/travessia.mp4) · [Histórico do idle](IDLE.md)
 
 | Ação | DualShock 4 | Teclado |
 | --- | --- | --- |
 | Caminhar | Inclinar parcialmente o analógico esquerdo | Shift e A/D ou setas |
 | Correr | Inclinação total ou direcional | A/D ou setas |
 | Saltar | Cruz (×) | Espaço |
+| Corte horizontal | Quadrado | J |
+| Corte ascendente ou descendente | Cima ou baixo + Quadrado | W ou S + J ou setas verticais + J |
+| Alternar áreas de colisão | L1 | F2 |
+| Abrir e fechar o laboratório | Triângulo | F1 |
 | Alternar contador de FPS | Options | F3 |
 
 Solte cedo para encurtar o salto. Esc fecha a versão de computador. No PS4 a leitura usa scePad. No computador usa SDL GameController. O deslocamento usa aceleração, frenagem e mudança de sentido com física a 120 Hz e meta de apresentação a 60 Hz. A janela após sair da borda é de 12 passos (100 ms). O comando de salto fica guardado por 14 passos (cerca de 117 ms). As plataformas suspensas permitem a passagem por baixo. Os blocos e as extremidades são sólidos. A colisão usa o corpo, sem incluir manto, chifres ou espada.
+
+## Combate 01.02
+
+As três direções funcionam no chão e no ar. No salto, o corte descendente aponta para baixo e termina em um corte baixo ao se aproximar do chão. O golpe preserva a direção inicial da espada enquanto a física de deslocamento continua. Cada acionamento permite um contato por alvo. A lâmina usa a mesma articulação para o desenho e a colisão, com quatro amostras por passo ativo. Os contornos dos rastros são curvas de Bézier desenhadas manualmente e animadas pelo ângulo do braço. O som de corte muda de altura conforme a direção. O toque metálico, o brilho e as partículas dependem do contato.
+
+Com o laboratório aberto, use cima e baixo para selecionar uma linha e esquerda e direita para ajustar. O painel reserva o direcional para os ajustes e permite testar o corte horizontal. As alterações valem para a sessão. O indicador azul marca o corpo, o dourado marca os alvos e o vermelho mostra a lâmina nos instantes ativos.
+
+| Parâmetro | Inicial | Intervalo |
+| --- | --- | --- |
+| Pausa no impacto | 5 passos, cerca de 42 ms | 0 a 100 ms |
+| Tremor da câmera | 5 px | 0 a 12 px |
+| Raio de contato da lâmina | 12 px | 0 a 25 px |
+| Volume | 75% | 0 a 100% |
+
+A [prévia](docs/combate/combate.mp4) usa o renderizador e o mixer do jogo com comandos programados. São 12,3 s em velocidade normal e três detalhes a um terço da velocidade. O [registro da simulação](docs/combate/roteiro.log) indica o quadro a partir de zero e usa os códigos 1 para horizontal, 2 para cima, 4 para baixo e 8 para impacto. Nove golpes produziram sete contatos nos quatro alvos.
+
+[Resultados dos testes](docs/combate/testes.txt) · [Validação e extração do PKG](docs/combate/validacao.txt) · [SHA-256](docs/combate/arquivos.sha256)
+
+O teste de apresentação mediu 59,99 FPS no Linux com vídeo e áudio virtuais durante cerca de três segundos. Windows x64 e PS4 foram compilados. Latência do som, controle físico e desempenho no console aguardam validação no hardware. O PKG usa o mesmo título MOVE02601 da sala de movimentação.
 
 ## Arte e memória
 
@@ -28,13 +51,16 @@ build/physics
 g++ -O3 -std=c++14 tools/pose_test.cpp -o build/poses
 build/poses
 g++ -O3 -std=c++14 tools/controller_test.cpp -lSDL2 -o build/controller
-SDL_VIDEODRIVER=dummy build/controller
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy build/controller
+g++ -O3 -std=c++14 -fsanitize=undefined -fno-sanitize-recover=all tools/combat_test.cpp -lSDL2 -o build/combat_test
+build/combat_test
+bash tools/combat-preview.sh
 bash tools/preview.sh
 ```
 
-O teste de controle virtual requer SDL 2.0.14 ou superior. A prévia usa entradas programadas no mesmo simulador e renderizador. O vídeo tem 750 imagens a 60 FPS, com saída reduzida de 1920 × 1080 para 1280 × 720.
+O teste de controle virtual requer SDL 2.0.14 ou superior. A prévia de movimentação usa entradas programadas no mesmo simulador e renderizador. O vídeo tem 750 imagens a 60 FPS, com saída reduzida de 1920 × 1080 para 1280 × 720.
 
-Para Windows x64, depois de gerar assets/motion.bin, defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW e use LLVM-MinGW
+Mantenha a pasta audio com os dois arquivos PCM mono de 48 kHz junto ao executável. Para Windows x64, depois de gerar assets/motion.bin, defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW e use LLVM-MinGW
 
 ```bat
 x86_64-w64-mingw32-clang++ -std=c++14 -O2 -static -I"%SDL2_DIR%\include" main.cpp "%SDL2_DIR%\lib\libSDL2.dll.a" -o travessia.exe

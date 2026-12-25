@@ -1,0 +1,64 @@
+#include "../room.h"
+#include "../sound.h"
+#include <cassert>
+unsigned fb[width * height];
+int main(int argc, char **) {
+    Room room;
+    assert(room.init("assets/motion.bin"));
+    Sound sound;
+    assert(sound.load());
+    Motion m;
+    Combat c;
+    FILE *audio = argc > 1 ? fopen("build/combat.pcm", "wb") : nullptr;
+    if (argc > 1 && !audio)
+        return 1;
+    for (int k = 0; k < 738; ++k) {
+        float dir = k >= 92 && k < 135    ? 1
+                    : k >= 198 && k < 257 ? 1
+                    : k >= 382 && k < 421 ? 1
+                    : k >= 494 && k < 600 ? -1
+                                          : 0;
+        bool jump =
+            (k >= 214 && k < 247) || (k >= 294 && k < 335) || (k >= 384 && k < 423) || (k >= 499 && k < 542);
+        Cut cut = Cut::None;
+        if (k == 35 || k == 412 || k == 528 || k == 657)
+            cut = Cut::Across;
+        if (k == 153 || k == 178 || k == 236)
+            cut = Cut::Up;
+        if (k == 68 || k == 336)
+            cut = Cut::Down;
+        c.lab.boxes = k >= 590 && k < 708;
+        c.lab.open = k >= 606 && k < 714;
+        if (k == 618)
+            c.lab.change(1);
+        if (k == 633) {
+            c.lab.cursor = 1;
+            c.lab.change(-1);
+        }
+        for (int s = 0; s < 2; s++) {
+            c.step(m, {dir, jump, false}, s ? Cut::None : cut);
+            if (c.sounds)
+                fprintf(stderr, "%d cue %d x%.0f y%.0f %s\n", k, c.sounds, m.x, m.y,
+                        m.grounded ? "ground" : "air");
+            sound.trigger(c.sounds, c.lab.volume);
+            c.sounds = 0;
+            if (audio) {
+                int16_t data[800];
+                sound.mixFrames(data, 400);
+                fwrite(data, 2, 800, audio);
+            }
+        }
+        if (audio) {
+            room.draw(fb, m, &c);
+            fwrite(fb, 4, width * height, stdout);
+        }
+        if (k % 60 == 0)
+            fprintf(stderr, "%d pos %.0f %.0f\n", k, m.x, m.y);
+    }
+    for (auto t : c.targets)
+        fprintf(stderr, "gong %.0f: %d\n", t.x, t.hits);
+    if (audio)
+        fclose(audio);
+    for (auto t : c.targets)
+        assert(t.hits > 0);
+}

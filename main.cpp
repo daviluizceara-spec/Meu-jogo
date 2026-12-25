@@ -2,6 +2,7 @@
 #include <SDL2/SDL.h>
 #include "room.h"
 #include "controls.h"
+#include "sound.h"
 struct Game {
     Room room;
     SDL_Window *window = nullptr;
@@ -42,6 +43,10 @@ struct Game {
         SDL_SetSurfaceBlendMode(buffer, SDL_BLENDMODE_NONE);
         Controls controls;
         Motion m;
+        Combat combat;
+        Sound sound;
+        if (!sound.start())
+            fprintf(stderr, "Audio: %s\n", SDL_GetError());
         bool show = false, done = false;
         auto freq = SDL_GetPerformanceFrequency();
         if (!freq)
@@ -57,12 +62,15 @@ struct Game {
             }
             unsigned steps = tick - next >= 5 ? 12 : 2 * unsigned(tick - next + 1);
             next = tick + 1;
-            auto input = controls.poll(show, done);
+            auto input = controls.poll(show, done, &combat.lab);
             while (steps--) {
-                m.step(input);
+                combat.step(m, input, controls.request);
+                controls.request = Cut::None;
                 input.tap = false;
             }
-            room.draw((unsigned *)buffer->pixels, m);
+            sound.trigger(combat.sounds, combat.lab.volume);
+            combat.sounds = 0;
+            room.draw((unsigned *)buffer->pixels, m, &combat);
             if (now - mark >= freq) {
                 rate = int(frames * double(freq) / (now - mark) + .5);
                 frames = 0;

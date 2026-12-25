@@ -1,0 +1,288 @@
+#pragma once
+#include "actor.h"
+struct Ink {
+    unsigned *buf;
+    int cx, cy;
+    void pixel(int x, int y, unsigned col, int alpha = 256) {
+        if (unsigned(x) >= width || unsigned(y) >= height || alpha <= 0)
+            return;
+        auto &dest = buf[y * width + x];
+        dest = blend2(dest, col | 0xff000000, alpha);
+    }
+    void disc(int x, int y, int r, unsigned col, int opacity = 256, int rim = 0) {
+        if (x + r < 0 || x - r >= width || y + r < 0 || y - r >= height)
+            return;
+        for (int j = -r; j <= r; ++j) {
+            int span = int(sqrtf(float(r * r - j * j)));
+            int hole = (rim && abs(j) < r - rim) ? int(sqrtf(float((r - rim) * (r - rim) - j * j))) : -1;
+            for (int i = -span; i <= span; i++)
+                if (abs(i) > hole)
+                    pixel(x + i, y + j, col, opacity);
+        }
+    }
+    void line(int x, int y, int u, int v, unsigned col, int alpha = 256, int thick = 0) {
+        int count = 1 + abs(u - x) + abs(v - y);
+        for (int k = 0; k <= count; k++) {
+            int i = x + (u - x) * k / count, j = y + (v - y) * k / count;
+            if (thick)
+                disc(i, j, thick, col, alpha);
+            else
+                pixel(i, j, col, alpha);
+        }
+    }
+    void diamond(int x, int y, int w, int h, unsigned c, int a = 256) {
+        for (int j = -h; j <= h; ++j) {
+            int r = w * (h - abs(j)) / h;
+            for (int i = -r; i <= r; i++)
+                pixel(x + i, y + j, c, a);
+        }
+    }
+    void gong(const Target &t) {
+        int x = int(t.x) - cx, y = int(t.y) - cy;
+        if (x < -90 || x > width + 90)
+            return;
+        for (int a = -1; a <= 1; a += 2) {
+            line(x + a * 21, -10, x + a * 21, y - 37, 0x252d3a, 256, 1);
+            line(x + a * 20, 0, x + a * 20, y - 38, 0xb69a69);
+            diamond(x + a * 21, y - 71, 5, 12, 0x283040);
+            diamond(x + a * 21, y - 71, 2, 7, 0xe1c091);
+        }
+        disc(x, y, 49, 0x151d29);
+        disc(x, y, 46, 0xc59c6a);
+        disc(x, y + 2, 44, 0x61473c);
+        disc(x, y, 40, 0x202535);
+        disc(x, y, 35, 0xe1bd86, 215, 1);
+        for (int i = 0; i < 12; i++) {
+            float a = i * pi / 6;
+            disc(x + int(43 * cosf(a)), y + int(43 * sinf(a)), 2, 0xfce3aa);
+        }
+        diamond(x, y, 18, 32, 0xe3bf85);
+        diamond(x, y, 15, 26, 0x313949);
+        diamond(x, y, 30, 10, 0xe3bf85);
+        disc(x, y, 14, 0x161f2a);
+        diamond(x, y, 7, 12, 0x98ebe5);
+        diamond(x, y, 3, 7, 0xf6ffff);
+        if (t.flash) {
+            disc(x, y, 46, 0xffffdd, 7 * t.flash);
+            disc(x, y, 48 + (24 - t.flash) * 2, 0xffedba, t.flash * 8, 2);
+        }
+    }
+    // Ink ribbons. Each pair of cubic outlines is traced in blade-local coordinates.
+    struct Curve {
+        Vec a, b, c, d;
+        Vec at(float s) const {
+            float r = 1 - s, u = r * r * r, v = 3 * r * r * s, w = 3 * r * s * s, z = s * s * s;
+            return {a.x * u + b.x * v + c.x * w + d.x * z, a.y * u + b.y * v + c.y * w + d.y * z};
+        }
+    };
+    void trail(const Motion &m, const Action &cut) {
+        if (cut.tick < 5 || cut.tick > 29)
+            return;
+        auto arm = stance(m, cut, m.x * m.face, m.y).arm;
+        float a = cut.angle() + .89f, co = cosf(a), si = sinf(a);
+        float opacity = 1 - Motion::ease((cut.tick - 16) / 13.f);
+        float reach = limit(.08f + cut.sweep() * 1.6f, 0, 1);
+        // Long horizontal brush tip with a swept-back fork and two hairlines.
+        auto brush = [&](Curve outside, Curve inside, int col, int alpha) {
+            auto world = [&](Vec p) {
+                float q = reach * cut.arc() / 1.38f;
+                float x = mix(159, p.x, q * q), y = p.y * q;
+                if (cut.kind == Cut::Across) {
+                    x = mix(159, p.x, reach);
+                    y = p.y * reach;
+                }
+                return Vec{(arm.point.x + x * co - y * si) * m.face - cx, arm.point.y + x * si + y * co - cy};
+            };
+            Vec upper{}, lower{};
+            for (int i = 0; i <= 96; i++) {
+                float s = i / 96.f;
+                Vec p = world(outside.at(s)), q = world(inside.at(s));
+                if (i) {
+                    // Scan-convert both edges of each quadrilateral at pixel centers.
+                    Vec pts[] = {upper, p, q, lower, upper};
+                    int lo = height, hi = 0;
+                    for (int k = 0; k < 4; k++) {
+                        int y = int(pts[k].y);
+                        if (y < lo)
+                            lo = y;
+                        if (y > hi)
+                            hi = y;
+                    }
+                    for (int j = lo; j <= hi; j++) {
+                        float l = width, r = -1;
+                        for (int k = 0; k < 4; k++) {
+                            auto b = pts[k], c = pts[k + 1];
+                            if ((b.y > j + .5f) == (c.y > j + .5f))
+                                continue;
+                            float x = mix(b.x, c.x, (j + .5f - b.y) / (c.y - b.y));
+                            if (x < l)
+                                l = x;
+                            if (x > r)
+                                r = x;
+                        }
+                        for (int x = int(l + .5f); x < int(r + .5f); x++)
+                            pixel(x, j, col, int(alpha * opacity * (1 - .65f * s * s)));
+                    }
+                }
+                upper = p;
+                lower = q;
+            }
+        };
+        if (cut.kind == Cut::Across) {
+            brush({{220, -13}, {155, -69}, {36, -114}, {-87, -50}},
+                  {{123, 13}, {32, -44}, {38, -94}, {-87, -50}}, 0x258397, 190);
+            brush({{218, -13}, {144, -76}, {-15, -94}, {-72, -52}},
+                  {{150, 7}, {107, -18}, {54, -99}, {-72, -52}}, 0x65e8de, 254);
+            brush({{218, -13}, {154, -62}, {45, -87}, {-31, -70}},
+                  {{160, 1}, {109, -43}, {45, -82}, {-31, -70}}, 0xfffee4, 256);
+            brush({{210, -25}, {180, -59}, {62, -106}, {-20, -89}},
+                  {{210, -25}, {174, -53}, {67, -101}, {-20, -89}}, 0xafffff, 250);
+            brush({{208, -4}, {169, -2}, {132, -19}, {95, -29}}, {{163, 6}, {151, -1}, {129, -12}, {95, -29}},
+                  0xffefb1, 228);
+            return;
+        }
+        if (cut.kind == Cut::Down) {
+            brush({{191, 14}, {238, -115}, {93, -192}, {-24, -204}},
+                  {{138, 6}, {162, -42}, {119, -172}, {-24, -204}}, 0x268a94, 192);
+            brush({{196, 21}, {211, -65}, {154, -172}, {20, -192}},
+                  {{139, 3}, {168, -56}, {140, -160}, {20, -192}}, 0x69e5dc, 246);
+            brush({{196, 21}, {184, -76}, {154, -144}, {55, -182}},
+                  {{159, 4}, {179, -62}, {145, -147}, {55, -182}}, 0xfffee6, 256);
+            brush({{197, -8}, {231, -109}, {109, -223}, {-21, -216}},
+                  {{197, -8}, {219, -112}, {102, -215}, {-21, -216}}, 0xfaffea, 230);
+            brush({{151, 1}, {150, -18}, {134, -114}, {113, -136}},
+                  {{125, -6}, {147, -18}, {134, -112}, {113, -136}}, 0xffcf88, 236);
+            return;
+        }
+        brush({{192, 7}, {198, -107}, {121, -192}, {26, -185}},
+              {{90, -1}, {114, -72}, {104, -147}, {26, -185}}, 0x236a85, 135);
+        brush({{187, 3}, {185, -118}, {116, -173}, {30, -185}},
+              {{113, 0}, {136, -81}, {119, -148}, {30, -185}}, 0x5ad9d4, 214);
+        brush({{179, 0}, {175, -107}, {116, -165}, {39, -181}},
+              {{142, 0}, {165, -94}, {123, -158}, {39, -181}}, 0xfffee4, 255);
+        brush({{190, -32}, {188, -108}, {112, -207}, {-6, -198}},
+              {{190, -32}, {178, -108}, {118, -197}, {-6, -198}}, 0xb6fffa, 248);
+        brush({{147, 0}, {141, -60}, {143, -88}, {89, -139}}, {{123, -3}, {141, -46}, {132, -91}, {89, -139}},
+              0xe4ffff, 230);
+        brush({{114, -22}, {115, -51}, {120, -87}, {72, -116}},
+              {{114, -22}, {111, -51}, {116, -86}, {72, -116}}, 0xffce88, 240);
+    }
+    void debug(const Motion &m, const Combat &fight) {
+        if (!fight.lab.boxes)
+            return;
+        for (auto &t : fight.targets)
+            disc(int(t.x) - cx, int(t.y) - cy, 46, 0xffb867, 256, 2);
+        int x = int(m.x) - cx, y = int(m.y) - cy;
+        for (int i = -47; i <= 47; i++) {
+            pixel(x + i, y, 0x68f7ed);
+            pixel(x + i, y - 272, 0x68f7ed);
+        }
+        for (int i = 0; i <= 272; i++) {
+            pixel(x - 47, y - i, 0x68f7ed);
+            pixel(x + 47, y - i, 0x68f7ed);
+        }
+        if (!fight.action.active())
+            return;
+        auto b = fight.blade;
+        int rr = fight.lab.edge;
+        for (int j = int(fminf(b.grip.y, b.tip.y)) - rr; j <= fmaxf(b.grip.y, b.tip.y) + rr; ++j)
+            for (int i = int(fminf(b.grip.x, b.tip.x)) - rr; i <= fmaxf(b.grip.x, b.tip.x) + rr; ++i) {
+                auto p = Combat::nearest(b, i, j);
+                float d = hypotf(p.x - i, p.y - j);
+                if (d <= rr + 1)
+                    pixel(i - cx, j - cy, 0xff4465, d >= rr - 1 ? 256 : 106);
+            }
+    }
+    // Five-bit rows for a tiny panel with no font runtime.
+    void text(int x, int y, const char *s, int col, int size = 3) {
+        static const char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -";
+        static const unsigned char font[][7] = {{14, 17, 17, 31, 17, 17, 17},
+                                                {30, 17, 17, 30, 17, 17, 30},
+                                                {15, 16, 16, 16, 16, 16, 15},
+                                                {30, 17, 17, 17, 17, 17, 30},
+                                                {31, 16, 16, 30, 16, 16, 31},
+                                                {31, 16, 16, 30, 16, 16, 16},
+                                                {15, 16, 16, 23, 17, 17, 15},
+                                                {17, 17, 17, 31, 17, 17, 17},
+                                                {14, 4, 4, 4, 4, 4, 14},
+                                                {7, 2, 2, 2, 2, 18, 12},
+                                                {17, 18, 20, 24, 20, 18, 17},
+                                                {16, 16, 16, 16, 16, 16, 31},
+                                                {17, 27, 21, 21, 17, 17, 17},
+                                                {17, 25, 25, 21, 19, 19, 17},
+                                                {14, 17, 17, 17, 17, 17, 14},
+                                                {30, 17, 17, 30, 16, 16, 16},
+                                                {14, 17, 17, 17, 21, 18, 13},
+                                                {30, 17, 17, 30, 20, 18, 17},
+                                                {15, 16, 16, 14, 1, 1, 30},
+                                                {31, 4, 4, 4, 4, 4, 4},
+                                                {17, 17, 17, 17, 17, 17, 14},
+                                                {17, 17, 17, 17, 17, 10, 4},
+                                                {17, 17, 17, 21, 21, 21, 10},
+                                                {17, 17, 10, 4, 10, 17, 17},
+                                                {17, 17, 10, 4, 4, 4, 4},
+                                                {31, 1, 2, 4, 8, 16, 31},
+                                                {14, 17, 19, 21, 25, 17, 14},
+                                                {4, 12, 4, 4, 4, 4, 14},
+                                                {14, 17, 1, 2, 4, 8, 31},
+                                                {30, 1, 1, 14, 1, 1, 30},
+                                                {2, 6, 10, 18, 31, 2, 2},
+                                                {31, 16, 16, 30, 1, 1, 30},
+                                                {14, 16, 16, 30, 17, 17, 14},
+                                                {31, 1, 2, 4, 8, 8, 8},
+                                                {14, 17, 17, 14, 17, 17, 14},
+                                                {14, 17, 17, 15, 1, 1, 14},
+                                                {},
+                                                {0, 0, 0, 31}};
+        for (; *s; s++, x += 6 * size) {
+            int k = 0;
+            while (alphabet[k] && alphabet[k] != *s)
+                ++k;
+            if (!alphabet[k])
+                continue;
+            for (int i = 0; i < 7 * size; i++)
+                for (int j = 0; j < 5 * size; j++)
+                    if (font[k][i / size] & (16 >> (j / size)))
+                        pixel(x + j, y + i, col);
+        }
+    }
+    void panel(const Settings &lab) {
+        if (!lab.open)
+            return;
+        int x = width - 518, y = 54;
+        for (int i = 0; i < 284; i++)
+            for (int j = 0; j < 464; j++)
+                pixel(x + j, y + i, i < 3 ? 0xecc782 : 0x0d1927, 237);
+        text(x + 24, y + 24, "LAB  -  COMBATE", 0xffe1a2);
+        const char *names[] = {"HITSTOP MS", "TREMOR PX", "RAIO PX", "VOLUME"};
+        int values[] = {int(lab.stop * 1000 / 120.f + .5f), lab.shake, lab.edge, lab.volume};
+        int maxs[] = {100, 12, 25, 100};
+        for (int i = 0; i < 4; i++) {
+            int yy = y + 75 + i * 41, clr = lab.cursor == i ? 0x75ffec : 0xdcdde1;
+            text(x + 24, yy, names[i], clr);
+            char n[8];
+            snprintf(n, sizeof n, "%3d", values[i]);
+            text(x + 380, yy, n, clr);
+            line(x + 230, yy + 10, x + 350, yy + 10, 0x3b5067, 256, 2);
+            diamond(x + 230 + 120 * values[i] / maxs[i], yy + 10, 5, 8, clr);
+        }
+        text(x + 26, y + 248, "CIMA BAIXO   -   ESQ DIR", 0xeac290, 2);
+    }
+    void effects(const Combat &c) {
+        for (auto &p : c.sparks)
+            if (p.age) {
+                int x = int(p.x) - cx, y = int(p.y) - cy;
+                int a = p.age < 12 ? p.age * 20 : 240;
+                line(x, y, x - int(p.vx * .033f), y - int(p.vy * .033f), p.vx > 0 ? 0xffcb73 : 0xb7fffc, a,
+                     1);
+                diamond(x, y, 2, 4, 0xfffce0, a);
+            }
+        if (c.flash) {
+            int x = int(c.point.x) - cx, y = int(c.point.y) - cy, n = c.flash;
+            diamond(x, y, 7, n * 5, 0xffdfa0, n * 17);
+            diamond(x, y, n * 7, 6, 0xffdfa0, n * 17);
+            diamond(x, y, n, 4 * n, 0xffffed, n * 21);
+            diamond(x, y, 4 * n, n, 0xffffed, n * 21);
+        }
+    }
+};

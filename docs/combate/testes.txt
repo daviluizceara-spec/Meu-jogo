@@ -1,0 +1,28 @@
+24 cases OK: ground/air, left/right, 3 arcs, hit and miss, sound cues, single contact, freeze length
+Ascending blade misses target 310 px above initial foot position during descent, both sides OK
+Queued jump during hitstop, chained attack, motion and camera with hitstop off OK
+Lab toggles, parameter limits and attack edge detection OK
+4 audio events at 48 kHz, playback and mute OK
+750 frames | 24 stances, 370 locked samples | drift 0.00000 px | disconnected (>8px) 0 | camera delta 1.300 | poses 15 | dust 156
+Jump heights (px) tap 61.1 / 100 ms 171.7 / held 289.6; no auto-repeat
+Walk, sprint, braking, dead zone OK
+Coyote time and jump buffer, valid and expired OK
+Room boundaries, raised blocks, platform ascent, landing and underside OK
+120000 deterministic ticks, 1175 launches, 1188 landings; max feet y=970.3, top overshoot=0.0
+SDL virtual pad: stick, up strike, hold, jump, release, D-pad, FPS toggle, disconnect OK
+182 updates incl. quit; 3.017 s between first and last updates; 59.99 FPS (SDL dummy)
+[STREAM]
+codec_name=h264
+width=1280
+height=720
+r_frame_rate=60/1
+duration=17.200000
+nb_frames=1032
+[/STREAM]
+[STREAM]
+codec_name=aac
+sample_rate=48000
+r_frame_rate=0/0
+duration=17.200000
+nb_frames=808
+[/STREAM]

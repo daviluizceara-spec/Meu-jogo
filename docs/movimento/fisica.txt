@@ -3,4 +3,4 @@ Jump heights (px) tap 61.1 / 100 ms 171.7 / held 289.6; no auto-repeat
 Walk, sprint, braking, dead zone OK
 Coyote time and jump buffer, valid and expired OK
 Room boundaries, raised blocks, platform ascent, landing and underside OK
-120000 deterministic ticks, 1175 launches, 1188 landings; max feet y=967.2, top overshoot=0.0
+120000 deterministic ticks, 1175 launches, 1188 landings; max feet y=970.3, top overshoot=0.0

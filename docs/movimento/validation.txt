@@ -1,5 +1,5 @@
 APP_TYPE : Integer(4/4) = 0x00000001
-APP_VER : Utf8(6/8) = 01.00
+APP_VER : Utf8(6/8) = 01.01
 ATTRIBUTE : Integer(4/4) = 0x00000000
 CATEGORY : Utf8(3/4) = gd
 CONTENT_ID : Utf8(37/48) = IV0000-MOVE02601_00-MOVEMENTTEST0001
@@ -7,7 +7,7 @@ DOWNLOAD_DATA_SIZE : Integer(4/4) = 0x00000000
 SYSTEM_VER : Integer(4/4) = 0x00000000
 TITLE : Utf8(10/128) = Travessia
 TITLE_ID : Utf8(10/12) = MOVE02601
-VERSION : Utf8(6/8) = 01.00
+VERSION : Utf8(6/8) = 01.01
 Preparing inner PFS...
  [innerpfs] Setting up filesystem structure...
  [innerpfs] Creating inodes (9 dirs and 6 files)...

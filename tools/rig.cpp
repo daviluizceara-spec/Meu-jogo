@@ -25,7 +25,7 @@ int main() {
             float right = 755 + clamp((1040 - y) * .41f, 0.f, 24.f);
             if (y > 1050) {
                 left = 699;
-                right = 790;
+                right = y < 1115 ? 764 : 790;
             }
             if (y > 1090)
                 left = 693;
@@ -33,7 +33,7 @@ int main() {
                 leg[i] = body[i];
             if ((x >= left - 2 && x <= right + 2 && y > 975) ||
                 (y > 970 && x > max(545.f, 575 - (y - 1023) * .91f) &&
-                 x < max(625.f, 656 - (y - 1011) * .53f)))
+                 x < max(632.f, 656 - (y - 1011) * .53f)))
                 body[i] = {};
         }
     FILE *out = fopen("assets/motion.bin", "wb");

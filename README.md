@@ -13,7 +13,7 @@ Solte cedo para encurtar o salto. Esc fecha a versão de computador. No PS4 a le
 
 ## Arte e memória
 
-O desenho em tools/approved.png é a única fonte artística do protagonista. O gerador reutiliza os recortes do idle. Sete peças com alfa pré-multiplicado ocupam 401.296 bytes no arquivo. Uma perna serve aos dois lados, com tons e fases diferentes. Os pés seguem a distância percorrida e a articulação do joelho é calculada a cada pose. O tronco acompanha o impulso e a aterrissagem. A máscara permanece rígida. Duas respostas amortecidas movimentam as camadas do tecido.
+O desenho em tools/approved.png é a única fonte artística do protagonista. O gerador reutiliza os recortes do idle. Sete peças com alfa pré-multiplicado ocupam 400.372 bytes no arquivo. Uma perna serve aos dois lados, com tons e fases diferentes. Os pés seguem a distância percorrida e a articulação do joelho é calculada a cada pose. O tronco acompanha o impulso e a aterrissagem. A máscara permanece rígida. Duas respostas amortecidas movimentam as camadas do tecido.
 
 A sala usa repouso articulado para misturar poses sem carregar os antigos 150 quadros. O resultado em repouso pode diferir em detalhes da sequência anterior. O arquivo da animação exclui memória da sala, superfícies de vídeo e código. O cenário pré-calculado ocupa cerca de 15,3 MiB e a superfície de desenho cerca de 7,9 MiB.
 
@@ -25,6 +25,8 @@ No Linux x64 com GCC, libpng, SDL2 de desenvolvimento e FFmpeg, execute na raiz
 bash tools/build-rig.sh
 g++ -O2 -fsanitize=undefined tools/motion_test.cpp -o build/physics
 build/physics
+g++ -O3 -std=c++14 tools/pose_test.cpp -o build/poses
+build/poses
 g++ -O3 -std=c++14 tools/controller_test.cpp -lSDL2 -o build/controller
 SDL_VIDEODRIVER=dummy build/controller
 bash tools/preview.sh
@@ -48,3 +50,11 @@ Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 
 - [Controle virtual e cadência local](docs/movimento/realtime.log). A medição cobre cerca de três segundos no Linux sem saída física.
 - [Validação do PKG](docs/movimento/validation.txt) e [SHA-256](docs/movimento/arquivos.sha256). O executável e as peças extraídos coincidiram byte a byte com os originais.
 - Windows e PS4 foram compilados. A instalação, a resposta do DualShock 4 real e a cadência no console aguardam teste físico.
+
+## Revisão 01.01
+
+[Corrida e salto em câmera lenta](docs/movimento/detalhe.mp4) · [Trajeto completo](docs/movimento/travessia.mp4)
+
+O pé em apoio fica fixo no mundo. A inclinação do tronco acompanha a aceleração, e duas respostas amortecidas controlam a faixa e as dobras do manto. A velocidade vertical define as poses de subida, ápice e queda. A preparação da aterrissagem considera a superfície alcançável nos próximos 105 ms. A compressão e a recuperação variam com o impacto. A poeira aparece no contato das passadas rápidas e nas aterrissagens, com até 48 partículas reutilizadas. A câmera filtra a antecipação horizontal e limita a previsão vertical à plataforma de chegada.
+
+Na rota programada, tools/pose_test.cpp verificou 24 apoios e 370 pares de amostras consecutivas em contato, com deslocamento máximo de 0,00000 px no ponto de apoio. Nos 750 quadros, nenhuma região desconectada da silhueta excedeu oito pixels. A maior variação entre deslocamentos consecutivos da câmera foi 1,30 px por quadro. Esses testes cobrem a rota da prévia e complementam a avaliação visual.

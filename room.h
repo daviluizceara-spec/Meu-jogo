@@ -49,7 +49,7 @@ struct Room {
         int off = 48 + int(m.cam * .25f + .5f), row = int(246 + m.camY * .45f);
         for (int i = 0; i < height; i++)
             memcpy(dst + i * width, sky + bw * (row + i) + off, width * 4);
-        int cx = int(m.cam + .5f), cy = int(floorf(m.camY + .5f));
+        int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
         for (auto b : blocks) {
             int x = b.x - cx, y = b.y - cy;
             if (x + b.w <= 0 || x >= width || y >= height)
@@ -85,6 +85,28 @@ struct Room {
                 }
             }
         }
+        // Dust remains in world space while the camera follows the character.
+        for (const auto &p : m.dust)
+            if (p.life > 0) {
+                float life = p.life / p.duration;
+                float radius = p.radius * (.4f + .6f * life);
+                int alpha = int(200 * life);
+                unsigned color = p.radius > 4 ? 0xfff4ddb5 : 0xffece8d9;
+                int u = int(p.x) - cx, v = int(p.y) - cy;
+                for (int j = -int(radius); j <= int(radius); j++) {
+                    int r = int((radius - abs(j)) * 1.45f);
+                    int Y = v + j;
+                    if (Y < 0 || Y >= height)
+                        continue;
+                    for (int i = -r; i <= r; ++i) {
+                        int X = u + i - j * (p.vx > 0 ? 1 : -1);
+                        if (X >= 0 && X < width) {
+                            auto &pixel = dst[Y * width + X];
+                            pixel = blend2(pixel, color, alpha);
+                        }
+                    }
+                }
+            }
         actor.draw(dst, m);
     }
 };

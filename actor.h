@@ -93,54 +93,55 @@ struct Actor {
         return ok;
     }
     void draw(unsigned *fb, const Motion &m) {
-        float x = (m.x - m.cam) * m.face, y = m.y - m.camY;
-        float a = m.air, run = m.sprint, step = m.stride * (1 - a);
+        float x = (m.x - floorf(m.cam + .5f)) * m.face, y = m.y - floorf(m.camY + .5f);
+        float a = Motion::ease(m.air), run = m.sprint, step = m.stride * (1 - a);
         float wave = 2 * pi * m.phase, breath = cosf(m.time * 2 * pi / 2.5f);
-        float squash = m.force * sinf(pi * m.impact);
-        float bob = step * (mix(6, 11, run) + mix(3, 6, run) * cosf(2 * wave - 1.3f));
-        float tilt = .17f * run + .052f * m.stride + .072f * squash - .12f * a * m.fall;
-        float hip = y - 72 + bob + 13 * squash + 2 * (breath - 1) * (1 - step) + a * 4;
+        float age = 1 - m.impact;
+        float squash = m.force * Motion::ease(age / .28f) * (1 - Motion::ease((age - .28f) / .72f));
+        float rising = m.rise * a, falling = m.fall * a, apex = m.apex * a;
+        float bob = step * (mix(6, 8, run) + mix(3, 7, run) * cosf(2 * wave - 1.9f));
+        float tilt = .155f * run + .041f * m.stride + .095f * squash + .119f * m.lean + .041f * rising -
+                     .075f * apex - .143f * falling + .058f * m.brace;
+        float hip =
+            y - 72 + bob + 16 * squash + 2 * (breath - 1) * (1 - step) + 5 * apex + 4 * rising - 2 * m.brace;
         Joint trunk(tilt, {164, 234}, {x, hip});
         for (int j = 0; j < 2; j++) {
-            float ph = fmodf(m.phase + .5f * j, 1), duty = mix(.50f, .30f, run);
-            float swing = limit((ph - duty) / (1 - duty), 0, 1);
-            float span = mix(178, 310, run) * duty;
-            // During stance the contact travels backward at ground speed.
-            float travel = ph < duty ? span * (.5f - ph / duty) : -.5f * span * cosf(pi * swing);
-            float lift = sinf(pi * swing) * mix(20, 40, run);
+            auto &f = m.feet[j];
             float home = j ? 16 : -17;
-            float foot = x + mix(home, travel + home * .24f, step);
-            float ankle = y - 6.5f - lift * step;
-            foot = mix(foot, x + (j ? mix(36, 23, m.fall) : mix(-43, -29, m.fall)), a);
-            ankle -= a * (j ? mix(32, 9, m.fall) : mix(25, 39, m.fall));
-            Vec root = {x + home * .76f, hip - 3};
+            float foot = x + f.offset;
+            float ankle = y - 6.5f - f.lift;
+            Vec root = {x + home * .36f, hip - 3};
             float vx = foot - root.x, vy = ankle - root.y;
             float len = limit(sqrtf(vx * vx + vy * vy), .1f, 200);
             float bend =
                 sqrtf(limit(34 * 34 - .25f * len * len, 0, 1156)) * limit(step + a + squash + .1f, 0, 1);
             Vec knee = {root.x + .5f * vx + bend * vy / len, root.y + .5f * vy - bend * vx / len};
+            // Anchor the calf to the ankle and keep the knee inside its textured reach.
+            float calf = hypotf(knee.x - foot, knee.y - ankle);
+            if (calf > 35) {
+                knee.x = foot + (knee.x - foot) * 35 / calf;
+                knee.y = ankle + (knee.y - ankle) * 35 / calf;
+            }
             float shin = atan2f(knee.x - foot, ankle - knee.y);
             float thigh = atan2f(root.x - knee.x, knee.y - root.y);
             auto &leg = piece[Leg];
-            int shade = j ? 180 : 256;
-            leg.paint(fb, Joint(thigh, {182, 267}, knee), m.face, 232, 269, shade);
-            leg.paint(fb, Joint(shin, {182, 300}, {foot, ankle}), m.face, 264, 301, shade);
-            leg.paint(fb,
-                      Joint(.68f * step * sinf(pi * swing) * (1 - swing) + a * (j ? .10f : .55f), {182, 300},
-                            {foot, ankle}),
-                      m.face, 296, 315, shade);
+            int shade = j ? 160 : 256;
+            leg.paint(fb, Joint(thigh, {182, 269}, knee), m.face, 232, 272, shade);
+            leg.paint(fb, Joint(shin, {182, 300}, {foot, ankle}), m.face, 262, 301, shade);
+            leg.paint(fb, Joint(f.pitch, {182, 300}, {foot, ankle}), m.face, 296, 315, shade);
         }
         auto layer = [&](int part, float px, float py, float offset) {
             piece[part].paint(fb, Joint(tilt + offset, {px, py}, trunk.at(px, py)), m.face);
         };
         float flutter = .013f + .034f * fabsf(m.wind);
         float beat = m.time * 5;
-        layer(Ribbon, 139, 130, .14f * m.lag + flutter * 1.45f * sinf(beat - .8f));
-        layer(Rear, 146, 155, .074f * m.wind + flutter * sinf(beat - .4f));
+        layer(Ribbon, 139, 130, .18f * m.lag + flutter * 1.45f * sinf(beat - .8f));
+        layer(Rear, 146, 155, .085f * m.wind + flutter * sinf(beat - .4f));
         piece[Body].paint(fb, trunk, m.face);
-        layer(Mantle, 166, 151, .059f * m.wind + flutter * .5f * sinf(beat));
+        layer(Mantle, 166, 151, .060f * m.lag + flutter * .5f * sinf(beat));
         layer(Arm, 157, 173,
-              -.29f * run - .045f * step - .11f * a + .085f * step * sinf(wave) - .19f * squash);
-        layer(Head, 185, 125, -.50f * tilt + .038f * a * (m.fall * 2 - 1) + .009f * step * cosf(2 * wave));
+              -.29f * run - .045f * step - .125f * rising - .20f * apex - .07f * falling - .11f * m.lean +
+                  .085f * step * sinf(wave) - .29f * squash);
+        layer(Head, 185, 125, -.50f * tilt + .052f * (falling - rising) + .009f * step * cosf(2 * wave));
     }
 };

@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+**Travessia 01.05 · Véspera** · [Windows x64 portátil](docs/vespera/Travessia-105.exe) · [PS4 OpenOrbis](docs/vespera/Travessia-105.pkg) · [Duelo em 1080p60](docs/vespera/vespera-105.mp4)
+
+A versão 01.05 abre na sala de treino ao crepúsculo. Segure D para se aproximar da mariposa à direita. As asas se fecham e o abdômen se ilumina antes do mergulho. Salte ou use o dash para sair do alcance da garra. Na recuperação, a Véspera fica ao alcance do corte horizontal. Os quatro losangos indicam quantos golpes ela ainda suporta. O protagonista pode treinar sem limite de vidas.
+
 **Travessia 01.04** · [Windows x64 portátil](docs/avancado/Travessia-104.exe) · [PS4 OpenOrbis](docs/avancado/Travessia-104.pkg) · [Prévia 1080p60](docs/avancado/travessia-104.mp4)
 
 No Windows, baixe o executável pelo botão de download do GitHub e abra-o diretamente. A SDL2, o personagem e os sons estão incorporados. O pacote de PS4 usa o mesmo título MOVE02601 das versões anteriores.
@@ -8,6 +12,8 @@ No Windows, baixe o executável pelo botão de download do GitHub e abra-o diret
 
 | Ação | DualShock 4 | Teclado |
 | --- | --- | --- |
+| Reiniciar a sala atual | L3 | R |
+| Alternar duelo e sala de plataformas | R3 | F4 |
 | Caminhar | Inclinar parcialmente o analógico esquerdo | Shift e A/D ou setas |
 | Correr | Inclinação total ou direcional | A/D ou setas |
 | Saltar | Cruz (×) | Espaço |
@@ -22,6 +28,18 @@ No Windows, baixe o executável pelo botão de download do GitHub e abra-o diret
 | Alternar contador de FPS | Options | F3 |
 
 Solte cedo para encurtar o salto. Esc fecha a versão de computador. No PS4 a leitura usa scePad. No computador usa SDL GameController. O deslocamento usa aceleração, frenagem e mudança de sentido com física a 120 Hz e meta de apresentação a 60 Hz. A janela após sair da borda é de 12 passos (100 ms). O comando de salto fica guardado por 14 passos (cerca de 117 ms). As plataformas suspensas permitem a passagem por baixo. Os blocos e as extremidades são sólidos. A colisão usa o corpo, sem incluir manto, chifres ou espada.
+
+## Etapa 5 · Véspera
+
+[Arte vetorial em camadas](tools/vespera.svg) · [Testes](docs/vespera/testes.txt) · [Eventos do duelo](docs/vespera/duelo.log) · [Validação do PKG](docs/vespera/pkg.txt) · [Dependências do EXE](docs/vespera/windows.txt) · [SHA-256](docs/vespera/arquivos.sha256)
+
+O desenho usa seis recortes vetoriais originais. As articulações animam o tórax, a cabeça, as asas, a garra e os prolongamentos da cauda. A arena usa uma segunda imagem de fundo pré-calculada de 15,3 MiB. O arquivo das peças ocupa cerca de 1,13 MiB. Os cinco sons novos usam síntese de ruído filtrado, pulsações e ressonâncias, calculada ao iniciar o jogo.
+
+A Véspera alterna repouso e patrulha. Detecta o protagonista a até 815 unidades à frente e 410 atrás. Ao se aproximar, fixa a direção e prepara o mergulho por 64 passos (533 ms). A garra só causa dano entre os passos 7 e 33 do mergulho. O ataque pode ser interrompido. F2 ou L1 mostra os três círculos vulneráveis e a lâmina ativa. As asas e a cauda são decorativas. O contato com o corpo da criatura voadora permite passar por baixo ou por cima dela.
+
+A prévia usa comandos do [roteiro](tools/duel_route.h) no mesmo motor do laboratório. No registro, os códigos 128, 256, 512, 1024 e 2048 representam alerta, preparação, mergulho, dano e morte. Os códigos simultâneos são somados. A correção de salto e dash simultâneos preserva 6 passos de decolagem antes do impulso aéreo.
+
+O teste de apresentação mediu 60 FPS entre 182 atualizações em cerca de três segundos no Linux com SDL virtual. Windows e PS4 foram compilados. A execução no hardware de destino permanece pendente.
 
 ## Movimentação avançada 01.04
 
@@ -76,17 +94,17 @@ A sala usa repouso articulado para misturar poses sem carregar os antigos 150 qu
 
 ## Compilar e testar
 
-No Linux x64 com GCC, libpng, SDL2 de desenvolvimento e FFmpeg, execute na raiz
+No Linux x64 com GCC, libpng, SDL2 de desenvolvimento, FFmpeg, Python 3, librsvg 2 e Cairo, execute na raiz
 
 ```sh
 bash tools/build-rig.sh
 bash tools/test-advanced.sh
-bash tools/combat-preview.sh advanced
+bash tools/combat-preview.sh duel
 ```
 
-O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere assets/motion.bin com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-104.exe`.
+O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere assets/motion.bin com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-105.exe`.
 
-Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
+Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin e assets/vespera.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
 
 ## Evidências
 

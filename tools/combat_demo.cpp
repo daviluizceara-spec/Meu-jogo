@@ -2,20 +2,24 @@
 #include "../sound.h"
 #include <cassert>
 #include "advanced_route.h"
+#include "duel_route.h"
 unsigned fb[width * height];
 int main(int argc, char **argv) {
     bool advanced = argc > 1 && !strcmp(argv[1], "advanced");
-    bool render = argc > (advanced ? 2 : 1);
+    bool duel = argc > 1 && !strcmp(argv[1], "duel");
+    bool render = argc > (advanced || duel ? 2 : 1);
     Room room;
     assert(room.init("assets/motion.bin"));
     Sound sound;
     assert(sound.load());
     Motion m;
     Combat c;
+    if (duel)
+        c.restart(m, true);
     FILE *audio = render ? fopen("build/combat.pcm", "wb") : nullptr;
     if (render && !audio)
         return 1;
-    for (int k = 0; k < (advanced ? 794 : 738); ++k) {
+    for (int k = 0; k < (duel ? 550 : advanced ? 794 : 738); ++k) {
         float dir = k >= 92 && k < 135    ? 1
                     : k >= 198 && k < 257 ? 1
                     : k >= 382 && k < 421 ? 1
@@ -31,7 +35,10 @@ int main(int argc, char **argv) {
         if (k == 68 || k == 336)
             cut = Cut::Down;
         Input in = {dir, jump, false};
-        if (advanced)
+        if (duel) {
+            cut = Cut::None;
+            in = duelRoute(k, cut);
+        } else if (advanced)
             in = advancedRoute(k, c.lab, cut);
         else {
             c.lab.boxes = k >= 590 && k < 708;
@@ -44,8 +51,12 @@ int main(int argc, char **argv) {
             }
         }
         for (int s = 0; s < 2; s++) {
+            auto last = c.foe.phase;
             int wasWall = m.wall;
             c.step(m, in, s ? Cut::None : cut);
+            if (duel && last != c.foe.phase)
+                fprintf(stderr, "%d phase=%d hp=%d x=%.1f y=%.1f\n", k, int(c.foe.phase), c.foe.hp, c.foe.x,
+                        c.foe.y);
             in.hurt = in.dash = false;
             if (!wasWall && m.wall)
                 fprintf(stderr, "%d slide %d\n", k, m.wall);
@@ -67,10 +78,14 @@ int main(int argc, char **argv) {
         if (k % 60 == 0)
             fprintf(stderr, "%d pos %.0f %.0f\n", k, m.x, m.y);
     }
-    for (auto t : c.targets)
-        fprintf(stderr, "gong %.0f: %d\n", t.x, t.hits);
+    if (!duel)
+        for (auto t : c.targets)
+            fprintf(stderr, "gong %.0f: %d\n", t.x, t.hits);
     if (audio)
         fclose(audio);
-    for (auto t : c.targets)
-        assert(t.hits > 0);
+    if (duel)
+        assert(c.foe.phase == Vespera::Gone);
+    if (!duel)
+        for (auto t : c.targets)
+            assert(t.hits > 0);
 }

@@ -19,6 +19,13 @@ static void run(Motion &m, int n, float axis = 0) {
     }
 }
 int main() {
+    Motion simultaneous;
+    simultaneous.step({1, true, true, true});
+    assert(!simultaneous.grounded && simultaneous.vy < 0 && !simultaneous.burst);
+    for (int tick = 0; tick < 6; tick++)
+        simultaneous.step({1, true, false});
+    assert(simultaneous.started && simultaneous.airDash && simultaneous.y < 860);
+    puts("Simultaneous jump and dash preserve takeoff OK");
     for (int dir : {-1, 1}) {
         Motion m;
         m.step({float(dir), false, false, true});

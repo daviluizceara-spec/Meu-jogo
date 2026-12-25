@@ -13,6 +13,9 @@ struct Data {
         if (!strcmp(path, "assets/motion.bin")) {
             bytes = motionData;
             left = sizeof motionData;
+        } else if (!strcmp(path, "assets/vespera.bin")) {
+            bytes = vesperaData;
+            left = sizeof vesperaData;
         } else if (!strcmp(path, "audio/impact.pcm")) {
             bytes = impactData;
             left = sizeof impactData;

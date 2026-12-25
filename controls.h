@@ -2,6 +2,7 @@
 #include "combat.h"
 struct LabButtons {
     Cut request = Cut::None;
+    bool reset = false, swap = false;
     unsigned prev = 0;
     enum {
         Attack = 1,
@@ -12,12 +13,17 @@ struct LabButtons {
         Up = 32,
         Down = 64,
         Dash = 128,
-        Hurt = 256
+        Hurt = 256,
+        Reset = 512,
+        Swap = 1024
     };
     Input route(Input in, unsigned buttons, Settings *lab, bool quick = false) {
+        reset = swap = false;
         request = Cut::None;
         unsigned pressed = buttons & ~prev;
         prev = buttons;
+        reset = pressed & Reset;
+        swap = pressed & Swap;
         if (!lab)
             return in;
         if (pressed & Panel)
@@ -61,6 +67,7 @@ struct Controls : LabButtons {
             scePadClose(handle);
     }
     Input poll(bool &show, bool &done, Settings *lab = nullptr) {
+        reset = swap = false;
         request = Cut::None;
         if (handle < 0) {
             if (retry++ % 30)
@@ -84,7 +91,8 @@ struct Controls : LabButtons {
             show = !show;
         options = opt;
         int dir = !!(b & ORBIS_PAD_BUTTON_RIGHT) - !!(b & ORBIS_PAD_BUTTON_LEFT);
-        unsigned buttons = (b & ORBIS_PAD_BUTTON_R1 ? Dash : 0) | (b & ORBIS_PAD_BUTTON_CIRCLE ? Hurt : 0) |
+        unsigned buttons = (b & ORBIS_PAD_BUTTON_L3 ? Reset : 0) | (b & ORBIS_PAD_BUTTON_R3 ? Swap : 0) |
+                           (b & ORBIS_PAD_BUTTON_R1 ? Dash : 0) | (b & ORBIS_PAD_BUTTON_CIRCLE ? Hurt : 0) |
                            (b & ORBIS_PAD_BUTTON_SQUARE ? Attack : 0) |
                            (b & ORBIS_PAD_BUTTON_L1 ? Debug : 0) |
                            (b & ORBIS_PAD_BUTTON_TRIANGLE ? Panel : 0) |
@@ -107,6 +115,7 @@ struct Controls : LabButtons {
             SDL_GameControllerClose(pad);
     }
     Input poll(bool &show, bool &done, Settings *lab = nullptr) {
+        reset = swap = false;
         request = Cut::None;
         SDL_Event e;
         bool tap = false;
@@ -159,7 +168,9 @@ struct Controls : LabButtons {
         }
         auto pressed = [&](SDL_GameControllerButton k) { return pad && SDL_GameControllerGetButton(pad, k); };
         int vertical = pad ? SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) : 0;
-        unsigned buttons = (key[SDL_SCANCODE_K] || pressed(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) ? Dash : 0) |
+        unsigned buttons = (key[SDL_SCANCODE_R] || pressed(SDL_CONTROLLER_BUTTON_LEFTSTICK) ? Reset : 0) |
+                           (key[SDL_SCANCODE_F4] || pressed(SDL_CONTROLLER_BUTTON_RIGHTSTICK) ? Swap : 0) |
+                           (key[SDL_SCANCODE_K] || pressed(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) ? Dash : 0) |
                            (key[SDL_SCANCODE_H] || pressed(SDL_CONTROLLER_BUTTON_B) ? Hurt : 0) |
                            (key[SDL_SCANCODE_J] || pressed(SDL_CONTROLLER_BUTTON_X) ? Attack : 0) |
                            (key[SDL_SCANCODE_F1] || pressed(SDL_CONTROLLER_BUTTON_Y) ? Panel : 0) |

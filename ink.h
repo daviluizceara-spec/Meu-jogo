@@ -197,8 +197,9 @@ struct Ink {
     void debug(const Motion &m, const Combat &fight) {
         if (!fight.lab.boxes)
             return;
-        for (auto &t : fight.targets)
-            disc(int(t.x) - cx, int(t.y) - cy, 46, 0xffb867, 256, 2);
+        if (!m.arena)
+            for (auto &t : fight.targets)
+                disc(int(t.x) - cx, int(t.y) - cy, 46, 0xffb867, 256, 2);
         int x = int(m.x) - cx, y = int(m.y) - cy;
         for (int i = -47; i <= 47; i++) {
             pixel(x + i, y, 0x68f7ed);

@@ -1,5 +1,5 @@
 #pragma once
-#include "motion.h"
+#include "vespera.h"
 
 enum class Cut { None, Across, Up, Down };
 struct Action {
@@ -43,12 +43,6 @@ struct Action {
         return .9f;
     }
 };
-struct Point2 {
-    float x, y;
-};
-struct Blade {
-    Point2 grip, tip;
-};
 struct Target {
     float x, y;
     int hits = 0, flash = 0;
@@ -73,6 +67,18 @@ struct Settings : Tuning {
 };
 struct Combat {
     Settings lab;
+    Vespera foe;
+    void restart(Motion &m, bool arena) {
+        Settings saved = lab;
+        *this = Combat{};
+        lab = saved;
+        m = Motion{};
+        if (arena) {
+            m.arena = true;
+            m.x = 1480;
+            m.cam = m.followX = m.x - width * .5f;
+        }
+    }
     Action action;
     Target targets[4] = {{620, 773}, {925, 575}, {1525, 603}, {1940, 380}};
     Shard sparks[64]{};
@@ -91,10 +97,14 @@ struct Combat {
         return float(seed >> 16) / 65536;
     }
     void impact(Target &target, Point2 pos) {
-        point = pos;
+
         target.struck = true;
         target.hits++;
         target.flash = 24;
+        burstAt(pos);
+    }
+    void burstAt(Point2 pos) {
+        point = pos;
         freeze = lab.stop;
         shakeLife = 15;
         flash = 12;
@@ -130,5 +140,69 @@ struct Combat {
         }
         blade = current;
     }
+    void duel(Motion &m, Blade next);
     void step(Motion &m, Input input, Cut request);
 };
+
+// Distance from the hook's two curved sections to the player's solid rectangle.
+// Axis expansion covers the straight edges. Four round caps cover the corners.
+inline bool touches(Blade b, const Motion &m, float radius) {
+    float l = m.x - Motion::half, r = m.x + Motion::half, t = m.y - Motion::tall, d = m.y;
+    auto crosses = [&](float x0, float x1, float y0, float y1) {
+        float lo = 0, hi = 1;
+        auto clip = [&](float start, float delta, float low, float high) {
+            if (fabsf(delta) < .0001f)
+                return start >= low && start <= high;
+            float a = (low - start) / delta, z = (high - start) / delta;
+            lo = fmaxf(lo, fminf(a, z));
+            hi = fminf(hi, fmaxf(a, z));
+            return lo <= hi;
+        };
+        return clip(b.grip.x, b.tip.x - b.grip.x, x0, x1) && clip(b.grip.y, b.tip.y - b.grip.y, y0, y1);
+    };
+    if (crosses(l - radius, r + radius, t, d) || crosses(l, r, t - radius, d + radius))
+        return true;
+    for (int j = 0; j < 4; j++) {
+        float x = j & 1 ? l : r, y = j & 2 ? t : d;
+        auto p = Combat::nearest(b, x, y);
+        if (hypotf(p.x - x, p.y - y) <= radius)
+            return true;
+    }
+    return false;
+}
+inline void Combat::duel(Motion &m, Blade next) {
+    Vespera old = foe;
+    sounds |= foe.step(m);
+    if (foe.alive() && action.active() && !foe.tagged) {
+        for (int i = 1; i <= 5 && !foe.tagged; i++) {
+            float u = action.tick == 5 ? 1 : i * .2f;
+            auto lerp = [&](Point2 a, Point2 b) { return Point2{mix(a.x, b.x, u), mix(a.y, b.y, u)}; };
+            Blade sample{lerp(blade.grip, next.grip), lerp(blade.tip, next.tip)};
+            for (int j = 0; j < 3; j++) {
+                auto part = foe.body(j);
+                auto center = old.face == foe.face ? lerp(old.body(j).center, part.center) : part.center;
+                auto p = nearest(sample, center.x, center.y);
+                if (hypotf(p.x - center.x, p.y - center.y) <= part.radius + lab.edge) {
+                    burstAt(p);
+                    sounds |= foe.hurt(action.direction);
+                    break;
+                }
+            }
+        }
+    }
+    blade = next;
+    if (foe.dangerous() && !foe.spent && !m.immunity) {
+        for (int i = 0; i < 2; i++) {
+            if (!touches({foe.edge(i), foe.edge(i + 1)}, m, 13))
+                continue;
+            foe.spent = true;
+            m.recoil(foe.face, lab);
+            action = {};
+            queue = 0;
+            shakeLife = 15;
+            freeze = lab.stop;
+            sounds |= 32;
+            break;
+        }
+    }
+}

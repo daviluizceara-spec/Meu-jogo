@@ -43,6 +43,7 @@ struct Piece {
         return pixels && f.read(pixels, w * h * 4);
     }
     float zoom = 1;
+    int opacity = 256, light = 0;
     unsigned sample(float u, float v, int y0, int y1) const {
         if (u < 0 || u >= w - 1 || v < y0 - t || v >= y1 - t || v >= h - 1)
             return 0;
@@ -90,7 +91,11 @@ struct Piece {
                 if (!color)
                     continue;
                 unsigned &dst = fb[y * width + sx];
+                if (opacity < 256)
+                    color = blend2(0, color, opacity);
                 unsigned a = color >> 24;
+                if (light)
+                    color = blend2(color, a * 0x01010101u, light);
                 if (shade != 256)
                     color = blend2(0, color, shade);
                 dst = 0xff000000 | ((color & 0xffffff) + (blend2(dst, 0, a) & 0xffffff));
@@ -197,6 +202,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         action = {};
     if (queue) {
         if (action.kind == Cut::None && !m.stun && !m.burst) {
+            foe.tagged = false;
             action = {pending, pendingFace, 1, !m.grounded};
             for (auto &t : targets)
                 t.struck = false;
@@ -209,7 +215,9 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         action.clearance = fminf(action.clearance, m.grounded ? 0 : 1 - m.brace);
     if (action.tick == 4)
         sounds |= action.kind == Cut::Down ? 4 : action.kind == Cut::Up ? 2 : 1;
-    if (action.kind != Cut::None)
+    if (m.arena)
+        duel(m, action.kind == Cut::None ? Blade{} : weapon(m, action));
+    else if (action.kind != Cut::None)
         collide(weapon(m, action));
 }
 struct Actor {

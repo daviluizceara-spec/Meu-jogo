@@ -26,11 +26,19 @@ struct Motion {
     // Feet are the pivot. Vertical coordinates increase downwards.
     static constexpr float half = 47, tall = 272;
     float x = 455, y = 900, vx = 0, vy = 0, cam = -148, camY = 0;
+    bool arena = false;
+    struct Layout {
+        int count;
+        const Block *begin() const { return blocks; }
+        const Block *end() const { return blocks + count; }
+    };
+    Layout layout() const { return {arena ? 3 : int(sizeof(blocks) / sizeof(Block))}; }
     bool grounded = true, held = false;
     int face = 1, grace = 12, buffer = 0;
     float force = 0, phase = .66f, time = 0, stride = 0, sprint = 0, air = 0, fall = 0, impact = 0, wind = 0,
           windV = 0;
     float lag = 0, lagV = 0;
+    int takeoff = 0;
     int burst = 0, cooldown = 0, wall = 0, kickAge = 0, stun = 0, immunity = 0;
     float hitX = 0, hitY = 0, kickX = 0, kickY = 0;
     int lastWall = 0, wallGrace = 0, dashFace = 1, dashBuffer = 0;
@@ -110,7 +118,7 @@ struct Motion {
         // Project onto the first reachable top within the next 105 ms.
         float eta = .105f;
         if (!grounded && vy > 0)
-            for (auto b : blocks)
+            for (auto b : layout())
                 if (b.y >= y) {
                     float t = (sqrtf(vy * vy + 5300 * (b.y - y)) - vy) / 2650;
                     float nextX = x + t * vx;
@@ -196,7 +204,7 @@ struct Motion {
         cam = mix(cam, followX, .076f);
         float predicted = y + limit(vy * .116f, 0, 170);
         if (vy > 0)
-            for (auto b : blocks)
+            for (auto b : layout())
                 if (b.y >= y && b.y < predicted) {
                     float px = x + vx * (b.y - y) / vy;
                     if (px + half > b.x && px - half < b.x + b.w)
@@ -212,6 +220,7 @@ struct Motion {
     }
     bool overlap(const Block &b) const { return x + half > b.x && x - half < b.x + b.w; }
     void launch() {
+        takeoff = 6;
         grounded = false;
         vy = -1250;
         grace = buffer = 0;
@@ -224,7 +233,7 @@ struct Motion {
     }
     // Only solid vertical faces provide support. One-way platforms never catch the player.
     int beside() const {
-        for (auto b : blocks)
+        for (auto b : layout())
             if (!b.ledge && y > b.y && y - tall < b.y + b.h) {
                 if (fabsf(x + half - b.x) < .01f)
                     return 1;
@@ -233,11 +242,25 @@ struct Motion {
             }
         return 0;
     }
+    void recoil(int direction, const Tuning &tune) {
+        struck = true;
+        hitX = x;
+        hitY = y;
+        burst = kickAge = buffer = dashBuffer = wallGrace = grace = 0;
+        stun = 26;
+        immunity = 82;
+        vx = direction * tune.recoil;
+        wall = 0;
+        vy = -fminf(410, sqrtf(5300 * fmaxf(0, y - 85)));
+        grounded = false;
+    }
     void step(Input input, const Tuning &tune = {}) {
         const bool was = grounded;
         float oldVelocity = vx;
         int previousFace = face;
         started = kicked = struck = false;
+        if (takeoff)
+            --takeoff;
         for (auto &e : echoes)
             if (e.life)
                 --e.life;
@@ -253,17 +276,8 @@ struct Motion {
             --wallGrace;
         if (burst > 0 && --burst == 0)
             vx = dashFace * 480;
-        if (input.hurt && !immunity) {
-            struck = true;
-            hitX = x;
-            hitY = y;
-            burst = kickAge = buffer = dashBuffer = wallGrace = grace = 0;
-            stun = 26;
-            immunity = 82;
-            vx = -face * tune.recoil;
-            vy = -fminf(410, sqrtf(5300 * fmaxf(0, y - 85)));
-            grounded = false;
-        }
+        if (input.hurt && !immunity)
+            recoil(-face, tune);
         if (input.dash)
             dashBuffer = 10;
         if (input.tap || (input.jump && !held))
@@ -295,7 +309,7 @@ struct Motion {
         }
         if (!stun && !kickAge && !held && vy < -580)
             vy = -580;
-        if (!stun && !cooldown && dashBuffer && (grounded || !airUsed)) {
+        if (!stun && !cooldown && !takeoff && dashBuffer && (grounded || !airUsed)) {
             dashFace = fabsf(input.axis) > .15f ? (input.axis > 0 ? 1 : -1) : face;
             if (side != dashFace) {
                 burst = 20;
@@ -321,7 +335,7 @@ struct Motion {
         if (!stun && fabsf(vx) > 5)
             face = vx > 0 ? 1 : -1;
         float nx = x + vx * dt;
-        for (auto b : blocks) {
+        for (auto b : layout()) {
             if (b.ledge || y <= b.y || y - tall >= b.y + b.h)
                 continue;
             if (x + half <= b.x && nx + half > b.x) {
@@ -349,7 +363,7 @@ struct Motion {
         }
         float ny = y + vy * dt;
         grounded = false;
-        for (auto b : blocks)
+        for (auto b : layout())
             if (overlap(b)) {
                 if (y <= b.y && ny >= b.y) {
                     ny = b.y;

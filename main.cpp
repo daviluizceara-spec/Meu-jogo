@@ -55,6 +55,7 @@ struct Game {
         Controls controls;
         Motion m;
         Combat combat;
+        combat.restart(m, true);
         Sound sound;
         if (!sound.start())
             fprintf(stderr, "Audio: %s\n", SDL_GetError());
@@ -74,6 +75,11 @@ struct Game {
             unsigned steps = tick - next >= 5 ? 12 : 2 * unsigned(tick - next + 1);
             next = tick + 1;
             auto input = controls.poll(show, done, &combat.lab);
+            if (controls.reset || controls.swap) {
+                combat.restart(m, controls.swap ? !m.arena : m.arena);
+                controls.request = Cut::None;
+                input = {};
+            }
             while (steps--) {
                 combat.step(m, input, controls.request);
                 controls.request = Cut::None;

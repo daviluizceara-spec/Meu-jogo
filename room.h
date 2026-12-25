@@ -1,17 +1,23 @@
 #pragma once
 #include "actor.h"
-#include "ink.h"
+#include "moth_art.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
     unsigned *sky = nullptr;
     Actor actor;
-    ~Room() { free(sky); }
+    MothArt moth;
+    unsigned *dusk = nullptr;
+    ~Room() {
+        free(sky);
+        free(dusk);
+    }
     bool init(const char *path) {
-        if (!actor.load(path))
+        if (!actor.load(path) || !moth.load())
             return false;
         sky = (unsigned *)malloc(bw * bh * 4);
-        if (!sky)
+        dusk = (unsigned *)malloc(bw * bh * 4);
+        if (!sky || !dusk)
             return false;
         // A static colonnade in the distance, sampled with parallax.
         unsigned seed = 497;
@@ -32,6 +38,32 @@ struct Room {
                     val -= 11 * (1 - sill);
                 seed = 1664525 * seed + 1013904223;
                 int tone = int(val) + int(seed >> 29) - 4;
+                // Sunset behind a carved rosette. Both backdrops are baked once.
+                float X = x - 1310, Y = y - 592;
+                float radial = sqrtf(X * X + Y * Y);
+                float moon = limit(189 - radial, 0, 1);
+                float angle = atan2f(Y, X);
+                float petal = 236 + 22 * cosf(12 * angle);
+                float halo = limit(1 - radial / 800, 0, 1);
+                float etch =
+                    fabsf(radial - 206) < 1.6f || fabsf(radial - 215) < .8f || fabsf(radial - petal) < 2;
+                float deep = limit((y - 210) / 820.f, 0, 1);
+                float foglight =
+                    limit((deep * .72f + .54f * halo) * (.56f + .44f * light) + .17f * arc, 0, 1);
+                int noise = int(seed >> 29) - 3;
+                unsigned base = blend2(0xff171b32, 0xffe9aa87, int(239 * foglight));
+                base = blend2(base, 0xfff8db9e, int(239 * moon + 170 * etch));
+                float tower = fabsf(fmodf(x + 176.f, 352.f) - 176);
+                float ledge = 874 - 125 * tower / 176 + 55 * sinf(x * .017f);
+                if (y > ledge)
+                    base = blend2(base, 0xff52405a, 86);
+                if (y > 960 - 85 * tower / 176 + 25 * sinf(x * .029f))
+                    base = blend2(base, 0xff30293e, 132);
+                if (far < 12 && radial > 259)
+                    base = blend2(base, 0xff221b31, 71);
+                if (y > 875)
+                    base = blend2(base, 0xffd69375, int(95 * limit((y - 875) / 173.f, 0, 1)));
+                dusk[y * bw + x] = 0xff000000 | ((base + noise * 0x010101) & 0xffffff);
                 sky[y * bw + x] = 0xff000000 | ((tone - 12) << 16) | ((tone + 10) << 8) | (tone + 22);
             }
         return true;
@@ -65,9 +97,35 @@ struct Room {
         }
         int off = 48 + int(m.cam * .25f + .5f), row = int(246 + (m.camY + 315) * .45f);
         for (int i = 0; i < height; i++)
-            memcpy(dst + i * width, sky + bw * (row + i) + off, width * 4);
+            memcpy(dst + i * width, (m.arena ? dusk : sky) + bw * (row + i) + off, width * 4);
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
-        for (auto b : blocks) {
+        if (m.arena) {
+            Ink court{dst, cx, cy, zoom};
+            for (int j = 0; j < 14; j++) {
+                int X = j * 396 + 78 - int(cx * .79f), Y = 70 + (j * 89) % 264 - cy;
+                if (X < -90 || X > 3000)
+                    continue;
+                for (int k = -1; k <= 1; k += 2) {
+                    court.line(X + k * 13, 0, X + k * 13, Y - 44, 0x25182c, 245, 1);
+                    court.line(X, Y + 32, X + k * 12, Y + 136, 0xc57555, 196);
+                }
+                court.diamond(X, Y, 41, 86, 0x23192a);
+                court.diamond(X, Y, 34, 72, 0xaf754e);
+                court.diamond(X, Y, 30, 67, 0x431e36);
+                court.diamond(X, Y, 17, 50, 0xffb658);
+                court.diamond(X, Y, 9, 30, 0xffecac);
+                for (int k = 1; k < 5; k++)
+                    court.disc(X, Y, k * 21, 0xffb151, 10);
+                court.diamond(X, Y + 145, 5, 16, 0xe5a059);
+            }
+            for (int j = 0; j < 93; j++) {
+                float u = m.time * .43f + j;
+                int X = (j * 337) % 5100 - cx + int(48 * cosf(u));
+                int Y = (j * 601) % 1200 - 360 - cy + int(47 * sinf(u));
+                court.diamond(X, Y, 2 + j % 2, 4 + j % 5, 0xffdf9a, int(131 + 84 * sinf(3 * u)));
+            }
+        }
+        for (auto b : m.layout()) {
             int x = b.x - cx, y = b.y - cy;
             if (x + b.w <= 0 || x >= width / zoom || y >= height / zoom)
                 continue;
@@ -86,6 +144,25 @@ struct Room {
                 if (b.h > 55) {
                     box(dst, x + k + 4, y + 48, span - 8, b.h - 48, 0x202938);
                     box(dst, x + k + 6, y + 48, span - 12, b.h - 48, 0x151e2b);
+                }
+            }
+            if (m.arena) {
+                Ink frieze{dst, cx, cy, zoom};
+                box(dst, x, y + 11, b.w, 390, 0x211a2c);
+                for (int k = 0; k < b.w; k += 204) {
+                    int X = x + k + 102;
+                    if (X < -130 || X > 3010)
+                        continue;
+                    frieze.diamond(X, y + 46, 102, 38, 0x38273a);
+                    frieze.diamond(X, y + 46, 84, 32, 0x211b2c);
+                    frieze.diamond(X, y + 46, 13, 22, 0x815448);
+                    frieze.diamond(X, y + 46, 7, 16, 0x3a2530);
+                    for (int d = -1; d <= 1; d += 2) {
+                        frieze.line(X + d * 95, y + 59, X, y + 110, 0x714640, 188);
+                        frieze.line(X + d * 95, y + 64, X, y + 119, 0x654646, 152);
+                        frieze.line(X + d * 90, y + 84, X + d * 90, y + 405, 0x573847, 152, 1);
+                    }
+                    frieze.diamond(X, y + 118, 6, 23, 0xb07654);
                 }
             }
             if (b.ledge)
@@ -129,8 +206,11 @@ struct Room {
             return;
         }
         Ink ink{dst, cx, cy, zoom};
-        for (auto &t : fight->targets)
-            ink.gong(t);
+        if (m.arena)
+            moth.draw(ink, fight->foe, fight->lab.boxes);
+        else
+            for (auto &t : fight->targets)
+                ink.gong(t);
         if (fight->action.kind != Cut::None)
             m.face = fight->action.direction;
         ink.spectral(m);
@@ -140,6 +220,24 @@ struct Room {
         ink.effects(*fight);
         ink.debug(m, *fight);
         ink.zoom = 1;
+        if (m.arena) {
+            if (fight->foe.alive()) {
+                ink.text(897, 43, "VESPERA", 0xffdfaa);
+                for (int i = 0; i < 4; i++) {
+                    int X = 918 + i * 28;
+                    ink.diamond(X, 89, 10, 14, 0x371c2b);
+                    ink.diamond(X, 89, 7, 11, i < fight->foe.hp ? 0xffc674 : 0x664455);
+                    if (i < fight->foe.hp)
+                        ink.diamond(X, 88, 3, 7, 0xfff4cb);
+                }
+            } else if (fight->foe.phase == Vespera::Gone) {
+#ifdef PS4
+                ink.text(825, 60, "L3 - REINICIAR", 0xffefbe);
+#else
+                ink.text(835, 60, "R - REINICIAR", 0xffefbe);
+#endif
+            }
+        }
         ink.panel(fight->lab);
     }
 };

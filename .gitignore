@@ -1,0 +1,13 @@
+/assets/
+/build/
+*.exe
+*.dll
+*.pkg
+*.o
+*.elf
+*.oelf
+*.gp4
+/eboot.bin
+/sce_module/
+/sce_sys/about/
+/sce_sys/param.sfo

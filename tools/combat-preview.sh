@@ -8,6 +8,7 @@ output=build/combate-103.mp4
 if [ "$mode" = advanced ]; then output=build/travessia-104.mp4; fi
 if [ "$mode" = duel ]; then output=build/vespera-107.mp4; fi
 if [ "$mode" = survival ]; then output=build/travessia-108.mp4; fi
+if [ "$mode" = pair ]; then output=build/travessia-109.mp4; fi
 build/combat $mode render 2>build/combat.log | ffmpeg -v error -y -f rawvideo -pix_fmt bgra -s 1920x1080 -r 60 -i - \
     -c:v libx264 -threads 3 -preset veryfast -crf 16 -pix_fmt yuv420p build/session.mp4
 ffmpeg -v error -y -i build/session.mp4 -f s16le -ar 48000 -ac 2 -i build/combat.pcm \

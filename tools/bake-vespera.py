@@ -4,7 +4,7 @@ from pathlib import Path
 import struct, sys
 
 sheet = sys.argv[1] if len(sys.argv) > 1 else "vespera"
-assert sheet in ("vespera", "hud")
+assert sheet in ("vespera", "hud", "nacar")
 
 # Rasterize at 2x to keep thin antennae covered. Native Cairo ARGB32 is premultiplied.
 def bind(lib, name, ret, *args):

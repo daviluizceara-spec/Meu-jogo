@@ -2,6 +2,7 @@
 #include "actor.h"
 #include "moth_art.h"
 #include "hud.h"
+#include "nacar_art.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -9,13 +10,14 @@ struct Room {
     Actor actor;
     MothArt moth;
     Hud hud;
+    NacarArt jelly;
     unsigned *dusk = nullptr;
     ~Room() {
         free(sky);
         free(dusk);
     }
     bool init(const char *path) {
-        if (!actor.load(path) || !moth.load() || !hud.load())
+        if (!actor.load(path) || !moth.load() || !hud.load() || !jelly.load())
             return false;
         sky = (unsigned *)malloc(bw * bh * 4);
         dusk = (unsigned *)malloc(bw * bh * 4);
@@ -114,10 +116,11 @@ struct Room {
                 court.diamond(X, Y, 41, 86, 0x23192a);
                 court.diamond(X, Y, 34, 72, 0xaf754e);
                 court.diamond(X, Y, 30, 67, 0x431e36);
-                court.diamond(X, Y, 17, 50, 0xffb658);
+                bool tide = fight && fight->pair && j % 2 == 0;
+                court.diamond(X, Y, 17, 50, tide ? 0x60f4dc : 0xffb658);
                 court.diamond(X, Y, 9, 30, 0xffecac);
                 for (int k = 1; k < 5; k++)
-                    court.disc(X, Y, k * 21, 0xffb151, 10);
+                    court.disc(X, Y, k * 21, tide ? 0x70efed : 0xffb151, 10);
                 court.diamond(X, Y + 145, 5, 16, 0xe5a059);
             }
             for (int j = 0; j < 93; j++) {
@@ -208,9 +211,11 @@ struct Room {
             return;
         }
         Ink ink{dst, cx, cy, zoom};
-        if (m.arena)
+        if (m.arena) {
             moth.draw(ink, fight->foe, fight->lab.boxes);
-        else
+            if (fight->pair)
+                jelly.draw(ink, fight->nacar, fight->lab.boxes);
+        } else
             for (auto &t : fight->targets)
                 ink.gong(t);
         if (fight->action.kind != Cut::None)
@@ -218,22 +223,27 @@ struct Room {
         ink.spectral(m);
         ink.trail(m, fight->action);
         actor.draw(dst, m, fight->action, zoom);
-        Hud::petals(ink,m,fight->life);
+        Hud::petals(ink, m, fight->life);
         ink.recoil(m);
         ink.effects(*fight);
         ink.debug(m, *fight);
         ink.zoom = 1;
         if (m.arena) {
-            if (fight->foe.alive() && fight->lab.foeHud) {
-                ink.text(897, 43, "VESPERA", 0xffdfaa);
-                for (int i = 0; i < 4; i++) {
-                    int X = 918 + i * 28;
-                    ink.diamond(X, 89, 10, 14, 0x371c2b);
-                    ink.diamond(X, 89, 7, 11, i < fight->foe.hp ? 0xffc674 : 0x664455);
-                    if (i < fight->foe.hp)
-                        ink.diamond(X, 88, 3, 7, 0xfff4cb);
-                }
-            } else if (fight->foe.phase == Vespera::Gone) {
+            if (fight->lab.foeHud && !fight->cleared()) {
+                auto gauge = [&](int center, const char *name, int count, int hp, unsigned tint) {
+                    ink.text(center - int(strlen(name)) * 9, 43, name, tint);
+                    for (int i = 0; i < count; i++) {
+                        int X = center + (2 * i - count + 1) * 14;
+                        ink.diamond(X, 89, 10, 14, 0x231730);
+                        ink.diamond(X, 89, 7, 11, i < hp ? tint : 0x664455);
+                        if (i < hp)
+                            ink.diamond(X, 88, 3, 7, 0xfff4cb);
+                    }
+                };
+                if (fight->pair)
+                    gauge(850, "NACAR", Nacar::health, fight->nacar.hp, 0x8affea);
+                gauge(fight->pair ? 1070 : 960, "VESPERA", 4, fight->foe.hp, 0xffce88);
+            } else if (fight->cleared()) {
 #ifdef PS4
                 ink.text(825, 60, "L3 - REINICIAR", 0xffefbe);
 #else
@@ -242,6 +252,6 @@ struct Room {
             }
         }
         ink.panel(fight->lab, fight->life);
-        hud.draw(ink,fight->life);
+        hud.draw(ink, fight->life);
     }
 };

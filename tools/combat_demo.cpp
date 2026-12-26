@@ -3,11 +3,13 @@
 #include <cassert>
 #include "advanced_route.h"
 #include "survival_route.h"
+#include "pair_route.h"
 unsigned fb[width * height];
 int main(int argc, char **argv) {
     bool advanced = argc > 1 && !strcmp(argv[1], "advanced");
     bool survival = argc > 1 && !strcmp(argv[1], "survival");
-    bool duel = survival || argc > 1 && !strcmp(argv[1], "duel");
+    bool pair = argc > 1 && !strcmp(argv[1], "pair");
+    bool duel = pair || survival || (argc > 1 && !strcmp(argv[1], "duel"));
     bool render = argc > (advanced || duel ? 2 : 1);
     Room room;
     assert(room.init("assets/motion.bin"));
@@ -16,13 +18,13 @@ int main(int argc, char **argv) {
     Motion m;
     Combat c;
     if (duel)
-        c.restart(m, true);
-    if (survival)
+        c.restart(m, true, pair);
+    if (survival || pair)
         c.lab.foeHud = 1;
     FILE *audio = render ? fopen("build/combat.pcm", "wb") : nullptr;
     if (render && !audio)
         return 1;
-    for (int k = 0; k < (survival ? 766 : duel ? 678 : advanced ? 794 : 738); ++k) {
+    for (int k = 0; k < (pair ? pairFrames : survival ? 766 : duel ? 678 : advanced ? 794 : 738); ++k) {
         float dir = k >= 92 && k < 135    ? 1
                     : k >= 198 && k < 257 ? 1
                     : k >= 382 && k < 421 ? 1
@@ -40,7 +42,7 @@ int main(int argc, char **argv) {
         Input in = {dir, jump, false};
         if (duel) {
             cut = Cut::None;
-            in = survival ? survivalRoute(k, cut) : duelRoute(k, cut);
+            in = pair ? pairRoute(k, cut) : survival ? survivalRoute(k, cut) : duelRoute(k, cut);
         } else if (advanced)
             in = advancedRoute(k, c.lab, cut);
         else {
@@ -55,11 +57,16 @@ int main(int argc, char **argv) {
         }
         for (int s = 0; s < 2; s++) {
             auto last = c.foe.phase;
+            auto before = c.nacar.phase;
             int wasWall = m.wall;
             c.step(m, in, s ? Cut::None : cut);
             if (duel && last != c.foe.phase)
                 fprintf(stderr, "%d phase=%d hp=%d x=%.1f y=%.1f\n", k, int(c.foe.phase), c.foe.hp, c.foe.x,
                         c.foe.y);
+            if (pair && (before != c.nacar.phase || c.sounds))
+                fprintf(stderr, "%d nacar=%d hp=%d x=%.1f y=%.1f vespera=%d vida=%d lume=%d\n", k,
+                        int(c.nacar.phase), c.nacar.hp, c.nacar.x, c.nacar.y, c.foe.hp, c.life.hp,
+                        c.life.energy);
             in.hurt = in.dash = false;
             if (!wasWall && m.wall)
                 fprintf(stderr, "%d slide %d\n", k, m.wall);
@@ -90,7 +97,7 @@ int main(int argc, char **argv) {
     if (audio)
         fclose(audio);
     if (duel)
-        assert(c.foe.phase == Vespera::Gone);
+        assert(c.cleared() && c.life.alive());
     if (!duel)
         for (auto t : c.targets)
             assert(t.hits > 0);

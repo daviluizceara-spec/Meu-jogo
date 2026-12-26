@@ -156,7 +156,8 @@ struct Vespera {
             wake[i] = wake[i - 1];
         wake[0] = edge(2);
     }
-    int step(const Motion &m) {
+    bool committed() const { return phase == Coil || phase == Dive; }
+    int step(const Motion &m, bool clear = true) {
         if (phase == Gone)
             return 0;
         ++age;
@@ -215,7 +216,7 @@ struct Vespera {
             if (age >= 44)
                 enter(Hunt);
             break;
-        case Hunt:
+        case Hunt: {
             unseen = range > 1230 ? unseen + 1 : 0;
             if (unseen > 100) {
                 face = x > 2400 ? -1 : 1;
@@ -231,14 +232,18 @@ struct Vespera {
                 turn = 16;
                 vx = 0;
             }
-            vx = approach(vx, face * (hp <= 2 ? 467.f : 417.f), 13);
+            float wanted = !clear && range < 470 ? limit((range - 408) * 4, -270, 230)
+                           : hp <= 2             ? 467.f
+                                                 : 417.f;
+            vx = approach(vx, face * wanted, 13);
             x += vx * dt;
             y = approach(y, (perched ? 525 : 657) + bob, 2.2f);
-            if (age > 12 && range < 470 && (face == toward || range < 42)) {
+            if (clear && age > 12 && range < 470 && (face == toward || range < 42)) {
                 aim(m, range);
                 cue = high ? High : Charge;
             }
             break;
+        }
         case Coil:
             x = startX - face * setback * coil();
             y = startY - liftOff * coil() + 9 * sinf(2 * pi * age / windup);

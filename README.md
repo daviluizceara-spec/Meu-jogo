@@ -1,5 +1,11 @@
 # Meu jogo · Travessia
 
+**Travessia 01.09 · Nácar e Véspera** · [Windows x64 portátil](docs/nacar/Travessia-109.exe) · [PS4 OpenOrbis](docs/nacar/Travessia-109.pkg) · [Gameplay 1080p60 com som](docs/nacar/travessia-109.mp4)
+
+O jogo abre no treino contra as duas espécies. Observe o olho turquesa da Nácar. Quando ele se fechar e as faíscas se alinharem, saia da altura da agulha. Se a Nácar estiver mirando no chão, salte e ataque para baixo enquanto ela freia. A Véspera pode aproveitar a recuperação para preparar um mergulho.
+
+![Nácar e Véspera na arena de treino](docs/nacar/arena.png)
+
 **Travessia 01.08 · Vida e Lume** · [Windows x64 portátil](docs/sobrevivencia/Travessia-108.exe) · [PS4 OpenOrbis](docs/sobrevivencia/Travessia-108.pkg) · [Gameplay 1080p60 com som](docs/sobrevivencia/travessia-108.mp4)
 
 As penas vermelhas mostram a vida. Cada par turquesa completo vale uma cura. Fique parado no chão e segure **Q** ou **L2** por 0,7 s. Solte e pressione de novo para outra cura. Para testar logo na entrada, use **H** ou **Círculo** para simular um golpe e espere o protagonista se firmar no chão.
@@ -29,7 +35,7 @@ No Windows, baixe o executável pelo botão de download do GitHub e abra-o diret
 | Ação | DualShock 4 | Teclado |
 | --- | --- | --- |
 | Reiniciar a sala atual | L3 | R |
-| Alternar duelo e sala de plataformas | R3 | F4 |
+| Alternar dupla, duelo da Véspera e plataformas | R3 | F4 |
 | Caminhar | Inclinar parcialmente o analógico esquerdo | Shift e A/D ou setas |
 | Correr | Inclinação total ou direcional | A/D ou setas |
 | Saltar | Cruz (×) | Espaço |
@@ -45,6 +51,23 @@ No Windows, baixe o executável pelo botão de download do GitHub e abra-o diret
 | Alternar contador de FPS | Options | F3 |
 
 Solte cedo para encurtar o salto. Esc fecha a versão de computador. No PS4 a leitura usa scePad. No computador usa SDL GameController. O deslocamento usa aceleração, frenagem e mudança de sentido com física a 120 Hz e meta de apresentação a 60 Hz. A janela após sair da borda é de 12 passos (100 ms). O comando de salto fica guardado por 14 passos (cerca de 117 ms). As plataformas suspensas permitem a passagem por baixo. Os blocos e as extremidades são sólidos. A colisão usa o corpo, sem incluir manto, chifres ou espada.
+
+## Etapa 8 · Nácar
+
+[Arte vetorial](tools/nacar.svg) · [Testes de combate](tools/pair_test.cpp) · [Resultados](docs/nacar/testes.txt) · [Renderização](docs/nacar/render.txt) · [Comandos da prévia](tools/pair_route.h) · [Eventos por quadro](docs/nacar/arena.log) · [Verificação do PKG](docs/nacar/pkg.txt) · [EXE](docs/nacar/windows.txt) · [SHA-256](docs/nacar/arquivos.sha256)
+
+A Nácar é uma medusa aérea de três pontos de vida. As nadadeiras pulsam e os filamentos de pérola se recolhem perto do chão. Ela detecta o protagonista a 784 unidades na horizontal, acompanha sua altura e prepara uma estocada por 46 passos (383 ms). A direção e a altura ficam fixas durante o aviso. A investida dura 21 passos (175 ms). Só a agulha causa dano, do passo 4 ao 19. A cúpula e o núcleo recebem golpes. Os filamentos e as nadadeiras são decorativos.
+
+Depois de atacar, a Nácar recua e descreve um arco sobre o protagonista em busca de espaço. Perto de uma parede ela pode ficar do mesmo lado da Véspera. Uma espécie espera a outra encerrar a investida antes de iniciar o próximo aviso. Um corte pode acertar as duas e gerar um ponto de Lume por alvo, até a capacidade de seis.
+
+- **R ou L3** reinicia a sala atual e restaura os dois inimigos no treino em dupla.
+- **F4 ou R3** alterna entre a arena em dupla, o duelo individual da Véspera e a sala de plataformas.
+- **F1 ou Triângulo** abre o laboratório. Ajuste **HP INIMIGOS** para 1 para ver os dois indicadores usados na gravação.
+- **F2 ou L1** exibe os contornos vulneráveis e a agulha durante a janela de dano.
+
+A prévia usa o mesmo motor e comandos programados a 60 quadros por segundo. A primeira estocada começa aos 1,83 s. O protagonista revida após um dash, atinge a Nácar no ar e intercepta a terceira estocada aos 6,7 s. Em seguida, recupera uma pena e termina o duelo com a Véspera. A vitória aparece quando as duas animações de morte terminam.
+
+A bateria de testes inclui a sequência da gravação, 120 casos de estocada, 12 combinações de golpes contra a Nácar, os dois cantos da arena e 80 mil passos de simulação mista. O teste de desenho cobre os dez estados com as áreas de colisão visíveis. As compilações Windows e PS4 tiveram o conteúdo conferido. Os testes de execução foram feitos no Linux com SDL virtual. Em amostras de cerca de três segundos, a [versão 01.08](docs/nacar/antes.txt) marcou 60,03 FPS e a 01.09 marcou 59,05 FPS durante a bateria e 60,01 FPS no [teste isolado](docs/nacar/apresentacao.txt). Ainda falta medir o desempenho no Windows e no PS4 físicos.
 
 ## Etapa 7 · Sobrevivência
 
@@ -62,9 +85,9 @@ Abra com F1 ou Triângulo. Selecione com cima e baixo e ajuste com esquerda e di
 | --- | --- |
 | VIDA MAX | Ajusta de uma a oito penas e preenche a vida enquanto o protagonista estiver vivo. |
 | LUME | Soma ou retira um ponto imediatamente, de zero a seis. |
-| HP VESPERA | 1 mostra a vida da Véspera e 0 oculta. A prévia usa 1. O jogo começa em 0. |
+| HP INIMIGOS | 1 mostra a vida dos inimigos ativos e 0 oculta. A prévia usa 1. O jogo começa em 0. |
 
-R ou L3 reinicia a sala com a capacidade escolhida, dois pontos de Lume e o inimigo restaurado. Os ajustes do laboratório persistem durante a sessão. Para testar cura sem pressão, F4 ou R3 alterna para a sala de plataformas.
+R ou L3 reinicia a sala com a capacidade escolhida, dois pontos de Lume e os inimigos restaurados. Os ajustes do laboratório persistem durante a sessão. Para testar cura sem pressão, use F4 ou R3 até chegar à sala de plataformas.
 
 A gravação usa o motor do jogo e comandos programados. O protagonista sofre dois golpes, acerta a Véspera quatro vezes e completa duas curas. O laboratório e os testes verificam também interrupção, derrota e reinício. A verificação dos pacotes cobre compilação e conteúdo. O desempenho em Windows e PS4 físicos permanece pendente.
 
@@ -179,12 +202,12 @@ No Linux x64 com GCC, libpng, SDL2 de desenvolvimento, FFmpeg, Python 3, librsvg
 ```sh
 bash tools/build-rig.sh
 bash tools/test-advanced.sh
-bash tools/combat-preview.sh survival
+bash tools/combat-preview.sh pair
 ```
 
-O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os três arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-108.exe`.
+O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os quatro arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-109.exe`.
 
-Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin e assets/hud.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
+Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin, assets/hud.bin e assets/nacar.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
 
 ## Evidências
 

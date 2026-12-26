@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
+<defs>
+ <linearGradient id="sea" x1=".22" y1="0" x2=".45" y2="1"><stop stop-color="#eefff2"/><stop offset=".22" stop-color="#72f0da"/><stop offset=".48" stop-color="#278399"/><stop offset=".76" stop-color="#344775"/><stop offset="1" stop-color="#241735"/></linearGradient>
+ <linearGradient id="moon" x1="0" y1=".12" x2=".66" y2="1"><stop stop-color="#ffffe4"/><stop offset=".39" stop-color="#aee8df"/><stop offset=".7" stop-color="#80a5b8"/><stop offset="1" stop-color="#665181"/></linearGradient>
+ <linearGradient id="deep" x2=".2" y2="1"><stop stop-color="#347b8d"/><stop offset=".38" stop-color="#1b2849"/><stop offset=".78" stop-color="#23122f"/><stop offset="1" stop-color="#81528a"/></linearGradient>
+ <linearGradient id="veil" x2=".46" y2="1"><stop stop-color="#180e2c"/><stop offset=".35" stop-color="#514176"/><stop offset=".76" stop-color="#4384ad"/><stop offset="1" stop-color="#86ffee"/></linearGradient>
+ <linearGradient id="gilt" x2=".6" y2="1"><stop stop-color="#fff2b8"/><stop offset=".42" stop-color="#f7b586"/><stop offset="1" stop-color="#a34c5e"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fffff3"/><stop offset=".46" stop-color="#baffee"/><stop offset=".75" stop-color="#39ebdf"/><stop offset="1" stop-color="#138aa7"/></radialGradient>
+</defs>
+<g stroke="#100e27" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<!-- Bell. Origin below the comb at 160,160. -->
+<g>
+ <path fill="url(#deep)" d="M65 167 C74 97 105 61 163 64 C223 67 246 95 256 170 Q222 169 234 220 L208 201 Q202 236 182 247 L179 223 Q150 235 122 216 L111 234 Q83 217 86 188 L64 209 Q75 174 65 167Z"/>
+ <path fill="url(#sea)" d="M42 182 C78 149 55 86 119 58 Q170 36 213 68 C261 103 243 150 281 180 Q257 177 240 190 L227 175 208 188 Q163 214 117 189 L100 175 82 191 Q72 181 42 182Z"/>
+ <path fill="#12223d" d="M55 179 Q88 160 100 172 Q122 116 164 115 Q210 118 227 170 Q249 161 271 178 Q255 179 239 192 Q226 179 220 187 C182 230 144 228 106 186 Q94 180 83 195 Q78 184 55 179Z"/>
+ <path fill="#448da1" stroke="none" d="M84 149 Q99 81 136 71 Q111 98 115 120 Q105 117 84 149Z M184 71 Q227 90 239 155 Q213 117 207 123 Q207 91 184 71Z"/>
+ <path fill="url(#moon)" d="M47 178 Q80 150 81 114 Q94 147 121 129 Q102 142 101 176 Q80 152 47 178Z M279 179 Q248 152 242 116 Q233 148 205 128 Q224 148 226 174 Q243 154 279 179Z"/>
+ <path fill="url(#moon)" d="M84 77 Q114 82 144 45 L142 61 Q157 42 160 19 Q164 44 179 60 L178 45 Q206 81 235 78 Q198 96 193 124 Q171 118 163 145 Q151 118 127 126 Q121 93 84 77Z"/>
+ <path fill="#2f486c" stroke="none" d="M112 84 Q140 92 152 113 L131 106 134 116Z M169 115 Q191 92 212 84 L185 111 194 100Z"/>
+ <path fill="url(#gilt)" stroke-width="3" d="M162 48 Q166 76 183 82 Q166 90 162 121 Q156 91 140 82 Q158 72 162 48Z"/>
+ <path fill="#183753" stroke="none" d="M162 69 L168 82 162 98 155 82Z"/>
+ <path fill="#0b1027" stroke="#68b5bf" stroke-width="2.5" d="M104 165 Q157 122 220 163 Q199 203 163 207 Q122 198 104 165Z"/>
+ <path fill="#fff7c2" stroke="none" d="M98 100 L104 113 98 123 94 110Z M222 99 L230 110 225 124 220 111Z M124 206 L154 216 138 217Z M175 218 L203 204 191 217Z"/>
+ <path fill="none" stroke="#a7fff0" stroke-width="3" d="M72 149 Q87 62 147 56 M185 59 Q220 69 239 107 M92 202 Q95 212 102 215"/>
+</g>
+<!-- Large luminous iris narrows into a slit at ignition -->
+<g transform="translate(320)">
+ <path fill="url(#glow)" stroke="#0c152b" d="M98 157 Q161 107 224 156 C183 216 131 211 98 157Z"/>
+ <path fill="#10203c" d="M163 136 Q183 154 162 188 Q144 159 163 136Z"/>
+ <path fill="#fbffdb" stroke="none" d="M117 154 Q139 140 150 142 L141 148 147 147 135 155Z M159 149 L165 153 158 160Z M185 175 L210 157 Q198 174 185 175"/>
+</g>
+<!-- Lateral sail, repeated on opposite flank -->
+<g transform="translate(640)">
+ <path fill="url(#deep)" d="M36 154 Q68 57 130 72 C186 89 202 58 212 39 Q230 92 190 128 L222 112 Q209 164 162 177 L179 190 Q131 198 104 173 L112 200 Q59 189 36 154Z"/>
+ <path fill="url(#sea)" d="M44 147 Q81 68 129 80 Q182 96 211 58 Q201 114 147 127 L177 129 Q139 154 112 145 L117 163 Q66 139 44 147Z"/>
+ <path fill="#d6fff1" stroke="none" d="M63 123 Q109 89 164 93 Q102 81 63 123 M149 111 Q181 100 192 84 L177 103Z M162 165 Q189 154 203 132 L190 154Z"/>
+ <path fill="none" stroke="#281836" stroke-width="3" d="M51 141 Q71 109 167 100 M85 159 Q127 177 166 158"/>
+</g>
+<!-- Silk frond. Thick root, reverse taper at the torn tip -->
+<g transform="translate(0 320)">
+ <path fill="url(#veil)" d="M133 34 Q160 74 112 121 C66 164 107 199 82 234 Q61 273 32 271 Q92 313 135 233 L137 264 C179 224 120 191 170 149 Q215 91 172 27Z"/>
+ <path fill="url(#deep)" stroke-width="3" d="M146 49 C173 136 93 117 114 199 Q107 162 158 132 Q189 84 146 49Z"/>
+ <path fill="#91fff0" stroke="none" d="M67 276 Q116 262 104 195 Q129 264 67 276 M167 144 Q128 171 137 200 Q139 171 167 144 M114 228 L121 212 126 229 118 240Z"/>
+ <path fill="#fdd4a0" stroke="none" d="M136 116 L149 92 144 112Z M95 151 L121 122 105 149Z"/>
+</g>
+<!-- Refracting needle, physics capsule spans 50..149 from the bell -->
+<g transform="translate(320 320)">
+ <path fill="url(#moon)" d="M34 72 L66 39 74 53 Q106 55 157 42 L140 59 225 74 131 87 145 100 85 91 68 105Z"/>
+ <path fill="#143356" stroke-width="3" d="M62 72 L132 59 119 70 201 74 113 80 122 87Z"/>
+ <path fill="url(#glow)" stroke="none" d="M64 72 L195 74 118 76 82 85Z"/>
+ <path fill="#fffcd0" stroke="none" d="M84 61 L141 52 120 59Z M137 64 L195 71 143 69Z"/>
+</g>
+<!-- Pendulous filament and pearl -->
+<g transform="translate(640 320)">
+ <path fill="none" stroke-width="8" d="M85 26 C38 106 135 145 73 228"/>
+ <path fill="none" stroke="#90dfee" stroke-width="3" d="M85 26 C38 106 135 145 73 228"/>
+ <path fill="url(#gilt)" d="M74 213 L96 228 Q69 243 62 283 Q49 239 74 213Z"/>
+ <path fill="url(#glow)" stroke-width="3" d="M73 226 Q91 248 63 273 Q49 257 73 226Z"/>
+ <path fill="#d1fff6" stroke="none" d="M68 241 L69 256 61 262Z"/>
+</g>
+</g></svg>

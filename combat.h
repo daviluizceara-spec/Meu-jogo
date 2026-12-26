@@ -1,5 +1,5 @@
 #pragma once
-#include "vespera.h"
+#include "nacar.h"
 #include "survival.h"
 
 struct Action {
@@ -81,6 +81,14 @@ struct Settings : Tuning {
 struct Combat {
     Settings lab;
     Vespera foe;
+    Nacar nacar;
+    bool pair = false;
+    int respite = 0;
+    bool cleared() const { return foe.phase == Vespera::Gone && (!pair || nacar.phase == Nacar::Gone); }
+    void switchRoom(Motion &m) {
+        // Paired trial -> single duel -> platforms -> paired trial.
+        restart(m, pair || !m.arena, !m.arena);
+    }
     Vitality life;
     void receive() {
         sounds |= life.hit();
@@ -88,7 +96,7 @@ struct Combat {
         queue = 0;
         shakeLife = 15;
     }
-    void restart(Motion &m, bool arena) {
+    void restart(Motion &m, bool arena, bool both = false) {
         Settings saved = lab;
         *this = Combat{};
         lab = saved;
@@ -97,6 +105,7 @@ struct Combat {
         m = Motion{};
         if (arena) {
             m.arena = true;
+            pair = both;
             m.x = 1480;
             m.cam = m.followX = m.x - width * .5f;
         }
@@ -163,6 +172,11 @@ struct Combat {
         }
         blade = current;
     }
+    Cut impactCut = Cut::None;
+    int impactDirection = 1;
+    bool lethal = false;
+    template <class Enemy> void strike(Enemy &target, const Enemy &old, Blade next);
+    template <class Enemy> void incoming(Enemy &target, Motion &m, float radius);
     void duel(Motion &m, Blade next);
     void step(Motion &m, Input input, Cut request);
 };
@@ -193,28 +207,32 @@ inline bool touches(Blade b, const Motion &m, float radius) {
     }
     return false;
 }
-inline void Combat::duel(Motion &m, Blade next) {
-    Vespera old = foe;
-    sounds |= foe.step(m);
-    if (foe.alive() && action.active() && !foe.tagged) {
-        for (int i = 1; i <= 5 && !foe.tagged; i++) {
+template <class Enemy> inline void Combat::strike(Enemy &target, const Enemy &old, Blade next) {
+    if (target.alive() && action.active() && !target.tagged) {
+        for (int i = 1; i <= 5 && !target.tagged; i++) {
             float u = action.tick == 5 ? 1 : i * .2f;
             auto lerp = [&](Point2 a, Point2 b) { return Point2{mix(a.x, b.x, u), mix(a.y, b.y, u)}; };
             Blade sample{lerp(blade.grip, next.grip), lerp(blade.tip, next.tip)};
             for (int j = 0; j < 3; j++) {
-                auto part = foe.body(j);
-                auto center = old.face == foe.face ? lerp(old.body(j).center, part.center) : part.center;
+                auto part = target.body(j);
+                auto center = old.face == target.face ? lerp(old.body(j).center, part.center) : part.center;
                 auto p = nearest(sample, center.x, center.y);
                 if (hypotf(p.x - center.x, p.y - center.y) <= part.radius + lab.edge) {
+                    int previous = freeze;
                     burstAt(p);
                     life.add(1);
-                    sounds |= foe.hurt(action.direction, action.kind, action.aerial);
-                    int weight = !foe.alive()                                ? 215
+                    sounds |= target.hurt(action.direction, action.kind, action.aerial);
+                    impactCut = action.kind;
+                    impactDirection = action.direction;
+                    lethal = !target.alive();
+                    int weight = !target.alive()                             ? 215
                                  : action.kind == Cut::Down && action.aerial ? 155
                                  : action.kind == Cut::Up                    ? 130
                                  : action.aerial                             ? 112
                                                                              : 100;
                     freeze = (lab.stop * weight + 50) / 100;
+                    if (previous > freeze)
+                        freeze = previous;
                     for (int n = 0; n < 23; n++) {
                         auto &p = sparks[(nextSpark - 1 - n) % 64];
                         float impulse = 175.f + noise() * 290;
@@ -228,16 +246,38 @@ inline void Combat::duel(Motion &m, Blade next) {
             }
         }
     }
-    blade = next;
-    if (foe.dangerous() && !foe.spent && !m.immunity) {
+}
+template <class Enemy> inline void Combat::incoming(Enemy &target, Motion &m, float radius) {
+    if (target.dangerous() && !target.spent && !m.immunity) {
         for (int i = 0; i < 2; i++) {
-            if (!touches({foe.edge(i), foe.edge(i + 1)}, m, 13))
+            if (!touches({target.edge(i), target.edge(i + 1)}, m, radius))
                 continue;
-            foe.spent = true;
-            m.recoil(foe.face, lab);
+            target.spent = true;
+            m.recoil(target.face, lab);
             receive();
             freeze = lab.stop;
             break;
         }
     }
+}
+
+inline void Combat::duel(Motion &m, Blade next) {
+    Vespera old = foe;
+    if (respite)
+        --respite;
+    sounds |= foe.step(m, !pair || (!nacar.committed() && !respite));
+    strike(foe, old, next);
+    if (pair) {
+        if (old.committed() && !foe.committed())
+            respite = 30;
+        Nacar prior = nacar;
+        sounds |= nacar.step(m, foe, !foe.committed() && !respite);
+        strike(nacar, prior, next);
+        if (prior.committed() && !nacar.committed())
+            respite = 30;
+    }
+    blade = next;
+    incoming(foe, m, 13);
+    if (pair)
+        incoming(nacar, m, 9);
 }

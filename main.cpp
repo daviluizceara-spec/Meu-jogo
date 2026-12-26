@@ -55,7 +55,7 @@ struct Game {
         Controls controls;
         Motion m;
         Combat combat;
-        combat.restart(m, true);
+        combat.restart(m, true, true);
         Sound sound;
         if (!sound.start())
             fprintf(stderr, "Audio: %s\n", SDL_GetError());
@@ -76,7 +76,10 @@ struct Game {
             next = tick + 1;
             auto input = controls.poll(show, done, &combat.lab);
             if (controls.reset || controls.swap) {
-                combat.restart(m, controls.swap ? !m.arena : m.arena);
+                if (controls.swap)
+                    combat.switchRoom(m);
+                else
+                    combat.restart(m, m.arena, combat.pair);
                 controls.request = Cut::None;
                 input = {};
             }

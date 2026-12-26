@@ -243,7 +243,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         action = {};
     if (queue) {
         if (action.kind == Cut::None && !m.stun && !m.burst) {
-            foe.tagged = false;
+            foe.tagged = nacar.tagged = false;
             action = {pending, pendingFace, 1, !m.grounded};
             for (auto &t : targets)
                 t.struck = false;

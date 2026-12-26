@@ -283,7 +283,7 @@ struct Ink {
                 pixel(x + j, y + i, i < 3 ? 0xecc782 : 0x0d1927, 237);
         text(x + 24, y + 24, "LAB  -  TRAVESSIA", 0xffe1a2);
         const char *names[] = {"HITSTOP MS", "TREMOR PX", "RAIO PX", "VOLUME",   "DASH SOLO", "DASH AR",
-                               "DESLIZE",    "IMPULSO",   "RECUO",   "VIDA MAX", "LUME",      "HP VESPERA"};
+                               "DESLIZE",    "IMPULSO",   "RECUO",   "VIDA MAX", "LUME",      "HP INIMIGOS"};
         int values[] = {int(lab.stop * 1000 / 120.f + .5f),
                         lab.shake,
                         lab.edge,
@@ -398,15 +398,15 @@ struct Ink {
             }
         if (c.flash) {
             int x = int(c.point.x) - cx, y = int(c.point.y) - cy, n = c.flash;
-            if (c.foe.tagged) {
-                bool lift = c.foe.reaction == Cut::Up, crush = c.foe.reaction == Cut::Down;
+            if (c.impactCut!=Cut::None) {
+                bool lift = c.impactCut == Cut::Up, crush = c.impactCut == Cut::Down;
                 unsigned col = lift ? 0x88fdf7 : crush ? 0xff9255 : 0xffda75;
                 float angle = lift ? -1.39f : crush ? 1.24f : -.24f;
-                float strength = c.foe.alive() ? 1.f : 1.45f;
+                float strength = c.lethal ? 1.45f : 1.f;
                 for (int j = -5; j <= 5; j++) {
                     float reach = (6 - abs(j)) * n * 1.48f * strength;
-                    int dx = int(reach * cosf(angle) * c.foe.repel), dy = int(reach * sinf(angle));
-                    int u = x + int(-j * sinf(angle)), v = y + int(j * cosf(angle) * c.foe.repel);
+                    int dx = int(reach * cosf(angle) * c.impactDirection), dy = int(reach * sinf(angle));
+                    int u = x + int(-j * sinf(angle)), v = y + int(j * cosf(angle) * c.impactDirection);
                     line(u - dx, v - dy, u + dx, v + dy, j ? col : 0xffffeb, n * 19);
                 }
                 disc(x, y, 10 + int(strength * (13 - n) * 8), col, n * 14, 2);

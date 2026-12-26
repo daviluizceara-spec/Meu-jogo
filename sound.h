@@ -6,7 +6,7 @@
 #include "data.h"
 struct Sound {
     static constexpr int length = 17280;
-    int16_t clips[12][length]{};
+    int16_t clips[16][length]{};
     struct Voice {
         int sound, offset, pitch, gain;
     };
@@ -58,6 +58,19 @@ struct Sound {
             clips[10][i] = int16_t(env * (6100 * wave + 3000 * sinf(t * (1520 + 960 * u))));
             clips[11][i] =
                 int16_t(env * (5700 * sinf(4167 * t) + 3100 * sinf(6372 * t) + 2400 * sinf(9103 * t)));
+            // Nacar: paired water clicks, a suction chirr, a pressurized jet and cracking glass.
+            float click = 0;
+            for (int j = 0; j < 3; ++j) {
+                float life = u - j * .25f;
+                if (life >= 0)
+                    click += sinf((1480 + 310 * j) * life + 610 * life * life) * expf(-19 * life);
+            }
+            clips[12][i] = int16_t(13800 * click);
+            clips[13][i] =
+                int16_t(env * (5600 * sinf(t * (3150 + 2450 * u) + 3 * sinf(t * 53)) + 10400 * wave * u));
+            clips[14][i] = int16_t((1 - u) * (1 - u) * (21800 * wave + 6400 * sinf(t * (3650 - 1510 * u))));
+            clips[15][i] = int16_t(6100 * click +
+                                   (1 - u) * (6400 * sinf(8342 * t) + 3800 * sinf(6172 * t) + 6900 * wave));
             float shards = 0;
             for (int j = 0; j < 6; j++) {
                 float life = u - j * .117f;
@@ -77,11 +90,12 @@ struct Sound {
         struct Cue {
             int sample, pitch, gain;
         };
-        static const Cue map[] = {{0, 256, 94}, {0, 309, 94}, {0, 214, 94}, {1, 256, 80},  {0, 182, 62},
-                                  {1, 151, 62}, {0, 365, 62}, {2, 246, 68}, {3, 182, 65},  {4, 294, 77},
-                                  {5, 273, 67}, {6, 121, 79}, {5, 351, 74}, {7, 224, 72},  {8, 238, 49},
-                                  {9, 119, 72}, {3, 292, 78}, {2, 328, 89}, {10, 200, 68}, {11, 190, 83},
-                                  {7, 106, 99}};
+        static const Cue map[] = {{0, 256, 94}, {0, 309, 94},  {0, 214, 94},  {1, 256, 80},  {0, 182, 62},
+                                  {1, 151, 62}, {0, 365, 62},  {2, 246, 68},  {3, 182, 65},  {4, 294, 77},
+                                  {5, 273, 67}, {6, 121, 79},  {5, 351, 74},  {7, 224, 72},  {8, 238, 49},
+                                  {9, 119, 72}, {3, 292, 78},  {2, 328, 89},  {10, 200, 68}, {11, 190, 83},
+                                  {7, 106, 99}, {12, 236, 75}, {13, 244, 68}, {14, 347, 81}, {15, 350, 66},
+                                  {15, 126, 83}};
         for (unsigned i = 0; i < sizeof(map) / sizeof(map[0]); ++i)
             if (mask & (1 << i)) {
                 const auto &cue = map[i];

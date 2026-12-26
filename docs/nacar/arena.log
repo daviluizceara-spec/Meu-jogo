@@ -1,0 +1,145 @@
+0 pos 1480 900
+35 nacar=1 hp=3 x=698.8 y=523.3 vespera=4 vida=5 lume=2
+35 cue 2097152 x1480 y900 ground
+51 nacar=2 hp=3 x=671.8 y=523.3 vespera=4 vida=5 lume=2
+53 phase=1 hp=4 x=2650.0 y=609.6
+60 pos 1480 900
+87 nacar=3 hp=3 x=999.2 y=709.7 vespera=4 vida=5 lume=2
+87 cue 4194304 x1480 y900 ground
+110 nacar=4 hp=3 x=923.2 y=733.0 vespera=4 vida=5 lume=2
+110 cue 8388608 x1480 y900 ground
+117 nacar=4 hp=3 x=1298.3 y=733.0 vespera=4 vida=4 lume=2
+117 cue 32 x1480 y900 air
+120 pos 1485 897
+123 nacar=5 hp=3 x=1391.0 y=733.0 vespera=4 vida=4 lume=2
+133 nacar=5 hp=3 x=1326.0 y=715.8 vespera=4 vida=4 lume=2
+133 cue 16 x1558 y874 air
+144 nacar=5 hp=3 x=1203.7 y=639.0 vespera=4 vida=4 lume=2
+144 cue 1 x1288 y876 air
+145 nacar=7 hp=2 x=1198.8 y=638.1 vespera=4 vida=4 lume=3
+145 cue 16777224 x1283 y877 air
+163 nacar=6 hp=2 x=1114.1 y=590.0 vespera=4 vida=4 lume=3
+180 pos 1343 900
+196 phase=2 hp=4 x=2307.2 y=597.8
+196 nacar=6 hp=2 x=1577.7 y=380.7 vespera=4 vida=4 lume=3
+196 cue 128 x1498 y900 ground
+208 nacar=2 hp=2 x=1685.4 y=480.0 vespera=4 vida=4 lume=3
+218 phase=3 hp=4 x=2307.2 y=597.8
+224 nacar=3 hp=2 x=1782.2 y=566.5 vespera=4 vida=4 lume=3
+224 cue 4194304 x1631 y823 air
+240 pos 1631 634
+247 nacar=4 hp=2 x=1858.2 y=668.3 vespera=4 vida=4 lume=3
+247 cue 8388608 x1631 y611 air
+255 nacar=4 hp=2 x=1739.6 y=668.3 vespera=4 vida=4 lume=3
+255 cue 4 x1631 y628 air
+258 nacar=5 hp=2 x=1719.8 y=668.3 vespera=4 vida=4 lume=3
+259 nacar=7 hp=1 x=1722.0 y=668.6 vespera=4 vida=4 lume=4
+259 cue 16777224 x1631 y651 air
+277 phase=4 hp=4 x=2045.3 y=659.2
+277 nacar=7 hp=1 x=1754.7 y=737.4 vespera=4 vida=4 lume=4
+277 cue 256 x1631 y830 air
+278 nacar=6 hp=1 x=1755.4 y=739.7 vespera=4 vida=4 lume=4
+300 pos 1631 823
+308 phase=5 hp=4 x=2119.3 y=574.2
+308 nacar=6 hp=1 x=1331.1 y=388.1 vespera=4 vida=4 lume=4
+308 cue 512 x1655 y711 air
+323 nacar=2 hp=1 x=1170.8 y=480.0 vespera=4 vida=4 lume=4
+327 phase=6 hp=4 x=1780.5 y=704.0
+330 nacar=2 hp=1 x=1190.1 y=461.6 vespera=4 vida=4 lume=4
+330 cue 4 x1779 y623 air
+335 phase=7 hp=3 x=1764.4 y=706.1
+335 nacar=2 hp=1 x=1221.2 y=439.1 vespera=3 vida=4 lume=5
+335 cue 8200 x1779 y651 air
+355 phase=10 hp=3 x=1794.9 y=651.0
+355 nacar=2 hp=1 x=1331.6 y=469.9 vespera=3 vida=4 lume=5
+355 cue 16384 x1779 y868 air
+360 pos 1779 900
+374 nacar=3 hp=1 x=1397.7 y=630.7 vespera=3 vida=4 lume=5
+374 cue 4194304 x1779 y900 ground
+376 phase=3 hp=3 x=2016.9 y=651.0
+397 nacar=4 hp=1 x=1321.7 y=733.0 vespera=3 vida=4 lume=5
+397 cue 8388608 x1704 y900 ground
+398 nacar=4 hp=1 x=1342.1 y=733.0 vespera=3 vida=4 lume=5
+398 cue 1 x1704 y900 ground
+402 nacar=8 hp=0 x=1492.8 y=733.0 vespera=3 vida=4 lume=6
+402 cue 33554440 x1704 y900 ground
+420 pos 1704 900
+422 phase=4 hp=3 x=2103.3 y=647.5
+422 nacar=8 hp=0 x=1419.2 y=686.0 vespera=3 vida=4 lume=6
+422 cue 256 x1704 y900 ground
+453 phase=5 hp=3 x=2177.3 y=562.5
+453 nacar=8 hp=0 x=1411.7 y=598.4 vespera=3 vida=4 lume=6
+453 cue 512 x1704 y900 ground
+464 nacar=8 hp=0 x=1411.7 y=569.5 vespera=3 vida=3 lume=6
+464 cue 32 x1704 y900 air
+469 nacar=9 hp=0 x=1411.7 y=568.0 vespera=3 vida=3 lume=6
+475 phase=6 hp=3 x=1854.0 y=704.0
+480 pos 1605 879
+485 nacar=9 hp=0 x=1411.7 y=568.0 vespera=3 vida=3 lume=6
+485 cue 262144 x1601 y900 ground
+505 phase=3 hp=3 x=1893.0 y=646.7
+505 nacar=9 hp=0 x=1411.7 y=568.0 vespera=3 vida=3 lume=6
+505 cue 16384 x1601 y900 ground
+511 phase=4 hp=3 x=1883.1 y=655.2
+511 nacar=9 hp=0 x=1411.7 y=568.0 vespera=3 vida=3 lume=6
+511 cue 256 x1601 y900 ground
+526 nacar=9 hp=0 x=1411.7 y=568.0 vespera=3 vida=4 lume=4
+526 cue 524288 x1601 y900 ground
+540 pos 1608 744
+542 phase=5 hp=3 x=1957.1 y=570.2
+542 nacar=9 hp=0 x=1411.7 y=568.0 vespera=3 vida=4 lume=4
+542 cue 512 x1621 y717 air
+561 phase=6 hp=3 x=1749.5 y=704.0
+562 nacar=9 hp=0 x=1411.7 y=568.0 vespera=3 vida=4 lume=4
+562 cue 4 x1699 y614 air
+567 phase=7 hp=2 x=1738.6 y=705.3
+567 nacar=9 hp=0 x=1411.7 y=568.0 vespera=2 vida=4 lume=5
+567 cue 8200 x1699 y634 air
+587 phase=10 hp=2 x=1769.1 y=651.0
+587 nacar=9 hp=0 x=1411.7 y=568.0 vespera=2 vida=4 lume=5
+587 cue 16384 x1699 y821 air
+600 pos 1699 841
+608 phase=3 hp=2 x=1991.1 y=651.0
+615 phase=4 hp=2 x=1981.3 y=654.7
+615 nacar=9 hp=0 x=1411.7 y=568.0 vespera=2 vida=4 lume=5
+615 cue 65536 x1699 y651 air
+647 phase=5 hp=2 x=2055.3 y=535.7
+647 nacar=9 hp=0 x=1411.7 y=568.0 vespera=2 vida=4 lume=5
+647 cue 512 x1699 y780 air
+660 pos 1699 900
+666 phase=4 hp=2 x=1847.8 y=486.4
+666 nacar=9 hp=0 x=1411.7 y=568.0 vespera=2 vida=4 lume=5
+666 cue 131072 x1699 y900 ground
+677 nacar=9 hp=0 x=1411.7 y=568.0 vespera=2 vida=4 lume=5
+677 cue 16 x1717 y900 ground
+692 phase=5 hp=2 x=2104.2 y=475.0
+692 nacar=9 hp=0 x=1411.7 y=568.0 vespera=2 vida=4 lume=5
+692 cue 512 x2044 y900 ground
+711 phase=6 hp=2 x=1849.2 y=704.0
+720 pos 2038 900
+724 nacar=9 hp=0 x=1411.7 y=568.0 vespera=2 vida=4 lume=5
+724 cue 2 x2003 y900 ground
+727 phase=7 hp=1 x=1844.2 y=709.0
+727 nacar=9 hp=0 x=1411.7 y=568.0 vespera=1 vida=4 lume=6
+727 cue 4104 x1991 y900 ground
+740 phase=10 hp=1 x=1823.9 y=651.0
+740 nacar=9 hp=0 x=1411.7 y=568.0 vespera=1 vida=4 lume=6
+740 cue 16384 x1991 y900 ground
+761 phase=3 hp=1 x=1329.9 y=437.0
+780 pos 1991 900
+795 phase=4 hp=1 x=1526.5 y=536.8
+795 nacar=9 hp=0 x=1411.7 y=568.0 vespera=1 vida=4 lume=6
+795 cue 256 x1991 y900 ground
+822 phase=5 hp=1 x=1452.5 y=455.0
+822 nacar=9 hp=0 x=1411.7 y=568.0 vespera=1 vida=4 lume=6
+822 cue 512 x1856 y634 air
+823 nacar=9 hp=0 x=1411.7 y=568.0 vespera=1 vida=4 lume=6
+823 cue 1 x1851 y629 air
+828 phase=8 hp=0 x=1540.0 y=543.0
+828 nacar=9 hp=0 x=1411.7 y=568.0 vespera=0 vida=4 lume=6
+828 cue 2056 x1843 y613 air
+840 pos 1843 618
+871 nacar=9 hp=0 x=1411.7 y=568.0 vespera=0 vida=4 lume=6
+871 cue 32768 x1843 y900 ground
+900 pos 1843 900
+913 phase=9 hp=0 x=1436.2 y=720.0

@@ -1,0 +1,16 @@
+﻿ID,Ponta 1,Ponta 2,X global (u),Y global (u),Regra,Chegada e leitura
+01,A,B,3840,4320,livre,Terraço seco. A corda aparece dos dois lados.
+02,A,F,1920,5760,livre,Descida pelo dreno. Degraus de volta sob o jato.
+03,B,E,5280,2880,livre,Subida interna por prateleiras ancoradas na parede.
+04,E,C,8160,2880,livre,Alçapão aberto. Reentrar pelo andaime norte.
+05,B,D,7200,5280,queda,B para D. Vê-se a bacia de recepção antes da borda.
+06,F,D,7200,7680,livre,"Cota de água contínua, faixa seca para pousar."
+07,C,D,8640,4800,livre,Fenda sob a ponte. Parede e patamares de retorno.
+08,D,H,10080,8640,livre,Soleira resguardada. Recuo possível mesmo durante o duelo.
+09,H,I,14400,6720,livre,Escada lateral do Coro. Contorna o piso de luta.
+10,D,I,10080,5760,livre,Travessia alta sobre o poço. Apoios para voltar.
+11,C,J,12960,3840,E ou H,Passadiço do alto. Soleira segura a oeste.
+12,I,J,13680,4800,E ou H,Subida curta da Vigília ao mesmo vestíbulo.
+13,E,G,9120,1440,oculta,Uma faixa de seda respira contra o vento. Acesso pelos dois lados.
+14,C,B,7200,3840,atalho,"Do lado C, soltar a escada enrolada. Voltar por B."
+15,G,C,11520,2880,atalho,"Do lado G, baixar o berço de raízes. Subir por C."

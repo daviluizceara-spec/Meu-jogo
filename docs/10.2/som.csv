@@ -1,0 +1,74 @@
+﻿ID,Fonte ou sala,Evento,Variações,"Duração por take (s, alvo ou faixa)",Canais,Captação ou material,Disparo ou tratamento,Prioridade,Mestre
+AMB_A,A,Ambiente contínuo,2,32 a 48 s,estéreo,Gota em louça velada por linho,"Ar sob a margem, pingos à esquerda",P3,WAV PCM 48 kHz / 24 bits
+LOC_A,A,Detalhe localizado,4,1 a 6 s,mono,Gota em louça velada por linho,A primeira gota perde o ataque ao tocar o pano.,P2,WAV PCM 48 kHz / 24 bits
+AMB_B,B,Ambiente contínuo,2,32 a 48 s,estéreo,Fricção de corda de sisal tensionada,"Ressonância oca, pulsos no alto",P3,WAV PCM 48 kHz / 24 bits
+LOC_B,B,Detalhe localizado,4,1 a 6 s,mono,Fricção de corda de sisal tensionada,Mudar de fibra curta para tração longa após 14.,P2,WAV PCM 48 kHz / 24 bits
+AMB_C,C,Ambiente contínuo,2,32 a 48 s,estéreo,Junção de madeira de barco ao vento,"Rangido lateral, ar aberto por baixo",P3,WAV PCM 48 kHz / 24 bits
+LOC_C,C,Detalhe localizado,4,1 a 6 s,mono,Junção de madeira de barco ao vento,Uma junta sob o pé acorda a seguinte.,P2,WAV PCM 48 kHz / 24 bits
+AMB_D,D,Ambiente contínuo,2,32 a 48 s,estéreo,Pedrinha rolando dentro de um tubo,"Cauda vertical, água muito abaixo",P3,WAV PCM 48 kHz / 24 bits
+LOC_D,D,Detalhe localizado,4,1 a 6 s,mono,Pedrinha rolando dentro de um tubo,Atrasar a segunda batida conforme a cota.,P2,WAV PCM 48 kHz / 24 bits
+AMB_E,E,Ambiente contínuo,2,32 a 48 s,estéreo,Placas finas de barro raspando em cordão,"Seco, cortes curtos à direita",P3,WAV PCM 48 kHz / 24 bits
+LOC_E,E,Detalhe localizado,4,1 a 6 s,mono,Placas finas de barro raspando em cordão,"Depois de soltar a presilha, resta só a placa solta.",P2,WAV PCM 48 kHz / 24 bits
+AMB_F,F,Ambiente contínuo,2,32 a 48 s,estéreo,Água dividida por lâmina de ardósia,Véu largo e bica pontual atrás,P3,WAV PCM 48 kHz / 24 bits
+LOC_F,F,Detalhe localizado,4,1 a 6 s,mono,Água dividida por lâmina de ardósia,"O nicho tem dois pingos próximos, audíveis em mono.",P2,WAV PCM 48 kHz / 24 bits
+AMB_G,G,Ambiente contínuo,2,32 a 48 s,estéreo,Vagem seca aberta sobre seda,Copa porosa e raiz sob tensão,P3,WAV PCM 48 kHz / 24 bits
+LOC_G,G,Detalhe localizado,4,1 a 6 s,mono,Vagem seca aberta sobre seda,"Ao recolher a pena, sobra o farfalhar do encaixe.",P2,WAV PCM 48 kHz / 24 bits
+AMB_H,H,Ambiente contínuo,2,32 a 48 s,estéreo,Ar soprado em tubos de argila lascada,Dois vazios respondem em tempos distintos,P3,WAV PCM 48 kHz / 24 bits
+LOC_H,H,Detalhe localizado,4,1 a 6 s,mono,Ar soprado em tubos de argila lascada,Após o combate um tubo deixa de responder.,P2,WAV PCM 48 kHz / 24 bits
+AMB_I,I,Ambiente contínuo,2,32 a 48 s,estéreo,Cinza fina deslizando em braseiro frio,"Interior curto, filtrado pelo assento",P3,WAV PCM 48 kHz / 24 bits
+LOC_I,I,Detalhe localizado,4,1 a 6 s,mono,Cinza fina deslizando em braseiro frio,Sentar corta o som externo e aproxima o tecido.,P2,WAV PCM 48 kHz / 24 bits
+AMB_J,J,Ambiente contínuo,2,32 a 48 s,estéreo,Folha de bronze enrolada em feltro,Campo quase seco antes da entrada,P3,WAV PCM 48 kHz / 24 bits
+LOC_J,J,Detalhe localizado,4,1 a 6 s,mono,Folha de bronze enrolada em feltro,Retirar o feltro apenas na última gota.,P2,WAV PCM 48 kHz / 24 bits
+M1_PASSO,"A, B, I",Calcário seco / passo,6,"0,12 a 0,5 s",mono,"Sola sobre pedra porosa, pó de giz","3 por pé, contato real. Atrito curto e borda quebradiça.",P2,WAV PCM 48 kHz / 24 bits
+M1_POUSO,"A, B, I",Calcário seco / pouso,4,"0,25 a 0,9 s",mono,"Sola sobre pedra porosa, pó de giz","2 leves e 2 pesados, toque do pé. Atrito curto e borda quebradiça.",P2,WAV PCM 48 kHz / 24 bits
+M1_PAREDE,"A, B, I",Calcário seco / parede,3,"0,8 a 1,4 s",mono,"Sola sobre pedra porosa, pó de giz",Impulso ou início de deslizamento com laço central. Atrito curto e borda quebradiça.,P2,WAV PCM 48 kHz / 24 bits
+M2_PASSO,"A, D, F",Xisto molhado / passo,6,"0,12 a 0,5 s",mono,Couro em ardósia com película de água,"3 por pé, contato real. Estalo curto na retirada, sem splash de poça funda.",P2,WAV PCM 48 kHz / 24 bits
+M2_POUSO,"A, D, F",Xisto molhado / pouso,4,"0,25 a 0,9 s",mono,Couro em ardósia com película de água,"2 leves e 2 pesados, toque do pé. Estalo curto na retirada, sem splash de poça funda.",P2,WAV PCM 48 kHz / 24 bits
+M2_PAREDE,"A, D, F",Xisto molhado / parede,3,"0,8 a 1,4 s",mono,Couro em ardósia com película de água,"Impulso ou início de deslizamento com laço central. Estalo curto na retirada, sem splash de poça funda.",P2,WAV PCM 48 kHz / 24 bits
+M3_PASSO,"C, E",Madeira naval / passo,6,"0,12 a 0,5 s",mono,Tábuas de larguras diferentes apoiadas em dois pontos,"3 por pé, contato real. Oco na tábua inteira, curto junto ao apoio.",P2,WAV PCM 48 kHz / 24 bits
+M3_POUSO,"C, E",Madeira naval / pouso,4,"0,25 a 0,9 s",mono,Tábuas de larguras diferentes apoiadas em dois pontos,"2 leves e 2 pesados, toque do pé. Oco na tábua inteira, curto junto ao apoio.",P2,WAV PCM 48 kHz / 24 bits
+M3_PAREDE,"C, E",Madeira naval / parede,3,"0,8 a 1,4 s",mono,Tábuas de larguras diferentes apoiadas em dois pontos,"Impulso ou início de deslizamento com laço central. Oco na tábua inteira, curto junto ao apoio.",P2,WAV PCM 48 kHz / 24 bits
+M4_PASSO,"E, H",Barro cozido / passo,6,"0,12 a 0,5 s",mono,Cerâmica sem esmalte sobre areia fina,"3 por pé, contato real. Atrito granular antes do impacto opaco.",P2,WAV PCM 48 kHz / 24 bits
+M4_POUSO,"E, H",Barro cozido / pouso,4,"0,25 a 0,9 s",mono,Cerâmica sem esmalte sobre areia fina,"2 leves e 2 pesados, toque do pé. Atrito granular antes do impacto opaco.",P2,WAV PCM 48 kHz / 24 bits
+M4_PAREDE,"E, H",Barro cozido / parede,3,"0,8 a 1,4 s",mono,Cerâmica sem esmalte sobre areia fina,Impulso ou início de deslizamento com laço central. Atrito granular antes do impacto opaco.,P2,WAV PCM 48 kHz / 24 bits
+M5_PASSO,"G, I",Raiz e tecido / passo,6,"0,12 a 0,5 s",mono,Corda grossa sobre serapilheira,"3 por pé, contato real. Pressão abafada, fibras abrem na saída.",P2,WAV PCM 48 kHz / 24 bits
+M5_POUSO,"G, I",Raiz e tecido / pouso,4,"0,25 a 0,9 s",mono,Corda grossa sobre serapilheira,"2 leves e 2 pesados, toque do pé. Pressão abafada, fibras abrem na saída.",P2,WAV PCM 48 kHz / 24 bits
+M5_PAREDE,"G, I",Raiz e tecido / parede,3,"0,8 a 1,4 s",mono,Corda grossa sobre serapilheira,"Impulso ou início de deslizamento com laço central. Pressão abafada, fibras abrem na saída.",P2,WAV PCM 48 kHz / 24 bits
+M6_PASSO,"B, C, J",Bronze gasto / passo,6,"0,12 a 0,5 s",mono,Tira de cobre sobre caixa de pano,"3 por pé, contato real. Ataque seco com cauda travada pelo peso.",P2,WAV PCM 48 kHz / 24 bits
+M6_POUSO,"B, C, J",Bronze gasto / pouso,4,"0,25 a 0,9 s",mono,Tira de cobre sobre caixa de pano,"2 leves e 2 pesados, toque do pé. Ataque seco com cauda travada pelo peso.",P2,WAV PCM 48 kHz / 24 bits
+M6_PAREDE,"B, C, J",Bronze gasto / parede,3,"0,8 a 1,4 s",mono,Tira de cobre sobre caixa de pano,Impulso ou início de deslizamento com laço central. Ataque seco com cauda travada pelo peso.,P2,WAV PCM 48 kHz / 24 bits
+PRO_SALTO,Protagonista,Salto e parede,4,"0,3",mono,Tensão de couro e sola,"Perda de apoio, 2 por tipo",P1,WAV PCM 48 kHz / 24 bits
+PRO_MANTO,Protagonista,Manto e freio,5,"0,6",mono,Lã fina com barra molhada,Aceleração e mudança de sentido,P2,WAV PCM 48 kHz / 24 bits
+PRO_DASH,Protagonista,Dash no chão e ar,6,"0,45",mono,Puxar fita de dentro de manga estreita,"Primeiro impulso, 3 por tipo",P1,WAV PCM 48 kHz / 24 bits
+PRO_CORTE,Protagonista,"Horizontal, alto e baixo",9,"0,38",mono,Arame flexionado e lâmina de papelão rígido,"3 por arco, início da janela ativa",P1,WAV PCM 48 kHz / 24 bits
+PRO_CONTATO,Protagonista,Acerto,6,"0,55",mono,"Bambu em cerâmica, pano ou metal","2 por material do alvo, primeiro contato",P1,WAV PCM 48 kHz / 24 bits
+PRO_FERIDA,Protagonista,Dano e recuperação,6,"0,8",mono,Fivela e compressão de tecido,"3 por gesto, entrada e fim do recuo",P0,WAV PCM 48 kHz / 24 bits
+PRO_FIM,Protagonista,Queda final,2,"1,8",mono,Manto pesado e bainha pousando,"Última pena, uma vez",P0,WAV PCM 48 kHz / 24 bits
+PRO_CURA,Protagonista,"Canal, cancelar, completar",6,"0,9",mono,"Fio deslizando sob tecido, nó apertado","2 por evento, resolução no tick 84",P1,WAV PCM 48 kHz / 24 bits
+VES_ASA,Véspera,Voo,3,"2,2",mono,Folhas de milho sobre seda,"Ritmo da asa, sem som por quadro",P2,WAV PCM 48 kHz / 24 bits
+VES_ALVO,Véspera,Detecção,2,"0,55",mono,Rasgo curto em folha seca,Virada para o jogador,P1,WAV PCM 48 kHz / 24 bits
+VES_AVISO,Véspera,"Baixo, alto, retorno",9,"0,45",mono,"Dobrar palha, beliscar e soltar","3 por intenção, 1, 2 ou 3 pulsações",P0,WAV PCM 48 kHz / 24 bits
+VES_MER,Véspera,Passagem e freio,6,"0,7",mono,Seda tensionada sobre cartão,"3 por gesto, corte e abertura das asas",P1,WAV PCM 48 kHz / 24 bits
+VES_FIM,Véspera,Ferida e morte,5,"1,4",mono,Favo seco e escamas em papel,3 de dano e 2 de desmonte,P1,WAV PCM 48 kHz / 24 bits
+NAC_AR,Nácar,Pulso e recuo,6,"1,3",mono,Bolsa úmida com um pouco de ar,"3 por gesto, compressão e soltura",P2,WAV PCM 48 kHz / 24 bits
+NAC_ALVO,Nácar,Detecção,2,"0,55",mono,Bolha presa em concha,Abertura do olho,P1,WAV PCM 48 kHz / 24 bits
+NAC_AVISO,Nácar,Mira travada,3,"0,34",mono,Pressão em pera de borracha molhada,"Sucção descendente, início de Prime",P0,WAV PCM 48 kHz / 24 bits
+NAC_JATO,Nácar,Estocada,3,"0,32",mono,Jato em tubo de barro,"Início do jato, separado do aviso",P1,WAV PCM 48 kHz / 24 bits
+NAC_FIM,Nácar,Ferida e morte,5,"1,6",mono,Fibras úmidas separadas de membrana,3 de dano e 2 de colapso,P1,WAV PCM 48 kHz / 24 bits
+GUA_PASSO,Guardião,Passo e ajuste de ombro,6,"1,1",mono,Placas sobre correias de couro,"3 por gesto, peso da perna e ombreira",P1,WAV PCM 48 kHz / 24 bits
+GUA_INV,Guardião,Investida,4,"0,9",mono,Arrasto contínuo da ponta sobre cobre,2 avisos longos e 2 execuções,P0,WAV PCM 48 kHz / 24 bits
+GUA_VAR,Guardião,Varredura,4,"0,85",mono,Duas placas batem e se separam,2 avisos duplos e 2 execuções,P0,WAV PCM 48 kHz / 24 bits
+GUA_SAL,Guardião,Salto e onda,6,"1,3",mono,Comprimir feltro e soltar laje em areia,"2 preparos, 2 pousos e 2 ondas",P0,WAV PCM 48 kHz / 24 bits
+GUA_ESP,Guardião,Espinhos,4,"1,2",mono,Cerâmica riscada por pente de madeira,2 avisos em série e 2 erupções,P0,WAV PCM 48 kHz / 24 bits
+GUA_DOR,Guardião,Impacto de armadura,4,"0,56",mono,Rebite recuando em caixa amortecida,Escolher pelo lado do golpe,P1,WAV PCM 48 kHz / 24 bits
+GUA_FASE,Guardião,"Entrada, ruptura e derrota",6,"3,2",mono,"Dobra, emenda rompida e mão abrindo","2 por estado, sem toque de interface",P0,WAV PCM 48 kHz / 24 bits
+MUN_ARCO,Região,Saída e retorno,4,"1,3",mono,Mudança de pressão em fresta de porta,"Somente nos vãos estreitos, sem vinheta",P2,WAV PCM 48 kHz / 24 bits
+MUN_TRAVA,Região,Escada e berço,6,"2,4",mono,Roldana de madeira e raiz que estala,"3 de cada, ao soltar 14 e 15",P1,WAV PCM 48 kHz / 24 bits
+MUN_LIB,Região,Arquivo e Coro,4,"2,8",mono,Fio escapando e caixa de barro cedendo,"2 de cada, somente na resolução",P0,WAV PCM 48 kHz / 24 bits
+MUN_LIM,Região,Portas e bronze distante,3,"3,4",mono,Bronze com metade do abafador,Uma vez na primeira liberação,P0,WAV PCM 48 kHz / 24 bits
+MUN_SEAT,Repouso,Sentar e levantar,4,"1,0",mono,"Madeira gasta, couro e roupa",2 por gesto,P1,WAV PCM 48 kHz / 24 bits
+MUN_SAVE,Repouso,Gravação e falha,4,"0,5",mono,Encaixe de fecho ou trava que não encaixa,"2 por resultado, após confirmação de disco",P0,WAV PCM 48 kHz / 24 bits
+MUN_PENA,Jardim,Descoberta e pena,4,"1,2",mono,Laço de seda e haste de pena,"2 por evento, uma coleta persistente",P1,WAV PCM 48 kHz / 24 bits
+MUN_LUME,Canal,Fonte,3,"1,1",mono,Água em cavidade de madeira,Apenas quando aumentar o recurso,P1,WAV PCM 48 kHz / 24 bits
+CIN_ABRE,Cena,"Gota, punho, apoio e costura",8,"2,7",mono,Captação própria em sincronia com o gesto,2 por ponto de montagem,P1,WAV PCM 48 kHz / 24 bits
+CIN_FIM,Cena,Gota e bronze livre,2,"6,0",mono,"Mesmo bronze, mesma gota, sem abafador",Cauda completa após vitória,P0,WAV PCM 48 kHz / 24 bits

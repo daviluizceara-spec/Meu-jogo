@@ -1,0 +1,23 @@
+Travessia 01.11 · Ruínas do Silêncio · 1920 × 1080
+
+Amostra de apresentação na Nascente. Linux x86-64 com SDL2 virtual e recursos portáteis.
+SDL virtual pad: heal trigger, dash, damage, stick, up strike, hold, jump, release, D-pad, FPS toggle, disconnect OK
+182 updates incl. quit; 3.026 s between first and last updates; 59.81 FPS (SDL dummy)
+
+Tempo de CPU do desenho e HUD durante a captura da prévia. A amostra por sala exclui o primeiro desenho e os quadros de tela totalmente escura. Não inclui o tempo de codificação, a apresentação por hardware ou o processamento de áudio. O p95 é o tempo no qual 95% das amostras terminaram. A saída do vídeo é fixada em 60 FPS. Ainda falta medir o desempenho no Windows e no PS4.
+
+0 Nascente · 1 Átrio do Sino · 2 Ponte · 3 Abismo · 4 Arquivo · 5 Canal · 6 Jardim · 7 Coro · 8 Vigília · 9 Santuário
+All ten rooms, two seals, six feathers, pair and Guardian cleared. 4402 frames.
+site 0 CPU Room::draw + HUD n=345 mean 6.85 ms p95 8.95 ms
+site 1 CPU Room::draw + HUD n=314 mean 6.96 ms p95 9.28 ms
+site 2 CPU Room::draw + HUD n=189 mean 9.77 ms p95 12.39 ms
+site 3 CPU Room::draw + HUD n=228 mean 7.29 ms p95 9.80 ms
+site 4 CPU Room::draw + HUD n=347 mean 7.67 ms p95 10.31 ms
+site 5 CPU Room::draw + HUD n=271 mean 8.48 ms p95 12.75 ms
+site 6 CPU Room::draw + HUD n=443 mean 7.24 ms p95 9.01 ms
+site 7 CPU Room::draw + HUD n=691 mean 10.24 ms p95 14.80 ms
+site 8 CPU Room::draw + HUD n=607 mean 7.10 ms p95 9.31 ms
+site 9 CPU Room::draw + HUD n=894 mean 10.61 ms p95 15.69 ms
+
+Três planos ativos de cenário ocupam 40.44 MiB. Manter os nove conjuntos abertos custaria 364.00 MiB. Os valores não incluem a arena, os personagens, o buffer temporário de descompressão nem as superfícies SDL.
+Arquivo de cenários comprimido em blocos de acesso direto com 28.70 MiB.

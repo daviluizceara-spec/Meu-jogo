@@ -32,7 +32,7 @@ struct NacarArt {
                 (n.phase == Nacar::Wound || n.phase == Nacar::Shatter) ? int(188 * (1 - n.progress(16))) : 0;
             Joint bone(angle, {float(px), float(py)},
                        {flip * (pos.x - ink.cx) / scale, (pos.y - ink.cy) / scale});
-            part.paint(ink.buf, bone, flip, 0, 320, shade);
+            part.paint<false>(ink.buf, bone, flip, 0, 320, shade);
         };
         if (jet > 0) {
             // Curved pressure wakes taper behind the jet and leave the tip readable.

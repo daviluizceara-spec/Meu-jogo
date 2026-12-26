@@ -76,7 +76,7 @@ struct MothArt {
             piece.opacity = int(256 * (1 - vanish * .46f));
             piece.light = flash;
             Joint joint(angle, {px, py}, {(pos.x - ink.cx) * mirror, pos.y - ink.cy});
-            piece.paint(ink.buf, joint, mirror, 0, 320, shade);
+            piece.paint<false>(ink.buf, joint, mirror, 0, 320, shade);
         };
         int shadow = int((1 - vanish) * limit((v.y - 490) * .45f, 0, 100));
         for (int i = -4; i <= 4; i++)

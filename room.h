@@ -4,6 +4,7 @@
 #include "hud.h"
 #include "nacar_art.h"
 #include "guardian_art.h"
+#include "scenery.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -13,6 +14,7 @@ struct Room {
     Hud hud;
     NacarArt jelly;
     GuardianArt guardian;
+    Scenery ruins;
     unsigned *dusk = nullptr;
     ~Room() {
         free(sky);
@@ -21,10 +23,17 @@ struct Room {
     bool init(const char *path) {
         if (!actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
+        return true;
+    }
+    bool labArt() {
         sky = (unsigned *)malloc(bw * bh * 4);
         dusk = (unsigned *)malloc(bw * bh * 4);
-        if (!sky || !dusk)
+        if (!sky || !dusk) {
+            free(sky);
+            free(dusk);
+            sky = dusk = nullptr;
             return false;
+        }
         // A static colonnade in the distance, sampled with parallax.
         unsigned seed = 497;
         for (int y = 0; y < bh; y++)
@@ -90,6 +99,18 @@ struct Room {
             for (int i = x; i < x1; i++)
                 dst[j * width + i] = col | 0xff000000;
     }
+    // Reuse each old layer once the fade covers the full view. Never reveal a partial room.
+    void explore(unsigned *dst, const Motion &m, const Combat &c, const Journey &j) {
+        if (m.site >= 0 && j.fade >= Journey::span - 6) {
+            if (!j.leaving && !m.sanctum)
+                ruins.load(m.site, 1);
+            for (int k = 0; k < width * height; ++k)
+                dst[k] = 0xff080814;
+            return;
+        }
+        draw(dst, m, &c);
+        Scenery::overlay(dst, m, c, j);
+    }
     void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr) {
         Motion m = source;
         // Widen the view while retaining the original damped follow and room boundaries.
@@ -106,10 +127,25 @@ struct Room {
             m.camY += amount * .63f * cosf(1.2f * t);
         }
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
-        if (m.sanctum && fight) {
+        if (m.site >= 0 && !m.sanctum) {
+            if (sky) {
+                free(sky);
+                free(dusk);
+                sky = dusk = nullptr;
+            }
+            ruins.draw({dst, cx, cy, zoom}, m);
+        } else if (m.sanctum && fight) {
+            if (ruins.resident >= 0)
+                ruins.release();
             Ink hall{dst, 0, 0, 1};
             guardian.background(hall, fight->boss);
         } else {
+            if (ruins.resident >= 0)
+                ruins.release();
+            if (!sky && !labArt()) {
+                memset(dst, 0, width * height * 4);
+                return;
+            }
             int off = 48 + int(m.cam * .25f + .5f), row = int(246 + (m.camY + 315) * .45f);
             for (int i = 0; i < height; i++)
                 memcpy(dst + i * width, (m.arena ? dusk : sky) + bw * (row + i) + off, width * 4);
@@ -243,7 +279,7 @@ struct Room {
         ink.zoom = 1;
         if (m.sanctum)
             guardian.overlay(ink, fight->boss);
-        if (m.arena && (m.sanctum ? fight->boss.state == Guardian::Gone : fight->cleared())) {
+        if (m.site < 0 && m.arena && (m.sanctum ? fight->boss.state == Guardian::Gone : fight->cleared())) {
 #ifdef PS4
             ink.text(825, 60, "L3 - REINICIAR", 0xffefbe);
 #else
@@ -256,7 +292,11 @@ struct Room {
         // Common health values are confined to the open debug panel.
         if (m.arena && !m.sanctum && fight->lab.open && fight->lab.foeHud) {
             char row[48];
-            if (fight->pair)
+            if (m.site >= 0 && !Ruins::monsters[m.site])
+                return;
+            if (m.site >= 0 && Ruins::monsters[m.site] == 2)
+                snprintf(row, sizeof row, "NACAR %d", fight->nacar.hp);
+            else if (fight->pair)
                 snprintf(row, sizeof row, "NACAR %d   VESPERA %d", fight->nacar.hp, fight->foe.hp);
             else
                 snprintf(row, sizeof row, "VESPERA %d", fight->foe.hp);

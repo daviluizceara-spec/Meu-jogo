@@ -2,7 +2,7 @@
 #include "combat.h"
 struct LabButtons {
     Cut request = Cut::None;
-    bool reset = false, swap = false;
+    bool reset = false, swap = false, use = false;
     unsigned prev = 0;
     enum {
         Attack = 1,
@@ -16,10 +16,11 @@ struct LabButtons {
         Hurt = 256,
         Reset = 512,
         Swap = 1024,
-        Heal = 2048
+        Heal = 2048,
+        Use = 4096
     };
     Input route(Input in, unsigned buttons, Settings *lab, bool quick = false) {
-        reset = swap = false;
+        reset = swap = use = false;
         request = Cut::None;
         unsigned pressed = buttons & ~prev;
         prev = buttons;
@@ -48,6 +49,7 @@ struct LabButtons {
             in.axis = 0;
             return in;
         }
+        use = (pressed & Use) || ((pressed & Up) && !(buttons & Attack) && !quick);
         if (pressed & Attack || quick)
             request = buttons & Up ? Cut::Up : buttons & Down ? Cut::Down : Cut::Across;
         return in;
@@ -69,7 +71,7 @@ struct Controls : LabButtons {
             scePadClose(handle);
     }
     Input poll(bool &show, bool &done, Settings *lab = nullptr) {
-        reset = swap = false;
+        reset = swap = use = false;
         request = Cut::None;
         if (handle < 0) {
             if (retry++ % 30)
@@ -117,7 +119,7 @@ struct Controls : LabButtons {
             SDL_GameControllerClose(pad);
     }
     Input poll(bool &show, bool &done, Settings *lab = nullptr) {
-        reset = swap = false;
+        reset = swap = use = false;
         request = Cut::None;
         SDL_Event e;
         bool tap = false;
@@ -171,6 +173,7 @@ struct Controls : LabButtons {
         auto pressed = [&](SDL_GameControllerButton k) { return pad && SDL_GameControllerGetButton(pad, k); };
         int vertical = pad ? SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) : 0;
         unsigned buttons =
+            (key[SDL_SCANCODE_E] ? Use : 0) |
             (key[SDL_SCANCODE_Q] ||
                      (pad && SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 15000)
                  ? Heal

@@ -55,7 +55,16 @@ struct Game {
         Controls controls;
         Motion m;
         Combat combat;
-        combat.startBoss(m);
+        Journey journey;
+#ifdef PS4
+        journey.begin(combat, m, "TRAVESSIA");
+#else
+        char *folder = SDL_GetPrefPath("Travessia", "Ruinas");
+        journey.begin(combat, m, folder);
+        SDL_free(folder);
+#endif
+        if (!room.ruins.load(m.site))
+            return false;
         Sound sound;
         if (!sound.start())
             fprintf(stderr, "Audio: %s\n", SDL_GetError());
@@ -77,20 +86,22 @@ struct Game {
             auto input = controls.poll(show, done, &combat.lab);
             if (controls.reset || controls.swap) {
                 if (controls.swap)
-                    combat.switchRoom(m);
+                    journey.training(combat, m);
                 else
-                    combat.resetRoom(m);
+                    journey.retry(combat, m);
                 controls.request = Cut::None;
                 input = {};
             }
             while (steps--) {
-                combat.step(m, input, controls.request);
+                journey.step(combat, m, input, controls.request, controls.use);
+                controls.use = false;
                 controls.request = Cut::None;
                 input.tap = input.dash = input.hurt = false;
             }
+            sound.environment(m.site, combat.lab.volume);
             sound.trigger(combat.sounds, combat.lab.volume);
             combat.sounds = 0;
-            room.draw((unsigned *)buffer->pixels, m, &combat);
+            room.explore((unsigned *)buffer->pixels, m, combat, journey);
             if (now - mark >= freq) {
                 rate = int(frames * double(freq) / (now - mark) + .5);
                 frames = 0;

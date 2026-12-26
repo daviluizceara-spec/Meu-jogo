@@ -35,7 +35,11 @@ struct Motion {
         const Block *begin() const { return base; }
         const Block *end() const { return base + count; }
     };
+    Layout terrain{0};
+    int site = -1, flags = 0;
     Layout layout() const {
+        if (terrain.count)
+            return terrain;
         if (sanctum)
             return {3, vaultBlocks};
         return {arena ? 3 : int(sizeof(blocks) / sizeof(Block))};

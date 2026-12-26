@@ -1,0 +1,98 @@
+#pragma once
+#include "region.h"
+#ifdef _WIN32
+#include <SDL2/SDL_rwops.h>
+#endif
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+#ifdef PS4
+#include <orbis/SaveData.h>
+#include <orbis/Sysmodule.h>
+#include <orbis/UserService.h>
+#endif
+
+// Alternate two complete records. A short write cannot destroy the last valid rest.
+struct Journal {
+    struct Record {
+        uint32_t format = 0x11555254, revision = 0, rest = Ruins::Spring, flags = 0, check = 0;
+        uint32_t sum() const { return format ^ (revision * 16777619u) ^ (rest * 8191u) ^ (flags * 719u); }
+        bool valid() const {
+            return format == 0x11555254 && rest < Ruins::Count && Ruins::canRest(rest) && flags < 64 &&
+                   revision && check == sum();
+        }
+    };
+    Record current;
+    char folder[1024]{};
+    bool available = false;
+    // Use the platform's per-user container. Tests can supply a temporary directory.
+    bool open(const char *base) {
+        if (!base || !*base || strlen(base) >= sizeof(folder) - 32)
+            return false;
+        strcpy(folder, base);
+        available = true;
+        for (int i = 0; i < 2; i++) {
+            Record r;
+            if (transfer(r, i, false) && r.valid() && r.revision > current.revision)
+                current = r;
+        }
+        return true;
+    }
+    bool commit(int rest, int flags) {
+        Record r;
+        r.rest = rest;
+        r.flags = flags;
+        r.revision = current.revision + 1;
+        r.check = r.sum();
+        if (!available || !r.valid() || !transfer(r, r.revision & 1, true))
+            return false;
+        current = r;
+        return true;
+    }
+    bool transfer(Record &r, int slot, bool write) {
+        const char *base = folder;
+#ifdef PS4
+        static bool ready = []() {
+            sceSysmoduleLoadModuleInternal(ORBIS_SYSMODULE_INTERNAL_SAVE_DATA);
+            return sceSaveDataInitialize3(0) >= 0;
+        }();
+        OrbisSaveDataMount2 mount{};
+        OrbisSaveDataDirName name = {"TRAVESSIA"};
+        OrbisSaveDataMountResult result{};
+        if (!ready || sceUserServiceGetInitialUser(&mount.userId) < 0)
+            return false;
+        mount.dirName = &name;
+        mount.blocks = ORBIS_SAVE_DATA_BLOCKS_MIN2;
+        mount.mountMode = ORBIS_SAVE_DATA_MOUNT_MODE_RDWR | ORBIS_SAVE_DATA_MOUNT_MODE_CREATE2;
+        if (sceSaveDataMount2(&mount, &result) < 0)
+            return false;
+        base = result.mountPathName;
+#endif
+        char path[1080];
+        snprintf(path, sizeof path, "%s/ruinas-%d.sav", base, slot);
+        bool ok = false;
+#ifdef _WIN32
+        // SDL uses a wide path internally, including non-ASCII Windows profile names.
+        SDL_RWops *file = SDL_RWFromFile(path, write ? "wb" : "rb");
+        if (file) {
+            ok = write ? SDL_RWwrite(file, &r, sizeof r, 1) == 1 : SDL_RWread(file, &r, sizeof r, 1) == 1;
+            if (SDL_RWclose(file))
+                ok = false;
+        }
+#else
+        FILE *file = fopen(path, write ? "wb" : "rb");
+        if (file) {
+            ok = write ? fwrite(&r, sizeof r, 1, file) == 1 : fread(&r, sizeof r, 1, file) == 1;
+            if (fclose(file))
+                ok = false;
+        }
+#endif
+#ifdef PS4
+        OrbisSaveDataMountPoint point{};
+        memcpy(point.data, result.mountPathName, sizeof point.data);
+        if (sceSaveDataUmount(&point) < 0)
+            ok = false;
+#endif
+        return ok;
+    }
+};

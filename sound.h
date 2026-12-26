@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdint.h>
 #include "data.h"
+#include "region.h"
 struct Sound {
     static constexpr int length = 17280;
     int16_t clips[21][length]{};
@@ -116,9 +117,35 @@ struct Sound {
         if (device)
             SDL_UnlockAudioDevice(device);
     }
+    // Low-passed air, stone reverberation and fast spray share one noise stream.
+    unsigned breeze = 491;
+    float mist = 0, rumble = 0, slow = 0, wind = 0, water = 0, airTarget = 0, waterTarget = 0;
+    void environment(int site, int volume) {
+        float amount = site < 0 ? 0 : volume * .01f;
+        float air = amount * (site == Ruins::Steps || site == Ruins::Bridge ? 1.55f : .82f);
+        float spray = amount * (site == Ruins::Canal ? 1.f : site == Ruins::Spring ? .52f : 0.f);
+        if (airTarget == air && waterTarget == spray)
+            return;
+        if (device)
+            SDL_LockAudioDevice(device);
+        airTarget = air;
+        waterTarget = spray;
+        if (device)
+            SDL_UnlockAudioDevice(device);
+    }
     void mixFrames(int16_t *out, int count) {
         for (int i = 0; i < count; i++) {
             int value = 0;
+            if (airTarget || wind > .001f || water > .001f) {
+                breeze = breeze * 1664525u + 1013904223u;
+                float noise = float(breeze >> 16) / 32768 - 1;
+                wind += .00015f * (airTarget - wind);
+                water += .00009f * (waterTarget - water);
+                mist += .15f * (noise - mist);
+                rumble += .011f * (noise - rumble);
+                slow += .0012f * (rumble - slow);
+                value = int(wind * (rumble - slow) * 5400 + water * (mist - rumble) * 3100);
+            }
             for (auto &v : voices)
                 if (v.gain) {
                     value += clips[v.sound][v.offset >> 8] * v.gain / 10000;

@@ -16,3 +16,10 @@ for source in tools/guardian.svg tools/sanctum.svg tools/regalia.svg tools/bake-
         break
     fi
 done
+for source in region.h motion.h tools/ruins.py tools/ruins_layout.cpp; do
+    if [ ! -e assets/ruins.bin ] || [ "$source" -nt assets/ruins.bin ]; then
+        ${CXX:-g++} -std=c++14 tools/ruins_layout.cpp -o build/layout
+        python3 tools/ruins.py
+        break
+    fi
+done

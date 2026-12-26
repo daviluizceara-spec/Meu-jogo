@@ -1,0 +1,45 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1520" height="780" viewBox="0 0 1520 780">
+<title>Ruínas do Silêncio · Mapa de conexões</title>
+<desc>Duas rotas ligam o Átrio do Sino ao Coro. O jardim escondido e a Vigília permitem abrir atalhos.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" x2="0" y2="1"><stop stop-color="#141622"/><stop offset="1" stop-color="#151e30"/></linearGradient>
+ <g id="node" transform="scale(.9 1)" stroke="#c59660" fill="#1d2230" stroke-width="2">
+  <path d="M-99 0l14 -26 59 -4 26 -12 26 12 59 4 14 26 -14 26 -59 4 -26 12 -26 -12 -59 -4Z"/>
+  <path d="M-90 0l11 -20 55 -4 24 -10 24 10 55 4 11 20 -11 20 -55 4 -24 10 -24 -10 -55 -4Z" stroke="#594547"/>
+ </g>
+ <g id="rest"><path fill="#53c6be" d="M0 -22L12 0 0 22 -12 0Z"/><path fill="#f6efbe" d="M0 -13L4 0 0 13 -4 0Z"/></g>
+ <g id="lock" stroke="#e89c6b" stroke-width="4" fill="#191623"><path d="M-6 2V-7A6 6 0 0 1 6 -7V2M-10 1H10V14H-10Z"/></g>
+</defs>
+<path fill="url(#bg)" d="M0 0H1520V780H0Z"/>
+<path d="M30 64L64 30H1456L1490 64V716L1456 750H64L30 716Z" fill="none" stroke="#926548" stroke-width="2"/>
+<g text-anchor="middle" fill="#ffdfaa" font-family="URW Bookman,Georgia,serif">
+<text x="760" y="100" font-size="40" letter-spacing="9">RUÍNAS DO SILÊNCIO</text>
+<text x="760" y="140" font-size="18" letter-spacing="5">TRAVESSIA  ·  01.11</text>
+</g>
+<g stroke="#d0b27f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M155 455H1150 M355 455V240H950V455"/>
+ <path d="M1150 455H1370" stroke="#f07250"/>
+ <path d="M355 240Q355 337 485 337H750" stroke="#e19cba" stroke-dasharray="5 10"/>
+ <path d="M750 337V455 M1150 455V585H355V455" stroke="#e89c6b" stroke-dasharray="13 8"/>
+</g>
+<use xlink:href="#lock" x="750" y="395"/><use xlink:href="#lock" x="1070" y="585"/>
+<g text-anchor="middle" fill="#fce5be" font-size="20" font-family="DejaVu Sans,sans-serif">
+ <g transform="translate(155 455)"><use xlink:href="#node"/><text y="7">Nascente</text><use xlink:href="#rest" y="-65"/></g>
+ <g transform="translate(355 455)"><use xlink:href="#node"/><text y="7">Átrio do Sino</text><use xlink:href="#rest" y="-65"/></g>
+ <g transform="translate(555 455)"><use xlink:href="#node"/><text y="7">Ponte</text></g>
+ <g transform="translate(750 455)"><use xlink:href="#node"/><text y="7">Abismo</text></g>
+ <g transform="translate(950 455)"><use xlink:href="#node"/><text y="7">Coro</text></g>
+ <g transform="translate(1150 455)"><use xlink:href="#node"/><text y="7">Vigília</text><use xlink:href="#rest" y="-65"/></g>
+ <g transform="translate(1370 455)"><use xlink:href="#node"/><text y="7">Santuário</text></g>
+ <g transform="translate(355 240)"><use xlink:href="#node"/><text y="7">Arquivo</text></g>
+ <g transform="translate(950 240)"><use xlink:href="#node"/><text y="7">Canal</text></g>
+ <g transform="translate(750 337)"><use xlink:href="#node"/><text y="7">Jardim</text></g>
+ <text x="750" y="549" font-size="18" fill="#f1ac83">Abra na Vigília para voltar ao Átrio</text>
+ <text x="1370" y="535" font-size="18" fill="#ee956c">Guardião Ancestral</text>
+</g>
+<g fill="#d2c9bd" font-size="20" font-family="DejaVu Sans,sans-serif">
+ <use xlink:href="#rest" x="325" y="680"/><text x="356" y="687">Descanso</text>
+ <path d="M580 680h75" stroke="#e19cba" stroke-dasharray="5 10" stroke-width="4"/><text x="676" y="687">Passagem oculta</text>
+ <use xlink:href="#lock" x="994" y="680"/><text x="1024" y="687">Atalho destrancável</text>
+</g>
+</svg>

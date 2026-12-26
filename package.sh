@@ -14,7 +14,7 @@ pkg="$bin/PkgTool.Core"
 "$pkg" sfo_new "$sfo"
 entry(){ "$pkg" sfo_setentry "$sfo" "$1" --type "$2" --maxsize "$3" --value "$4"; }
 entry APP_TYPE Integer 4 1
-entry APP_VER Utf8 8 01.10
+entry APP_VER Utf8 8 01.11
 entry ATTRIBUTE Integer 4 0
 entry CATEGORY Utf8 4 gd
 entry CONTENT_ID Utf8 48 "$cid"
@@ -22,8 +22,8 @@ entry DOWNLOAD_DATA_SIZE Integer 4 0
 entry SYSTEM_VER Integer 4 0
 entry TITLE Utf8 128 "Travessia"
 entry TITLE_ID Utf8 12 "$id"
-entry VERSION Utf8 8 01.10
-"$bin/create-gp4" -out pkg.gp4 --content-id="$cid" --files "eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libSceFios2.prx sce_module/libc.prx assets/motion.bin assets/vespera.bin assets/hud.bin assets/nacar.bin assets/guardian.bin audio/impact.pcm audio/whoosh.pcm"
+entry VERSION Utf8 8 01.11
+"$bin/create-gp4" -out pkg.gp4 --content-id="$cid" --files "eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libSceFios2.prx sce_module/libc.prx assets/motion.bin assets/vespera.bin assets/hud.bin assets/nacar.bin assets/guardian.bin assets/ruins.bin audio/impact.pcm audio/whoosh.pcm"
 # create-gp4 only lists audio beneath assets. Register the top-level folder as well.
 sed -i '/<rootdir>/a\        <dir targ_name="audio" />' pkg.gp4
 "$pkg" pkg_build pkg.gp4 .

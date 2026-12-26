@@ -1,5 +1,51 @@
 # Meu jogo · Travessia
 
+**Travessia 01.11 · Ruínas do Silêncio** · [Windows x64 portátil](docs/ruinas/Travessia-111.exe) · [PS4 OpenOrbis](docs/ruinas/Travessia-111.pkg) · [Gameplay em 1080p60 com som](docs/ruinas/travessia-111.mp4)
+
+Baixe o EXE pelo botão **Download raw file** no GitHub. Abra o arquivo diretamente no Windows. O jogo começa na Nascente ou no último descanso gravado. Fique perto da luz turquesa e pressione **E** no teclado ou **cima** no controle para descansar, recuperar vida e salvar. Espere a confirmação **SALVO**. A mensagem **FALHA AO SALVAR** indica que o progresso atual ficou apenas na sessão.
+
+![Nascente das Ruínas do Silêncio](docs/ruinas/nascente.png)
+
+## Etapa 10 · A primeira região
+
+Caminhe até o fim do piso para atravessar uma saída lateral. Use **E** ou **cima** junto dos arcos, altares e objetos iluminados. Para alcançar uma plataforma alta, segure o salto. No ar, o dash estende o alcance. No Átrio do Sino, o caminho de cima leva ao Arquivo e o de baixo segue pela Ponte.
+
+| Ação | Teclado | DualShock 4 |
+| --- | --- | --- |
+| Andar e correr | A e D, Shift para andar | Analógico ou direcional |
+| Saltar e fazer dash | Espaço e K | Cruz e R1 |
+| Atacar | J, com W ou S para golpes verticais | Quadrado, com cima ou baixo para golpes verticais |
+| Curar | Manter Q parado no chão | Manter L2 |
+| Interagir | E ou seta para cima | Cima |
+| Voltar ao descanso ou repetir a luta com o chefe | R | L3 |
+| Percorrer os treinos e retornar à região | F4 | R3 |
+
+**O que fica salvo.** A Nascente, o Átrio e a Vigília têm pontos de descanso. O jogo grava também os atalhos, a descoberta do caminho oculto, a melhoria de vida e as vitórias no Coro e no santuário. O retorno parte do último descanso. A vida e o Lume passam de uma sala para a outra. Descansar permite enfrentar novamente os inimigos dos caminhos. Para repetir o Guardião depois da vitória, use o treino com F4 ou R3.
+
+No Windows, os arquivos `ruinas-0.sav` e `ruinas-1.sav` ficam em `%APPDATA%\Travessia\Ruinas`. No PS4, a gravação usa o contêiner TRAVESSIA do usuário ativo via sceSaveData. A versão 01.11 mantém o título MOVE02601. É necessário um PS4 compatível com homebrew OpenOrbis.
+
+<details>
+<summary>Mapa e segredos da região</summary>
+
+![Conexões das dez salas](docs/ruinas/mapa.svg)
+
+- Na parte mais alta do Arquivo, investigue a luz entre os ramos. A oferenda do Jardim dá uma sexta pena de vida. O arco da direita destranca o retorno ao Abismo.
+- No Canal, suba até a fonte para encher o Lume. Tanto o Canal quanto o Abismo levam ao Coro.
+- Derrote Nácar e Véspera no Coro para abrir a saída leste. Ainda é possível recuar pelos dois caminhos de entrada.
+- Destranque o arco da Vigília para voltar ao Átrio. Pressione novamente para atravessar. Antes de entrar no santuário, descanse junto do altar da Vigília.
+
+</details>
+
+### Arte, desempenho e verificação
+
+As nove salas antes do santuário usam três planos de ilustração vetorial. A arte foi construída em código com curvas SVG, silhuetas, gradientes e variações de folhagem reproduzíveis. Os recortes das plataformas vêm do mesmo arquivo que define as colisões. A região usa o protagonista aprovado e preserva a arena do Guardião. As áreas de espera da Nascente e da Vigília ficaram livres para cenas futuras. Só o chefe tem barra de vida. O painel aberto do laboratório pode mostrar os valores dos inimigos comuns.
+
+As 27 camadas são comprimidas em blocos LZ4. O jogo lê apenas as três camadas do local ativo e reutiliza os mesmos buffers de imagem nas trocas. Durante o escurecimento, cada quadro pode preparar uma camada. O santuário libera esses buffers. Os fundos dos treinos só são gerados ao entrar neles.
+
+A prévia reúne trechos de uma única partida por comandos programados. A simulação a 120 Hz continua nos intervalos cortados. O teste completo chegou à derrota do Guardião no quadro 8.155, passou pelas dez salas e reabriu o progresso gravado. A execução foi medida no Linux com SDL2 virtual. A instalação, o desempenho e a persistência nos sistemas finais ainda precisam de teste em hardware.
+
+[Arte](tools/ruins.py) · [Salas e colisões](region.h) · [Percurso](tools/ruins_route.h) · [Resultados](docs/ruinas/testes.txt) · [Revisão visual e carregamento](docs/ruinas/visual.txt) · [Medições](docs/ruinas/render.txt) · [Vídeo](docs/ruinas/video.txt) · [Windows](docs/ruinas/windows.txt) · [PKG](docs/ruinas/pkg.txt) · [Integridade](docs/ruinas/arquivos.sha256)
+
 **Travessia 01.10 · Guardião Ancestral** · [Windows x64 portátil](docs/guardiao/Travessia-110.exe) · [PS4 OpenOrbis](docs/guardiao/Travessia-110.pkg) · [Batalha completa em 1080p60 com som](docs/guardiao/travessia-110.mp4)
 
 A versão 01.10 abre no santuário do primeiro chefe. Ao baixar o executável pelo GitHub, use o botão **Download raw file**. No Windows, abra o EXE diretamente. **R ou L3** reinicia a luta, inclusive após a vitória ou a derrota. **F4 ou R3** passa para o treino contra Nácar e Véspera, depois para o duelo da Véspera, as plataformas e de volta ao santuário.
@@ -222,17 +268,17 @@ A sala usa repouso articulado para misturar poses sem carregar os antigos 150 qu
 
 ## Compilar e testar
 
-No Linux x64 com GCC, libpng, SDL2 de desenvolvimento, FFmpeg, Python 3, librsvg 2, Cairo e a fonte URW Bookman, execute na raiz
+No Linux x64 com GCC, libpng, SDL2 de desenvolvimento, FFmpeg, Python 3, librsvg 2, Cairo, liblz4.so.1 e a fonte URW Bookman, execute na raiz
 
 ```sh
 bash tools/build-rig.sh
 bash tools/test-advanced.sh
-bash tools/combat-preview.sh boss
+bash tools/ruins-preview.sh
 ```
 
-O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os cinco arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-110.exe`.
+O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os seis arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-111.exe`.
 
-Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin, assets/hud.bin, assets/nacar.bin e assets/guardian.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
+Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin, assets/hud.bin, assets/nacar.bin, assets/guardian.bin e assets/ruins.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
 
 ## Evidências
 

@@ -1,0 +1,60 @@
+docs/guardiao/Travessia-110.exe: OK
+docs/guardiao/Travessia-110.pkg: OK
+docs/guardiao/travessia-110.mp4: OK
+docs/guardiao/arena.png: OK
+docs/guardiao/fase2.png: OK
+assets/guardian.bin: OK
+assets/nacar.bin: OK
+assets/hud.bin: OK
+assets/vespera.bin: OK
+assets/motion.bin: OK
+audio/impact.pcm: OK
+audio/whoosh.pcm: OK
+eboot.bin: OK
+Jump heights (px) tap 61.1 / 100 ms 171.7 / held 289.6; no auto-repeat
+Walk, sprint, braking, dead zone OK
+Coyote time and jump buffer, valid and expired OK
+Room boundaries, raised blocks, platform ascent, landing and underside OK
+120000 deterministic ticks, 1194 launches, 1039 landings; max feet y=970.8, top overshoot=0.0
+Queued attack keeps the direction at button press OK
+24 cases OK: ground/air, left/right, 3 arcs, hit and miss, sound cues, single contact, freeze length
+Ascending blade misses target 310 px above initial foot position during descent, both sides OK
+Queued jump during hitstop, chained attack, motion and camera with hitstop off OK
+Lab toggles, parameter limits and attack edge detection OK
+31 audio events at 48 kHz, playback and mute OK
+Simultaneous jump and dash preserve takeoff OK
+dir -1 | dash 290.5 px, cooldown, air limit and landing recharge, wall stop, slide and grace jump OK
+dir +1 | dash 290.5 px, cooldown, air limit and landing recharge, wall stop, slide and grace jump OK
+Damage interrupt, invulnerability, recovery and dash input during hitstop OK
+Demo: 2 ground, 4 air, 2 slides, 2 kicks, 3 reactions
+200000 advanced ticks at minimum and maximum lab values, solid collision and finite state OK
+12 animated sword cases: ground and air, left and right, horizontal/up/down; distinct recoil, one hit and exact pause OK
+228 lane cases: 19 starting ranges, both sides, 3 initial and 2 final heights. Locked aim, avoidance and recovery OK
+24 paired dives: high/low, both sides, 1/2 HP, stationary/jump/dash. One warning, locked return and recovery OK
+Rapid repeated uppercuts trigger evasive climb. Last hit interrupts dive with hitstop disabled OK
+Demo: 11 states, 5 dives, 3 dodges, 1 interruption, 1 recoil, 4 blade hits, death, all eleven enemy cues OK
+Both directions: detection, loss of sight, single strike, interrupted windup, knockback, no wing hit OK
+Blade edges and corners, reset and room switch OK
+60000 mixed duel ticks with edges, interrupts and resets OK
+Room cycle, two-enemy clear condition, shared strike and one Lume per target OK
+Nacar: 12 animated sword hits, ground/air, horizontal/up/down, left/right, distinct recoil OK
+120 thrust trials: 15 distances, both directions, locked ground/air aim and dodges. Needle boundary, immunity, harmless streamers and interruption OK
+Gameplay: ten states, five Nacar cues, three thrusts, seven successful cuts, two hits taken, one heal, both enemies defeated OK
+Wall -1: 9 Nacar attacks, 9 Vespera attacks, no flank loop OK
+Wall 1: 9 Nacar attacks, 9 Vespera attacks, no flank loop OK
+80000 mixed steps: 118 thrusts, 173 dives, 35 defeats, no overlapping attack commitments or range errors OK
+Guardian: 16 patterns (4 attacks x 2 directions x 2 phases), safe tells, one contact per attack, spire gaps and recovery OK
+Common enemy HUD: pixel-identical gameplay at different HP and debug settings, values available inside lab only OK
+Guardian: input replay, all 8 states, 4 moves per phase, 16 hits, delayed health, 5 distinct cue IDs, win/loss retries and 4 rooms OK
+1-8 HP: one loss per 82 ticks, recovery, lethal hit, incapacitation and restart OK
+Heal: 84 ticks, release at tick 83, one use per hold, full/empty/half charge, HUD easing, gong and cap OK
+Cancellation: movement, jump, dash, damage, airborne, stun, attack, enemy hit on final tick (lethal and nonlethal) OK
+Lab controls: HP, Lume, enemy HUD, hold input and quick reset OK
+Gameplay: 2 hits received, 4 single-hit grants, 2 completed heals, 5 HP and 2 Lume at end OK
+750 frames | 24 stances, 370 locked samples | drift 0.00000 px | disconnected (>8px) 0 | camera delta 1.300 | poses 15 | dust 156
+HUD: distinct full/empty feathers and half charges at 960x540, 1280x720, 1920x1080 using SDL_BlitScaled OK
+Idle silhouette at 1080p: 304 -> 203 px, 33.22% smaller
+76 extreme camera frames, max shake, collision overlay and lab OK
+97 paired arena frames with collision overlays covering all 10 Nacar states OK
+SDL virtual pad: heal trigger, dash, damage, stick, up strike, hold, jump, release, D-pad, FPS toggle, disconnect OK
+182 updates incl. quit; 3.015 s between first and last updates; 60.04 FPS (SDL dummy)

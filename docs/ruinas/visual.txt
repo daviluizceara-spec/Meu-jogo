@@ -1,0 +1,12 @@
+Save: latest record, truncated write fallback, invalid location, unknown flags and unavailable storage OK
+23 directed passages including elevated spawns, HP/Lume transfer, locks, font, both falls, death, training and controls OK
+Input replay: 10 rooms, 13 transitions, 8155 frames to victory, 2 seals, secret, duo, Guardian, rest and persistent reload OK
+Staged streaming: three updates under full fade, no visible partial frame OK
+Scenery: 30 extreme views, 3 reused buffers, arena unload, broken blocks rejected OK
+HUD: distinct full/empty feathers and half charges at 960x540, 1280x720, 1920x1080 using SDL_BlitScaled OK
+Idle silhouette at 1080p: 304 -> 203 px, 33.22% smaller
+76 extreme camera frames, max shake, collision overlay and lab OK
+97 paired arena frames with collision overlays covering all 10 Nacar states OK
+Guardian: 16 patterns (4 attacks x 2 directions x 2 phases), safe tells, one contact per attack, spire gaps and recovery OK
+Common enemy HUD: pixel-identical gameplay at different HP and debug settings, values available inside lab only OK
+Guardian: input replay, all 8 states, 4 moves per phase, 16 hits, delayed health, 5 distinct cue IDs, win/loss retries and 4 rooms OK

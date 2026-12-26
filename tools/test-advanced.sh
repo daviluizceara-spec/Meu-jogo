@@ -1,12 +1,12 @@
 #!/bin/bash
 set -eo pipefail
-mkdir -p build
+mkdir -p build/test-save
 export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
-for test in motion combat advanced duel pair boss survival pose framing pair_render controller; do
+for test in motion combat advanced duel pair boss ruins survival pose framing pair_render controller; do
     opts="-O2 -fsanitize=undefined -fno-sanitize-recover=all"
     case "$test" in
         pose|controller) opts="-O3" ;;
-        framing|pair_render|boss) opts="$opts -fsanitize=address" ;;
+        framing|pair_render|boss|ruins) opts="$opts -fsanitize=address" ;;
     esac
     ${CXX:-g++} -std=c++14 $opts ${CXXFLAGS:-} tools/${test}_test.cpp ${SDL_LIBS:--lSDL2} -o build/${test}_test
     build/${test}_test

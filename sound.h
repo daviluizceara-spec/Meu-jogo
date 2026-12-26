@@ -6,7 +6,7 @@
 #include "data.h"
 struct Sound {
     static constexpr int length = 17280;
-    int16_t clips[16][length]{};
+    int16_t clips[21][length]{};
     struct Voice {
         int sound, offset, pitch, gain;
     };
@@ -71,6 +71,17 @@ struct Sound {
             clips[14][i] = int16_t((1 - u) * (1 - u) * (21800 * wave + 6400 * sinf(t * (3650 - 1510 * u))));
             clips[15][i] = int16_t(6100 * click +
                                    (1 - u) * (6400 * sinf(8342 * t) + 3800 * sinf(6172 * t) + 6900 * wave));
+            // Five original non-musical transients: suspended bronze, scraped
+            // steel, slab impact, splitting shell and falling masonry.
+            float decay = expf(-3.7f * u), scrape = sinf(3720 * t + 3 * sinf(178 * t) + t * 2100 * u);
+            clips[16][i] = int16_t(decay * (8400 * sinf(1280 * t) + 6300 * sinf(2192 * t) +
+                                            3900 * sinf(3441 * t) + 6200 * wave));
+            clips[17][i] = int16_t(env * (12800 * wave + 2900 * scrape + 6800 * low));
+            clips[18][i] = int16_t(decay * (13700 * sinf(t * (770 - 355 * u)) + 13200 * wave + 14800 * low));
+            clips[19][i] =
+                int16_t(env * (19700 * low + 10200 * wave + 4900 * sinf(1990 * t + 1.7f * sinf(83 * t))));
+            clips[20][i] =
+                int16_t(env * (24000 * low + 12400 * wave * wing + 4500 * sinf(890 * t - 220 * t * u)));
             float shards = 0;
             for (int j = 0; j < 6; j++) {
                 float life = u - j * .117f;
@@ -90,12 +101,13 @@ struct Sound {
         struct Cue {
             int sample, pitch, gain;
         };
-        static const Cue map[] = {{0, 256, 94}, {0, 309, 94},  {0, 214, 94},  {1, 256, 80},  {0, 182, 62},
-                                  {1, 151, 62}, {0, 365, 62},  {2, 246, 68},  {3, 182, 65},  {4, 294, 77},
-                                  {5, 273, 67}, {6, 121, 79},  {5, 351, 74},  {7, 224, 72},  {8, 238, 49},
-                                  {9, 119, 72}, {3, 292, 78},  {2, 328, 89},  {10, 200, 68}, {11, 190, 83},
-                                  {7, 106, 99}, {12, 236, 75}, {13, 244, 68}, {14, 347, 81}, {15, 350, 66},
-                                  {15, 126, 83}};
+        static const Cue map[] = {{0, 256, 94},  {0, 309, 94},  {0, 214, 94},  {1, 256, 80},  {0, 182, 62},
+                                  {1, 151, 62},  {0, 365, 62},  {2, 246, 68},  {3, 182, 65},  {4, 294, 77},
+                                  {5, 273, 67},  {6, 121, 79},  {5, 351, 74},  {7, 224, 72},  {8, 238, 49},
+                                  {9, 119, 72},  {3, 292, 78},  {2, 328, 89},  {10, 200, 68}, {11, 190, 83},
+                                  {7, 106, 99},  {12, 236, 75}, {13, 244, 68}, {14, 347, 81}, {15, 350, 66},
+                                  {15, 126, 83}, {16, 83, 81},  {17, 143, 70}, {18, 185, 83}, {19, 98, 82},
+                                  {20, 75, 93}};
         for (unsigned i = 0; i < sizeof(map) / sizeof(map[0]); ++i)
             if (mask & (1 << i)) {
                 const auto &cue = map[i];

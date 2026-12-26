@@ -1,0 +1,13 @@
+Travessia 01.10 · Linux x86-64 · SDL2 · 1920 × 1080
+Mesma sequência de comandos, golpes, transições e vitória em ambas as gravações.
+Tempo médio de CPU para Room::draw, medido com std::clock, sem incluir a codificação do vídeo.
+
+Antes da otimização
+2001 frames, 19.785 ms CPU/frame (Room::draw)
+Atlas pré-filtrado, uma amostra bilinear por pixel nas peças do chefe
+2001 frames, 12.230 ms CPU/frame (Room::draw)
+Redução de 38,2% no custo médio do desenho. A amostragem do protagonista foi preservada.
+
+Teste de apresentação na abertura com controle virtual, incluindo a cópia da superfície SDL.
+182 updates incl. quit; 3.048 s between first and last updates; 59.37 FPS (SDL dummy)
+O vídeo é exportado a 60 FPS. A taxa no Windows e no PS4 físico ainda precisa ser medida.

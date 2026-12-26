@@ -53,6 +53,7 @@ struct Piece {
         unsigned f = int(u * 256) & 255, g = int(v * 256) & 255;
         return blend2(blend2(p[0], p[1], f), blend2(p[w], p[w + 1], f), g);
     }
+    template <bool supersample = true>
     void paint(unsigned *fb, const Joint &bone, int face, int top = 0, int bottom = 320, int shade = 256) {
         int y0 = top > t ? top : t, y1 = bottom < t + h ? bottom : t + h;
         float xmin = 1e5, ymin = 1e5, xmax = -1e5, ymax = -1e5;
@@ -82,7 +83,7 @@ struct Piece {
                 if (sx < 0 || sx >= width)
                     continue;
                 unsigned color;
-                if (zoom == 1)
+                if (!supersample || zoom == 1)
                     color = sample(u, v, y0, y1);
                 else {
                     // Four filtered source samples keep the fine sword and mask edges stable.
@@ -196,6 +197,12 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     }
     life.add(lab.energyDelta);
     lab.energyDelta = 0;
+    if (m.sanctum && boss.locked()) {
+        input = {};
+        request = Cut::None;
+        queue = 0;
+        jumpQueued = dashQueued = hurtQueued = false;
+    }
     if (request != Cut::None) {
         pending = request;
         pendingFace = fabsf(input.axis) > .3f ? (input.axis > 0 ? 1 : -1) : m.face;
@@ -243,7 +250,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         action = {};
     if (queue) {
         if (action.kind == Cut::None && !m.stun && !m.burst) {
-            foe.tagged = nacar.tagged = false;
+            foe.tagged = nacar.tagged = boss.tagged = false;
             action = {pending, pendingFace, 1, !m.grounded};
             for (auto &t : targets)
                 t.struck = false;
@@ -256,7 +263,9 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         action.clearance = fminf(action.clearance, m.grounded ? 0 : 1 - m.brace);
     if (action.tick == 4)
         sounds |= action.kind == Cut::Down ? 4 : action.kind == Cut::Up ? 2 : 1;
-    if (m.arena)
+    if (m.sanctum)
+        battle(m, action.kind == Cut::None ? Blade{} : weapon(m, action));
+    else if (m.arena)
         duel(m, action.kind == Cut::None ? Blade{} : weapon(m, action));
     else if (action.kind != Cut::None)
         collide(weapon(m, action));

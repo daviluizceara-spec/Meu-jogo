@@ -4,7 +4,7 @@ from pathlib import Path
 import struct, sys
 
 sheet = sys.argv[1] if len(sys.argv) > 1 else "vespera"
-assert sheet in ("vespera", "hud", "nacar")
+assert sheet in ("vespera", "hud", "nacar", "guardian")
 
 # Rasterize at 2x to keep thin antennae covered. Native Cairo ARGB32 is premultiplied.
 def bind(lib, name, ret, *args):
@@ -15,16 +15,21 @@ def bind(lib, name, ret, *args):
 rsvg=c.CDLL('librsvg-2.so.2')
 cairo=c.CDLL('libcairo.so.2')
 ptr,num=c.c_void_p,c.c_int
-doc=bind(rsvg,'rsvg_handle_new_from_file',ptr,c.c_char_p,ptr)(f'tools/{sheet}.svg'.encode(),None)
-assert doc
-surface=bind(cairo,'cairo_image_surface_create',ptr,num,num,num)(0,1920,1280)
-ctx=bind(cairo,'cairo_create',ptr,ptr)(surface)
-bind(cairo,'cairo_scale',None,ptr,c.c_double,c.c_double)(ctx,2,2)
-assert bind(rsvg,'rsvg_handle_render_cairo',num,ptr,ptr)(doc,ctx)
-bind(cairo,'cairo_surface_flush',None,ptr)(surface)
-pixels=c.string_at(bind(cairo,'cairo_image_surface_get_data',ptr,ptr)(surface),1920*1280*4)
+def raster(name,w,h,scale):
+    doc=bind(rsvg,'rsvg_handle_new_from_file',ptr,c.c_char_p,ptr)(f'tools/{name}.svg'.encode(),None)
+    assert doc
+    surface=bind(cairo,'cairo_image_surface_create',ptr,num,num,num)(0,w,h)
+    ctx=bind(cairo,'cairo_create',ptr,ptr)(surface)
+    bind(cairo,'cairo_scale',None,ptr,c.c_double,c.c_double)(ctx,scale,scale)
+    assert bind(rsvg,'rsvg_handle_render_cairo',num,ptr,ptr)(doc,ctx)
+    bind(cairo,'cairo_surface_flush',None,ptr)(surface)
+    return c.string_at(bind(cairo,'cairo_image_surface_get_data',ptr,ptr)(surface),w*h*4)
+
+boss=sheet=="guardian"
+count=12 if boss else 6
+pixels=raster(sheet,1920,1280*(count//6),2)
 out=bytearray()
-for index in range(6):
+for index in range(count):
     x0=index%3*640
     y0=index//3*640
     rows=[]
@@ -42,6 +47,9 @@ for index in range(6):
     out.extend(struct.pack('<4i',l,t,r-l,b-t))
     for row in rows[t:b]:
         out.extend(row[l*4:r*4])
+if boss:
+    out.extend(raster("sanctum",1920,1080,1))
+    out.extend(raster("regalia",1440,220,1))
 Path('assets').mkdir(exist_ok=True)
 dest=Path(f'assets/{sheet}.bin')
 if not dest.exists() or dest.read_bytes()!=out:

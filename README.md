@@ -1,8 +1,33 @@
 # Meu jogo · Travessia
 
+**Travessia 01.10 · Guardião Ancestral** · [Windows x64 portátil](docs/guardiao/Travessia-110.exe) · [PS4 OpenOrbis](docs/guardiao/Travessia-110.pkg) · [Batalha completa em 1080p60 com som](docs/guardiao/travessia-110.mp4)
+
+A versão 01.10 abre no santuário do primeiro chefe. Ao baixar o executável pelo GitHub, use o botão **Download raw file**. No Windows, abra o EXE diretamente. **R ou L3** reinicia a luta, inclusive após a vitória ou a derrota. **F4 ou R3** passa para o treino contra Nácar e Véspera, depois para o duelo da Véspera, as plataformas e de volta ao santuário.
+
+![Guardião diante do vitral do santuário](docs/guardiao/arena.png)
+
+## Etapa 9 · Guardião Ancestral
+
+O Guardião tem 16 pontos de vida. A câmera mostra a sala inteira. No oitavo acerto o halo se parte e a barra muda de turquesa para brasa. Durante essa transição o Guardião fica invulnerável. Depois, ele muda a ordem dos ataques, prepara os golpes 125 ms mais rápido e encurta a recuperação em cerca de 167 ms. Cada ataque tira no máximo uma pena.
+
+| Golpe | Aviso | Como responder |
+| --- | --- | --- |
+| Investida | Recua com a arma baixa e marca o alcance no piso | Salte quando ele avançar e ataque pelas costas |
+| Varredura | Leva a lâmina para cima do elmo | Salte antes do corte e aproveite a recuperação |
+| Salto sísmico | Dois marcos delimitam o pouso | Saia da marca e salte sobre a onda que corre pelo chão |
+| Espinhos do selo | Colunas de luz marcam as pontas que vão subir | Fique entre duas colunas até as pontas baixarem |
+
+A barra inferior acompanha os acertos com uma faixa dourada que retém a vida perdida por 450 ms antes de recuar. Somente chefes têm barras de vida. As penas e o Lume do protagonista continuam visíveis em combate. Para consultar a vida de inimigos comuns, abra o laboratório com **F1 ou Triângulo** e ajuste **HP DEBUG** para 1. Os valores aparecem em texto no painel e somem ao fechá-lo. O teste de interface compara os pixels das salas de treino com diferentes valores de vida.
+
+A prévia reproduz comandos programados no motor do jogo, sem alterar posições, dano ou vida. A transição começa aos 15,9 s e a derrota aos 29,4 s. A simulação roda a 120 Hz. A gravação tem 60 quadros por segundo. A execução foi testada no Linux com SDL2 virtual. A compilação e as verificações dos arquivos não medem o desempenho no Windows ou no PS4 físico.
+
+[Desenho articulado](tools/guardian.svg) · [Santuário](tools/sanctum.svg) · [Moldura](tools/regalia.svg) · [Segunda fase](docs/guardiao/fase2.png) · [Comandos da gravação](tools/boss_route.h) · [Eventos por quadro](docs/guardiao/batalha.log) · [Testes](docs/guardiao/testes.txt) · [Desempenho](docs/guardiao/render.txt) · [Vídeo](docs/guardiao/video.txt) · [EXE](docs/guardiao/windows.txt) · [PKG](docs/guardiao/pkg.txt) · [SHA-256](docs/guardiao/arquivos.sha256)
+
+## Versões anteriores
+
 **Travessia 01.09 · Nácar e Véspera** · [Windows x64 portátil](docs/nacar/Travessia-109.exe) · [PS4 OpenOrbis](docs/nacar/Travessia-109.pkg) · [Gameplay 1080p60 com som](docs/nacar/travessia-109.mp4)
 
-O jogo abre no treino contra as duas espécies. Observe o olho turquesa da Nácar. Quando ele se fechar e as faíscas se alinharem, saia da altura da agulha. Se a Nácar estiver mirando no chão, salte e ataque para baixo enquanto ela freia. A Véspera pode aproveitar a recuperação para preparar um mergulho.
+A versão 01.09 abre no treino contra as duas espécies. Observe o olho turquesa da Nácar. Quando ele se fechar e as faíscas se alinharem, saia da altura da agulha. Se a Nácar estiver mirando no chão, salte e ataque para baixo enquanto ela freia. A Véspera pode aproveitar a recuperação para preparar um mergulho.
 
 ![Nácar e Véspera na arena de treino](docs/nacar/arena.png)
 
@@ -35,7 +60,7 @@ No Windows, baixe o executável pelo botão de download do GitHub e abra-o diret
 | Ação | DualShock 4 | Teclado |
 | --- | --- | --- |
 | Reiniciar a sala atual | L3 | R |
-| Alternar dupla, duelo da Véspera e plataformas | R3 | F4 |
+| Alternar santuário, dupla, duelo da Véspera e plataformas | R3 | F4 |
 | Caminhar | Inclinar parcialmente o analógico esquerdo | Shift e A/D ou setas |
 | Correr | Inclinação total ou direcional | A/D ou setas |
 | Saltar | Cruz (×) | Espaço |
@@ -61,8 +86,8 @@ A Nácar é uma medusa aérea de três pontos de vida. As nadadeiras pulsam e os
 Depois de atacar, a Nácar recua e descreve um arco sobre o protagonista em busca de espaço. Perto de uma parede ela pode ficar do mesmo lado da Véspera. Uma espécie espera a outra encerrar a investida antes de iniciar o próximo aviso. Um corte pode acertar as duas e gerar um ponto de Lume por alvo, até a capacidade de seis.
 
 - **R ou L3** reinicia a sala atual e restaura os dois inimigos no treino em dupla.
-- **F4 ou R3** alterna entre a arena em dupla, o duelo individual da Véspera e a sala de plataformas.
-- **F1 ou Triângulo** abre o laboratório. Ajuste **HP INIMIGOS** para 1 para ver os dois indicadores usados na gravação.
+- **F4 ou R3** alterna entre o santuário, a arena em dupla, o duelo individual da Véspera e a sala de plataformas.
+- **F1 ou Triângulo** abre o laboratório. Na 01.10, **HP DEBUG** mostra a vida do par apenas dentro do painel.
 - **F2 ou L1** exibe os contornos vulneráveis e a agulha durante a janela de dano.
 
 A prévia usa o mesmo motor e comandos programados a 60 quadros por segundo. A primeira estocada começa aos 1,83 s. O protagonista revida após um dash, atinge a Nácar no ar e intercepta a terceira estocada aos 6,7 s. Em seguida, recupera uma pena e termina o duelo com a Véspera. A vitória aparece quando as duas animações de morte terminam.
@@ -85,7 +110,7 @@ Abra com F1 ou Triângulo. Selecione com cima e baixo e ajuste com esquerda e di
 | --- | --- |
 | VIDA MAX | Ajusta de uma a oito penas e preenche a vida enquanto o protagonista estiver vivo. |
 | LUME | Soma ou retira um ponto imediatamente, de zero a seis. |
-| HP INIMIGOS | 1 mostra a vida dos inimigos ativos e 0 oculta. A prévia usa 1. O jogo começa em 0. |
+| HP DEBUG | 1 mostra a vida dos inimigos comuns no painel aberto e 0 oculta. O jogo começa em 0. |
 
 R ou L3 reinicia a sala com a capacidade escolhida, dois pontos de Lume e os inimigos restaurados. Os ajustes do laboratório persistem durante a sessão. Para testar cura sem pressão, use F4 ou R3 até chegar à sala de plataformas.
 
@@ -197,17 +222,17 @@ A sala usa repouso articulado para misturar poses sem carregar os antigos 150 qu
 
 ## Compilar e testar
 
-No Linux x64 com GCC, libpng, SDL2 de desenvolvimento, FFmpeg, Python 3, librsvg 2 e Cairo, execute na raiz
+No Linux x64 com GCC, libpng, SDL2 de desenvolvimento, FFmpeg, Python 3, librsvg 2, Cairo e a fonte URW Bookman, execute na raiz
 
 ```sh
 bash tools/build-rig.sh
 bash tools/test-advanced.sh
-bash tools/combat-preview.sh pair
+bash tools/combat-preview.sh boss
 ```
 
-O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os quatro arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-109.exe`.
+O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os cinco arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-110.exe`.
 
-Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin, assets/hud.bin e assets/nacar.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
+Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin, assets/hud.bin, assets/nacar.bin e assets/guardian.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
 
 ## Evidências
 

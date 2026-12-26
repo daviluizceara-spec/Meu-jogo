@@ -4,12 +4,15 @@
 #include "advanced_route.h"
 #include "survival_route.h"
 #include "pair_route.h"
+#include "boss_route.h"
+#include <ctime>
 unsigned fb[width * height];
 int main(int argc, char **argv) {
     bool advanced = argc > 1 && !strcmp(argv[1], "advanced");
     bool survival = argc > 1 && !strcmp(argv[1], "survival");
     bool pair = argc > 1 && !strcmp(argv[1], "pair");
-    bool duel = pair || survival || (argc > 1 && !strcmp(argv[1], "duel"));
+    bool boss = argc > 1 && !strcmp(argv[1], "boss");
+    bool duel = boss || pair || survival || (argc > 1 && !strcmp(argv[1], "duel"));
     bool render = argc > (advanced || duel ? 2 : 1);
     Room room;
     assert(room.init("assets/motion.bin"));
@@ -17,14 +20,23 @@ int main(int argc, char **argv) {
     assert(sound.load());
     Motion m;
     Combat c;
-    if (duel)
+    if (boss)
+        c.startBoss(m);
+    else if (duel)
         c.restart(m, true, pair);
-    if (survival || pair)
-        c.lab.foeHud = 1;
+
     FILE *audio = render ? fopen("build/combat.pcm", "wb") : nullptr;
     if (render && !audio)
         return 1;
-    for (int k = 0; k < (pair ? pairFrames : survival ? 766 : duel ? 678 : advanced ? 794 : 738); ++k) {
+    int aftermath = 0, drawn = 0;
+    std::clock_t cpu = 0;
+    for (int k = 0; k < (boss       ? 5000
+                         : pair     ? pairFrames
+                         : survival ? 766
+                         : duel     ? 678
+                         : advanced ? 794
+                                    : 738);
+         ++k) {
         float dir = k >= 92 && k < 135    ? 1
                     : k >= 198 && k < 257 ? 1
                     : k >= 382 && k < 421 ? 1
@@ -42,7 +54,10 @@ int main(int argc, char **argv) {
         Input in = {dir, jump, false};
         if (duel) {
             cut = Cut::None;
-            in = pair ? pairRoute(k, cut) : survival ? survivalRoute(k, cut) : duelRoute(k, cut);
+            in = boss       ? bossRoute(c, m, cut)
+                 : pair     ? pairRoute(k, cut)
+                 : survival ? survivalRoute(k, cut)
+                            : duelRoute(k, cut);
         } else if (advanced)
             in = advancedRoute(k, c.lab, cut);
         else {
@@ -59,7 +74,17 @@ int main(int argc, char **argv) {
             auto last = c.foe.phase;
             auto before = c.nacar.phase;
             int wasWall = m.wall;
+            auto state = c.boss.state;
+            int hp = c.boss.hp, hearts = c.life.hp;
             c.step(m, in, s ? Cut::None : cut);
+            if (boss && (state != c.boss.state || hp != c.boss.hp || hearts != c.life.hp)) {
+                const char *states[] = {"Arrival", "Stalk",    "Tell", "Strike",
+                                        "Rest",    "Fracture", "Fall", "Gone"};
+                const char *moves[] = {"Rush", "Reap", "Vault", "Spires"};
+                auto &b = c.boss;
+                fprintf(stderr, "%d %s phase=%d move=%s boss=%d player=%d\n", k, states[b.state],
+                        b.second + 1, moves[b.move], b.hp, c.life.hp);
+            }
             if (duel && last != c.foe.phase)
                 fprintf(stderr, "%d phase=%d hp=%d x=%.1f y=%.1f\n", k, int(c.foe.phase), c.foe.hp, c.foe.x,
                         c.foe.y);
@@ -85,9 +110,14 @@ int main(int argc, char **argv) {
             }
         }
         if (audio) {
+            auto start = std::clock();
             room.draw(fb, m, &c);
+            cpu += std::clock() - start;
+            ++drawn;
             fwrite(fb, 4, width * height, stdout);
         }
+        if (boss && c.boss.state == Guardian::Gone && ++aftermath >= 60)
+            break;
         if (k % 60 == 0)
             fprintf(stderr, "%d pos %.0f %.0f\n", k, m.x, m.y);
     }
@@ -96,7 +126,12 @@ int main(int argc, char **argv) {
             fprintf(stderr, "gong %.0f: %d\n", t.x, t.hits);
     if (audio)
         fclose(audio);
-    if (duel)
+    if (drawn)
+        fprintf(stderr, "%d frames, %.3f ms CPU/frame (Room::draw)\n", drawn,
+                1000. * cpu / CLOCKS_PER_SEC / drawn);
+    if (boss)
+        assert(c.boss.state == Guardian::Gone && c.life.alive());
+    else if (duel)
         assert(c.cleared() && c.life.alive());
     if (!duel)
         for (auto t : c.targets)

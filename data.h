@@ -3,6 +3,15 @@
 #include <string.h>
 #ifdef PORTABLE
 #include "resources.h"
+#include <stdint.h>
+// Include the large sanctuary atlas directly, without materializing millions of C++ tokens.
+extern "C" const unsigned char sanctuaryStart[], sanctuaryEnd[];
+#ifdef _WIN32
+asm(".section .rdata,\"dr\"");
+#else
+asm(".section .rodata");
+#endif
+asm(".balign 16\nsanctuaryStart:\n.incbin \"assets/guardian.bin\"\nsanctuaryEnd:\n.text");
 #endif
 // One bounded reader for the portable Windows build and ordinary files on other targets.
 struct Data {
@@ -16,6 +25,9 @@ struct Data {
         } else if (!strcmp(path, "assets/nacar.bin")) {
             bytes = nacarData;
             left = sizeof nacarData;
+        } else if (!strcmp(path, "assets/guardian.bin")) {
+            bytes = sanctuaryStart;
+            left = uintptr_t(sanctuaryEnd) - uintptr_t(sanctuaryStart);
         } else if (!strcmp(path, "assets/hud.bin")) {
             bytes = hudData;
             left = sizeof hudData;

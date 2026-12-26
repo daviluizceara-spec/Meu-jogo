@@ -283,7 +283,7 @@ struct Ink {
                 pixel(x + j, y + i, i < 3 ? 0xecc782 : 0x0d1927, 237);
         text(x + 24, y + 24, "LAB  -  TRAVESSIA", 0xffe1a2);
         const char *names[] = {"HITSTOP MS", "TREMOR PX", "RAIO PX", "VOLUME",   "DASH SOLO", "DASH AR",
-                               "DESLIZE",    "IMPULSO",   "RECUO",   "VIDA MAX", "LUME",      "HP INIMIGOS"};
+                               "DESLIZE",    "IMPULSO",   "RECUO",   "VIDA MAX", "LUME",      "HP DEBUG"};
         int values[] = {int(lab.stop * 1000 / 120.f + .5f),
                         lab.shake,
                         lab.edge,

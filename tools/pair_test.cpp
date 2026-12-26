@@ -20,7 +20,9 @@ static void controls() {
     c.switchRoom(m);
     assert(!c.pair && !m.arena);
     c.switchRoom(m);
-    assert(c.pair && m.arena && c.nacar.hp == 3 && c.foe.hp == 4);
+    assert(m.sanctum && m.arena && !c.pair);
+    c.switchRoom(m);
+    assert(c.pair && m.arena && !m.sanctum && c.nacar.hp == 3 && c.foe.hp == 4);
     // A single sweep can hit both, but never twice per enemy.
     c.foe.x = 2020;
     c.foe.y = 676;

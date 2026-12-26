@@ -13,6 +13,8 @@ constexpr Block blocks[] = {
     {0, 900, room, 500, false},   {-200, -1200, 200, 2100, false}, {room, -1200, 200, 2100, false},
     {1190, 725, 430, 175, false}, {1790, 545, 425, 52, true},      {2410, 378, 510, 52, true},
     {3120, 673, 355, 227, false}, {3660, 490, 390, 52, true},      {4260, 714, 380, 186, false}};
+constexpr Block vaultBlocks[] = {
+    {0, 900, 2760, 500, false}, {-200, -1200, 200, 2100, false}, {2760, -1200, 200, 2100, false}};
 struct Input {
     float axis;
     bool jump;
@@ -26,13 +28,18 @@ struct Motion {
     // Feet are the pivot. Vertical coordinates increase downwards.
     static constexpr float half = 47, tall = 272;
     float x = 455, y = 900, vx = 0, vy = 0, cam = -148, camY = 0;
-    bool arena = false;
+    bool arena = false, sanctum = false;
     struct Layout {
         int count;
-        const Block *begin() const { return blocks; }
-        const Block *end() const { return blocks + count; }
+        const Block *base = blocks;
+        const Block *begin() const { return base; }
+        const Block *end() const { return base + count; }
     };
-    Layout layout() const { return {arena ? 3 : int(sizeof(blocks) / sizeof(Block))}; }
+    Layout layout() const {
+        if (sanctum)
+            return {3, vaultBlocks};
+        return {arena ? 3 : int(sizeof(blocks) / sizeof(Block))};
+    }
     bool grounded = true, held = false;
     int face = 1, grace = 12, buffer = 0;
     float force = 0, phase = .66f, time = 0, stride = 0, sprint = 0, air = 0, fall = 0, impact = 0, wind = 0,

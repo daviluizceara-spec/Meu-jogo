@@ -10,3 +10,9 @@ for sheet in vespera hud nacar; do
         python3 tools/bake-vespera.py "$sheet"
     fi
 done
+for source in tools/guardian.svg tools/sanctum.svg tools/regalia.svg tools/bake-vespera.py; do
+    if [ ! -e assets/guardian.bin ] || [ "$source" -nt assets/guardian.bin ]; then
+        python3 tools/bake-vespera.py guardian
+        break
+    fi
+done

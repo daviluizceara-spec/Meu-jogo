@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="220">
+<defs>
+<linearGradient id="gold" x2=".05" y2="1"><stop stop-color="#865040"/><stop offset=".32" stop-color="#f5cf90"/><stop offset=".5" stop-color="#fff3bd"/><stop offset=".68" stop-color="#ca884a"/><stop offset="1" stop-color="#4b2832"/></linearGradient>
+<g id="flourish" stroke="#100c1b" stroke-linejoin="round" stroke-width="3" fill="url(#gold)">
+ <path d="M211 69 Q147 70 106 39 L128 63 Q69 37 11 73 Q80 65 98 94 L82 92 Q100 129 163 113 L119 108 151 92 212 102Z"/>
+ <path d="M42 76 Q92 44 145 81 Q178 61 254 50 L204 76 173 82 237 94 Q167 105 141 90 Q89 66 42 76Z"/>
+ <path d="M206 84 Q284 123 385 111 L325 106 Q233 106 210 83 M137 56 L152 75 172 86 152 98 138 132 121 97 97 81 126 73Z"/>
+ <path d="M138 68 L151 85 138 109 121 86Z" fill="#192139"/>
+ <path d="M138 74 L144 86 138 101 132 86Z" fill="#98fbe0" stroke="none"/>
+ <path d="M207 53 Q296 43 380 62 Q246 56 207 67Z"/>
+</g>
+</defs>
+<path fill="#0b0b15" stroke="#6d4c42" stroke-width="4" d="M150 69 H1290 L1322 86 1289 103 H151 L122 86Z"/>
+<path stroke="url(#gold)" fill="#231627" stroke-width="3" d="M170 72 H1270 L1305 86 1270 100 H170 L135 86Z"/>
+<use xlink:href="#flourish"/><use xlink:href="#flourish" transform="translate(1440) scale(-1 1)"/>
+<path fill="url(#gold)" stroke="#160f21" stroke-width="2" d="M438 104 Q604 107 667 111 L720 99 773 111 1002 104 Q808 121 771 117 L741 115 720 136 700 115 662 117Z"/>
+<path fill="#fff2c0" d="M720 105 L725 114 720 126 715 114Z M710 66 L720 57 730 66Z"/>
+<g fill="#ffe6ae" stroke="#1e1326" stroke-width="2" paint-order="stroke">
+ <text x="720" y="45" text-anchor="middle" font-family="URW Bookman" font-size="33" letter-spacing="6">GUARDIÃO ANCESTRAL</text>
+</g>
+<text x="720" y="205" text-anchor="middle" fill="#ffebbe" font-family="URW Bookman" font-size="60" letter-spacing="10">GUARDIÃO ANCESTRAL</text>
+</svg>

@@ -3,6 +3,7 @@
 #include "moth_art.h"
 #include "hud.h"
 #include "nacar_art.h"
+#include "guardian_art.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -11,13 +12,14 @@ struct Room {
     MothArt moth;
     Hud hud;
     NacarArt jelly;
+    GuardianArt guardian;
     unsigned *dusk = nullptr;
     ~Room() {
         free(sky);
         free(dusk);
     }
     bool init(const char *path) {
-        if (!actor.load(path) || !moth.load() || !hud.load() || !jelly.load())
+        if (!actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
         sky = (unsigned *)malloc(bw * bh * 4);
         dusk = (unsigned *)malloc(bw * bh * 4);
@@ -93,94 +95,103 @@ struct Room {
         // Widen the view while retaining the original damped follow and room boundaries.
         m.cam = -148 + (m.cam + 148) * (room + 296 - width / zoom) / (room + 296 - width);
         m.camY = m.camY * .78f - 315;
+        if (m.sanctum) {
+            m.cam = -60;
+            m.camY = -315;
+        }
         if (fight && fight->shakeLife) {
             float t = fight->shakeLife;
             float amount = fight->lab.shake * t / (15 * zoom);
             m.cam += amount * sinf(1.67f * t);
             m.camY += amount * .63f * cosf(1.2f * t);
         }
-        int off = 48 + int(m.cam * .25f + .5f), row = int(246 + (m.camY + 315) * .45f);
-        for (int i = 0; i < height; i++)
-            memcpy(dst + i * width, (m.arena ? dusk : sky) + bw * (row + i) + off, width * 4);
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
-        if (m.arena) {
-            Ink court{dst, cx, cy, zoom};
-            for (int j = 0; j < 14; j++) {
-                int X = j * 396 + 78 - int(cx * .79f), Y = 70 + (j * 89) % 264 - cy;
-                if (X < -90 || X > 3000)
-                    continue;
-                for (int k = -1; k <= 1; k += 2) {
-                    court.line(X + k * 13, 0, X + k * 13, Y - 44, 0x25182c, 245, 1);
-                    court.line(X, Y + 32, X + k * 12, Y + 136, 0xc57555, 196);
-                }
-                court.diamond(X, Y, 41, 86, 0x23192a);
-                court.diamond(X, Y, 34, 72, 0xaf754e);
-                court.diamond(X, Y, 30, 67, 0x431e36);
-                bool tide = fight && fight->pair && j % 2 == 0;
-                court.diamond(X, Y, 17, 50, tide ? 0x60f4dc : 0xffb658);
-                court.diamond(X, Y, 9, 30, 0xffecac);
-                for (int k = 1; k < 5; k++)
-                    court.disc(X, Y, k * 21, tide ? 0x70efed : 0xffb151, 10);
-                court.diamond(X, Y + 145, 5, 16, 0xe5a059);
-            }
-            for (int j = 0; j < 93; j++) {
-                float u = m.time * .43f + j;
-                int X = (j * 337) % 5100 - cx + int(48 * cosf(u));
-                int Y = (j * 601) % 1200 - 360 - cy + int(47 * sinf(u));
-                court.diamond(X, Y, 2 + j % 2, 4 + j % 5, 0xffdf9a, int(131 + 84 * sinf(3 * u)));
-            }
-        }
-        for (auto b : m.layout()) {
-            int x = b.x - cx, y = b.y - cy;
-            if (x + b.w <= 0 || x >= width / zoom || y >= height / zoom)
-                continue;
-            if (b.x < 0 || b.x >= room) {
-                box(dst, x, 0, b.w, height / zoom, 0x1e2a38);
-                continue;
-            }
-            box(dst, x, y, b.w, b.h, 0x18212e);
-            box(dst, x, y, b.w, 6, 0xc6b590);
-            box(dst, x, y + 6, b.w, 11, 0x435160);
-            box(dst, x, y + 20, b.w, 2, 0x927e60);
-            for (int k = 0; k < b.w; k += 102) {
-                int span = (b.w - k < 102 ? b.w - k : 102);
-                box(dst, x + k, y + 3, 2, 14, 0x303545);
-                box(dst, x + k + 2, y + 26, span - 3, 17, 0x263143);
-                if (b.h > 55) {
-                    box(dst, x + k + 4, y + 48, span - 8, b.h - 48, 0x202938);
-                    box(dst, x + k + 6, y + 48, span - 12, b.h - 48, 0x151e2b);
-                }
-            }
+        if (m.sanctum && fight) {
+            Ink hall{dst, 0, 0, 1};
+            guardian.background(hall, fight->boss);
+        } else {
+            int off = 48 + int(m.cam * .25f + .5f), row = int(246 + (m.camY + 315) * .45f);
+            for (int i = 0; i < height; i++)
+                memcpy(dst + i * width, (m.arena ? dusk : sky) + bw * (row + i) + off, width * 4);
             if (m.arena) {
-                Ink frieze{dst, cx, cy, zoom};
-                box(dst, x, y + 11, b.w, 390, 0x211a2c);
-                for (int k = 0; k < b.w; k += 204) {
-                    int X = x + k + 102;
-                    if (X < -130 || X > 3010)
+                Ink court{dst, cx, cy, zoom};
+                for (int j = 0; j < 14; j++) {
+                    int X = j * 396 + 78 - int(cx * .79f), Y = 70 + (j * 89) % 264 - cy;
+                    if (X < -90 || X > 3000)
                         continue;
-                    frieze.diamond(X, y + 46, 102, 38, 0x38273a);
-                    frieze.diamond(X, y + 46, 84, 32, 0x211b2c);
-                    frieze.diamond(X, y + 46, 13, 22, 0x815448);
-                    frieze.diamond(X, y + 46, 7, 16, 0x3a2530);
-                    for (int d = -1; d <= 1; d += 2) {
-                        frieze.line(X + d * 95, y + 59, X, y + 110, 0x714640, 188);
-                        frieze.line(X + d * 95, y + 64, X, y + 119, 0x654646, 152);
-                        frieze.line(X + d * 90, y + 84, X + d * 90, y + 405, 0x573847, 152, 1);
+                    for (int k = -1; k <= 1; k += 2) {
+                        court.line(X + k * 13, 0, X + k * 13, Y - 44, 0x25182c, 245, 1);
+                        court.line(X, Y + 32, X + k * 12, Y + 136, 0xc57555, 196);
                     }
-                    frieze.diamond(X, y + 118, 6, 23, 0xb07654);
+                    court.diamond(X, Y, 41, 86, 0x23192a);
+                    court.diamond(X, Y, 34, 72, 0xaf754e);
+                    court.diamond(X, Y, 30, 67, 0x431e36);
+                    bool tide = fight && fight->pair && j % 2 == 0;
+                    court.diamond(X, Y, 17, 50, tide ? 0x60f4dc : 0xffb658);
+                    court.diamond(X, Y, 9, 30, 0xffecac);
+                    for (int k = 1; k < 5; k++)
+                        court.disc(X, Y, k * 21, tide ? 0x70efed : 0xffb151, 10);
+                    court.diamond(X, Y + 145, 5, 16, 0xe5a059);
+                }
+                for (int j = 0; j < 93; j++) {
+                    float u = m.time * .43f + j;
+                    int X = (j * 337) % 5100 - cx + int(48 * cosf(u));
+                    int Y = (j * 601) % 1200 - 360 - cy + int(47 * sinf(u));
+                    court.diamond(X, Y, 2 + j % 2, 4 + j % 5, 0xffdf9a, int(131 + 84 * sinf(3 * u)));
                 }
             }
-            if (b.ledge)
-                box(dst, x + 10, y + b.h, b.w - 20, 4, 0x384759);
-            if (m.grounded && m.y == b.y && m.overlap(b)) {
-                for (int j = 0; j < 5; ++j) {
-                    int radius = 65 - j * 6;
-                    int start = int(m.x) - cx - radius, end = start + radius * 2;
-                    if (start < x)
-                        start = x;
-                    if (end > x + b.w)
-                        end = x + b.w;
-                    box(dst, start, y + j, end - start, 1, 0x635950);
+            for (auto b : m.layout()) {
+                int x = b.x - cx, y = b.y - cy;
+                if (x + b.w <= 0 || x >= width / zoom || y >= height / zoom)
+                    continue;
+                if (b.x < 0 || b.x >= room) {
+                    box(dst, x, 0, b.w, height / zoom, 0x1e2a38);
+                    continue;
+                }
+                box(dst, x, y, b.w, b.h, 0x18212e);
+                box(dst, x, y, b.w, 6, 0xc6b590);
+                box(dst, x, y + 6, b.w, 11, 0x435160);
+                box(dst, x, y + 20, b.w, 2, 0x927e60);
+                for (int k = 0; k < b.w; k += 102) {
+                    int span = (b.w - k < 102 ? b.w - k : 102);
+                    box(dst, x + k, y + 3, 2, 14, 0x303545);
+                    box(dst, x + k + 2, y + 26, span - 3, 17, 0x263143);
+                    if (b.h > 55) {
+                        box(dst, x + k + 4, y + 48, span - 8, b.h - 48, 0x202938);
+                        box(dst, x + k + 6, y + 48, span - 12, b.h - 48, 0x151e2b);
+                    }
+                }
+                if (m.arena) {
+                    Ink frieze{dst, cx, cy, zoom};
+                    box(dst, x, y + 11, b.w, 390, 0x211a2c);
+                    for (int k = 0; k < b.w; k += 204) {
+                        int X = x + k + 102;
+                        if (X < -130 || X > 3010)
+                            continue;
+                        frieze.diamond(X, y + 46, 102, 38, 0x38273a);
+                        frieze.diamond(X, y + 46, 84, 32, 0x211b2c);
+                        frieze.diamond(X, y + 46, 13, 22, 0x815448);
+                        frieze.diamond(X, y + 46, 7, 16, 0x3a2530);
+                        for (int d = -1; d <= 1; d += 2) {
+                            frieze.line(X + d * 95, y + 59, X, y + 110, 0x714640, 188);
+                            frieze.line(X + d * 95, y + 64, X, y + 119, 0x654646, 152);
+                            frieze.line(X + d * 90, y + 84, X + d * 90, y + 405, 0x573847, 152, 1);
+                        }
+                        frieze.diamond(X, y + 118, 6, 23, 0xb07654);
+                    }
+                }
+                if (b.ledge)
+                    box(dst, x + 10, y + b.h, b.w - 20, 4, 0x384759);
+                if (m.grounded && m.y == b.y && m.overlap(b)) {
+                    for (int j = 0; j < 5; ++j) {
+                        int radius = 65 - j * 6;
+                        int start = int(m.x) - cx - radius, end = start + radius * 2;
+                        if (start < x)
+                            start = x;
+                        if (end > x + b.w)
+                            end = x + b.w;
+                        box(dst, start, y + j, end - start, 1, 0x635950);
+                    }
                 }
             }
         }
@@ -211,7 +222,9 @@ struct Room {
             return;
         }
         Ink ink{dst, cx, cy, zoom};
-        if (m.arena) {
+        if (m.sanctum)
+            guardian.draw(ink, fight->boss, fight->lab.boxes);
+        else if (m.arena) {
             moth.draw(ink, fight->foe, fight->lab.boxes);
             if (fight->pair)
                 jelly.draw(ink, fight->nacar, fight->lab.boxes);
@@ -228,30 +241,26 @@ struct Room {
         ink.effects(*fight);
         ink.debug(m, *fight);
         ink.zoom = 1;
-        if (m.arena) {
-            if (fight->lab.foeHud && !fight->cleared()) {
-                auto gauge = [&](int center, const char *name, int count, int hp, unsigned tint) {
-                    ink.text(center - int(strlen(name)) * 9, 43, name, tint);
-                    for (int i = 0; i < count; i++) {
-                        int X = center + (2 * i - count + 1) * 14;
-                        ink.diamond(X, 89, 10, 14, 0x231730);
-                        ink.diamond(X, 89, 7, 11, i < hp ? tint : 0x664455);
-                        if (i < hp)
-                            ink.diamond(X, 88, 3, 7, 0xfff4cb);
-                    }
-                };
-                if (fight->pair)
-                    gauge(850, "NACAR", Nacar::health, fight->nacar.hp, 0x8affea);
-                gauge(fight->pair ? 1070 : 960, "VESPERA", 4, fight->foe.hp, 0xffce88);
-            } else if (fight->cleared()) {
+        if (m.sanctum)
+            guardian.overlay(ink, fight->boss);
+        if (m.arena && (m.sanctum ? fight->boss.state == Guardian::Gone : fight->cleared())) {
 #ifdef PS4
-                ink.text(825, 60, "L3 - REINICIAR", 0xffefbe);
+            ink.text(825, 60, "L3 - REINICIAR", 0xffefbe);
 #else
-                ink.text(835, 60, "R - REINICIAR", 0xffefbe);
+            ink.text(835, 60, "R - REINICIAR", 0xffefbe);
 #endif
-            }
         }
+        if (!m.sanctum || !fight->boss.locked())
+            hud.draw(ink, fight->life);
         ink.panel(fight->lab, fight->life);
-        hud.draw(ink, fight->life);
+        // Common health values are confined to the open debug panel.
+        if (m.arena && !m.sanctum && fight->lab.open && fight->lab.foeHud) {
+            char row[48];
+            if (fight->pair)
+                snprintf(row, sizeof row, "NACAR %d   VESPERA %d", fight->nacar.hp, fight->foe.hp);
+            else
+                snprintf(row, sizeof row, "VESPERA %d", fight->foe.hp);
+            ink.text(width - 524, 615, row, 0xffe5a7, 2);
+        }
     }
 };

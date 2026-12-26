@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="1280" viewBox="0 0 960 1280">
+<defs>
+ <linearGradient id="iron" x1=".15" y1="0" x2=".85" y2=".84"><stop stop-color="#abc2bf"/><stop offset=".23" stop-color="#536a77"/><stop offset=".49" stop-color="#273343"/><stop offset=".82" stop-color="#1c1a30"/><stop offset="1" stop-color="#69404c"/></linearGradient>
+ <linearGradient id="ivory" x2=".22" y2="1"><stop stop-color="#fff7d8"/><stop offset=".34" stop-color="#e7c890"/><stop offset=".72" stop-color="#9c6751"/><stop offset="1" stop-color="#452535"/></linearGradient>
+ <linearGradient id="brass" x1=".16" y1="0" x2=".77" y2=".84"><stop stop-color="#fff4bd"/><stop offset=".26" stop-color="#dda361"/><stop offset=".5" stop-color="#8c5139"/><stop offset=".84" stop-color="#502b32"/><stop offset="1" stop-color="#c58146"/></linearGradient>
+ <linearGradient id="velvet" x2=".7" y2=".9"><stop stop-color="#e56148"/><stop offset=".23" stop-color="#92273a"/><stop offset=".51" stop-color="#551830"/><stop offset="1" stop-color="#22132d"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1=".13" x2=".2" y2="1"><stop stop-color="#ccffef"/><stop offset=".32" stop-color="#83a7a3"/><stop offset=".63" stop-color="#46667c"/><stop offset="1" stop-color="#221831"/></linearGradient>
+ <radialGradient id="soul"><stop stop-color="#fffdd5"/><stop offset=".4" stop-color="#86fff0"/><stop offset="1" stop-color="#128e9f"/></radialGradient>
+ <g id="rivet"><circle r="9" fill="#382231" stroke-width="2"/><path fill="url(#ivory)" stroke="none" d="M0 -7 L6 1 0 7 -6 1Z"/></g>
+ <g id="thorn"><path d="M145 51 L153 31 160 6 168 35 176 51 160 37Z" fill="url(#brass)" stroke-width="2"/><path d="M160 20 L162 32 160 36 158 32Z" fill="#fff0a7" stroke="none"/></g>
+ <g id="ray"><use xlink:href="#thorn"/><use xlink:href="#thorn" transform="rotate(30 160 160)"/><use xlink:href="#thorn" transform="rotate(60 160 160)"/></g>
+</defs>
+<g stroke="#100e1c" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+<!-- Great helm. Chipped antlers frame an empty visor. -->
+<g>
+ <path fill="url(#brass)" d="M122 216 Q27 191 28 72 L50 105 42 70 64 32 Q55 129 109 119 L91 90 126 103 Q158 151 122 216Z"/>
+ <path fill="#542d36" d="M53 91 Q71 144 112 131 L103 161 Q62 154 53 91Z"/>
+ <path fill="url(#iron)" d="M84 171 Q93 105 171 115 Q251 100 256 196 L272 241 210 299 125 275 131 243 93 229Z"/>
+ <path fill="url(#ivory)" d="M75 153 Q93 108 155 107 L152 67 166 77 176 14 195 102 Q228 100 257 140 L236 152 173 162 Q117 191 75 153Z"/>
+ <path fill="#7a4335" stroke="none" d="M92 143 Q138 112 178 114 L176 61 193 122 229 120 117 153Z"/>
+ <path fill="url(#brass)" d="M206 150 C245 127 273 122 274 34 L292 63 287 88 302 73 Q304 161 232 194Z"/>
+ <path fill="#ffdf9c" stroke="none" d="M275 65 Q278 113 218 150 Q275 130 275 65 M181 47 L178 89 167 99 182 93Z"/>
+ <path fill="#0e0c1a" d="M98 160 L172 181 258 150 249 214 201 248 130 220Z"/>
+ <path fill="url(#ivory)" d="M80 147 Q146 172 175 143 L183 119 197 145 257 137 271 164 Q217 158 191 216 L173 181 Q107 174 80 147Z"/>
+ <path fill="url(#soul)" stroke="none" d="M115 177 L166 190 159 203 Q129 201 115 177 M240 172 Q230 198 197 205 L205 191Z"/>
+ <path fill="#fffdd4" stroke="none" d="M124 181 L157 191 147 194Z M205 197 L232 178 216 195Z"/>
+ <path fill="url(#iron)" d="M92 170 L117 209 157 222 184 279 152 265 141 242 116 239 97 253Z M249 182 L258 222 277 225 226 274 200 285 210 230 238 212Z"/>
+ <path fill="url(#brass)" d="M149 209 L184 230 223 208 201 243 190 291 172 249Z"/>
+ <path fill="#161628" stroke="none" d="M171 231 L185 241 199 228 189 262Z M110 121 L117 141 108 151 132 167 116 148 126 143Z M232 123 L218 137 228 140 214 154 238 136 226 134Z"/>
+ <path fill="none" stroke="#efc68b" stroke-width="3" d="M102 196 L118 219 135 222 M248 219 L217 241 212 260 M106 129 L134 118 M147 115 L167 114 M204 157 L231 151"/>
+ <use xlink:href="#rivet" x="106" y="153"/>
+</g>
+<!-- Cuirass and cracked reliquary -->
+<g transform="translate(320)">
+ <path fill="#191324" d="M9 78 L50 31 153 58 249 32 303 77 259 202 281 248 180 308 136 302 44 252 65 195Z"/>
+ <path fill="url(#iron)" d="M59 91 L245 78 258 190 Q180 272 54 188 L74 173Z M65 203 L168 242 258 201 249 234 164 276 69 238Z M45 246 L164 284 275 242 256 270 166 307 62 271Z"/>
+ <path fill="url(#brass)" d="M63 169 Q138 228 262 174 L250 199 Q164 250 72 195Z M68 219 Q166 271 255 207 L256 222 166 275 68 235Z"/>
+ <path fill="url(#iron)" d="M17 39 L80 31 Q164 99 256 35 L297 79 254 141 174 208 96 167 100 152 72 157Z"/>
+ <path fill="url(#brass)" d="M19 39 Q79 94 140 95 L180 152 226 92 297 65 Q263 152 184 189 L191 167 166 188 94 146 58 92 116 130 107 107Z"/>
+ <path fill="url(#velvet)" d="M35 23 Q153 62 268 12 L290 47 238 68 267 73 181 106 126 89 135 81 83 77 40 50Z"/>
+ <path fill="none" stroke="#e09c60" stroke-width="3" d="M51 42 Q137 93 246 40 M218 67 L175 80 132 68 M96 244 L165 265 213 242"/>
+ <path fill="url(#ivory)" d="M169 62 L189 104 235 117 191 149 179 211 151 156 115 120 148 107Z"/>
+ <path fill="#141429" d="M171 87 L201 126 176 173 144 124Z"/>
+ <path fill="url(#soul)" stroke="none" d="M171 101 L189 126 176 153 157 124Z"/>
+ <path fill="#eaffdb" stroke="none" d="M172 109 L173 138 164 123Z"/>
+ <path fill="#131123" stroke="none" d="M44 62 L86 99 75 99 109 137 68 110 70 102Z M232 148 L248 118 240 118 269 96 251 112 264 111Z"/>
+ <use xlink:href="#rivet" x="101" y="223"/><use xlink:href="#rivet" x="222" y="217"/>
+</g>
+<!-- Raised spurs on the pauldrons -->
+<g transform="translate(640)">
+ <path fill="url(#brass)" d="M53 177 Q31 107 46 35 L90 106 109 81 157 8 184 84 240 43 236 99 298 77 256 168Z"/>
+ <path fill="url(#iron)" d="M12 204 Q39 74 146 73 Q260 68 302 223 L279 214 277 245 182 257 106 237 68 210 51 223Z"/>
+ <path fill="url(#brass)" d="M23 186 C74 64 211 39 293 188 Q208 129 179 138 L157 111 133 147 83 146Z"/>
+ <path fill="url(#iron)" d="M40 194 Q159 103 281 199 L268 233 144 234Z"/>
+ <path fill="#131327" d="M58 190 L102 178 154 216 183 191 251 199 232 211 152 235Z"/>
+ <path fill="url(#ivory)" d="M19 190 L93 212 156 250 230 221 289 209 310 238 225 251 153 292 79 242 15 217Z"/>
+ <path fill="#48313b" stroke="none" d="M60 217 L95 230 148 269 91 242Z M243 225 L191 254 216 249Z M181 85 L166 108 179 112 167 135 191 110 177 105Z"/>
+ <path fill="url(#brass)" d="M155 123 L184 173 159 216 123 165Z"/>
+ <path fill="#0d1426" d="M154 145 L164 171 156 187 143 164Z"/>
+ <path fill="none" stroke="#ffe4ae" stroke-width="3" d="M57 142 Q104 93 153 91 M63 207 L107 223 M215 116 L234 127 M70 97 L55 73"/>
+ <use xlink:href="#rivet" x="73" y="192"/><use xlink:href="#rivet" x="239" y="191"/>
+</g>
+<!-- Greave, pivot 150 53, sole 278 -->
+<g transform="translate(0 320)">
+ <path fill="url(#iron)" d="M98 36 L195 35 213 89 186 136 200 196 245 232 300 261 291 277 95 280 77 251 92 228 79 167 99 158 78 105Z"/>
+ <path fill="url(#brass)" d="M84 107 L161 138 210 96 187 143 196 208 160 189 98 210 87 181 113 178Z"/>
+ <path fill="url(#iron)" d="M75 104 L144 123 168 200 101 230Z M123 227 L173 201 250 240 236 255 119 261Z"/>
+ <path fill="url(#ivory)" d="M72 259 L187 251 246 251 290 237 276 253 307 260 296 279 76 280Z M65 45 L134 19 221 51 202 114 149 139 85 98Z"/>
+ <path fill="url(#iron)" d="M90 52 L139 39 201 60 180 102 148 116 107 88Z"/>
+ <path fill="#19162b" stroke="none" d="M101 151 L120 202 99 182 M157 53 L164 77 132 95 173 82Z M233 248 L219 261 233 265 209 269 245 265 227 259Z"/>
+ <use xlink:href="#rivet" x="148" y="78"/>
+</g>
+<!-- Articulated arm and thigh -->
+<g transform="translate(320 320)">
+ <path fill="#1d1627" d="M19 132 L48 82 169 90 191 78 263 106 294 168 254 217 57 229 13 202Z"/>
+ <path fill="url(#iron)" d="M36 102 L97 86 132 99 117 156 139 214 36 213Z M138 123 L253 114 243 184 273 190 231 209 156 210 126 159Z"/>
+ <path fill="url(#brass)" d="M82 87 L110 94 90 134 98 219 72 215 61 146Z M171 96 L198 90 181 128 188 206 167 210 152 146Z"/>
+ <path fill="none" stroke="#839197" stroke-width="4" d="M110 114 L131 123 M199 133 L247 130 M206 148 L232 146"/>
+</g>
+<g transform="translate(640 320)">
+ <path fill="url(#iron)" d="M16 108 L63 93 33 32 129 76 157 107 247 98 298 134 275 209 183 224 109 260 24 212Z"/>
+ <path fill="url(#brass)" d="M19 119 L98 96 70 62 144 87 172 118 227 112 199 148 126 167 102 197Z M33 213 L143 222 222 193 181 230 107 260Z"/>
+ <path fill="#191427" d="M144 164 L202 137 250 142 233 183 114 207Z"/>
+ <path fill="url(#ivory)" d="M212 93 L252 98 236 161 263 222 218 222 193 170Z"/>
+ <path fill="#6a4246" stroke="none" d="M91 90 L121 94 101 114 125 103 120 116 142 102Z"/>
+ <use xlink:href="#rivet" x="85" y="167"/>
+</g>
+<!-- Fist, grip centre -->
+<g transform="translate(0 640)">
+ <path fill="url(#iron)" d="M45 97 L103 56 194 51 261 113 233 228 132 254 51 205Z"/>
+ <path fill="url(#brass)" d="M63 111 L121 69 153 74 131 145 96 202 59 175Z M158 78 L193 70 182 147 148 205 111 192Z M206 81 L246 116 217 188 162 205 197 145Z"/>
+ <path fill="url(#ivory)" d="M71 148 L140 171 188 138 226 180 142 230 85 210Z"/>
+ <path fill="none" stroke="#653739" d="M88 132 L119 110 M156 145 L173 105 M214 115 L206 148"/>
+</g>
+<!-- Sun cleaver, grip 72 160 -->
+<g transform="translate(320 640)">
+ <path fill="url(#brass)" d="M5 160 L21 141 41 153 130 152 245 115 267 171 139 169 41 167 21 180Z"/>
+ <path fill="url(#iron)" d="M119 145 L173 111 217 100 193 80 267 109 312 157 273 202 183 236 195 205 150 193 120 175Z"/>
+ <path fill="url(#ivory)" d="M97 90 L132 107 117 146 138 163 110 183 140 213 96 241 104 190 85 160 104 132Z"/>
+ <path fill="url(#silver)" d="M129 159 L181 127 253 121 236 115 276 109 312 157 249 199 254 186 148 217 178 183Z"/>
+ <path fill="#131827" d="M130 159 L196 133 292 156 187 174 155 197 166 172Z"/>
+ <path fill="url(#brass)" d="M136 154 L194 125 236 140 267 153 198 145 167 160 199 169 236 161 202 180Z"/>
+ <path fill="url(#soul)" stroke="none" d="M182 158 L201 149 262 156 202 163Z"/>
+ <path fill="#e4ffee" stroke="none" d="M254 120 L272 116 302 153 268 128 188 130Z M187 199 L253 176 241 186Z"/>
+ <path fill="#252336" stroke="none" d="M268 174 L263 181 253 175 235 182 254 170 255 175Z M41 150 L60 152 47 168 36 167Z"/>
+ <use xlink:href="#rivet" x="113" y="160"/>
+</g>
+<!-- Great cloak -->
+<g transform="translate(640 640)">
+ <path fill="url(#velvet)" d="M268 12 Q187 17 147 86 C61 128 116 208 10 242 Q45 243 67 231 L35 284 100 260 75 298 Q136 297 175 237 L168 282 204 261 226 302 Q225 246 286 266 L269 225 303 217 Q257 157 286 104Z"/>
+ <path fill="#230f27" stroke="none" d="M238 49 Q149 117 138 192 L170 165 104 273 Q162 265 192 175 L190 222 231 112 203 254 253 201 262 236 255 105Z M131 124 L109 207 76 234 Q115 180 131 124Z"/>
+ <path fill="none" stroke="#c88152" stroke-width="2.5" d="M216 33 Q173 59 154 93 Q92 128 103 181 M102 191 L65 220 M190 258 L219 237 228 266 M102 288 L154 243"/>
+</g>
+<!-- Sash -->
+<g transform="translate(0 960)">
+ <path fill="url(#velvet)" d="M243 18 L302 38 Q237 76 255 144 Q278 229 196 264 L223 224 Q127 219 58 304 L79 252 19 265 C164 170 106 115 243 18Z"/>
+ <path fill="#320f28" stroke="none" d="M122 221 Q189 164 207 70 L215 157 242 117 214 208 196 183Z"/>
+ <path fill="none" stroke="#dd965b" stroke-width="4" d="M80 250 C145 209 148 130 211 81 M102 240 L176 199 191 207"/>
+</g>
+<!-- Astrolabe -->
+<g transform="translate(320 960)">
+ <g opacity=".94">
+ <circle cx="160" cy="160" r="117" stroke="#482535" stroke-width="11" fill="none"/>
+ <circle cx="160" cy="160" r="120" stroke="#efb36b" stroke-width="3" fill="none"/>
+ <circle cx="160" cy="160" r="110" stroke="#ffd483" stroke-width="2" fill="none" stroke-dasharray="23 6 4 6"/>
+ <use xlink:href="#ray"/><use xlink:href="#ray" transform="rotate(90 160 160)"/><use xlink:href="#ray" transform="rotate(180 160 160)"/><use xlink:href="#ray" transform="rotate(270 160 160)"/>
+ </g>
+</g>
+<!-- Rising seal -->
+<g transform="translate(640 960)">
+ <path fill="url(#iron)" d="M106 304 L131 207 114 214 146 99 160 8 181 144 198 174 187 174 212 305Z"/>
+ <path fill="url(#ivory)" d="M109 295 L140 189 125 203 151 85 160 9 166 159 145 216 150 237 129 261Z"/>
+ <path fill="url(#brass)" d="M155 253 L177 190 176 133 190 229 176 217Z"/>
+ <path fill="url(#silver)" d="M129 230 L135 161 153 126 160 56 171 158 163 177 162 218 144 235Z"/>
+ <path fill="#112034" stroke-width="2.5" d="M141 214 L158 129 165 164 154 207 140 233Z"/>
+ <path fill="url(#soul)" stroke="none" d="M145 210 L158 144 161 166 151 206 144 219Z"/>
+ <path fill="#ffe3a5" stroke="none" d="M122 195 L148 99 157 54 146 125 134 180Z"/>
+ <path fill="url(#brass)" d="M120 271 L163 245 201 261 211 305 142 279Z"/>
+ <path fill="url(#iron)" d="M100 306 L111 242 131 274 161 247 188 275 211 230 221 304Z"/>
+ <path fill="url(#brass)" stroke-width="2" d="M104 270 L133 283 161 252 193 284 219 268 192 296 159 269 135 295Z"/>
+ <use xlink:href="#rivet" x="159" y="283"/>
+</g>
+</g></svg>

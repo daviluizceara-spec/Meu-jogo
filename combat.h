@@ -1,5 +1,6 @@
 #pragma once
 #include "nacar.h"
+#include "guardian.h"
 #include "survival.h"
 
 struct Action {
@@ -82,12 +83,28 @@ struct Combat {
     Settings lab;
     Vespera foe;
     Nacar nacar;
+    Guardian boss;
     bool pair = false;
     int respite = 0;
     bool cleared() const { return foe.phase == Vespera::Gone && (!pair || nacar.phase == Nacar::Gone); }
     void switchRoom(Motion &m) {
-        // Paired trial -> single duel -> platforms -> paired trial.
-        restart(m, pair || !m.arena, !m.arena);
+        // Sanctum -> paired trial -> single duel -> platforms -> sanctum.
+        if (!m.arena)
+            startBoss(m);
+        else
+            restart(m, m.sanctum || pair, m.sanctum);
+    }
+    void startBoss(Motion &m) {
+        restart(m, true);
+        m.sanctum = true;
+        m.x = 726;
+        m.cam = m.followX = -60;
+    }
+    void resetRoom(Motion &m) {
+        if (m.sanctum)
+            startBoss(m);
+        else
+            restart(m, m.arena, pair);
     }
     Vitality life;
     void receive() {
@@ -177,6 +194,7 @@ struct Combat {
     bool lethal = false;
     template <class Enemy> void strike(Enemy &target, const Enemy &old, Blade next);
     template <class Enemy> void incoming(Enemy &target, Motion &m, float radius);
+    void battle(Motion &m, Blade next);
     void duel(Motion &m, Blade next);
     void step(Motion &m, Input input, Cut request);
 };
@@ -261,6 +279,28 @@ template <class Enemy> inline void Combat::incoming(Enemy &target, Motion &m, fl
     }
 }
 
+inline void Combat::battle(Motion &m, Blade next) {
+    Guardian old = boss;
+    int cue = boss.step(m);
+    if (cue == Guardian::Impact)
+        shakeLife = 15;
+    sounds |= cue;
+    if (boss.vulnerable())
+        strike(boss, old, next);
+    blade = next;
+    if (!m.immunity && !boss.spent)
+        boss.hazards([&](Blade b, float r) {
+            if (!boss.spent && touches(b, m, r)) {
+                boss.spent = true;
+                m.recoil(boss.move == Guardian::Rush || boss.move == Guardian::Reap ? boss.face
+                         : m.x > boss.x                                             ? 1
+                                                                                    : -1,
+                         lab);
+                receive();
+                freeze = lab.stop;
+            }
+        });
+}
 inline void Combat::duel(Motion &m, Blade next) {
     Vespera old = foe;
     if (respite)

@@ -1,0 +1,152 @@
+0 pos 726 900
+5 cue 67108864 x726 y900 ground
+60 pos 726 900
+86 cue 67108864 x726 y900 ground
+120 pos 726 900
+180 pos 726 900
+185 Stalk phase=1 move=Rush boss=16 player=5
+210 Tell phase=1 move=Rush boss=16 player=5
+210 cue 134217728 x944 y900 ground
+240 pos 1010 900
+255 Strike phase=1 move=Rush boss=16 player=5
+255 cue 268435456 x1011 y900 ground
+261 Strike phase=1 move=Rush boss=16 player=4
+261 cue 32 x1012 y900 air
+282 Rest phase=1 move=Rush boss=16 player=4
+284 cue 1 x943 y900 ground
+285 Rest phase=1 move=Rush boss=15 player=4
+285 cue 8 x945 y900 ground
+300 pos 967 900
+306 cue 1 x969 y900 ground
+307 Rest phase=1 move=Rush boss=14 player=4
+307 cue 8 x969 y900 ground
+335 Stalk phase=1 move=Rush boss=14 player=4
+360 Tell phase=1 move=Reap boss=14 player=4
+360 cue 134217728 x974 y900 ground
+360 pos 974 900
+406 Strike phase=1 move=Reap boss=14 player=4
+406 cue 268435456 x1129 y678 air
+420 pos 1131 611
+429 Rest phase=1 move=Reap boss=14 player=4
+431 cue 1 x1126 y663 air
+432 Rest phase=1 move=Reap boss=13 player=4
+432 cue 8 x1125 y667 air
+453 cue 1 x1101 y900 ground
+454 Rest phase=1 move=Reap boss=12 player=4
+454 cue 8 x1101 y900 ground
+480 pos 1099 900
+482 Stalk phase=1 move=Reap boss=12 player=4
+507 Tell phase=1 move=Vault boss=12 player=4
+507 cue 134217728 x1099 y900 ground
+540 pos 1338 900
+547 Strike phase=1 move=Vault boss=12 player=4
+547 cue 134217728 x1349 y900 ground
+582 cue 268435456 x1359 y668 air
+600 pos 1359 623
+612 Rest phase=1 move=Vault boss=12 player=4
+617 cue 1 x1341 y804 air
+618 Rest phase=1 move=Vault boss=11 player=4
+618 cue 8 x1338 y813 air
+639 cue 1 x1294 y900 ground
+640 Rest phase=1 move=Vault boss=10 player=4
+640 cue 8 x1294 y900 ground
+660 pos 1290 900
+671 Stalk phase=1 move=Vault boss=10 player=4
+696 Tell phase=1 move=Spires boss=10 player=4
+696 cue 67108864 x1289 y900 ground
+720 pos 1485 900
+757 Strike phase=1 move=Spires boss=10 player=4
+757 cue 268435456 x1531 y900 ground
+780 pos 1532 900
+794 Rest phase=1 move=Spires boss=10 player=4
+818 cue 1 x1336 y900 ground
+819 Rest phase=1 move=Spires boss=9 player=4
+819 cue 8 x1333 y900 ground
+840 pos 1294 900
+855 Stalk phase=1 move=Spires boss=9 player=4
+880 Tell phase=1 move=Reap boss=9 player=4
+880 cue 134217728 x1289 y900 ground
+900 pos 1418 900
+926 Strike phase=1 move=Reap boss=9 player=4
+926 cue 268435456 x1444 y678 air
+949 Rest phase=1 move=Reap boss=9 player=4
+951 cue 1 x1441 y663 air
+952 Fracture phase=1 move=Reap boss=8 player=4
+952 cue 536870920 x1440 y667 air
+960 pos 1456 729
+1003 cue 268435456 x1699 y900 ground
+1020 pos 1703 900
+1069 Stalk phase=2 move=Reap boss=8 player=4
+1080 pos 1623 900
+1085 Tell phase=2 move=Spires boss=8 player=4
+1085 cue 67108864 x1578 y900 ground
+1138 Strike phase=2 move=Spires boss=8 player=4
+1138 cue 268435456 x1817 y900 ground
+1140 pos 1817 900
+1175 Rest phase=2 move=Spires boss=8 player=4
+1200 pos 1599 900
+1208 cue 1 x1533 y900 ground
+1209 Rest phase=2 move=Spires boss=7 player=4
+1209 cue 8 x1530 y900 ground
+1226 Stalk phase=2 move=Spires boss=7 player=4
+1242 Tell phase=2 move=Vault boss=7 player=4
+1242 cue 134217728 x1486 y900 ground
+1260 pos 1636 900
+1274 Strike phase=2 move=Vault boss=7 player=4
+1274 cue 134217728 x1721 y900 ground
+1309 cue 268435456 x1745 y668 air
+1320 pos 1745 611
+1339 Rest phase=2 move=Vault boss=7 player=4
+1344 cue 1 x1727 y804 air
+1345 Rest phase=2 move=Vault boss=6 player=4
+1345 cue 8 x1724 y813 air
+1366 cue 1 x1681 y900 ground
+1367 Rest phase=2 move=Vault boss=5 player=4
+1367 cue 8 x1681 y900 ground
+1380 pos 1677 900
+1388 Stalk phase=2 move=Vault boss=5 player=4
+1404 Tell phase=2 move=Reap boss=5 player=4
+1404 cue 134217728 x1676 y900 ground
+1440 pos 1828 705
+1443 Strike phase=2 move=Reap boss=5 player=4
+1443 cue 268435456 x1829 y678 air
+1466 Rest phase=2 move=Reap boss=5 player=4
+1468 cue 1 x1828 y663 air
+1469 Rest phase=2 move=Reap boss=4 player=4
+1469 cue 8 x1826 y667 air
+1490 cue 1 x1803 y900 ground
+1491 Rest phase=2 move=Reap boss=3 player=4
+1491 cue 8 x1803 y900 ground
+1500 pos 1802 900
+1509 Stalk phase=2 move=Reap boss=3 player=4
+1525 Tell phase=2 move=Rush boss=3 player=4
+1525 cue 134217728 x1801 y900 ground
+1560 pos 1885 705
+1562 Strike phase=2 move=Rush boss=3 player=4
+1562 cue 268435456 x1886 y683 air
+1587 Rest phase=2 move=Rush boss=3 player=4
+1589 cue 1 x1891 y672 air
+1593 Rest phase=2 move=Rush boss=2 player=4
+1593 cue 8 x1902 y710 air
+1611 cue 1 x1922 y900 ground
+1612 Rest phase=2 move=Rush boss=1 player=4
+1612 cue 8 x1923 y900 ground
+1620 pos 1924 900
+1630 Stalk phase=2 move=Rush boss=1 player=4
+1646 Tell phase=2 move=Spires boss=1 player=4
+1646 cue 67108864 x1926 y900 ground
+1680 pos 1698 900
+1700 Strike phase=2 move=Spires boss=1 player=4
+1700 cue 268435456 x1684 y900 ground
+1737 Rest phase=2 move=Spires boss=1 player=4
+1740 pos 1692 900
+1761 cue 1 x1879 y900 ground
+1762 Fall phase=2 move=Spires boss=0 player=4
+1762 cue 1073741832 x1881 y900 ground
+1800 pos 1888 900
+1828 cue 67108864 x1888 y900 ground
+1860 pos 1888 900
+1920 pos 1888 900
+1941 Gone phase=2 move=Spires boss=0 player=4
+1980 pos 1888 900
+2001 frames, 12.230 ms CPU/frame (Room::draw)

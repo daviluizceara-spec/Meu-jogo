@@ -39,6 +39,66 @@ struct Scenery {
             int u = ink.project(x), v = ink.project(y);
             rect(fb, u, v, ink.project(x + w) - u, ink.project(y + h) - v, c);
         };
+        if (!m.sanctum) {
+            auto &room = level(m.site);
+            for (int i = 0; i < room.n; ++i) {
+                auto &p = room.points[i];
+                if (p.kind != Landmark && p.kind != Hint && p.kind != Lift)
+                    continue;
+                int x = p.x - cx, y = p.y - cy;
+                if (x < -1000 || x > 3880 || y < -300 || y > 3020)
+                    continue;
+                unsigned shade = blend2(tint, 0xff132031, 145);
+                unsigned glint = blend2(tint, 0xffb7d9d4, 89);
+                if (p.kind == Lift) {
+                    for (int sign : {-1, 1})
+                        box(x + sign * 103, y - 895, 9, 895, shade);
+                    ink.disc(x, y - 785, 103, shade, 255, 14);
+                    ink.disc(x, y - 785, 39, glint, 160, 9);
+                } else if (m.site == Canal) {
+                    for (int a = -5; a <= 5; ++a) {
+                        int u = x + a * 49;
+                        box(u, y - 1240, 22, 1240, shade);
+                        for (int k = 0; k < 4; ++k)
+                            box(u, y - 1240 + (int(m.time * 180) + a * a * 71 + k * 310) % 1240, 5, 70,
+                                glint);
+                    }
+                } else if (m.site == Bridge || m.site == Shrine) {
+                    for (int d : {-1, 1}) {
+                        box(x + d * 455 - 30, y - 320, 60, 600, shade);
+                        ink.line(x + d * 455, y - 320, x, y - 679, shade, 230, 24);
+                        ink.line(x + d * 412, y - 303, x, y - 627, glint, 144, 3);
+                    }
+                    if (m.site == Shrine)
+                        ink.diamond(x, y - 455, 54, 102, glint, 160);
+                } else if (m.site == Garden) {
+                    for (int d : {-1, 1})
+                        for (int k = 0; k < 4; ++k) {
+                            ink.line(x, y - 98 * k, x + d * (210 + k * 101), y - 690 - k * 90, shade, 240,
+                                     12);
+                            ink.diamond(x + d * (210 + k * 101), y - 690 - k * 90, 43, 81, glint, 109);
+                        }
+                } else if (m.site == Choir || m.site == Archive) {
+                    for (int a = -4; a <= 4; ++a) {
+                        int h = 880 - abs(a) * 124;
+                        box(x + a * 96 - 32, y - h, 64, h, shade);
+                        box(x + a * 96 - 36, y - h, 72, 9, glint);
+                        if (m.site == Archive)
+                            for (int k = 0; k < 5; ++k)
+                                box(x + a * 96 - 32, y - h + 30 + k * 59, 64, 9, tint);
+                    }
+                } else if (m.site == Vigil || m.site == Bell) {
+                    box(x - 5, y - 1300, 10, 830, shade);
+                    ink.disc(x, y - 340, 144, shade, 206, 14);
+                    ink.diamond(x, y - 340, 67, 112, glint, 120);
+                    ink.diamond(x, y - 340, 47, 86, shade, 255);
+                } else {
+                    for (int sign : {-1, 1})
+                        ink.line(x + sign * 240, y - 670, x, y - 272, shade, 206, 13);
+                    ink.disc(x, y - 268, 55, glint, 130, 8);
+                }
+            }
+        }
         for (auto b : m.layout()) {
             int x = b.x - cx, y = b.y - cy;
             if (x + b.w < 0 || x >= 2880 || y + b.h < 0 || y >= 1620)
@@ -80,6 +140,73 @@ struct Scenery {
             if (x < -240 || x > 3120 || y < 0 || y > 2220)
                 continue;
             unsigned col = 0x77f3d4;
+            if (p.kind == Dock) {
+                unsigned light = (m.flags & Ferry) ? col : 0xeab178;
+                for (int d : {-1, 1}) {
+                    ink.line(x, y - 25, x + d * 83, y - 25, light, 230, 5);
+                    ink.line(x + d * 83, y - 25, x + d * 119, y - 64, light, 230, 5);
+                    ink.line(x, y - 190, x + d * 61, y - 94, light, 210, 3);
+                }
+                box(x - 4, y - 212, 8, 180, light);
+                ink.disc(x, y - 227, 18, light, 244, (m.flags & Ferry) ? 0 : 5);
+                continue;
+            }
+            if (p.kind == Lift || p.kind == Balcony) {
+                unsigned light = m.flags & Victory ? col : 0xf09673;
+                box(x - 106, y - 20, 212, 20, light);
+                for (int d : {-1, 1}) {
+                    box(x + 97 * d - 5, y - 215, 10, 192, light);
+                    ink.line(x, y - 155, x + 44 * d,
+                             y - (m.flags & Victory ? (p.kind == Lift ? 108 : 202) : 155), light, 235, 5);
+                }
+                continue;
+            }
+            if (p.kind == Crest) {
+                if (!(m.flags & Plume)) {
+                    ink.diamond(x, y - 121, 45, 90, 0xffb5ef);
+                    ink.diamond(x, y - 121, 24, 61, 0xfff6d9);
+                }
+                continue;
+            }
+            if (p.kind == Chimes || p.kind == BellStep) {
+                if (m.flags & Chime)
+                    continue;
+                ink.line(x, y - 188, x, y - 84, 0xfbc877, 210, 3);
+                ink.disc(x, y - 103, 32, 0xffcf87, 255, 5);
+                for (int a = 0; a < p.id; ++a)
+                    ink.diamond(x + (2 * a + 1 - p.id) * 17, y - 208, 9, 11, 0xffdeac);
+                if (!p.id)
+                    box(x - 72, y - 18, 144, 18, 0xe4a665);
+                continue;
+            }
+            if (p.kind == Launch || p.kind == Landing) {
+                if (m.flags & Wind)
+                    continue;
+                for (int k = 0; k < 2; ++k) {
+                    int u = x + 43 * k - 25;
+                    for (int d : {-1, 1})
+                        ink.line(u, y - 85, u - 33, y - 85 + d * 38, 0xffcc77, 220, 5);
+                }
+                box(x - 84, y - 17, 168, 17, 0xe3a568);
+                continue;
+            }
+            if (p.kind == Crystal || p.kind == Resonator) {
+                bool high = p.kind == Resonator;
+                if (m.flags & (high ? Echo : Glass))
+                    continue;
+                int v = y - (high ? 325 : 134);
+                if (high) {
+                    box(x - 3, v - 250, 6, 229, 0x43637c);
+                    ink.disc(x, v, 45, 0xc798ef, 175, 6);
+                    for (int d : {-1, 1})
+                        ink.line(x, v + 80, x + d * 29, v + 111, 0xe4c0ff, 196, 3);
+                } else {
+                    for (int d : {-1, 1})
+                        ink.diamond(x + 31 * d, v + 25, 24, 51, 0xcf98fc, 195);
+                }
+                ink.diamond(x, v, 22, 45, 0xf5cdff, 212 + int(41 * sin(m.time * 5)));
+                continue;
+            }
             if (p.kind == Exit) {
                 if (p.target < 0)
                     continue;
@@ -169,6 +296,26 @@ struct Scenery {
             ui.text(width - len - 109, 55, l.name, 0xd7eaed);
             char letter[] = {char('A' + m.site), 0};
             ui.text(width - 76, 55, letter, 0xffcc88);
+            if (j.timer) {
+                bool bells = l.find(Chimes);
+                int total = bells ? j.bellTime : j.flightTime;
+                auto goal = bells ? l.find(BellStep, j.note + 1) : l.find(Landing);
+                if (goal) {
+                    Ink worldInk{dst, 0, 0, 2.f / 3};
+                    worldInk.disc(int(goal->x - m.cam), int(goal->y - m.camY) - 102, 75, 0x9bf8ee, 200, 5);
+                }
+                rect(dst, 774, 50, 372, 67, 0x122030);
+                rect(dst, 774, 109, 372 * j.timer / total, 8, 0xffc578);
+                if (bells) {
+                    for (int a = 0; a < 3; a++)
+                        ui.diamond(890 + 70 * a, 80, 11, 18, a < j.note ? 0x74f9c7 : 0x977e60);
+                } else
+                    ui.text(852, 69, "DASH NO AR", 0xffe8c1);
+            } else if (j.toast && j.message) {
+                int half = int(strlen(j.message)) * 9;
+                rect(dst, 936 - half, 47, 48 + half * 2, 56, 0x122030);
+                ui.text(960 - half, 63, j.message, 0xffdb9f);
+            }
             const char *hint = nullptr;
             auto p = j.near(m);
             bool key = false;
@@ -182,11 +329,37 @@ struct Scenery {
             else if (p) {
                 key = true;
                 switch (p->kind) {
+                case Dock:
+                    if (m.flags & Ferry)
+                        hint = m.site == Spring ? "BALSA PARA VIGILIA" : "BALSA PARA NASCENTE";
+                    else if (m.site == Vigil)
+                        hint = "LIGAR BALSA DA NASCENTE";
+                    else {
+                        hint = "BALSA PARADA NA VIGILIA";
+                        key = false;
+                    }
+                    break;
+                case Lift:
+                    key = m.flags & Victory;
+                    hint = key ? "SUBIR AO RESERVATORIO" : "SELO DO GUARDIAO";
+                    break;
+                case Balcony:
+                    hint = "DESCER A NASCENTE";
+                    break;
+                case Crest:
+                    hint = "PLUMA DE PEDRA";
+                    break;
+                case Chimes:
+                    hint = j.timer ? nullptr : "ATIVAR TRES SINOS";
+                    break;
+                case Launch:
+                    hint = j.timer ? nullptr : "VOO SOBRE A FENDA";
+                    break;
                 case Seat:
                     hint = "DESCANSAR";
                     break;
                 case Relic:
-                    hint = "SEXTA PENA";
+                    hint = "PENA DO JARDIM";
                     break;
                 case Font:
                     hint = "REPOR LUME";
@@ -218,8 +391,7 @@ struct Scenery {
                 default:
                     break;
                 }
-            } else if (m.site == Spring && m.time < 7)
-                hint = "SALTO CURTO OU MANTIDO";
+            }
             if (j.notice && !j.failed)
                 ui.text(width - 157, 106, "SALVO", 0x8de9d6, 2);
             if (hint) {

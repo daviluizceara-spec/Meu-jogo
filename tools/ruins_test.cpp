@@ -11,6 +11,117 @@ void clear() {
         std::remove(path);
     }
 }
+void powers() {
+    clear();
+    // The previous build's two-slot records are still valid after expanding the mask.
+    Journal j;
+    assert(j.open(dir));
+    Journal::Record old;
+    old.format = 0x12555254;
+    old.flags = Victory | Feather | Clasp;
+    old.revision = 1;
+    old.check = old.sum();
+    assert(j.transfer(old, 1, true));
+    Expedition legacy(graphs, dir);
+    assert(legacy.m.twinDash && legacy.c.life.maximum == 6 && !legacy.m.swift && !legacy.c.life.quick);
+    auto &a = legacy;
+    a.use(Lift);
+    a.use(Crest);
+    assert(a.c.life.maximum == 7);
+    a.use(Balcony);
+    a.use(Lift);
+    assert(!a.j.near(a.m) || a.j.near(a.m)->kind == Balcony);
+    a.go(161 * 16, 30 * 16);
+    assert(!a.j.near(a.m));
+    a.tick({}, Cut::None, true);
+    assert(a.c.life.maximum == 7);
+    clear();
+    // Reverse acquisition order from a low-route victory without a Garden visit.
+    assert(j.commit(Spring, Victory | Chorus));
+    Expedition first(graphs, dir);
+    first.use(Lift);
+    first.use(Crest);
+    assert(first.c.life.maximum == 6);
+    first.use(Balcony);
+    first.cross(1);
+    first.cross(3);
+    first.cross(13);
+    first.use(Relic);
+    assert(first.c.life.maximum == 7);
+    puts("Stone plume before Garden feather OK");
+    clear();
+    // A drop in the Abismo is long enough for three attempts. Landing resets the charge.
+    for (int bits : {0, int(Wind), int(Victory), Wind | Victory}) {
+        Journey game;
+        Motion m;
+        Combat c;
+        game.flags = bits;
+        game.enter(c, m, Steps, 106 * 16, 74 * 16, true);
+        int count = 0;
+        for (int i = 0; i < 194; i++) {
+            bool press = i == 10 || i == 51 || i == 92;
+            game.step(c, m, {0, i < 55, false, press}, Cut::None, false);
+            if (m.started && m.airDash) {
+                ++count;
+                assert(m.cooldown == (bits & Wind ? 29 : 39));
+            }
+            if (i == 93)
+                assert(count == ((bits & Victory) ? 2 : 1));
+        }
+        assert(m.grounded && !m.airUsed && !m.secondUsed);
+    }
+    Journey game;
+    Motion m;
+    Combat c;
+    game.flags = Glass | Echo;
+    game.enter(c, m, Spring, 624, 1456, true);
+    c.life.hp--;
+    for (int i = 0; i < 59; i++)
+        game.step(c, m, {0, false, false, false, false, true}, Cut::None, false);
+    assert(c.life.hp == 4);
+    game.step(c, m, {0, false, false, false, false, true}, Cut::None, false);
+    assert(c.life.hp == 5 && !c.life.energy);
+    game.enter(c, m, Bridge, 240, 1184, true);
+    c.life.energy = 0;
+    c.foe.phase = Vespera::Fall;
+    c.foe.hp = 0;
+    for (int i = 0; i < 240; i++)
+        game.step(c, m, {}, Cut::None, false);
+    assert(c.foe.phase == Vespera::Gone && c.life.energy == 2);
+    game.flags |= Chorus;
+    game.enter(c, m, Choir, 240, 2144, false);
+    game.step(c, m, {}, Cut::None, false);
+    assert(c.life.energy == 2);
+    puts("01.12 migration, unique Plume, one/two air dashes, recharge, 60-tick heal and no phantom Echo OK");
+}
+void optional() {
+    clear();
+    Expedition a(graphs, dir);
+    collect(a);
+    Expedition b(graphs, dir);
+    assert(b.j.flags == a.j.flags && (b.j.flags | Chorus) == Limit - 1);
+    assert(b.c.life.maximum == 7 && b.c.life.quick && b.m.twinDash && b.m.swift);
+    b.use(Seat);
+    assert(b.c.life.energy == 6 && b.c.life.quick);
+    // Finish the objective skipped on the way up, after reloading the victory.
+    b.cross(5);
+    b.cross(8);
+    b.choir();
+    b.cross(9);
+    b.use(Seat);
+    Expedition complete(graphs, dir);
+    assert(complete.j.flags == Limit - 1 && complete.m.site == Vigil);
+    complete.use(Dock);
+    assert(complete.m.site == Spring);
+    complete.cross(1);
+    complete.cross(14);
+    complete.cross(15);
+    complete.cross(13);
+    assert(complete.m.site == Archive && complete.j.flags == Limit - 1);
+    puts("Post-victory Coro, all 13 flags saved, return via all three shortcuts OK");
+    puts("Both trials failed, retried and won. Ferry both ways, glass, echo, Garden, victory, lift, 7 HP and "
+         "reload OK");
+}
 void testDoors() {
     int total = 0, blocked = 0;
     for (int site = 0; site < Count; site++) {
@@ -85,7 +196,7 @@ void saves() {
     fclose(f);
     Expedition backup(graphs, dir);
     assert(backup.m.site == Bell && backup.c.life.maximum == 6 && backup.j.flags == (Gate | Feather));
-    assert(!j.commit(Canal, 0) && !j.commit(Bell, 128));
+    assert(!j.commit(Canal, 0) && !j.commit(Bell, Limit));
     Journey fail;
     Motion m;
     Combat c;
@@ -109,44 +220,96 @@ void saves() {
     puts("Three rests, two records, fallback, invalid saves, unavailable storage and death return OK");
 }
 
-// State = room and persistent unlocks. Treat collection and HP as independent
-// of doors and prove that adding more unlocks never strands a player.
+// State = sector and persistent flags. The upper chamber is sealed, even
+// though it shares the LDtk level with the start. Reverse flood checks every
+// reachable state without assuming resets, death or teleportation to a seat.
 void progression() {
-    auto flood = [](int seed) {
-        std::vector<int> q{seed};
-        bool seen[128 * Count]{};
-        seen[seed] = true;
-        for (size_t k = 0; k < q.size(); ++k) {
-            int site = q[k] % Count, flags = q[k] / Count;
-            auto &l = level(site);
-            if (site == Shrine)
-                assert(flags & (Clasp | Chorus));
-            for (int i = 0; i < l.n; ++i) {
-                auto &p = l.points[i];
-                int next = q[k];
-                if (p.kind == Objective || p.kind == Lever)
-                    next = site + (flags | p.lock) * Count;
-                if (p.kind == Exit && p.open(flags))
-                    next = p.target + flags * Count;
-                if (!seen[next]) {
-                    q.push_back(next);
-                    seen[next] = true;
-                }
+    constexpr int sectors = Count + 1;
+    std::vector<std::vector<int>> back(sectors * Limit);
+    std::vector<int> q{Spring};
+    std::vector<char> seen(back.size());
+    seen[Spring] = true;
+    for (size_t k = 0; k < q.size(); ++k) {
+        int site = q[k] % sectors, flags = q[k] / sectors;
+        if (site == Shrine)
+            assert(flags & (Clasp | Chorus));
+        if (site == Count || (flags & Plume))
+            assert(flags & Victory);
+        auto edge = [&](int to, int add = 0) {
+            int n = to + sectors * (flags | add);
+            back[n].push_back(q[k]);
+            if (!seen[n]) {
+                seen[n] = true;
+                q.push_back(n);
+            }
+        };
+        if (site == Count) {
+            edge(Spring);
+            edge(Count, Plume);
+            continue;
+        }
+        auto &l = level(site);
+        for (int i = 0; i < l.n; ++i) {
+            auto &p = l.points[i];
+            switch (p.kind) {
+            case Objective:
+            case Lever:
+                edge(site, p.lock);
+                break;
+            case Exit:
+                if (p.open(flags))
+                    edge(p.target, p.hidden ? Discovered : 0);
+                break;
+            case Dock:
+                if (site == Vigil)
+                    edge(site, Ferry);
+                if (flags & Ferry)
+                    edge(site == Vigil ? Spring : Vigil);
+                break;
+            case Lift:
+                if (flags & Victory)
+                    edge(Count);
+                break;
+            case Throne:
+                edge(site, Victory);
+                break;
+            case Relic:
+                edge(site, Feather);
+                break;
+            case Chimes:
+                edge(site, Chime);
+                break;
+            case Launch:
+                edge(site, Wind);
+                break;
+            case Crystal:
+                edge(site, Glass);
+                break;
+            case Resonator:
+                edge(site, Echo);
+                break;
+            default:
+                break;
             }
         }
-        return q;
-    };
-    auto reached = flood(Spring);
-    assert(reached.size() == 156);
-    for (int seed : reached) {
-        bool home = false, end = false;
-        for (int q : flood(seed)) {
-            home |= q % Count == Spring;
-            end |= q % Count == Shrine;
-        }
-        assert(home && end);
     }
-    puts("156 reachable room/unlock states, all can return to A and reach J. No premature boss access.");
+    for (int goal : {int(Spring), int(Shrine), int(Count), -1}) {
+        std::vector<int> todo;
+        std::fill(seen.begin(), seen.end(), 0);
+        for (int state : q)
+            if (goal == -1 ? state / sectors == Limit - 1 : state % sectors == goal) {
+                seen[state] = true;
+                todo.push_back(state);
+            }
+        for (size_t i = 0; i < todo.size(); ++i)
+            for (int n : back[todo[i]])
+                if (!seen[n]) {
+                    seen[n] = true;
+                    todo.push_back(n);
+                }
+        assert(todo.size() == q.size());
+    }
+    printf("%zu states: home, boss, sealed chamber and all rewards reachable from each state\n", q.size());
 }
 void mapRead() {
     static World external;
@@ -186,9 +349,19 @@ int main(int argc, char **argv) {
         int miss = 0;
         for (int a = 0; a < (int)g.rows.size(); ++a) {
             auto first = g.next(a);
-            for (int v : first)
-                if (v == -1)
+            int loft = r == Spring ? g.find(l.find(Balcony)->x, l.find(Balcony)->y) : -1;
+            auto inLoft = [&](int i) { return loft >= 0 && g.next(loft)[i] != -1; };
+            for (int i = 0; i < int(first.size()); ++i)
+                if ((first[i] != -1) != (inLoft(a) == inLoft(i))) {
+                    if (!miss)
+                        printf("bad %d,%d -> %d,%d\n", g.rows[a].left, g.rows[a].y, g.rows[i].left,
+                               g.rows[i].y);
                     miss++;
+                }
+            if (loft >= 0) {
+                assert(!inLoft(g.find(l.find(Start)->x, l.find(Start)->y)));
+                assert(inLoft(g.find(l.find(Crest)->x, l.find(Crest)->y)));
+            }
         }
         printf("%s %zu surfaces, %d missing paths\n", l.name, g.rows.size(), miss);
         fflush(stdout);
@@ -250,6 +423,9 @@ int main(int argc, char **argv) {
         back.use(Seat);
         puts("Detour, hidden path, shortcut persistence, spring, sixth feather and alternate ascent OK");
     }
+    clear();
+    powers();
+    optional();
     clear();
     testDoors();
     mobility();

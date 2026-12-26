@@ -14,9 +14,10 @@ static int track;
 static std::vector<double> times[Count];
 // Continuous sections of two sessions. No simulation steps skipped between shots.
 static int reel(int frame) {
-    const int spans[][3] = {{0, 115, 240},   {0, 1045, 1185}, {0, 2225, 2445}, {0, 2860, 2980},
-                            {0, 3960, 4130}, {1, 1090, 1240}, {1, 2130, 2260}, {1, 2940, 3130},
-                            {1, 4350, 4480}, {1, 5540, 5700}, {1, 6120, 6260}, {1, 7240, 7460}};
+    const int spans[][3] = {{0, 460, 680},     {0, 2795, 2990},   {0, 3450, 3640},   {0, 5255, 5390},
+                            {0, 5645, 5790},   {0, 6850, 7020},   {0, 11435, 11595}, {0, 14810, 14945},
+                            {0, 16030, 16170}, {0, 16730, 16870}, {0, 17750, 17930}, {0, 19090, 19215},
+                            {0, 19215, 19490}, {0, 20675, 20810}, {0, 20855, 21060}};
     for (auto &s : spans)
         if (track == s[0] && frame >= s[1] && frame < s[2])
             return std::min(frame - s[1], s[2] - 1 - frame);
@@ -63,14 +64,7 @@ int main(int argc, char **) {
     }
     Expedition a(graphs, "build/film-save/a");
     a.observe = observe;
-    a.cross(1);
-    a.cross(3);
-    a.cross(13);
-    a.use(Relic);
-    a.use(Lever);
-    a.cross(15);
-    a.use(Lever);
-    a.cross(14);
+    collect(a);
     ++track;
     Expedition b(graphs, "build/film-save/b");
     b.observe = observe;

@@ -193,6 +193,39 @@ struct Expedition {
                 j.flags);
     }
     void cross(int id) { use(Exit, id); }
+    void bells() {
+        use(Chimes);
+        for (int i = 1; i <= 3; i++) {
+            auto p = level(Bell).find(BellStep, i);
+            go(p->x, p->y);
+            fprintf(stderr, "bell %d tick %d time %d note %d\n", i, ticks, j.timer, j.note);
+            assert(j.note >= i);
+        }
+        assert(j.flags & Chime);
+    }
+    void flight() {
+        use(Launch);
+        for (int i = 0; i < 135; i++)
+            tick({i < 125 ? 1.f : 0.f, i < 60, false, i == 53});
+        fprintf(stderr, "flight %d at %.0f %.0f flags %d\n", ticks, m.x, m.y, j.flags);
+        assert(j.flags & Wind);
+    }
+    void secret(Feature kind) {
+        auto p = level(m.site).find(kind);
+        int bit = kind == Crystal ? Glass : Echo;
+        go(p->x + (kind == Crystal ? 116 : 62), p->y);
+        settle();
+        for (int i = 0; i < 12; ++i)
+            tick({-.2f});
+        for (int i = 0; i < 18; ++i)
+            tick();
+        assert(!(j.flags & bit));
+        tick({}, kind == Crystal ? Cut::Across : Cut::Up);
+        for (int i = 0; i < 60; i++)
+            tick();
+        fprintf(stderr, "secret %d at %.0f %.0f flags %d\n", ticks, m.x, m.y, j.flags);
+        assert(j.flags & bit);
+    }
     void choir() {
         go(2200, 2608);
         for (int k = 0; k < 2100 && !(j.flags & Chorus); ++k) {
@@ -214,3 +247,64 @@ struct Expedition {
         assert((j.flags & Victory) && !m.sanctum);
     }
 };
+
+// Input replay shared by regression tests and the capture tool.
+inline void collect(Expedition &a) {
+    a.use(Lift);
+    assert(!a.j.leaving && a.m.y == level(Spring).find(Lift)->y);
+    a.use(Dock);
+    assert(a.m.site == Spring && !a.j.flags);
+    a.cross(1);
+    a.use(Chimes);
+    for (int i = 0; i <= Journey::bellTime; ++i)
+        a.tick();
+    assert(!a.j.timer && !a.j.flags);
+    a.bells();
+    a.use(Seat);
+    assert(a.c.life.energy == Vitality::capacity);
+    a.cross(5);
+    a.use(Launch);
+    for (int i = 0; i < 130; i++)
+        a.tick({0, i < 50, false});
+    assert(!a.j.timer && !(a.j.flags & Wind));
+    a.flight();
+    a.cross(10);
+    a.use(Dock);
+    assert((a.j.flags & Ferry) && a.m.site == Vigil);
+    a.use(Dock);
+    assert(a.m.site == Spring);
+    a.use(Dock);
+    assert(a.m.site == Vigil);
+    a.use(Dock);
+    a.cross(2);
+    a.secret(Crystal);
+    a.use(Font);
+    assert(a.c.life.healTicks() == 60);
+    a.cross(6);
+    for (int i = 0; i < 3; i++) {
+        a.tick();
+        for (int k = 0; k < 61; k++)
+            a.tick({0, false, false, false, false, true});
+    }
+    assert(a.c.life.hp == 5);
+    a.cross(7);
+    a.secret(Resonator);
+    a.use(Lever);
+    a.cross(14);
+    a.cross(3);
+    a.use(Objective);
+    a.cross(13);
+    a.use(Relic);
+    a.use(Lever);
+    a.cross(15);
+    a.cross(11);
+    a.boss();
+    assert(a.m.twinDash);
+    a.cross(12);
+    a.use(Dock);
+    a.use(Lift);
+    a.use(Crest);
+    assert(a.c.life.maximum == 7);
+    a.use(Balcony);
+    assert(a.m.y == level(Spring).find(Lift)->y);
+}

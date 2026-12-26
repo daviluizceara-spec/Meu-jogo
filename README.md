@@ -1,12 +1,14 @@
 # Meu jogo · Travessia
 
-**Travessia 01.12 · Etapa 10.4 · Ruínas do Silêncio**
+**Travessia 01.13 · Etapa 10.5 · Ruínas do Silêncio**
 
-[Baixar Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.4/Travessia-112.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.4/Travessia-112.pkg) · [Gameplay](docs/10.4/Travessia-112.mp4) · [Controles, edição e testes](docs/10.4/) · [Projeto LDtk](ldtk/)
+[Baixar Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.5/Travessia-113.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.5/Travessia-113.pkg) · [Gameplay](docs/10.5/Travessia-113.mp4) · [Controles, edição e testes](docs/10.5/) · [Projeto LDtk](ldtk/)
 
-O greybox jogável contém dez salas, quinze conexões e duas rotas até o Guardião Ancestral. Abra o EXE diretamente. Use **A e D** para correr, **Espaço** para saltar, **K** para dash, **J** para atacar e **Q** para curar. Pressione **E** com os pés no chão junto das setas, descansos e mecanismos. **F3** alterna o contador de FPS.
+O greybox jogável contém dez salas, quinze passagens, uma balsa e duas rotas até o Guardião Ancestral. Abra o EXE diretamente em uma pasta sem uma cópia antiga do LDtk. Use **A e D** para correr, **Espaço** para saltar, **K** para dash, **J** para atacar e **Q** para curar. Pressione **E** com os pés no chão junto das setas, descansos e mecanismos. **F3** alterna o contador de FPS.
 
-![Nascente · Greybox da etapa 10.4](docs/10.4/windows.png)
+![Nascente · Greybox da etapa 10.5](docs/10.5/windows.png)
+
+[Versão anterior 01.12](docs/10.4/)
 
 <details>
 <summary>Histórico da região · 01.11</summary>
@@ -289,7 +291,7 @@ bash tools/test-advanced.sh
 bash tools/ruins-preview.sh
 ```
 
-O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os cinco arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-112.exe`.
+O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os cinco arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-113.exe`.
 
 Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin, assets/hud.bin, assets/nacar.bin e assets/guardian.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
 

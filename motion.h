@@ -84,6 +84,7 @@ struct Motion {
     float focus = 0, collapse = 0;
     float hitX = 0, hitY = 0, kickX = 0, kickY = 0;
     int lastWall = 0, wallGrace = 0, dashFace = 1, dashBuffer = 0;
+    bool twinDash = false, secondUsed = false, swift = false;
     bool airUsed = false, airDash = false, started = false, kicked = false, struck = false;
     float dashPose = 0, wallPose = 0, kickPose = 0, hurtPose = 0, surge = 0;
     struct Echo {
@@ -355,15 +356,17 @@ struct Motion {
         }
         if (!stun && !kickAge && !held && vy < -580)
             vy = -580;
-        if (!stun && !cooldown && !takeoff && dashBuffer && (grounded || !airUsed)) {
+        if (!stun && !cooldown && !takeoff && dashBuffer && (grounded || !airUsed || (twinDash && !secondUsed))) {
             dashFace = fabsf(input.axis) > .15f ? (input.axis > 0 ? 1 : -1) : face;
             if (side != dashFace) {
                 burst = 20;
-                cooldown = 39;
+                cooldown = swift ? 29 : 39;
                 dashBuffer = kickAge = wallGrace = 0;
                 airDash = !grounded;
-                if (airDash)
+                if (airDash) {
+                    secondUsed = airUsed;
                     airUsed = true;
+                }
                 started = true;
             }
         }
@@ -423,7 +426,7 @@ struct Motion {
         y = ny;
         impact = approach(impact, 0, dt * 5.4f);
         if (grounded) {
-            airUsed = false;
+            secondUsed = airUsed = false;
             wall = wallGrace = kickAge = 0;
             if (!was) {
 

@@ -15,12 +15,15 @@
 // Alternate two complete records. A short write cannot destroy the last valid rest.
 struct Journal {
     struct Record {
-        uint32_t format = 0x12555254, revision = 0, rest = Ruins::Spring, flags = 0, check = 0;
+        uint32_t format = 0x13555254, revision = 0, rest = Ruins::Spring, flags = 0, check = 0;
         uint32_t sum() const { return format ^ (revision * 16777619u) ^ (rest * 8191u) ^ (flags * 719u); }
         bool valid() const {
-            return (format == 0x11555254 || format == 0x12555254) && rest < Ruins::Count &&
-                   Ruins::canRest(rest) && flags < (format == 0x11555254 ? 64 : 128) && revision &&
-                   check == sum();
+            return (format == 0x11555254 || format == 0x12555254 || format == 0x13555254) &&
+                   rest < Ruins::Count && Ruins::canRest(rest) &&
+                   flags < (format == 0x11555254   ? 64u
+                            : format == 0x12555254 ? 128u
+                                                   : uint32_t(Ruins::Limit)) &&
+                   revision && check == sum();
         }
     };
     Record current;

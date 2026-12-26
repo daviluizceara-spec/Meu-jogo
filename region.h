@@ -4,7 +4,22 @@
 
 namespace Ruins {
 enum Site { Spring, Bell, Bridge, Steps, Archive, Canal, Garden, Choir, Vigil, Shrine, Count };
-enum Flag { Gate = 1, Passage = 2, Feather = 4, Victory = 8, Discovered = 16, Chorus = 32, Clasp = 64 };
+enum Flag {
+    Gate = 1,
+    Passage = 2,
+    Feather = 4,
+    Victory = 8,
+    Discovered = 16,
+    Chorus = 32,
+    Clasp = 64,
+    Ferry = 128,
+    Chime = 256,
+    Wind = 512,
+    Glass = 1024,
+    Echo = 2048,
+    Plume = 4096,
+    Limit = 8192
+};
 enum Feature {
     Exit,
     Seat,
@@ -20,7 +35,18 @@ enum Feature {
     Jelly,
     Hint,
     Secret,
-    Arrival
+    Arrival,
+    Dock,
+    Lift,
+    Balcony,
+    Crest,
+    Chimes,
+    BellStep,
+    Launch,
+    Landing,
+    Crystal,
+    Resonator,
+    Landmark
 };
 enum Side { Inside, Left, Right, Top, Bottom };
 struct Point {

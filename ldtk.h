@@ -172,14 +172,16 @@ inline bool populate(World &map, V root) {
             return false;
         auto e = entities.first();
         for (int j = 0; j < entities.size(); j++, e = e.next()) {
-            const char *types[] = {"Passagem", "Descanso", "Inicio", "Recompensa", "Fonte",
-                                   "Alavanca", "Objetivo", "Limiar", "PisoDuelo",  "Guardiao",
-                                   "Vespera",  "Nacar",    "Marco",  "Segredo",    "Chegada"};
+            const char *types[] = {"Passagem",   "Descanso", "Inicio",    "Recompensa", "Fonte",   "Alavanca",
+                                   "Objetivo",   "Limiar",   "PisoDuelo", "Guardiao",   "Vespera", "Nacar",
+                                   "Marco",      "Segredo",  "Chegada",   "Balsa",      "Guincho", "Retorno",
+                                   "Pluma",      "Badalo",   "Sino",      "Impulso",    "Pouso",   "Vidro",
+                                   "Ressonador", "Farol"};
             auto type = e["__identifier"];
             int f = 0;
-            while (f <= Arrival && !type.eq(types[f]))
+            while (f <= Landmark && !type.eq(types[f]))
                 ++f;
-            if (f > Arrival)
+            if (f > Landmark)
                 continue;
             if ((f == Seat || f == Moth || f == Jelly || f == Start || f == Throne || f == Boss ||
                  f == Floor) &&
@@ -197,6 +199,12 @@ inline bool populate(World &map, V root) {
             if (p.x < 0 || p.y < 0 || p.x >= l.w || p.y >= l.h || p.w < 1 || p.h < 1 || p.w > l.w ||
                 p.h > l.h)
                 return false;
+            if (f == BellStep) {
+                auto number = e.field("Nome");
+                if (number.len() != 1 || number.text()[0] < '1' || number.text()[0] > '3')
+                    return false;
+                p.id = number.text()[0] - '0';
+            }
             if (f == Exit) {
                 p.id = e.field("Passagem").num();
                 if (p.id < 1 || p.id > 999)
@@ -259,6 +267,22 @@ inline bool populate(World &map, V root) {
             if (!p.elevation || !other.find(Exit, p.id))
                 return false;
         }
+    }
+    auto &a = map.levels[Spring];
+    auto &v = map.levels[Vigil];
+    // Old 01.12 projects remain playable without new interactive markers.
+    if (bool(a.find(Dock)) != bool(v.find(Dock)) || bool(a.find(Lift)) != bool(a.find(Balcony)))
+        return false;
+    for (int r = 0; r < Count; ++r) {
+        auto &l = map.levels[r];
+        if ((l.find(Dock) && r != Spring && r != Vigil) ||
+            ((l.find(Lift) || l.find(Balcony)) && r != Spring) ||
+            bool(l.find(Launch)) != bool(l.find(Landing)))
+            return false;
+        if (l.find(Chimes))
+            for (int k = 1; k <= 3; k++)
+                if (!l.find(BellStep, k))
+                    return false;
     }
     auto &j = map.levels[Shrine];
     auto floor = j.find(Floor), boss = j.find(Boss), start = j.find(Throne);

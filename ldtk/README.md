@@ -6,7 +6,7 @@ Abra **Ruinas-do-Silencio.ldtk** diretamente em **Open project**. Todas as salas
 
 ![Planta gerada a partir do IntGrid. A rota superior passa por B, E e C. A inferior passa por F, D, H e I.](Planta.png)
 
-A [etapa 10.4](../docs/10.4/) usa este arquivo no jogo. No Windows, salve uma cópia ao lado do EXE com o mesmo nome e reabra o jogo para testar as alterações.
+A [etapa 10.5](../docs/10.5/) usa este arquivo no jogo. No Windows, salve uma cópia ao lado do EXE com o mesmo nome e reabra o jogo para testar as alterações.
 
 ## Como avaliar
 
@@ -14,7 +14,7 @@ A [etapa 10.4](../docs/10.4/) usa este arquivo no jogo. No Windows, salve uma c�
 2. Pela rota alta, siga **A → B → E → C → J**. A presilha fica acima das estantes. Na Ponte, a escada 14 abre o retorno a B.
 3. Pela rota baixa, siga **A → F → D → H → I → J**. A fonte está no extremo oeste do Canal. O Coro tem espaço para enfrentar Véspera e Nácar ou recuar. A Vigília oferece descanso.
 4. Mude de rota no poço D. A passagem 05 só permite a queda de B para D. A chegada fica em um patamar abaixo da abertura. O retorno passa por outra conexão.
-5. Investigue a passagem 13 entre E e G. No Jardim, a sexta pena e o acionamento do atalho 15 para C ocupam patamares diferentes. A coleta é opcional.
+5. Investigue a passagem 13 entre E e G. No Jardim, a pena de vida e o acionamento do atalho 15 para C ocupam patamares diferentes. A coleta é opcional.
 
 ## Convenções de edição
 
@@ -23,16 +23,20 @@ A [etapa 10.4](../docs/10.4/) usa este arquivo no jogo. No Windows, salve uma c�
 - As aberturas verticais usam um patamar junto à borda. Pouse junto à seta e pressione **E** ou **cima** para atravessar. A faixa **PisoDuelo** indica a seção de 400 unidades que completa a arena de 2.784 unidades durante a luta. Ela permanece aberta no IntGrid para permitir o retorno à Vigília.
 - As travas 11 e 12 compartilham a condição **E ou H**. A passagem 14 abre em C e a 15 em G. O jogo lê as posições das interações e dos inimigos da camada **Pontos**.
 
+- **Balsa** deve existir uma vez em A e outra em I. **Guincho** e **Retorno** formam um par dentro de A. Preserve a separação física entre os dois setores. **Pluma**, **Vidro** e **Ressonador** são pontos únicos. O jogo desloca os alvos dos dois golpes em 134 e 325 px para cima a partir dos pés.
+- **Badalo** e as três instâncias de **Sino** pertencem à mesma sala. Use os valores 1, 2 e 3 em **Nome**. Em D, mantenha **Impulso** e **Pouso** nas margens de um vão que o protagonista possa transpor com um salto e um dash.
+- **Farol** marca referências gráficas provisórias. **Reserva** assinala espaço para NPC, inscrições e cenas futuras. Não dispara eventos nem texto.
+
 ## Verificação
 
-O arquivo foi salvo e reaberto no LDtk 1.5.3 para Linux e verificado com o [esquema oficial da versão](https://github.com/deepnight/ldtk/blob/v1.5.3/docs/JSON_SCHEMA.json). A comparação antes e depois do salvamento preservou as células, os pontos e os vínculos.
+O projeto atualizado passou no [esquema oficial 1.5.3](https://github.com/deepnight/ldtk/blob/v1.5.3/docs/JSON_SCHEMA.json) e nos [testes do carregador e da física](../docs/10.5/testes.txt).
 
 | Verificação | Resultado |
 | --- | --- |
-| [Dimensões](../docs/10.2/arte.csv) e [passagens](../docs/10.2/conexoes.csv) | 10 salas, 15 pares de aberturas, 29 referências direcionadas |
-| Pontos | 1 início, 3 descansos, 2 Vésperas, 2 Nácares, 1 Guardião |
-| Geometria | 491.400 células, das quais 202.129 sólidas e 3.729 de plataforma |
-| Progressão | 156 estados alcançáveis. As duas rotas chegam a J sem depender da outra. Nenhuma entrada em J sem E ou H. |
-| Movimento | 94 × 272 unidades, salto curto de 61,1 e completo de 289,6. Dash terrestre de 290,5. |
+| Mapa | 10 salas, 15 pares de aberturas, 29 referências direcionadas e uma balsa de ida e volta |
+| Pontos | 1 início, 3 descansos, 2 Vésperas, 2 Nácares, 1 Guardião e 6 reservas |
+| Geometria | 491.400 células, das quais 200.580 sólidas e 3.819 de plataforma |
+| Progressão | 32.960 estados alcançáveis. As duas rotas chegam a J sem depender uma da outra. |
+| Movimento | 278 patamares. Salto curto de 61,1 e completo de 289,6 unidades. Dash terrestre de 290,5. |
 
-A verificação de movimento usou [Motion::step](../motion.h) a 120 Hz em um teste isolado. O teste agrupou superfícies contíguas em patamares com apoio para os dois pés. Simulou saídas de repouso, corrida, quedas e saltos com durações diferentes de deslocamento, exigindo aterrissagem e parada no destino. Encontrou trajetos de ida e volta entre os patamares de cada sala, num total de 269 patamares avaliados. As trocas entre salas foram verificadas separadamente pelas referências. Os [testes da integração](../docs/10.4/testes.txt) cobrem também partidas por comandos com combate e salvamento.
+Os roteiros de regressão usam posições de partida da planta aprovada. Ao mover pontos ou refazer vãos, ajuste as tentativas dos testes que dependem dessas coordenadas.

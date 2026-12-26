@@ -61,7 +61,7 @@ struct Hud {
         }
         stamp(0, 32, 24, 256, int(v.channel * .9f + v.bloom * 2));
         if (v.channel) {
-            float t = v.channel / float(Vitality::duration);
+            float t = v.channel / float(v.healTicks());
             for (int j = 0; j < 70 * t; j++) {
                 float a = pi * .5f + 2 * pi * j / 70;
                 ink.disc(107 + int(52 * cosf(a)), 106 + int(52 * sinf(a)), 2, 0xaaffee, 216);
@@ -90,7 +90,7 @@ struct Hud {
     static void petals(Ink &ink, const Motion &m, const Vitality &v) {
         if (!v.channel && !v.bloom)
             return;
-        float t = v.channel ? v.channel / float(Vitality::duration) : 1 - v.bloom / 54.f;
+        float t = v.channel ? v.channel / float(v.healTicks()) : 1 - v.bloom / 54.f;
         int x = int(m.x) - ink.cx, y = int(m.y) - ink.cy;
         float a = v.channel ? Motion::ease(t * 4) : 1 - Motion::ease(t);
         float light = a * (v.channel ? t : 1);

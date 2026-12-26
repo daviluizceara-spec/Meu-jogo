@@ -8,7 +8,8 @@ struct Vitality {
     int maximum = initial, hp = initial, energy = cost;
     int channel = 0, bloom = 0, wound = 0, fallen = 0;
     float shownHP = initial, shownEnergy = cost;
-    bool released = true;
+    bool released = true, quick = false;
+    int healTicks() const { return quick ? 60 : duration; }
     bool alive() const { return hp > 0; }
     void reset(int count) {
         *this = Vitality{};
@@ -44,7 +45,7 @@ struct Vitality {
             channel = 0;
             if (in.heal)
                 released = false;
-        } else if (++channel == duration) {
+        } else if (++channel == healTicks()) {
             ++hp;
             add(-cost);
             bloom = 54;

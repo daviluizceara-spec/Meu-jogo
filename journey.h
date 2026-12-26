@@ -1,11 +1,83 @@
 #pragma once
 #include "actor.h"
 #include "journal.h"
+#include <initializer_list>
 
 struct Journey {
     Journal journal;
     int checkpoint = Ruins::Spring, flags = 0, visits = 0;
     unsigned defeated = 0;
+    int timer = 0, note = 0, toast = 0;
+    bool airborne = false, dashed = false;
+    const char *message = nullptr;
+    static constexpr int bellTime = 120 * 16, flightTime = 120 * 4;
+    void announce(const char *text) {
+        message = text;
+        toast = 300;
+    }
+    void abilities(Combat &c, Motion &m) {
+        using namespace Ruins;
+        m.flags = flags;
+        m.twinDash = flags & Victory;
+        m.swift = flags & Wind;
+        c.life.quick = flags & Glass;
+    }
+    void reward(Combat &c, Motion &m, int bit, const char *text) {
+        if (flags & bit)
+            return;
+        flags |= bit;
+        abilities(c, m);
+        announce(text);
+        c.sounds |= Vitality::Mend;
+        store(m);
+    }
+    void challenges(Combat &c, Motion &m) {
+        using namespace Ruins;
+        auto &l = level(m.site);
+        if (timer) {
+            if (!--timer) {
+                announce("TENTE DE NOVO");
+                return;
+            }
+            if (auto s = l.find(BellStep, note + 1)) {
+                if (m.grounded && m.y == s->y && fabsf(m.x - s->x) < 150) {
+                    ++note;
+                    c.sounds |= Guardian::Toll;
+                    if (note == 3) {
+                        timer = 0;
+                        c.life.add(Vitality::capacity);
+                        reward(c, m, Chime, "CARRILHAO   LUME CHEIO AO DESCANSAR");
+                    }
+                }
+            } else if (auto p = l.find(Landing)) {
+                airborne |= !m.grounded;
+                dashed |= m.started && m.airDash;
+                if (airborne && m.grounded) {
+                    timer = 0;
+                    if (dashed && m.y == p->y && fabsf(m.x - p->x) < 210)
+                        reward(c, m, Wind, "VENTO   DASH RECARREGA MAIS RAPIDO");
+                    else
+                        announce("TENTE DE NOVO");
+                }
+            }
+        }
+        if (!c.action.active() || c.freeze)
+            return;
+        // Use the current blade segment, not the distance from the hero.
+        for (auto kind : {Crystal, Resonator}) {
+            auto p = l.find(kind);
+            bool high = kind == Resonator;
+            int bit = high ? Echo : Glass;
+            if (!p || (flags & bit) || (high && c.action.kind != Cut::Up))
+                continue;
+            float y = p->y - (high ? 325 : 134);
+            auto hit = Combat::nearest(weapon(m, c.action), p->x, y);
+            if (hypotf(hit.x - p->x, hit.y - y) <= 56 && m.clearLine(m.x, m.y - 125, hit.x, hit.y)) {
+                c.burstAt(hit);
+                reward(c, m, bit, high ? "ECO   LUME EXTRA AO VENCER INIMIGOS" : "VIDRO   CURA MAIS RAPIDA");
+            }
+        }
+    }
     int fade = 0, destination = -1, entrance = 0, elevation = 0, wait = 0, notice = 0;
     bool failed = false, restoring = false, leaving = false, duel = false;
     static constexpr int span = 30;
@@ -97,13 +169,15 @@ struct Journey {
             life.released = false;
             c.life = life;
         } else {
-            if ((flags & Feather) && c.lab.capacity < 6)
-                c.lab.capacity = 6;
+            int hearts = Vitality::initial + !!(flags & Feather) + !!(flags & Plume);
+            if (c.lab.capacity < hearts)
+                c.lab.capacity = hearts;
             c.life.reset(c.lab.capacity);
         }
         m.site = id;
         m.flags = flags;
-        wait = 0;
+        abilities(c, m);
+        timer = note = wait = 0;
         visits |= 1 << id;
     }
     void store(Motion &m) {
@@ -164,8 +238,12 @@ struct Journey {
                 continue;
             if (p.kind == Throne && (flags & Victory))
                 continue;
-            if (p.kind != Exit && p.kind != Lever && p.kind != Seat && p.kind != Font && p.kind != Relic &&
-                p.kind != Objective && p.kind != Throne)
+            if ((p.kind == Chimes && (flags & Chime)) || (p.kind == Launch && (flags & Wind)) ||
+                (p.kind == Crest && (flags & Plume)))
+                continue;
+            if (p.kind != Chimes && p.kind != Launch && p.kind != Crest && p.kind != Dock && p.kind != Lift &&
+                p.kind != Balcony && p.kind != Exit && p.kind != Lever && p.kind != Seat && p.kind != Font &&
+                p.kind != Relic && p.kind != Objective && p.kind != Throne)
                 continue;
             float dx = fabsf(m.x - p.x);
             if (dx < dist && dx <= (p.kind == Exit ? fmaxf(136, p.w * .5f) : 142) && fabsf(m.y - p.y) < 4) {
@@ -191,6 +269,8 @@ struct Journey {
                 --fade;
             return;
         }
+        if (toast)
+            --toast;
         if (notice)
             --notice;
         if (wait) {
@@ -198,6 +278,8 @@ struct Journey {
             m.focus = sinf(pi * (wait--) / 96.f);
             return;
         }
+        bool mothPresent = c.foe.phase != Vespera::Gone;
+        bool jellyPresent = c.nacar.phase != Nacar::Gone;
         c.step(m, in, cut);
         if (!c.life.alive()) {
             if (c.life.fallen >= 176)
@@ -206,20 +288,28 @@ struct Journey {
         }
         if (m.sanctum) {
             if (c.boss.state == Guardian::Gone) {
-                flags |= Victory;
-                store(m);
+                reward(c, m, Victory, "DASH AEREO DUPLO   GUINCHO DA NASCENTE ATIVO");
+                toast = 660;
                 auto p = level(Shrine).find(Throne);
                 travel(Shrine, p->x, p->y);
             }
             return;
         }
+        challenges(c, m);
+        auto before = defeated;
         if (c.foe.phase == Vespera::Gone)
             defeated |= 1u << (m.site * 2);
         if (c.nacar.phase == Nacar::Gone)
             defeated |= 2u << (m.site * 2);
+        if (flags & Echo) {
+            unsigned changed = (before ^ defeated) >> (2 * m.site);
+            if ((changed & 1) && mothPresent)
+                c.life.add(2);
+            if ((changed & 2) && jellyPresent)
+                c.life.add(2);
+        }
         if (m.site == Choir && !(flags & Chorus) && c.cleared()) {
-            flags |= Chorus;
-            store(m);
+            reward(c, m, Chorus, "CORO   SANTUARIO ABERTO");
             c.sounds |= Guardian::Toll;
         }
         if (!use || m.stun || c.freeze || c.lab.open || cut != Cut::None || c.action.kind != Cut::None ||
@@ -229,23 +319,51 @@ struct Journey {
         if (!p)
             return;
         switch (p->kind) {
+        case Dock: {
+            if (!(flags & Ferry)) {
+                if (m.site == Vigil)
+                    reward(c, m, Ferry, "BALSA   NASCENTE E VIGILIA LIGADAS");
+                break;
+            }
+            int id = m.site == Spring ? Vigil : Spring;
+            auto to = level(id).find(Dock);
+            travel(id, to->x, to->y);
+            break;
+        }
+        case Balcony:
+        case Lift: {
+            if (p->kind == Lift && !(flags & Victory))
+                break;
+            auto to = level(m.site).find(p->kind == Lift ? Balcony : Lift);
+            travel(m.site, to->x, to->y);
+            break;
+        }
+        case Launch:
+        case Chimes:
+            if (timer)
+                break;
+            timer = p->kind == Launch ? flightTime : bellTime;
+            note = toast = 0;
+            airborne = dashed = false;
+            c.sounds |= Guardian::Toll;
+            break;
         case Seat:
             wait = 96;
             m.vx = 0;
             checkpoint = m.site;
             defeated = 0;
             c.life.reset(c.lab.capacity);
-            c.life.add(2);
+            c.life.add((flags & Chime) ? Vitality::capacity : 2);
+            abilities(c, m);
             c.sounds |= Vitality::Mend;
             store(m);
             break;
+        case Crest:
         case Relic:
-            flags |= Feather;
             if (c.lab.capacity < Vitality::slots)
                 ++c.lab.capacity;
             c.life.reset(c.lab.capacity);
-            c.sounds |= Vitality::Mend;
-            store(m);
+            reward(c, m, p->kind == Crest ? Plume : Feather, "PENA   MAIS UMA VIDA");
             break;
         case Font:
             if (c.life.energy < Vitality::capacity) {
@@ -255,8 +373,10 @@ struct Journey {
             break;
         case Lever:
         case Objective:
-            flags |= p->lock;
-            store(m);
+            reward(c, m, p->lock,
+                   p->lock == Clasp  ? "PRESILHA   SANTUARIO ABERTO"
+                   : p->lock == Gate ? "ESCADA   ATRIO E PONTE"
+                                     : "RAIZES   JARDIM E PONTE");
             c.sounds |= p->lock == Clasp ? int(Guardian::Toll) : int(Vitality::Gather);
             break;
         case Throne:

@@ -3,287 +3,239 @@
 #include "ink.h"
 
 struct Scenery {
-    // Standard LZ4 block. Both lengths come from bounded buffers, never from a save file.
-    static bool unpack(const unsigned char *src, size_t n, unsigned char *dst, size_t size) {
-        auto end = src + n;
-        auto start = dst, limitOut = dst + size;
-        auto length = [&](int v) {
-            size_t len = v;
-            if (v == 15) {
-                while (src < end) {
-                    int extra = *src++;
-                    len += extra;
-                    if (extra != 255)
-                        break;
-                }
-            }
-            return len;
-        };
-        while (src < end) {
-            int tag = *src++;
-            size_t lit = length(tag >> 4);
-            if (lit > size_t(end - src) || lit > size_t(limitOut - dst))
-                return false;
-            memcpy(dst, src, lit);
-            dst += lit;
-            src += lit;
-            if (src == end)
-                return dst == limitOut;
-            if (end - src < 2)
-                return false;
-            unsigned offset = src[0] + (src[1] << 8);
-            src += 2;
-            if (!offset || offset > size_t(dst - start))
-                return false;
-            size_t match = 4 + length(tag & 15);
-            if (match > size_t(limitOut - dst))
-                return false;
-            // Repeated matches may reference bytes produced within this run.
-            auto ref = dst - offset;
-            while (match > offset) {
-                memcpy(dst, ref, offset);
-                dst += offset;
-                match -= offset;
-                offset *= 2;
-            }
-            memcpy(dst, ref, match);
-            dst += match;
-        }
-        return false;
-    }
-    struct Plate {
-        int w, h;
-        unsigned *data = nullptr;
-        void draw(unsigned *fb, int X, int Y, bool opaque) {
-            int x = int(limit(X, 0, w - width)), y = int(limit(Y, 0, h - height));
-            for (int row = 0; row < height; ++row) {
-                auto src = data + (row + y) * w + x, dst = fb + row * width;
-                if (opaque) {
-                    memcpy(dst, src, width * 4);
-                    continue;
-                }
-                for (int j = 0; j < width; j += 4) {
-                    if (!(src[j] | src[j + 1] | src[j + 2] | src[j + 3]))
-                        continue;
-                    if ((src[j] & src[j + 1] & src[j + 2] & src[j + 3]) >= 0xff000000u) {
-                        memcpy(dst + j, src + j, 16);
-                        continue;
-                    }
-                    for (int l = j; l < j + 4; l++) {
-                        unsigned c = src[l];
-                        if (c)
-                            dst[l] = 0xff000000u | ((c & 0xffffff) + (blend2(dst[l], 0, c >> 24) & 0xffffff));
-                    }
-                }
-            }
-        }
-    } layers[3] = {{2208, 1152}, {2688, 1248}, {3360, 1400}};
-    int resident = -1, ready = 0;
-    bool failed = false;
-    void release() {
-        for (auto &p : layers) {
-            free(p.data);
-            p.data = nullptr;
-        }
-        resident = -1;
-        ready = 0;
-        failed = false;
-    }
-    ~Scenery() { release(); }
-    bool load(int id, int budget = 3) {
-        if (id == resident && (failed || ready == 3))
-            return !failed;
-        if (id != resident)
-            ready = 0;
-        if (id < 0 || id >= Ruins::Shrine)
-            return false;
-        resident = id;
-        failed = true;
-#ifdef PS4
-        Data file("/app0/assets/ruins.bin");
-#else
-        Data file("assets/ruins.bin");
-#endif
-        unsigned index[28];
-        if (!file.read(index, sizeof index) || index[id * 3 + ready] < sizeof index ||
-            !file.skip(index[id * 3 + ready] - sizeof index))
-            return false;
-        for (; ready < 3 && budget > 0; ++ready, --budget) {
-            int j = ready;
-            auto &p = layers[j];
-            unsigned blocks = index[id * 3 + j + 1] - index[id * 3 + j];
-            if (!blocks || blocks > 16 * 1024 * 1024)
-                return false;
-            auto packed = (unsigned char *)malloc(blocks);
-            size_t bytes = p.w * p.h * 4;
-            if (!p.data)
-                p.data = (unsigned *)malloc(bytes);
-            bool ok = packed && p.data && file.read(packed, blocks) &&
-                      unpack(packed, blocks, (unsigned char *)p.data, bytes);
-            free(packed);
-            if (!ok)
-                return false;
-        }
-        failed = false;
-        return true;
-    }
-    void draw(Ink i, const Motion &m) {
-        using namespace Ruins;
-        if (!load(m.site)) {
-            memset(i.buf, 0, width * height * 4);
-            i.zoom = 1;
-            i.text(670, 490, "FALHA AO LER CENARIO", 0xffffff);
+    static void rect(unsigned *dst, int x, int y, int w, int h, unsigned c) {
+        int end = x + w < width ? x + w : width, base = y + h < height ? y + h : height;
+        if (x < 0)
+            x = 0;
+        if (y < 0)
+            y = 0;
+        if (x >= end)
             return;
+        for (; y < base; ++y) {
+            auto row = dst + y * width;
+            for (int i = x; i < end; i++)
+                row[i] = 0xff000000 | c;
         }
-        float x = (i.cx + 180) * i.zoom, y = (i.cy + 735) * i.zoom, t = m.time;
-        layers[0].draw(i.buf, int(.192f * x), int(.201f * y), true);
-        layers[1].draw(i.buf, int(.533f * x), int(.536f * y), false);
-        Ink air{i.buf, 0, 0, 1};
-        bool wet = m.site == Canal || m.site == Spring;
-        unsigned light = m.site == Garden ? 0xffbdb0 : wet ? 0xb1ffed : 0xffdf96;
-        if (m.site == Steps) {
-            int X = 940 - int(x * .533f), Y = 729 - int(y * .536f);
-            float a = .14f * t + .34f + .015f * sinf(t * 8);
-            int dx = int(300 * sinf(a)), dy = -int(300 * cosf(a));
-            air.line(X - dx / 4, Y - dy / 4, X + dx, Y + dy, 0x241627, 254, 7);
-            air.line(X, Y, X + dx, Y + dy, 0xeaae64, 220, 2);
-            air.diamond(X + dx, Y + dy, 10, 18, 0xffe5aa);
-            air.disc(X, Y, 27, 0x1b1025);
-            air.disc(X, Y, 21, 0xe1a661, 240, 2);
-            air.diamond(X, Y, 7, 16, 0xffdd8e);
+    }
+    static void draw(Ink ink, const Motion &m) {
+        using namespace Ruins;
+        unsigned *fb = ink.buf;
+        const unsigned palettes[] = {0x446677, 0x595576, 0x496175, 0x36475f, 0x715965,
+                                     0x316571, 0x446956, 0x714956, 0x645976, 0x54455f};
+        unsigned tint = palettes[m.site] | 0xff000000;
+        int cx = ink.cx, cy = ink.cy;
+        for (int y = 0; y < height; y++) {
+            int k = abs(y - height / 2);
+            unsigned c = blend2(0xff172130, tint, 225 - k / 4);
+            rect(fb, 0, y, width, 1, c);
         }
-        if (wet) {
-            for (int k = 0; k < 72; k++) {
-                int base = m.site == Canal ? 104 + (k % 6) * 492 : 1807;
-                int X = base + (k * 43) % 137 - 68 - int(x * .533f);
-                int Y = 181 + int(fmodf(t * (267 + 37 * (k % 5)) + k * 43, 695)) - int(y * .536f);
-                air.diamond(X, Y, 1 + k % 2, 14 + k % 23, light, 56);
+        // Reference grid stays in world space, behind the walkable edges.
+        unsigned grid = blend2(0xff182230, tint, 122);
+        for (int x = (cx / 240) * 240; x < cx + 2880; x += 240)
+            rect(fb, ink.project(x - cx), 0, 1, height, grid);
+        for (int y = (cy / 240) * 240; y < cy + 1620; y += 240)
+            rect(fb, 0, ink.project(y - cy), width, 1, grid);
+        auto box = [&](int x, int y, int w, int h, unsigned c) {
+            int u = ink.project(x), v = ink.project(y);
+            rect(fb, u, v, ink.project(x + w) - u, ink.project(y + h) - v, c);
+        };
+        for (auto b : m.layout()) {
+            int x = b.x - cx, y = b.y - cy;
+            if (x + b.w < 0 || x >= 2880 || y + b.h < 0 || y >= 1620)
+                continue;
+            if (b.ledge) {
+                box(x, y, b.w, b.h, 0x594f50);
+                box(x, y, b.w, 6, 0xffcf82);
+                for (int k = 15; k < b.w - 5; k += 45)
+                    box(x + k, y + 8, 10, 4, 0xc6a676);
+                continue;
             }
-            for (int j = 0; j < 90; j++) {
-                int X = (j * 193 + 21) % 2688 - int(x * .533f);
-                int Y = 920 + (j * 73) % 167 - int(y * .536f);
-                int l = 6 + int(23 * (1 + sinf(j * 1.4f + t * 2)));
-                air.diamond(X + int(14 * sinf(j + t)), Y, l, 2, light, 78);
-            }
-        }
-        for (int j = 0; j < 118; j++) {
-            int X = (j * 233 + 79) % 2630 - int(.49f * x) + int(38 * sinf(t * .53f + j));
-            int Y = int(fmodf(j * 211.f + t * (7 + j % 23), 1320)) - int(.53f * y);
-            if (!wet && m.site != Garden)
-                Y = 1030 - Y;
-            int a = int(114 + 93 * sinf(t * 1.6f + j));
-            air.diamond(X, Y, j % 3 + 1, j % 6 + 2, light, a);
-            if (j % 7 == 0)
-                air.disc(X, Y, 7, light, a / 9);
-        }
-        layers[2].draw(i.buf, int(x + .5f), int(y + .5f), false);
-        for (auto &d : doors)
-            if (d.site == m.site) {
-                int X = d.x - i.cx, Y = d.y - i.cy;
-                if (X < -310 || X > 3190)
+            box(x, y, b.w, b.h, 0x152232);
+            // Do not draw a walkable lip inside a merged mass.
+            int end = b.x + b.w, from = b.x;
+            while (from < end) {
+                int until = end, next = from;
+                for (auto prev : m.layout())
+                    if (!prev.ledge && prev.y + prev.h == b.y) {
+                        if (prev.x <= from && prev.x + prev.w > next)
+                            next = prev.x + prev.w;
+                        if (prev.x > from && prev.x < until)
+                            until = prev.x;
+                    }
+                if (next > from) {
+                    from = next;
                     continue;
-                bool sealed =
-                    (d.kind == Seal && !(m.flags & key(m.site))) || (d.kind == Throne && (m.flags & Victory));
-                if (sealed) {
-                    for (int s = -1; s <= 1; s += 2) {
-                        i.line(X - 135, Y - 235 + s * 94, X + 135, Y - 235 - s * 94, 0x1b1326, 255, 7);
-                        for (int k = -5; k <= 5; k++)
-                            i.diamond(X + k * 24, Y - 235 - k * s * 17, 16, 9, 0xb58354, 240);
+                }
+                box(from - cx, y, until - from, 7, 0xb4d4d9);
+                box(from - cx, y + 7, until - from, 8, 0x416577);
+                from = until;
+            }
+        }
+        if (m.sanctum)
+            return;
+        auto &l = level(m.site);
+        for (int k = 0; k < l.n; k++) {
+            auto &p = l.points[k];
+            int x = p.x - cx, y = p.y - cy;
+            if (x < -240 || x > 3120 || y < 0 || y > 2220)
+                continue;
+            unsigned col = 0x77f3d4;
+            if (p.kind == Exit) {
+                if (p.target < 0)
+                    continue;
+                if (p.hidden && !(m.flags & Discovered)) {
+                    for (int a = 0; a < 3; a++)
+                        ink.diamond(x - 44 + int(19 * sin(m.time * 3 + a)), y - 100 - 40 * a, 4, 9, 0xf8c6ff);
+                    continue;
+                }
+                if (!p.open(m.flags))
+                    col = 0xff9669;
+                int dir = p.side == Right ? 1 : p.side == Left ? -1 : 0;
+                int vert = p.side == Top ? -1 : p.side == Bottom ? 1 : 0;
+                if (dir) {
+                    box(x - dir * 35 - 5, y - p.h, 10, p.h, col);
+                    for (int j = 0; j < 3; j++)
+                        box(x - dir * 35 - 13, y - p.h + 14 + j * 20, 26, 6, 0x152232);
+                } else {
+                    box(x - 135, y - 8, 270, 8, col);
+                    if (vert == -1)
+                        for (int a = 45; a < 430; a += 36) {
+                            box(x - 135, y - a, 3, 16, col);
+                            box(x + 132, y - a, 3, 16, col);
+                        }
+                }
+                int Y = y - 180 + int(8 * sinf(m.time * 3));
+                for (int a = -1; a <= 1; a += 2) {
+                    if (p.open(m.flags))
+                        ink.line(x + dir * 26, Y + vert * 26, x - dir * 9 + a * vert * 36,
+                                 Y - vert * 9 + a * dir * 36, col, 252, 4);
+                    else
+                        ink.line(x - 26, Y - a * 26, x + 26, Y + a * 26, col, 255, 4);
+                }
+                continue;
+            }
+            if ((p.kind == Lever || p.kind == Objective) && (m.flags & p.lock))
+                continue;
+            if ((p.kind == Throne && (m.flags & Victory)) || (p.kind == Relic && (m.flags & Feather)))
+                continue;
+            if (p.kind == Hint) {
+                // Survey marks identify landmarks without introducing story text.
+                if (m.site == Spring || m.site == Bell || m.site == Steps) {
+                    int side = m.site == Steps && p.x < 600 ? -1 : 1;
+                    int dir = m.site == Spring || (m.site == Steps && p.x < 600) ? 1 : -1;
+                    int u = x - side * 16, v = y - 160;
+                    for (int d = -1; d <= 1; d += 2) {
+                        ink.line(u + side * 44, v, u + side * 17, v + d * 22, 0xeac692, 213, 3);
+                        ink.line(u, v + dir * 44, u + d * 22, v + dir * 17, 0xa1eae3, 213, 3);
                     }
                 }
-                if (d.kind == Relic && (m.flags & Feather))
-                    continue;
-                if (d.kind == Exit && m.site == Choir && d.x && !(m.flags & Chorus)) {
-                    for (int k = -2; k <= 2; k++) {
-                        int a = int(86 + 39 * sinf(4 * t + .7f * k));
-                        i.diamond(X - 43 + k * 16, Y - 413, 33, 670, 0xff8451, a);
-                    }
-                    for (int s = -1; s <= 1; s += 2)
-                        i.line(X - 198, Y - 338 + s * 145, X + 36, Y - 338 - s * 145, 0xfac98b, 219, 4);
-                    continue;
-                }
-                if (d.kind == Exit && !d.x)
-                    continue;
-                int A = int(203 + 48 * cosf(t * 3 + d.x));
-                int v = d.kind == Exit     ? 122
-                        : d.kind == Throne ? 628
-                        : d.kind == Seat   ? 210
-                        : d.kind == Arch   ? 489
-                                           : 235;
-                int h = Y - v + int(sinf(d.x + t * 2) * 10);
-                if (d.kind == Exit) {
-                    for (int k = 0; k < 3; ++k)
-                        i.diamond(X - 172 + k * 37, h, 6, 9, light, 100 + k * 43);
-                    continue;
-                }
-                unsigned tint = sealed            ? 0xff8e47
-                                : d.kind == Relic ? 0xff5149
-                                : d.kind == Seat  ? 0x54ffe0
-                                                  : light;
-                int r = d.kind == Hidden && !(m.flags & Discovered) ? 44 : 106;
-                for (int k = 6; k > 0; --k)
-                    i.disc(X, h, r * k / 6, tint, (A - 65) / 6);
-                i.diamond(X, h, r / 5, r / 2, tint, A);
-                i.diamond(X, h, r / 13, r / 3, 0xfff8cd, A);
-                if (d.kind == Seat || d.kind == Font || d.kind == Relic) {
-                    for (int j = 0; j < 17; j++) {
-                        float q = fmodf(j * .366f + t * .39f, 1.f);
-                        int a = int(225 * sinf(pi * q));
-                        i.diamond(X + int(76 * sinf(t + j * 11)), Y - 138 - int(q * 232), 3, 9, tint, a);
-                    }
-                }
+                continue;
             }
+            if (p.kind == Seat) {
+                box(x - 86, y - 73, 172, 16, col);
+                box(x - 63, y - 57, 18, 57, 0x243745);
+                box(x + 45, y - 57, 18, 57, 0x243745);
+                ink.disc(x, y - 125, 25, col, 220, 4);
+            } else if (p.kind == Lever || p.kind == Objective || p.kind == Throne) {
+                col = p.kind == Throne ? 0xff8860 : 0xffcd7d;
+                box(x - 50, y - 18, 100, 18, col);
+                if (p.kind == Lever) {
+                    ink.line(x, y - 12, x + 48, y - 103, col, 256, 6);
+                    ink.disc(x + 48, y - 103, 16, col);
+                } else {
+                    int tall = p.kind == Throne ? 310 : 182;
+                    box(x - 11, y - tall, 22, tall, 0x2a2634);
+                    ink.diamond(x, y - tall, 53, 68, col);
+                    ink.diamond(x, y - tall, 38, 50, 0x232639);
+                    ink.diamond(x, y - tall, 12, 21, col);
+                }
+            } else if (p.kind == Relic || p.kind == Font) {
+                if (p.kind == Relic)
+                    col = 0xffb5ff;
+                for (int a = 0; a < 3; a++)
+                    ink.diamond(x, y - 65 - 51 * a + int(sin(m.time * 3) * 11), 14, 22, col, 240 - a * 38);
+            }
+        }
     }
     static void overlay(unsigned *dst, const Motion &m, const Combat &c, const Journey &j) {
         using namespace Ruins;
         if (m.site < 0)
             return;
         Ink ui{dst, 0, 0, 1};
-        const char *msg = nullptr;
-        auto d = j.near(m);
-        if (!c.lab.open && c.life.alive()) {
-            if (m.site == Choir && m.x > 4250 && !(m.flags & Chorus))
-                msg = "DERROTE A DUPLA";
-            else if (j.notice)
-                msg = j.failed ? "FALHA AO SALVAR" : "SALVO";
-            else if (m.sanctum && c.boss.state == Guardian::Gone)
-                msg = "VOLTAR";
-            else if (d && !m.sanctum) {
-                if (d->kind == Seal && !(m.flags & key(m.site)))
-                    msg = (m.site == Vigil || m.site == Garden) ? "DESTRANCAR" : "FECHADO";
-                else if (d->kind == Throne && (m.flags & Victory))
-                    msg = "SILENCIO";
-                else if (d->kind == Seat)
-                    msg = "DESCANSAR";
-                else if (d->kind == Relic)
-                    msg = "RECOLHER";
-                else if (d->kind == Font)
-                    msg = "LUME";
-                else if (d->kind == Hidden && !(m.flags & Discovered))
-                    msg = "INVESTIGAR";
-                else
-                    msg = "ENTRAR";
-            }
-        }
-        if (msg && !j.fade) {
-            char str[64];
+        if (!m.sanctum && !c.lab.open && !j.fade) {
+            auto &l = level(m.site);
+            int len = int(strlen(l.name)) * 18;
+            rect(dst, width - len - 126, 41, len + 86, 49, 0x122030);
+            ui.text(width - len - 109, 55, l.name, 0xd7eaed);
+            char letter[] = {char('A' + m.site), 0};
+            ui.text(width - 76, 55, letter, 0xffcc88);
+            const char *hint = nullptr;
+            auto p = j.near(m);
+            bool key = false;
+            char travel[55] = {};
+            if (!c.life.alive())
+                hint = nullptr;
+            else if (j.notice && j.failed)
+                hint = "FALHA AO SALVAR";
+            else if (j.wait)
+                hint = "DESCANSANDO";
+            else if (p) {
+                key = true;
+                switch (p->kind) {
+                case Seat:
+                    hint = "DESCANSAR";
+                    break;
+                case Relic:
+                    hint = "SEXTA PENA";
+                    break;
+                case Font:
+                    hint = "REPOR LUME";
+                    break;
+                case Lever:
+                    hint = "ABRIR ATALHO";
+                    break;
+                case Objective:
+                    hint = "SOLTAR PRESILHA";
+                    break;
+                case Throne:
+                    hint = "ENFRENTAR O GUARDIAO";
+                    break;
+                case Exit:
+                    if (!p->open(m.flags)) {
+                        key = false;
+                        hint = p->lock == Gate      ? "ABRIR PELA PONTE"
+                               : p->lock == Passage ? "ABRIR PELO JARDIM"
+                                                    : "LIBERE O ARQUIVO OU O CORO";
+                    } else if (p->hidden && !(m.flags & Discovered))
+                        hint = "INVESTIGAR";
+                    else {
+                        snprintf(travel, sizeof travel, "%s%s",
+                                 level(p->target).find(Exit, p->id)->target < 0 ? "QUEDA - " : "",
+                                 level(p->target).name);
+                        hint = travel;
+                    }
+                    break;
+                default:
+                    break;
+                }
+            } else if (m.site == Spring && m.time < 7)
+                hint = "SALTO CURTO OU MANTIDO";
+            if (j.notice && !j.failed)
+                ui.text(width - 157, 106, "SALVO", 0x8de9d6, 2);
+            if (hint) {
+                char row[80];
 #ifdef PS4
-            const char *prefix = "CIMA  ";
+                const char *prefix = "CIMA   ";
 #else
-            const char *prefix = "E  ";
+                const char *prefix = "E   ";
 #endif
-            snprintf(str, sizeof str, "%s%s",
-                     j.notice || !strcmp(msg, "DERROTE A DUPLA") || !strcmp(msg, "FECHADO") ||
-                             !strcmp(msg, "SILENCIO")
-                         ? ""
-                         : prefix,
-                     msg);
-            int half = int(strlen(str)) * 9;
-            for (int v = -26; v <= 26; v++)
-                ui.line(906 - half + abs(v), 958 + v, 1014 + half - abs(v), 958 + v, 0x090918, 226);
-            for (int s = -1; s <= 1; s += 2)
-                ui.diamond(960 + s * (half + 33), 958, 5, 10, 0xe8b27b);
-            ui.text(960 - half, 948, str, 0xffe7bd);
+                snprintf(row, sizeof row, "%s%s", key ? prefix : "", hint);
+                int half = int(strlen(row)) * 9;
+                int y = m.y - m.camY > 1260 ? 171 : 972;
+                rect(dst, 960 - half - 30, y - 18, 2 * half + 60, 57, 0x101d2b);
+                rect(dst, 960 - half - 30, y - 18, 6, 57, key ? 0x77f3d4 : 0xffc783);
+                ui.text(960 - half, y, row, 0xffefd5);
+            }
         }
         if (j.fade) {
             int a = int(256 * Motion::ease(float(j.fade) / (j.span - 6)));

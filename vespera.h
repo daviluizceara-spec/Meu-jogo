@@ -32,6 +32,7 @@ struct Vespera {
     Phase phase = Hover;
     int age = 0, face = -1, hp = 4, unseen = 0, repel = 1;
     float x = 2650, y = 610, vx = 0, beat = 0, time = 0, startX = 0, startY = 0, distance = 0;
+    float origin = 2490, left = 180, right = room - 180, base = 0;
     bool spent = false, tagged = false;
 
     // Choose a line once at the wind-up. A late dodge cannot bend the dive.
@@ -134,15 +135,15 @@ struct Vespera {
         samples = 0;
         returning = answer;
         perched = false;
-        high = !answer && !m.grounded && m.y < 775 && m.vy < 350;
-        lineY = high ? limit(m.y - 165, 468, 502) : 704;
+        high = !answer && !m.grounded && m.y < base + 775 && m.vy < 350;
+        lineY = high ? limit(m.y - 165, base + 468, base + 502) : base + 704;
         windup = answer ? 52 : (hp <= 2 ? 54 : 62) + (high ? 10 : 0);
-        liftOff = answer ? y - 475 : fminf(y - 455, high ? 119 : hp <= 2 ? 146 : 85);
+        liftOff = answer ? y - base - 475 : fminf(y - base - 455, high ? 119 : hp <= 2 ? 146 : 85);
         setback = limit((answer ? 405 : 305) - range, 74, answer ? 315 : 215);
         float lead = limit(m.vx * face * .15f, -50, 65);
         distance = limit(range + setback - 150 + lead, 90, answer ? 570 : 457);
         // At a wall, use the actual room to retreat when computing the endpoint.
-        float available = face == 1 ? x - 180 : room - 180 - x;
+        float available = face == 1 ? x - left : right - x;
         distance = fmaxf(0, distance - fmaxf(0, setback - available));
         setback = fminf(setback, available);
         vx = 0;
@@ -163,6 +164,10 @@ struct Vespera {
         ++age;
         time += dt;
         float dx = m.x - x, range = fabsf(dx);
+        if (m.mapW && (m.y < base + 315 || m.y > base + 1030 || !m.clearLine(x, y, m.x, m.y - 136))) {
+            range = 10000;
+            clear = false;
+        }
         int toward = dx > 0 ? 1 : -1;
         int cue = 0;
         if (recent)
@@ -196,16 +201,16 @@ struct Vespera {
         switch (phase) {
         case Hover:
             x += .40f * face * sinf(2 * pi * age / 108.f);
-            y = approach(y, 610 + bob, 1.3f);
+            y = approach(y, base + 610 + bob, 1.3f);
             if (age >= 108)
                 enter(Patrol);
             break;
         case Patrol:
             vx = approach(vx, face * 158.f, 6);
             x += vx * dt;
-            y = approach(y, 606 + bob, 1.6f);
-            if ((x < 1950 && face < 0) || (x > 3030 && face > 0) || age >= 320) {
-                face = x < 1950 ? 1 : x > 3030 ? -1 : -face;
+            y = approach(y, base + 606 + bob, 1.6f);
+            if ((x < origin - 540 && face < 0) || (x > origin + 540 && face > 0) || age >= 320) {
+                face = x < origin - 540 ? 1 : x > origin + 540 ? -1 : -face;
                 vx = 0;
                 turn = 20;
                 enter(Hover);
@@ -219,7 +224,7 @@ struct Vespera {
         case Hunt: {
             unseen = range > 1230 ? unseen + 1 : 0;
             if (unseen > 100) {
-                face = x > 2400 ? -1 : 1;
+                face = x > origin - 90 ? -1 : 1;
                 vx = 0;
                 perched = false;
                 unseen = 0;
@@ -237,7 +242,7 @@ struct Vespera {
                                                  : 417.f;
             vx = approach(vx, face * wanted, 13);
             x += vx * dt;
-            y = approach(y, (perched ? 525 : 657) + bob, 2.2f);
+            y = approach(y, base + (perched ? 525 : 657) + bob, 2.2f);
             if (clear && age > 12 && range < 470 && (face == toward || range < 42)) {
                 aim(m, range);
                 cue = high ? High : Charge;
@@ -275,7 +280,7 @@ struct Vespera {
             // Glide past the apex, brake, then gather the wings before taking off.
             float t = release();
             x = startX + face * (26 * sinf(pi * progress(46)) - 39 * t);
-            y = mix(startY, 651 + bob, Motion::ease((t - .34f) / .66f)) + 7 * sinf(pi * t);
+            y = mix(startY, base + 651 + bob, Motion::ease((t - .34f) / .66f)) + 7 * sinf(pi * t);
             if (age >= recovery) {
                 enter(Hunt);
                 cue = Flutter;
@@ -286,17 +291,17 @@ struct Vespera {
             x += vx * dt;
             vx *= .92f;
             float arc = reaction == Cut::Up     ? -108
-                        : reaction == Cut::Down ? limit(728 - startY, 12, 109)
+                        : reaction == Cut::Down ? limit(base + 728 - startY, 12, 109)
                         : airHit                ? -52
                                                 : -31;
-            y = mix(startY, 651, progress(woundLength)) + arc * stagger();
-            y = fminf(725, y);
+            y = mix(startY, base + 651, progress(woundLength)) + arc * stagger();
+            y = fminf(base + 725, y);
             if (age >= woundLength) {
                 vx = 0;
                 if (combo >= 2 || hp == 1 || range < 120) {
                     repel = range > 1 ? -toward : -face;
                     escape = combo >= 2 || hp == 1 ? 494 : 222;
-                    if (x + repel * escape < 180 || x + repel * escape > room - 180)
+                    if (x + repel * escape < left || x + repel * escape > right)
                         repel = -repel;
                     combo = 0;
                     enter(BreakAway);
@@ -317,7 +322,7 @@ struct Vespera {
         case Fall:
             x += vx * dt;
             vx *= .939f;
-            y = mix(startY, 720, fall()) - 48 * sinf(pi * progress(54));
+            y = mix(startY, base + 720, fall()) - 48 * sinf(pi * progress(54));
             if (age == 75)
                 cue = Scatter;
             if (age >= 159)
@@ -326,7 +331,7 @@ struct Vespera {
         case Gone:
             break;
         }
-        x = limit(x, 180, room - 180);
+        x = limit(x, left, right);
         return cue;
     }
 };

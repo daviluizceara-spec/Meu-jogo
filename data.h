@@ -5,14 +5,13 @@
 #include "resources.h"
 #include <stdint.h>
 // Include the large sanctuary atlas directly, without materializing millions of C++ tokens.
-extern "C" const unsigned char sanctuaryStart[], sanctuaryEnd[], ruinsStart[], ruinsEnd[];
+extern "C" const unsigned char sanctuaryStart[], sanctuaryEnd[];
 #ifdef _WIN32
 asm(".section .rdata,\"dr\"");
 #else
 asm(".section .rodata");
 #endif
-asm(".balign 16\nsanctuaryStart:\n.incbin \"assets/guardian.bin\"\nsanctuaryEnd:\n.balign "
-    "16\nruinsStart:\n.incbin \"assets/ruins.bin\"\nruinsEnd:\n.text");
+asm(".balign 16\nsanctuaryStart:\n.incbin \"assets/guardian.bin\"\nsanctuaryEnd:\n.text");
 #endif
 // One bounded reader for the portable Windows build and ordinary files on other targets.
 struct Data {
@@ -20,10 +19,7 @@ struct Data {
     const unsigned char *bytes;
     size_t left;
     explicit Data(const char *path) {
-        if (!strcmp(path, "assets/ruins.bin")) {
-            bytes = ruinsStart;
-            left = uintptr_t(ruinsEnd) - uintptr_t(ruinsStart);
-        } else if (!strcmp(path, "assets/motion.bin")) {
+        if (!strcmp(path, "assets/motion.bin")) {
             bytes = motionData;
             left = sizeof motionData;
         } else if (!strcmp(path, "assets/nacar.bin")) {

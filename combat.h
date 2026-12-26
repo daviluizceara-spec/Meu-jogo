@@ -306,18 +306,21 @@ inline void Combat::duel(Motion &m, Blade next) {
     if (respite)
         --respite;
     sounds |= foe.step(m, !pair || (!nacar.committed() && !respite));
-    strike(foe, old, next);
+    if (m.clearLine(m.x, m.y - 136, foe.x, foe.y))
+        strike(foe, old, next);
     if (pair) {
         if (old.committed() && !foe.committed())
             respite = 30;
         Nacar prior = nacar;
         sounds |= nacar.step(m, foe, !foe.committed() && !respite);
-        strike(nacar, prior, next);
+        if (m.clearLine(m.x, m.y - 136, nacar.x, nacar.y))
+            strike(nacar, prior, next);
         if (prior.committed() && !nacar.committed())
             respite = 30;
     }
     blade = next;
-    incoming(foe, m, 13);
-    if (pair)
+    if (m.clearLine(m.x, m.y - 136, foe.x, foe.y))
+        incoming(foe, m, 13);
+    if (pair && m.clearLine(m.x, m.y - 136, nacar.x, nacar.y))
         incoming(nacar, m, 9);
 }

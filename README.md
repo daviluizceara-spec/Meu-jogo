@@ -1,5 +1,16 @@
 # Meu jogo · Travessia
 
+**Travessia 01.12 · Etapa 10.4 · Ruínas do Silêncio**
+
+[Baixar Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.4/Travessia-112.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.4/Travessia-112.pkg) · [Gameplay](docs/10.4/Travessia-112.mp4) · [Controles, edição e testes](docs/10.4/) · [Projeto LDtk](ldtk/)
+
+O greybox jogável contém dez salas, quinze conexões e duas rotas até o Guardião Ancestral. Abra o EXE diretamente. Use **A e D** para correr, **Espaço** para saltar, **K** para dash, **J** para atacar e **Q** para curar. Pressione **E** com os pés no chão junto das setas, descansos e mecanismos. **F3** alterna o contador de FPS.
+
+![Nascente · Greybox da etapa 10.4](docs/10.4/windows.png)
+
+<details>
+<summary>Histórico da região · 01.11</summary>
+
 **Travessia 01.11 · Ruínas do Silêncio** · [Windows x64 portátil](docs/ruinas/Travessia-111.exe) · [PS4 OpenOrbis](docs/ruinas/Travessia-111.pkg) · [Gameplay em 1080p60 com som](docs/ruinas/travessia-111.mp4)
 
 Baixe o EXE pelo botão **Download raw file** no GitHub. Abra o arquivo diretamente no Windows. O jogo começa na Nascente ou no último descanso gravado. Fique perto da luz turquesa e pressione **E** no teclado ou **cima** no controle para descansar, recuperar vida e salvar. Espere a confirmação **SALVO**. A mensagem **FALHA AO SALVAR** indica que o progresso atual ficou apenas na sessão.
@@ -45,6 +56,8 @@ As 27 camadas são comprimidas em blocos LZ4. O jogo lê apenas as três camadas
 A prévia reúne trechos de uma única partida por comandos programados. A simulação a 120 Hz continua nos intervalos cortados. O teste completo chegou à derrota do Guardião no quadro 8.155, passou pelas dez salas e reabriu o progresso gravado. A execução foi medida no Linux com SDL2 virtual. A instalação, o desempenho e a persistência nos sistemas finais ainda precisam de teste em hardware.
 
 [Arte](tools/ruins.py) · [Salas e colisões](region.h) · [Percurso](tools/ruins_route.h) · [Resultados](docs/ruinas/testes.txt) · [Revisão visual e carregamento](docs/ruinas/visual.txt) · [Medições](docs/ruinas/render.txt) · [Vídeo](docs/ruinas/video.txt) · [Windows](docs/ruinas/windows.txt) · [PKG](docs/ruinas/pkg.txt) · [Integridade](docs/ruinas/arquivos.sha256)
+
+</details>
 
 **Travessia 01.10 · Guardião Ancestral** · [Windows x64 portátil](docs/guardiao/Travessia-110.exe) · [PS4 OpenOrbis](docs/guardiao/Travessia-110.pkg) · [Batalha completa em 1080p60 com som](docs/guardiao/travessia-110.mp4)
 
@@ -276,9 +289,9 @@ bash tools/test-advanced.sh
 bash tools/ruins-preview.sh
 ```
 
-O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os seis arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-111.exe`.
+O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os cinco arquivos binários de arte com o script acima. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-112.exe`.
 
-Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin, assets/hud.bin, assets/nacar.bin, assets/guardian.bin e assets/ruins.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
+Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin, assets/hud.bin, assets/nacar.bin e assets/guardian.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
 
 ## Evidências
 

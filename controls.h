@@ -122,12 +122,13 @@ struct Controls : LabButtons {
         reset = swap = use = false;
         request = Cut::None;
         SDL_Event e;
-        bool tap = false;
+        bool tap = false, useTap = false;
         bool quick = false, dashTap = false, hurtTap = false;
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT)
                 done = true;
             if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+                useTap |= e.key.keysym.sym == SDLK_e;
                 dashTap |= e.key.keysym.sym == SDLK_k;
                 hurtTap |= e.key.keysym.sym == SDLK_h;
                 if (e.key.keysym.sym == SDLK_ESCAPE)
@@ -173,7 +174,7 @@ struct Controls : LabButtons {
         auto pressed = [&](SDL_GameControllerButton k) { return pad && SDL_GameControllerGetButton(pad, k); };
         int vertical = pad ? SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) : 0;
         unsigned buttons =
-            (key[SDL_SCANCODE_E] ? Use : 0) |
+            (useTap || key[SDL_SCANCODE_E] ? Use : 0) |
             (key[SDL_SCANCODE_Q] ||
                      (pad && SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 15000)
                  ? Heal

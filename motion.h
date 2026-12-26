@@ -37,6 +37,36 @@ struct Motion {
     };
     Layout terrain{0};
     int site = -1, flags = 0;
+    int mapW = 0, mapH = 0;
+    static constexpr int viewW = 2880, viewH = 1620;
+    void followMap(bool snap) {
+        float tx = limit(x - viewW * .5f + lookAhead, 0, fmaxf(0, mapW - viewW));
+        float ty = limit(y - viewH * .61f + limit(vy * .105f, -90, 178), 0, fmaxf(0, mapH - viewH));
+        followX = snap ? tx : mix(followX, tx, .095f);
+        followY = snap ? ty : mix(followY, ty, .106f);
+        cam = snap ? tx : mix(cam, followX, .088f);
+        camY = snap ? ty : mix(camY, followY, .115f);
+    }
+    bool clearLine(float ax, float ay, float bx, float by) const {
+        if (!mapW)
+            return true;
+        for (auto b : layout()) {
+            if (b.ledge)
+                continue;
+            float lo = 0, hi = 1;
+            auto clip = [&](float a, float d, float low, float high) {
+                if (fabsf(d) < .001f)
+                    return a >= low && a <= high;
+                float u = (low - a) / d, v = (high - a) / d;
+                lo = fmaxf(lo, fminf(u, v));
+                hi = fminf(hi, fmaxf(u, v));
+                return lo <= hi;
+            };
+            if (clip(ax, bx - ax, b.x, b.x + b.w) && clip(ay, by - ay, b.y, b.y + b.h))
+                return false;
+        }
+        return true;
+    }
     Layout layout() const {
         if (terrain.count)
             return terrain;
@@ -212,6 +242,10 @@ struct Motion {
         }
         // Filter the lead separately so braking does not snap the view backwards.
         lookAhead = mix(lookAhead, limit(vx, -600, 600) * .32f, .041f);
+        if (mapW) {
+            followMap(false);
+            return;
+        }
         followX = mix(followX, limit(x - width * .5f + lookAhead, -148, room - width + 148), .092f);
         cam = mix(cam, followX, .076f);
         float predicted = y + limit(vy * .116f, 0, 170);

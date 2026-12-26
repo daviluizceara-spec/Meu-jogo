@@ -1,6 +1,7 @@
 #define SDL_MAIN_HANDLED
 #include <SDL2/SDL.h>
 #include "room.h"
+#include "ldtk.h"
 #include "controls.h"
 #include "sound.h"
 struct Game {
@@ -52,6 +53,25 @@ struct Game {
         if (!screen || !buffer || buffer->pitch != width * 4)
             return false;
         SDL_SetSurfaceBlendMode(buffer, SDL_BLENDMODE_NONE);
+#if defined(_WIN32)
+        char path[2048];
+        char *baseDir = SDL_GetBasePath();
+        snprintf(path, sizeof path, "%sRuinas-do-Silencio.ldtk", baseDir ? baseDir : "");
+        SDL_free(baseDir);
+#elif defined(PS4)
+        const char *path = nullptr;
+#else
+        const char *path = "ldtk/Ruinas-do-Silencio.ldtk";
+#endif
+        if (!Ruins::world().load(path)) {
+#ifndef PS4
+            SDL_ShowSimpleMessageBox(
+                SDL_MESSAGEBOX_ERROR, "Travessia",
+                "Mapa LDtk invalido. Verifique Collision, Pontos e as chegadas ou remova a copia externa.",
+                window);
+#endif
+            return false;
+        }
         Controls controls;
         Motion m;
         Combat combat;
@@ -59,12 +79,10 @@ struct Game {
 #ifdef PS4
         journey.begin(combat, m, "TRAVESSIA");
 #else
-        char *folder = SDL_GetPrefPath("Travessia", "Ruinas");
+        char *folder = SDL_GetPrefPath("Travessia", "Greybox");
         journey.begin(combat, m, folder);
         SDL_free(folder);
 #endif
-        if (!room.ruins.load(m.site))
-            return false;
         Sound sound;
         if (!sound.start())
             fprintf(stderr, "Audio: %s\n", SDL_GetError());

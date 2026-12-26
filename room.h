@@ -14,7 +14,7 @@ struct Room {
     Hud hud;
     NacarArt jelly;
     GuardianArt guardian;
-    Scenery ruins;
+
     unsigned *dusk = nullptr;
     ~Room() {
         free(sky);
@@ -102,8 +102,7 @@ struct Room {
     // Reuse each old layer once the fade covers the full view. Never reveal a partial room.
     void explore(unsigned *dst, const Motion &m, const Combat &c, const Journey &j) {
         if (m.site >= 0 && j.fade >= Journey::span - 6) {
-            if (!j.leaving && !m.sanctum)
-                ruins.load(m.site, 1);
+
             for (int k = 0; k < width * height; ++k)
                 dst[k] = 0xff080814;
             return;
@@ -114,8 +113,10 @@ struct Room {
     void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr) {
         Motion m = source;
         // Widen the view while retaining the original damped follow and room boundaries.
-        m.cam = -148 + (m.cam + 148) * (room + 296 - width / zoom) / (room + 296 - width);
-        m.camY = m.camY * .78f - 315;
+        if (m.site < 0) {
+            m.cam = -148 + (m.cam + 148) * (room + 296 - width / zoom) / (room + 296 - width);
+            m.camY = m.camY * .78f - 315;
+        }
         if (m.sanctum) {
             m.cam = -60;
             m.camY = -315;
@@ -127,21 +128,17 @@ struct Room {
             m.camY += amount * .63f * cosf(1.2f * t);
         }
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
-        if (m.site >= 0 && !m.sanctum) {
+        if (m.site >= 0) {
             if (sky) {
                 free(sky);
                 free(dusk);
                 sky = dusk = nullptr;
             }
-            ruins.draw({dst, cx, cy, zoom}, m);
+            Scenery::draw({dst, cx, cy, zoom}, m);
         } else if (m.sanctum && fight) {
-            if (ruins.resident >= 0)
-                ruins.release();
             Ink hall{dst, 0, 0, 1};
             guardian.background(hall, fight->boss);
         } else {
-            if (ruins.resident >= 0)
-                ruins.release();
             if (!sky && !labArt()) {
                 memset(dst, 0, width * height * 4);
                 return;
@@ -292,9 +289,9 @@ struct Room {
         // Common health values are confined to the open debug panel.
         if (m.arena && !m.sanctum && fight->lab.open && fight->lab.foeHud) {
             char row[48];
-            if (m.site >= 0 && !Ruins::monsters[m.site])
+            if (m.site >= 0 && fight->cleared())
                 return;
-            if (m.site >= 0 && Ruins::monsters[m.site] == 2)
+            if (m.site >= 0 && !Ruins::level(m.site).find(Ruins::Moth))
                 snprintf(row, sizeof row, "NACAR %d", fight->nacar.hp);
             else if (fight->pair)
                 snprintf(row, sizeof row, "NACAR %d   VESPERA %d", fight->nacar.hp, fight->foe.hp);

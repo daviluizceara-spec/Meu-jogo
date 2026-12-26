@@ -11,6 +11,7 @@ struct Nacar {
     float x = 600, y = 443, vx = 0, vy = 0, time = 0, beat = 0, startX = 0, startY = 0, goalX = 0, goalY = 0;
     float lean = 0, flow = 0, recoilAngle = 0;
     int age = 0, face = 1, hp = health, patrol = 1, repel = 1;
+    float base = 0, right = room, origin = 0;
     bool spent = false, tagged = false, airHit = false;
     Cut reaction = Cut::None;
     bool alive() const { return hp > 0; }
@@ -62,10 +63,10 @@ struct Nacar {
     void circle(const Motion &m, const Vespera &v) {
         // Pass overhead to the free flank. Do not crowd the moth at a wall.
         int side = v.alive() && fabsf(v.x - m.x) < 780 ? (v.x > m.x ? -1 : 1) : (m.x > x ? 1 : -1);
-        if (m.x + side * 460 < 160 || m.x + side * 460 > room - 160)
+        if (m.x + side * 460 < 160 || m.x + side * 460 > right - 160)
             side = -side;
-        goalX = limit(m.x + side * 460, 160, room - 160);
-        goalY = 480;
+        goalX = limit(m.x + side * 460, 160, right - 160);
+        goalY = base + 480;
         enter(Orbit);
     }
     int step(const Motion &m, const Vespera &v, bool clear) {
@@ -75,16 +76,20 @@ struct Nacar {
         time += dt;
         beat += dt * (phase == Prime ? 17 : phase == Pursue ? 11 : 6);
         float dx = m.x - x, d = fabsf(dx), oldX = x;
+        if (m.mapW && (fabsf(m.y - y) > 840 || !m.clearLine(x, y, m.x, m.y - 136))) {
+            d = 10000;
+            clear = false;
+        }
         int dir = dx >= 0 ? 1 : -1, cue = 0, priorFace = face;
         bool nearMoth = v.alive() && fabsf(v.x - x) < 305 && fabsf(v.y - y) < 248;
         switch (phase) {
         case Drift:
-            if (x > room - 400 || x < 400 || age >= 305) {
-                patrol = x < 400 ? 1 : x > room - 400 ? -1 : -patrol;
+            if (x > right - 400 || x < 400 || age >= 305 || (m.mapW && (x - origin) * patrol > 505)) {
+                patrol = x < 400 ? 1 : x > right - 400 ? -1 : -patrol;
                 age = 0;
             }
             face = patrol;
-            driftTo(x + patrol * 130, 453 + 89 * sinf(time * 2.2f), 173);
+            driftTo(x + patrol * 130, base + 453 + 89 * sinf(time * 2.2f), 173);
             if (d < 784) {
                 face = dir;
                 enter(Wake);
@@ -107,15 +112,15 @@ struct Nacar {
             }
             if (d > 54)
                 face = dir;
-            bool flankOpen = m.x + dir * 460 >= 160 && m.x + dir * 460 <= room - 160;
+            bool flankOpen = m.x + dir * 460 >= 160 && m.x + dir * 460 <= right - 160;
             if (nearMoth && (m.x - v.x) * dx > 0 && flankOpen) {
                 circle(m, v);
                 break;
             }
-            float line = limit(m.y - 155, 424, 733);
+            float line = limit(m.y - 155, base + 424, base + 733);
             float lane = clear ? line : line - 112 + 18 * sinf(beat);
             float stand = clear ? 365 : 465;
-            driftTo(limit(m.x - face * stand, 126, room - 126), lane + 15 * sinf(beat), 715);
+            driftTo(limit(m.x - face * stand, 126, right - 126), lane + 15 * sinf(beat), 715);
             if (clear && age >= 16 && d < 488 && fabsf(y - line) < 105) {
                 if (d < 118) {
                     circle(m, v);
@@ -124,7 +129,7 @@ struct Nacar {
                 face = dir;
                 spent = false;
                 goalY = line;
-                goalX = limit(m.x - face * 89, 126, room - 126);
+                goalX = limit(m.x - face * 89, 126, right - 126);
                 enter(Prime);
                 cue = Draw;
             }
@@ -180,8 +185,22 @@ struct Nacar {
         case Gone:
             break;
         }
-        x = limit(x, 126, room - 126);
-        y = limit(y, 190, 779);
+        x = limit(x, 126, right - 126);
+        y = limit(y, base + 190, base + 779);
+        if (m.mapW) {
+            for (auto b : m.layout()) {
+                if (b.ledge || x + 88 <= b.x || x - 88 >= b.x + b.w || y + 110 <= b.y || y - 110 >= b.y + b.h)
+                    continue;
+                if (oldX + 88 <= b.x)
+                    x = b.x - 88;
+                else if (oldX - 88 >= b.x + b.w)
+                    x = b.x + b.w + 88;
+                else if (y < b.y + b.h * .5f)
+                    y = b.y - 110;
+                else
+                    y = b.y + b.h + 110;
+            }
+        }
         if (face != priorFace) {
             flow = -flow;
             lean = -lean;

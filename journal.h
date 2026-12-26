@@ -15,11 +15,12 @@
 // Alternate two complete records. A short write cannot destroy the last valid rest.
 struct Journal {
     struct Record {
-        uint32_t format = 0x11555254, revision = 0, rest = Ruins::Spring, flags = 0, check = 0;
+        uint32_t format = 0x12555254, revision = 0, rest = Ruins::Spring, flags = 0, check = 0;
         uint32_t sum() const { return format ^ (revision * 16777619u) ^ (rest * 8191u) ^ (flags * 719u); }
         bool valid() const {
-            return format == 0x11555254 && rest < Ruins::Count && Ruins::canRest(rest) && flags < 64 &&
-                   revision && check == sum();
+            return (format == 0x11555254 || format == 0x12555254) && rest < Ruins::Count &&
+                   Ruins::canRest(rest) && flags < (format == 0x11555254 ? 64 : 128) && revision &&
+                   check == sum();
         }
     };
     Record current;
@@ -36,6 +37,8 @@ struct Journal {
             if (transfer(r, i, false) && r.valid() && r.revision > current.revision)
                 current = r;
         }
+        if (current.format == 0x11555254 && (current.flags & (Ruins::Gate | Ruins::Passage)))
+            current.flags |= Ruins::Gate | Ruins::Passage;
         return true;
     }
     bool commit(int rest, int flags) {
@@ -57,7 +60,7 @@ struct Journal {
             return sceSaveDataInitialize3(0) >= 0;
         }();
         OrbisSaveDataMount2 mount{};
-        OrbisSaveDataDirName name = {"TRAVESSIA"};
+        OrbisSaveDataDirName name = {"RUINASGB"};
         OrbisSaveDataMountResult result{};
         if (!ready || sceUserServiceGetInitialUser(&mount.userId) < 0)
             return false;

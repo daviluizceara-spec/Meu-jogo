@@ -1,210 +1,259 @@
-#include <SDL2/SDL.h>
-#include <initializer_list>
-#include "../room.h"
-#include "../controls.h"
+#include "../ldtk.h"
 #include "ruins_route.h"
-#include <cassert>
 #include <cstdio>
 #include <cstdlib>
-using namespace Ruins;
-static unsigned pixels[width * height];
-static const char *folder = "build/test-save";
-void clearRecords() {
-    std::remove("build/test-save/ruinas-0.sav");
-    std::remove("build/test-save/ruinas-1.sav");
-}
-static void settle(Journey &j, Combat &c, Motion &m) {
-    for (int k = 0; k < 80 && j.fade; k++)
-        j.step(c, m, {}, Cut::None, false);
-    assert(!j.fade);
-}
-static void saveTest() {
-    clearRecords();
-    Journal saved;
-    assert(saved.open(folder));
-    assert(saved.commit(Bell, Discovered | Passage));
-    assert(saved.commit(Vigil, Gate | Chorus));
-    Journal good;
-    good.open(folder);
-    assert(good.current.rest == Vigil);
-    auto file = fopen("build/test-save/ruinas-0.sav", "wb");
-    assert(file);
-    assert(fwrite(&good.current, 1, 11, file) == 11);
-    fclose(file);
-    Journal fallback;
-    fallback.open(folder);
-    assert(fallback.current.rest == Bell && fallback.current.flags == (Discovered | Passage));
-    assert(!fallback.commit(Archive, 0) && !fallback.commit(Spring, 127));
-    Motion m;
-    Combat c;
-    Journey j;
-    j.begin(c, m, nullptr);
-    settle(j, c, m);
-    j.step(c, m, {}, Cut::None, true);
-    assert(j.failed && j.notice);
-    puts("Save: latest record, truncated write fallback, invalid location, unknown flags and unavailable "
-         "storage OK");
-}
-static void connectionTest() {
-    Motion m;
-    Combat c;
-    Journey j;
-    int n = 0;
-    for (auto d : doors) {
-        if (d.target < 0)
-            continue;
-        j = Journey{};
-        j.flags = Gate | Passage | Chorus | Discovered;
-        j.enter(c, m, d.site, d.kind == Exit ? (d.x ? room - 52 : 52) : d.x, d.y, true);
-        c.life.hp = 3;
-        c.life.energy = 5;
-        j.step(c, m, {d.x == 0 ? -1.f : 1.f, false, false}, Cut::None, d.kind != Exit);
-        assert(j.leaving);
-        settle(j, c, m);
-        assert(m.site == d.target && m.grounded && m.x == d.spawn && m.y == d.height);
-        assert(c.life.hp == 3 && c.life.energy == 5);
-        j.step(c, m, {}, Cut::None, false);
-        assert(m.grounded && !j.fade);
-        ++n;
+static SurfaceGraph graphs[Count];
+static const char *dir = "build/test-save";
+void clear() {
+    for (int i = 0; i <= 1; i++) {
+        char path[90];
+        snprintf(path, sizeof path, "%s/ruinas-%d.sav", dir, i);
+        std::remove(path);
     }
-    j.flags = 0;
-    j.enter(c, m, Bell, 3790, 900, true);
-    j.step(c, m, {}, Cut::None, true);
-    assert(!j.leaving);
-    j.enter(c, m, Steps, 3740, 900, true);
-    j.step(c, m, {}, Cut::None, true);
-    assert(!j.leaving);
-    j.enter(c, m, Choir, 4588, 900, true);
-    j.step(c, m, {1, false, false}, Cut::None, false);
-    assert(!j.leaving);
-    j.enter(c, m, Canal, 2280, 310, true);
-    c.life.energy = 1;
-    j.step(c, m, {}, Cut::None, true);
-    assert(c.life.energy == 6);
-    for (int x : {1775, 2590}) {
-        j.enter(c, m, Steps, x, 900, true);
-        for (int k = 0; k < 160 && !j.fade; k++)
-            j.step(c, m, {}, Cut::None, false);
-        assert(j.fade && c.life.hp == 4);
-        settle(j, c, m);
-        assert(m.grounded && m.site == Steps && m.y == 900 && (m.x == 860 || m.x == 3550));
-    }
-    j.checkpoint = Bell;
-    j.enter(c, m, Bridge, 1420, 900, true);
-    c.life.hp = 1;
-    c.receive();
-    for (int k = 0; k < 300; k++)
-        j.step(c, m, {}, Cut::None, false);
-    assert(m.site == Bell && c.life.hp == 5);
-    j.training(c, m);
-    assert(m.site < 0 && m.sanctum);
-    j.training(c, m);
-    assert(c.pair);
-    j.training(c, m);
-    assert(!c.pair);
-    j.training(c, m);
-    assert(!m.arena);
-    j.training(c, m);
-    assert(m.site == Bell);
-    LabButtons b;
-    b.route({}, b.Up | b.Attack, &c.lab);
-    assert(!b.use && b.request == Cut::Up);
-    b.route({}, b.Use, &c.lab);
-    assert(b.use);
-    b.route({}, b.Use, &c.lab);
-    assert(!b.use);
-    printf("%d directed passages including elevated spawns, HP/Lume transfer, locks, font, both falls, "
-           "death, training and controls OK\n",
-           n);
 }
-static void fullRun() {
-    clearRecords();
-    Journey j;
-    Motion m;
-    Combat c;
-    Expedition path;
-    j.begin(c, m, folder);
-    int entries = 0;
-    for (int k = 0; k < 9000; k++) {
-        bool use = false;
-        Cut cut = Cut::None;
-        Input cmd = path.read(j, m, c, cut, use);
-        int site = m.site;
-        for (int n = 0; n < 2; n++) {
-            j.step(c, m, cmd, n ? Cut::None : cut, !n && use);
-            cmd.dash = cmd.tap = false;
-            c.sounds = 0;
-        }
-        if (m.site != site)
-            entries++;
-        assert(!j.failed && m.x >= Motion::half && m.x <= room - Motion::half);
-        if (c.boss.state == Guardian::Gone) {
-            assert(j.flags == 63 && j.visits == 1023 && j.checkpoint == Vigil && c.life.maximum == 6);
-            assert(c.life.alive() && j.journal.current.revision >= 9);
+void testDoors() {
+    int total = 0, blocked = 0;
+    for (int site = 0; site < Count; site++) {
+        auto &l = level(site);
+        for (int q = 0; q < l.n; q++) {
+            const auto &d = l.points[q];
+            if (d.kind != Exit)
+                continue;
+            Journey j;
+            Combat c;
+            Motion m;
+            assert(j.journal.open(dir));
+            j.enter(c, m, site, d.x, d.y, true);
+            if (d.lock || d.target < 0) {
+                j.step(c, m, {}, Cut::None, true);
+                assert(!j.leaving);
+                ++blocked;
+            }
+            if (d.target < 0)
+                continue;
+            j.flags = d.lock == Gate || d.lock == Passage ? d.lock : Clasp;
+            c.life.hp = 3;
+            c.life.energy = 5;
             j.step(c, m, {}, Cut::None, true);
-            settle(j, c, m);
-            assert(m.site == Vigil);
-            Journey loaded;
-            Combat next;
-            loaded.begin(next, m, folder);
-            settle(loaded, next, m);
-            assert(loaded.flags == 63 && next.life.maximum == 6 && m.site == Vigil);
-            loaded.enter(next, m, Choir, 210, 900, false);
-            assert(next.cleared());
-            loaded.enter(next, m, Garden, 2280, 470, false);
-            assert(!loaded.near(m));
-            printf("Input replay: 10 rooms, %d transitions, %d frames to victory, 2 seals, secret, duo, "
-                   "Guardian, rest and persistent reload OK\n",
-                   entries, k + 1);
-            clearRecords();
-            return;
+            assert(j.leaving);
+            for (int i = 0; i < 65; ++i)
+                j.step(c, m, {}, Cut::None, false);
+            assert(m.site == d.target && m.grounded && m.x == d.spawn && m.y == d.elevation && !j.fade);
+            assert(c.life.hp == 3 && c.life.energy == 5);
+            total++;
         }
     }
-    assert(false);
+    assert(total == 29 && blocked == 9);
+    printf("%d directed portal transfers, %d locked or one-way checks OK\n", total, blocked);
 }
-static void resources() {
-    unsigned char bad[5] = {0, 0, 0, 5, 0}, dst[4];
-    assert(!Scenery::unpack(bad, 5, dst, 4));
-    bad[0] = 0xf0;
-    assert(!Scenery::unpack(bad, 2, dst, 4));
-    Room scene;
-    assert(scene.init("assets/motion.bin"));
+void mobility() {
+    Motion m;
     Journey j;
+    Combat c;
+    j.enter(c, m, Steps, 108 * 16, 74 * 16, true);
+    // A long crossing over the upper split to Vigil, with a lower recovery ledge.
+    bool air = false;
+    for (int i = 0; i < 135; ++i) {
+        j.step(c, m, {i < 125 ? 1.f : 0.f, i < 60, false, i == 53}, Cut::None, false);
+        air |= m.burst && m.airDash;
+    }
+    printf("dash landing %.0f %.0f\n", m.x, m.y);
+    assert(air && m.x >= 146 * 16 && m.grounded && m.y == 74 * 16);
+    j.enter(c, m, Spring, 24 * 16, 91 * 16, true);
+    j.step(c, m, {1, false, false, true}, Cut::None, false);
+    assert(m.started && !m.airDash);
+    j.enter(c, m, Spring, 8 * 16, 91 * 16, true);
+    for (int i = 0; i < 80; i++)
+        j.step(c, m, {-1, true, false}, Cut::None, false);
+    assert(m.wall && m.vy <= 185);
+    j.step(c, m, {-1, false, false}, Cut::None, false);
+    j.step(c, m, {-1, true, false}, Cut::None, false);
+    assert(m.kicked && m.vx > 0);
+    puts("Ground dash, air dash, wall slide and kick OK");
+}
+void saves() {
+    clear();
+    Journal j;
+    assert(j.open(dir));
+    assert(j.commit(Bell, Gate | Feather));
+    assert(j.commit(Vigil, Chorus | Clasp));
+    Expedition latest(graphs, dir);
+    assert(latest.m.site == Vigil && latest.j.flags == (Chorus | Clasp));
+    FILE *f = fopen("build/test-save/ruinas-0.sav", "wb");
+    assert(f);
+    fputs("short", f);
+    fclose(f);
+    Expedition backup(graphs, dir);
+    assert(backup.m.site == Bell && backup.c.life.maximum == 6 && backup.j.flags == (Gate | Feather));
+    assert(!j.commit(Canal, 0) && !j.commit(Bell, 128));
+    Journey fail;
     Motion m;
     Combat c;
-    j.enter(c, m, Spring, 690, 900, true);
-    for (int k = 0; k < 3; k++) {
-        j.fade = Journey::span - k * 2;
-        scene.explore(pixels, m, c, j);
-        assert(!scene.ruins.failed && scene.ruins.ready == k + 1);
-        assert(pixels[100] == 0xff080814u);
+    fail.begin(c, m, nullptr);
+    fail.store(m);
+    assert(fail.failed);
+    clear();
+    Expedition w(graphs, dir);
+    w.use(Seat);
+    w.cross(1);
+    w.use(Seat);
+    w.cross(5);
+    for (int i = 0; i < 5; ++i) {
+        w.j.step(w.c, w.m, {0, false, false, false, true}, Cut::None, false);
+        for (int k = 0; k < 100; k++)
+            w.j.step(w.c, w.m, {}, Cut::None, false);
     }
-    j.fade = 0;
-    puts("Staged streaming: three updates under full fade, no visible partial frame OK");
-    unsigned *first = nullptr;
-    for (int i = 0; i < Count; i++) {
-        for (int x : {54, 2350, 4586}) {
-            j.enter(c, m, i, x, 900, true);
-            m.camY = x == 2350 ? -460 : 0;
-            c.lab.boxes = true;
-            c.lab.shake = 12;
-            c.shakeLife = 14;
-            scene.draw(pixels, m, &c);
-            Scenery::overlay(pixels, m, c, j);
-            assert(!scene.ruins.failed);
-            if (!first)
-                first = scene.ruins.layers[0].data;
-            if (i != Shrine)
-                assert(scene.ruins.resident == i && scene.ruins.layers[0].data == first);
-            else
-                assert(!scene.ruins.layers[0].data && scene.ruins.resident < 0);
+    for (int k = 0; k < 240; k++)
+        w.j.step(w.c, w.m, {}, Cut::None, false);
+    assert(w.c.life.alive() && w.m.site == Bell && w.m.x == level(Bell).find(Seat)->x);
+    puts("Three rests, two records, fallback, invalid saves, unavailable storage and death return OK");
+}
+
+// State = room and persistent unlocks. Treat collection and HP as independent
+// of doors and prove that adding more unlocks never strands a player.
+void progression() {
+    auto flood = [](int seed) {
+        std::vector<int> q{seed};
+        bool seen[128 * Count]{};
+        seen[seed] = true;
+        for (size_t k = 0; k < q.size(); ++k) {
+            int site = q[k] % Count, flags = q[k] / Count;
+            auto &l = level(site);
+            if (site == Shrine)
+                assert(flags & (Clasp | Chorus));
+            for (int i = 0; i < l.n; ++i) {
+                auto &p = l.points[i];
+                int next = q[k];
+                if (p.kind == Objective || p.kind == Lever)
+                    next = site + (flags | p.lock) * Count;
+                if (p.kind == Exit && p.open(flags))
+                    next = p.target + flags * Count;
+                if (!seen[next]) {
+                    q.push_back(next);
+                    seen[next] = true;
+                }
+            }
+        }
+        return q;
+    };
+    auto reached = flood(Spring);
+    assert(reached.size() == 156);
+    for (int seed : reached) {
+        bool home = false, end = false;
+        for (int q : flood(seed)) {
+            home |= q % Count == Spring;
+            end |= q % Count == Shrine;
+        }
+        assert(home && end);
+    }
+    puts("156 reachable room/unlock states, all can return to A and reach J. No premature boss access.");
+}
+void mapRead() {
+    static World external;
+    assert(external.load("ldtk/Ruinas-do-Silencio.ldtk"));
+    for (int i = 0; i < Count; ++i) {
+        auto &l = external.levels[i];
+        auto &other = level(i);
+        assert(l.w == other.w && l.h == other.h && l.count == other.count && l.n == other.n);
+        for (int k = 0; k < l.count; k++) {
+            Block a = l.blocks[k], b = other.blocks[k];
+            assert(a.x == b.x && a.y == b.y && a.w == b.w && a.h == b.h && a.ledge == b.ledge);
         }
     }
-    puts("Scenery: 30 extreme views, 3 reused buffers, arena unload, broken blocks rejected OK");
+    FILE *f = fopen("build/test-save/broken.ldtk", "wb");
+    assert(f);
+    fwrite(mapStart, 1, 4000, f);
+    fclose(f);
+    assert(!external.load("build/test-save/broken.ldtk"));
+    std::remove("build/test-save/broken.ldtk");
+    puts("Embedded and external collisions match, truncated map rejected");
 }
-int main() {
-    saveTest();
-    connectionTest();
-    fullRun();
-    resources();
+
+int main(int argc, char **argv) {
+    assert(world().load(nullptr));
+    mapRead();
+    progression();
+    int n = 0;
+    for (int r = 0; r < Count; ++r) {
+        auto &g = graphs[r];
+        auto &l = level(r);
+        g.build(l);
+        for (int k = 0; k < l.n; ++k) {
+            auto p = l.points[k];
+            if (p.kind != Jelly && p.kind != Floor)
+                assert(g.find(p.x, p.y) >= 0);
+        }
+        int miss = 0;
+        for (int a = 0; a < (int)g.rows.size(); ++a) {
+            auto first = g.next(a);
+            for (int v : first)
+                if (v == -1)
+                    miss++;
+        }
+        printf("%s %zu surfaces, %d missing paths\n", l.name, g.rows.size(), miss);
+        fflush(stdout);
+        n += g.rows.size();
+        assert(miss == 0);
+    }
+    clear();
+    if (argc <= 1 || argv[1][0] == 'a') {
+        Expedition a(graphs, dir);
+        a.cross(1);
+        a.cross(3);
+        a.use(Objective);
+        a.cross(4);
+        a.cross(11);
+        a.boss();
+        assert(!(a.j.flags & Chorus));
+        a.cross(12);
+        Expedition file(graphs, dir);
+        assert((file.j.flags & (Victory | Clasp)) == (Victory | Clasp));
+        puts("upper OK");
+    }
+    clear();
+    if (argc <= 1 || argv[1][0] == 'b') {
+        Expedition b(graphs, dir);
+        b.cross(2);
+        b.cross(6);
+        b.cross(8);
+        b.choir();
+        b.cross(9);
+        b.use(Seat);
+        b.cross(12);
+        b.boss();
+        assert(!(b.j.flags & Clasp));
+        b.cross(11);
+        Expedition file(graphs, dir);
+        assert((file.j.flags & (Victory | Chorus)) == (Victory | Chorus));
+        puts("lower OK");
+    }
+
+    clear();
+    if (argc <= 1 || argv[1][0] == 's') {
+        Expedition t(graphs, dir);
+        t.cross(1);
+        t.cross(3);
+        t.cross(13);
+        t.use(Relic);
+        t.use(Lever);
+        t.cross(15);
+        t.use(Lever);
+        t.cross(14);
+        assert(t.m.site == Bell && t.j.flags == (Gate | Passage | Discovered | Feather));
+        Expedition back(graphs, dir);
+        assert(back.c.life.maximum == 6 && back.j.flags == t.j.flags);
+        back.cross(2);
+        back.use(Font);
+        assert(back.c.life.energy == 6);
+        back.cross(6);
+        back.cross(10);
+        back.use(Seat);
+        puts("Detour, hidden path, shortcut persistence, spring, sixth feather and alternate ascent OK");
+    }
+    clear();
+    testDoors();
+    mobility();
+    saves();
+    clear();
+    printf("%d surfaces verified\n", n);
 }

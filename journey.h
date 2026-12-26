@@ -6,60 +6,98 @@ struct Journey {
     Journal journal;
     int checkpoint = Ruins::Spring, flags = 0, visits = 0;
     unsigned defeated = 0;
-    int fade = 0, destination = -1, entrance = 0, elevation = 900, wait = 0, notice = 0;
-    bool failed = false, restoring = false, leaving = false;
-    static constexpr int span = 32;
+    int fade = 0, destination = -1, entrance = 0, elevation = 0, wait = 0, notice = 0;
+    bool failed = false, restoring = false, leaving = false, duel = false;
+    static constexpr int span = 30;
+    Block arena[Ruins::Level::maxBlocks + 1];
     void begin(Combat &c, Motion &m, const char *folder) {
+        using namespace Ruins;
         journal.open(folder);
         flags = journal.current.flags;
         checkpoint = journal.current.rest;
-        enter(c, m, checkpoint, Ruins::restX(checkpoint), 900, true);
+        auto p = level(checkpoint).find(journal.current.revision ? Seat : Start);
+        enter(c, m, checkpoint, p->x, p->y, true);
         fade = span;
     }
-    void enter(Combat &c, Motion &m, int id, int x, int y, bool refill) {
+    // Keep the existing boss attack coordinates. Transform the authored collision and
+    // positions into that frame and close only the marked opening for this fight.
+    void fight(Combat &c, Motion &m, const Ruins::Level &l) {
+        using namespace Ruins;
+        auto a = l.find(Throne), b = l.find(Boss), p = l.find(Floor);
+        int dx = (l.w - 2760) / 2, dy = p->y - 900;
+        c.startBoss(m);
+        m.x = a->x - dx;
+        m.y = a->y - dy;
+        c.boss.x = b->x - dx;
+        c.boss.y = b->y - dy;
+        for (int i = 0; i < l.count; i++) {
+            arena[i] = l.blocks[i];
+            arena[i].x -= dx;
+            arena[i].y -= dy;
+        }
+        arena[l.count] = {p->x - dx, p->y - dy, p->w, p->h, false};
+        m.terrain = {l.count + 1, arena};
+    }
+    void enter(Combat &c, Motion &m, int id, int x, int y, bool refill, bool battle = false) {
         using namespace Ruins;
         auto life = c.life;
-        if (id == Shrine)
-            c.startBoss(m);
+        auto &l = level(id);
+        auto v = l.find(Moth), n = l.find(Jelly);
+        if (battle)
+            fight(c, m, l);
         else {
-            c.restart(m, true, monsters[id] & 2);
+            c.restart(m, true, n != nullptr);
+            m.terrain = {l.count, l.blocks};
+            m.mapW = l.w;
+            m.mapH = l.h;
             m.x = x;
             m.y = y;
-            m.face = x > room - 500 ? -1 : 1;
-            m.cam = m.followX = limit(x - width * .5f, -148, room - width + 148);
-            m.camY = m.followY = limit((y - 900) * .66f, -460, 0);
-            if (!(monsters[id] & 1) || (defeated & (1u << (2 * id)))) {
+            m.face = x > l.w - 500 ? -1 : 1;
+            m.followMap(true);
+            unsigned dead = (defeated >> (2 * id)) & 3;
+            if (id == Choir && (flags & Chorus))
+                dead = 3;
+            if (v && !(dead & 1)) {
+                auto &f = c.foe;
+                f.origin = f.x = v->x;
+                f.y = v->y - 290;
+                f.base = v->y - 900;
+                f.left = 180;
+                f.right = l.w - 180;
+                for (auto b : m.layout()) {
+                    if (b.ledge || b.y >= v->y - 95 || b.y + b.h <= v->y - 480)
+                        continue;
+                    if (b.x + b.w <= v->x)
+                        f.left = fmaxf(f.left, b.x + b.w + 165);
+                    if (b.x >= v->x)
+                        f.right = fminf(f.right, b.x - 165);
+                }
+            } else {
                 c.foe.hp = 0;
                 c.foe.phase = Vespera::Gone;
             }
-            if (!(monsters[id] & 2) || (defeated & (2u << (2 * id)))) {
+            if (n && !(dead & 2)) {
+                auto &a = c.nacar;
+                a.x = a.origin = n->x;
+                a.y = n->y;
+                a.right = l.w;
+                int ground = l.h;
+                for (auto b : m.layout())
+                    if (!b.ledge && b.x <= n->x && b.x + b.w > n->x && b.y >= n->y && b.y < ground)
+                        ground = b.y;
+                a.base = ground - 900;
+                a.patrol = x < n->x ? -1 : 1;
+            } else {
                 c.nacar.hp = 0;
                 c.nacar.phase = Nacar::Gone;
             }
-            if (id == Archive) {
-                c.nacar.x = 2120;
-                c.nacar.patrol = -1;
-            }
-            if (id == Canal)
-                c.nacar.x = 2770;
-            if (id == Choir && x < 600) {
-                c.nacar.x = 1620;
-                c.foe.x = 3080;
-            }
-            if (id == Choir && (flags & Chorus)) {
-                c.nacar.hp = c.foe.hp = 0;
-                c.nacar.phase = Nacar::Gone;
-                c.foe.phase = Vespera::Gone;
-            }
-            m.terrain = layouts[id];
         }
         if (!refill) {
-            life.channel = 0;
-            life.bloom = life.wound = 0;
+            life.channel = life.bloom = life.wound = 0;
             life.released = false;
             c.life = life;
         } else {
-            if (flags & Feather && c.lab.capacity < 6)
+            if ((flags & Feather) && c.lab.capacity < 6)
                 c.lab.capacity = 6;
             c.life.reset(c.lab.capacity);
         }
@@ -71,27 +109,29 @@ struct Journey {
     void store(Motion &m) {
         m.flags = flags;
         failed = !journal.commit(checkpoint, flags);
-        notice = failed ? 360 : 164;
+        notice = failed ? 360 : 124;
     }
-    void travel(int id, int x, int y = 900, bool refill = false) {
+    void travel(int id, int x, int y, bool refill = false, bool battle = false) {
         destination = id;
         entrance = x;
         elevation = y;
         restoring = refill;
         leaving = true;
+        duel = battle;
         fade = 1;
     }
     void retry(Combat &c, Motion &m) {
+        using namespace Ruins;
         if (m.site < 0) {
             c.resetRoom(m);
             return;
         }
         defeated = 0;
         notice = 0;
-        if (m.sanctum && !(flags & Ruins::Victory))
-            travel(Ruins::Shrine, 726, 900, true);
-        else
-            travel(checkpoint, Ruins::restX(checkpoint), 900, true);
+        wait = 0;
+        int site = m.sanctum ? Shrine : checkpoint;
+        auto p = level(site).find(m.sanctum ? Throne : Seat);
+        travel(site, p->x, p->y, true);
     }
     void training(Combat &c, Motion &m) {
         using namespace Ruins;
@@ -99,19 +139,41 @@ struct Journey {
         leaving = false;
         if (m.site >= 0)
             c.startBoss(m);
-        else if (!m.arena)
-            enter(c, m, checkpoint, restX(checkpoint), 900, true);
-        else
+        else if (!m.arena) {
+            auto p = level(checkpoint).find(Seat);
+            enter(c, m, checkpoint, p->x, p->y, true);
+        } else
             c.switchRoom(m);
     }
-    const Ruins::Door *near(const Motion &m) const {
-        if (!m.grounded || m.stun || m.burst)
+    const Ruins::Point *near(const Motion &m) const {
+        using namespace Ruins;
+        if (m.site < 0 || m.sanctum || !m.grounded || m.stun || m.burst)
             return nullptr;
-        for (auto &d : Ruins::doors)
-            if (d.site == m.site && d.kind != Ruins::Exit && fabsf(m.x - d.x) < 158 &&
-                fabsf(m.y - d.y) < 16 && !(d.kind == Ruins::Relic && (flags & Ruins::Feather)))
-                return &d;
-        return nullptr;
+        auto &l = level(m.site);
+        const Point *best = nullptr;
+        float dist = 10000;
+        for (int i = 0; i < l.n; i++) {
+            auto &p = l.points[i];
+            if (p.kind == Exit && p.target < 0)
+                continue;
+            if (p.kind == Objective && (p.lock == Chorus || (flags & p.lock)))
+                continue;
+            if (p.kind == Lever && (flags & p.lock))
+                continue;
+            if (p.kind == Relic && (flags & Feather))
+                continue;
+            if (p.kind == Throne && (flags & Victory))
+                continue;
+            if (p.kind != Exit && p.kind != Lever && p.kind != Seat && p.kind != Font && p.kind != Relic &&
+                p.kind != Objective && p.kind != Throne)
+                continue;
+            float dx = fabsf(m.x - p.x);
+            if (dx < dist && dx <= (p.kind == Exit ? fmaxf(136, p.w * .5f) : 142) && fabsf(m.y - p.y) < 4) {
+                best = &p;
+                dist = dx;
+            }
+        }
+        return best;
     }
     void step(Combat &c, Motion &m, Input in, Cut cut, bool use) {
         using namespace Ruins;
@@ -122,7 +184,7 @@ struct Journey {
         if (fade) {
             if (leaving) {
                 if (++fade >= span) {
-                    enter(c, m, destination, entrance, elevation, restoring);
+                    enter(c, m, destination, entrance, elevation, restoring, duel);
                     leaving = false;
                 }
             } else
@@ -142,14 +204,12 @@ struct Journey {
                 retry(c, m);
             return;
         }
-        if (m.site == Shrine) {
+        if (m.sanctum) {
             if (c.boss.state == Guardian::Gone) {
-                if (!(flags & Victory)) {
-                    flags |= Victory;
-                    store(m);
-                }
-                if (use)
-                    travel(Vigil, 4090);
+                flags |= Victory;
+                store(m);
+                auto p = level(Shrine).find(Throne);
+                travel(Shrine, p->x, p->y);
             }
             return;
         }
@@ -162,63 +222,57 @@ struct Journey {
             store(m);
             c.sounds |= Guardian::Toll;
         }
-        if (m.y > 1310) {
-            c.receive();
-            if (c.life.alive())
-                travel(Steps, m.x < 2150 ? 860 : 3550);
-            else
-                retry(c, m);
+        if (!use || m.stun || c.freeze || c.lab.open || cut != Cut::None || c.action.kind != Cut::None ||
+            c.life.channel)
             return;
-        }
-        if (m.stun || c.freeze || c.lab.open)
+        auto p = near(m);
+        if (!p)
             return;
-        for (auto &d : doors)
-            if (d.site == m.site && d.kind == Exit && fabsf(d.x - m.x) <= 70 &&
-                (d.x ? in.axis > 0 : in.axis < 0) && m.y > 505 && m.y <= 900) {
-                if (d.target == Vigil && !(flags & Chorus))
-                    return;
-                travel(d.target, d.spawn);
-                return;
-            }
-        if (!use || cut != Cut::None || c.action.kind != Cut::None)
-            return;
-        auto door = near(m);
-        if (!door)
-            return;
-        auto &d = *door;
-        if (d.kind == Seat) {
+        switch (p->kind) {
+        case Seat:
             wait = 96;
+            m.vx = 0;
             checkpoint = m.site;
             defeated = 0;
             c.life.reset(c.lab.capacity);
             c.life.add(2);
             c.sounds |= Vitality::Mend;
             store(m);
-        } else if (d.kind == Relic) {
+            break;
+        case Relic:
             flags |= Feather;
             if (c.lab.capacity < Vitality::slots)
                 ++c.lab.capacity;
             c.life.reset(c.lab.capacity);
             c.sounds |= Vitality::Mend;
             store(m);
-        } else if (d.kind == Font) {
+            break;
+        case Font:
             if (c.life.energy < Vitality::capacity) {
                 c.life.add(6);
                 c.sounds |= Vitality::Gather;
             }
-        } else if (d.kind == Seal && !(flags & key(m.site))) {
-            if (m.site == Vigil || m.site == Garden) {
-                flags |= key(m.site);
-                store(m);
-                c.sounds |= Guardian::Toll;
-            }
-        } else if (d.kind != Throne || !(flags & Victory)) {
-            if (d.kind == Hidden && !(flags & Discovered)) {
+            break;
+        case Lever:
+        case Objective:
+            flags |= p->lock;
+            store(m);
+            c.sounds |= p->lock == Clasp ? int(Guardian::Toll) : int(Vitality::Gather);
+            break;
+        case Throne:
+            travel(Shrine, p->x, p->y, false, true);
+            break;
+        case Exit:
+            if (!p->open(flags))
+                return;
+            if (p->hidden && !(flags & Discovered)) {
                 flags |= Discovered;
                 store(m);
             }
-            travel(d.target, d.spawn, d.height);
-            c.sounds |= Guardian::Toll;
+            travel(p->target, p->spawn, p->elevation);
+            break;
+        default:
+            break;
         }
     }
 };

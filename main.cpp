@@ -4,7 +4,10 @@
 #include "ldtk.h"
 #include "controls.h"
 #include "sound.h"
+#include <new>
+#include "cinema.h"
 struct Game {
+    Sound sound;
     Room room;
     SDL_Window *window = nullptr;
     SDL_Surface *screen = nullptr, *buffer = nullptr;
@@ -25,14 +28,217 @@ struct Game {
                 if ((i || digits[i]) && (glyph[digits[i]] & (1u << (14 - j))))
                     rect({56 + 16 * i + 4 * (j % 3) + (i > 2 ? 10 : 0), 216 + 4 * (j / 3), 4, 4}, 245);
     }
-    bool play() {
+    bool subtitles = true, menuDown = false, muteJump = false;
+    static constexpr int bytes = width * height * 4;
+    unsigned *pixels() { return (unsigned *)buffer->pixels; }
+    bool present() {
+        int blit = screen->w == width && screen->h == height
+                       ? SDL_BlitSurface(buffer, nullptr, screen, nullptr)
+                       : SDL_BlitScaled(buffer, nullptr, screen, nullptr);
+        return !blit && !SDL_UpdateWindowSurface(window);
+    }
+    static int SDLCALL prepare(void *user) {
+        auto &scene = ((Game *)user)->room;
 #ifdef PS4
-        if (!room.init("/app0/assets/motion.bin"))
-            return false;
+        const char *path = "/app0/assets/motion.bin";
 #else
-        if (!room.init("assets/motion.bin"))
-            return false;
+        const char *path = "assets/motion.bin";
 #endif
+        return scene.init(path) && scene.spring.prepare(Ruins::level(Ruins::Spring));
+    }
+    static double seconds() { return double(SDL_GetPerformanceCounter()) / SDL_GetPerformanceFrequency(); }
+    void movie(Sound &sound, Controls &keys, bool &done) {
+        FilmTrack picture, track;
+        if (!picture.open(AVMEDIA_TYPE_VIDEO) || !picture.next()) {
+            SDL_Log("Abertura: falha no video");
+            return;
+        }
+        auto *image = (unsigned *)SDL_malloc(bytes);
+        auto *yuv = (Uint8 *)SDL_malloc(width * height * 3 / 2);
+        auto *ring = new (std::nothrow) FilmAudio;
+        auto dev = sound.device;
+        bool audio = ring && dev && track.open(AVMEDIA_TYPE_AUDIO) && ring->clock(dev, track) >= 0;
+        auto mode = SDL_GetYUVConversionMode();
+        SDL_SetYUVConversionMode(SDL_YUV_CONVERSION_BT709);
+        bool ready = image && yuv && picture.rgb(image, yuv);
+        bool pending = ready && picture.next();
+        if (dev) {
+            SDL_LockAudioDevice(dev);
+            sound.readFilm = [](void *p, int16_t *out, int n) { ((FilmAudio *)p)->mix(out, n); };
+            sound.film = ring;
+            SDL_UnlockAudioDevice(dev);
+        }
+        bool toggle = keys.captions, armed = false, unused = false;
+        double start = seconds(), lastTick = start, hold = -1, notice = -1;
+        auto *video = picture.source->streams[picture.index];
+        double t = 0, end = video->duration * av_q2d(video->time_base);
+        if (end <= 0)
+            end = video->nb_frames * av_q2d(av_inv_q(video->avg_frame_rate));
+        if (!ready)
+            SDL_Log("Abertura: %dx%d fmt %d %s", picture.frame->width, picture.frame->height,
+                    picture.frame->format, SDL_GetError());
+        int previous = -1, shown = 0, decoded = 1;
+        while (ready && !done) {
+            auto input = keys.poll(unused, done);
+            auto now = seconds();
+            if (!input.jump) {
+                armed = true;
+                hold = -1;
+            } else if (armed && hold < 0)
+                hold = now;
+            if (hold >= 0 && now - hold >= .8) {
+                if (audio) {
+                    SDL_LockAudioDevice(dev);
+                    ring->fade = 2880;
+                    SDL_UnlockAudioDevice(dev);
+                    SDL_Delay(65);
+                }
+                break;
+            }
+            if (keys.captions && !toggle) {
+                subtitles = !subtitles;
+                notice = now + 1;
+            }
+            toggle = keys.captions;
+            if (audio) {
+                int count = ring->clock(dev, track);
+                if (count != previous)
+                    lastTick = now;
+                previous = count;
+                if (count < 0 || now - lastTick > .4) {
+                    SDL_LockAudioDevice(dev);
+                    ring->fade = 0;
+                    SDL_UnlockAudioDevice(dev);
+                    audio = false;
+                    start = now - t;
+                } else
+                    t = count / 48000.;
+            }
+            if (!audio)
+                t = now - start;
+            if (t >= end)
+                break;
+            bool changed = !shown;
+            while (pending && picture.time() <= t + .002) {
+                ++decoded;
+                if (picture.time() + 1. / 24 > t) {
+                    ready = picture.rgb(image, yuv);
+                    changed = true;
+                }
+                pending = picture.next();
+            }
+            if (changed || hold >= 0 || notice > now) {
+                if (changed)
+                    ++shown;
+                memcpy(pixels(), image, bytes);
+                if (subtitles)
+                    FilmText::caption(pixels(), t);
+                if (hold >= 0 || notice > now) {
+                    FilmText::shade(pixels(), 0, 185, .68f);
+                    FilmText::line(pixels(), hold >= 0 ? 11 : subtitles ? 9 : 10, 88, 1);
+                    if (hold >= 0)
+                        rect({735, 128, int(450 * (now - hold) / .8), 3}, 228);
+                }
+                if (!present())
+                    done = true;
+            }
+            SDL_Delay(changed ? 1 : 3);
+        }
+        if (dev) {
+            SDL_LockAudioDevice(dev);
+            sound.film = nullptr;
+            sound.regionGain = 0;
+            SDL_UnlockAudioDevice(dev);
+        }
+        if (ready)
+            memcpy(pixels(), image, bytes);
+        SDL_SetYUVConversionMode(mode);
+#ifndef PS4
+        if (SDL_getenv("TRAVESSIA_TRACE")) {
+            FILE *trace = fopen("abertura.log", "a");
+            if (trace) {
+                fprintf(trace, "time=%.3f wall=%.3f decoded=%d shown=%d audio=%d underruns=%d subtitles=%d\n",
+                        t, seconds() - start, decoded, shown, audio, ring ? ring->underruns : -1, subtitles);
+                fclose(trace);
+            }
+        }
+#endif
+        delete ring;
+        SDL_free(image);
+        SDL_free(yuv);
+    }
+    void dissolve(Controls &keys, bool &done, Motion &m, Combat &c, Journey &j, bool fresh) {
+        auto *from = (unsigned *)SDL_malloc(bytes);
+        auto *to = (unsigned *)SDL_malloc(bytes);
+        if (from && to) {
+            memcpy(from, pixels(), bytes);
+            if (fresh)
+                room.draw(to, m, &c, j.wait, false);
+            else
+                room.explore(to, m, c, j);
+            for (int pass = 0; pass < (fresh ? 2 : 1) && !done; pass++) {
+                if (pass) {
+                    memcpy(from, to, bytes);
+                    room.explore(to, m, c, j);
+                }
+                double start = seconds();
+                for (;;) {
+                    bool unused = false;
+                    muteJump = keys.poll(unused, done).jump;
+                    menuDown = keys.menu;
+                    if (done)
+                        break;
+                    unsigned a = unsigned(256 * Motion::ease((seconds() - start) / (pass ? .48 : .82)));
+                    auto dst = pixels();
+                    for (int i = 0; i < width * height; i++)
+                        dst[i] = blend2(from[i], to[i], a);
+                    if (!present())
+                        done = true;
+                    if (a == 256)
+                        break;
+                    SDL_Delay(8);
+                }
+            }
+        }
+        SDL_free(from);
+        SDL_free(to);
+    }
+    bool pauseMenu(Controls &keys, bool &done) {
+        auto *still = (unsigned *)SDL_malloc(bytes);
+        if (!still)
+            return false;
+        memcpy(still, pixels(), bytes);
+        bool toggle = keys.captions, armed = false, unused = false, replay = false;
+        while (!done) {
+            auto in = keys.poll(unused, done);
+            bool resume = keys.menu && !menuDown;
+            menuDown = keys.menu;
+            if (resume)
+                break;
+            if (!in.jump)
+                armed = true;
+            else if (armed) {
+                replay = true;
+                break;
+            }
+            if (keys.captions && !toggle)
+                subtitles = !subtitles;
+            toggle = keys.captions;
+            memcpy(pixels(), still, bytes);
+            FilmText::shade(pixels(), 0, height, .82f);
+            FilmText::line(pixels(), 6, 371, 1, 0xffead3af);
+            FilmText::line(pixels(), 7, 505, 1);
+            FilmText::line(pixels(), 8, 586, 1);
+            FilmText::line(pixels(), subtitles ? 9 : 10, 667, 1);
+            if (!present())
+                done = true;
+            SDL_Delay(25);
+        }
+        memcpy(pixels(), still, bytes);
+        SDL_free(still);
+        return replay;
+    }
+    bool play() {
         int viewWidth = width, viewHeight = height;
 #ifdef _WIN32
         SDL_Rect desktop{};
@@ -72,8 +278,6 @@ struct Game {
 #endif
             return false;
         }
-        if (!room.spring.prepare(Ruins::level(Ruins::Spring)))
-            return false;
         Controls controls;
         Motion m;
         Combat combat;
@@ -85,10 +289,25 @@ struct Game {
         journey.begin(combat, m, folder);
         SDL_free(folder);
 #endif
-        Sound sound;
+        bool fresh = !journey.journal.current.revision;
+        SDL_Thread *loader = fresh ? SDL_CreateThread(prepare, "Nascente", this) : nullptr;
+        int loaded = loader ? 0 : prepare(this);
         if (!sound.start())
             fprintf(stderr, "Audio: %s\n", SDL_GetError());
         bool show = false, done = false;
+        if (fresh) {
+            SDL_FillRect(buffer, nullptr, 0);
+            movie(sound, controls, done);
+        }
+        if (loader)
+            SDL_WaitThread(loader, &loaded);
+        if (!loaded || done)
+            return done;
+        if (fresh) {
+            journey.fade = 0;
+            sound.update(m, combat, journey);
+            dissolve(controls, done, m, combat, journey, true);
+        }
         auto freq = SDL_GetPerformanceFrequency();
         if (!freq)
             return false;
@@ -104,6 +323,21 @@ struct Game {
             unsigned steps = tick - next >= 5 ? 12 : 2 * unsigned(tick - next + 1);
             next = tick + 1;
             auto input = controls.poll(show, done, &combat.lab);
+            bool menu = controls.menu && !menuDown;
+            menuDown = controls.menu;
+            if (menu) {
+                if (pauseMenu(controls, done)) {
+                    movie(sound, controls, done);
+                    dissolve(controls, done, m, combat, journey, false);
+                }
+                start = mark = SDL_GetPerformanceCounter();
+                next = frames = 0;
+                continue;
+            }
+            if (muteJump) {
+                muteJump = input.jump;
+                input.tap = input.jump = false;
+            }
             if (controls.reset || controls.swap) {
                 if (controls.swap)
                     journey.training(combat, m);
@@ -128,10 +362,7 @@ struct Game {
             }
             if (show)
                 fps(rate);
-            int blit = screen->w == width && screen->h == height
-                           ? SDL_BlitSurface(buffer, nullptr, screen, nullptr)
-                           : SDL_BlitScaled(buffer, nullptr, screen, nullptr);
-            if (blit || SDL_UpdateWindowSurface(window))
+            if (!present())
                 return false;
             ++frames;
         }
@@ -144,8 +375,9 @@ int main(int, char **) {
         return 1;
     bool ok;
     {
-        Game game;
-        ok = game.play();
+        auto *game = new (std::nothrow) Game;
+        ok = game && game->play();
+        delete game;
         if (!ok)
             fprintf(stderr, "Falha de video ou assets/motion.bin: %s\n", SDL_GetError());
     }

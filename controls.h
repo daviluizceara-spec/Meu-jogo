@@ -3,6 +3,7 @@
 struct LabButtons {
     Cut request = Cut::None;
     bool reset = false, swap = false, use = false;
+    bool menu = false, captions = false;
     unsigned prev = 0;
     enum {
         Attack = 1,
@@ -73,6 +74,7 @@ struct Controls : LabButtons {
     Input poll(bool &show, bool &done, Settings *lab = nullptr) {
         reset = swap = use = false;
         request = Cut::None;
+        menu = captions = false;
         if (handle < 0) {
             if (retry++ % 30)
                 return {};
@@ -90,6 +92,8 @@ struct Controls : LabButtons {
             return {};
         }
         auto b = d.buttons;
+        menu = b & ORBIS_PAD_BUTTON_TOUCH_PAD;
+        captions = b & ORBIS_PAD_BUTTON_TRIANGLE;
         bool opt = b & ORBIS_PAD_BUTTON_OPTIONS;
         if (opt && !options)
             show = !show;
@@ -172,6 +176,11 @@ struct Controls : LabButtons {
             jump |= SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_A);
         }
         auto pressed = [&](SDL_GameControllerButton k) { return pad && SDL_GameControllerGetButton(pad, k); };
+        menu = key[SDL_SCANCODE_P] || pressed(SDL_CONTROLLER_BUTTON_BACK);
+#if SDL_VERSION_ATLEAST(2,0,14)
+        menu |= pressed(SDL_CONTROLLER_BUTTON_TOUCHPAD);
+#endif
+        captions = key[SDL_SCANCODE_L] || pressed(SDL_CONTROLLER_BUTTON_Y);
         int vertical = pad ? SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) : 0;
         unsigned buttons =
             (useTap || key[SDL_SCANCODE_E] ? Use : 0) |

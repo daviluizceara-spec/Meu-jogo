@@ -157,8 +157,16 @@ struct Sound {
             return int16_t(v);
         return int16_t(copysignf(26000.f + 6600.f * over / (6600.f + over), v));
     }
+    void *film = nullptr;
+    void (*readFilm)(void *,int16_t *,int) = nullptr;
+    float regionGain = 1;
     void mixFrames(int16_t *out, int count) {
+        if (film) {
+            readFilm(film,out,count);
+            return;
+        }
         for (int i = 0; i < count; i++) {
+            regionGain = fminf(1,regionGain+1.f/57600);
             int value = 0;
             if (airTarget || wind > .001f || water > .001f) {
                 breeze = breeze * 1664525u + 1013904223u;
@@ -179,13 +187,13 @@ struct Sound {
                 }
             float l = 0, r = 0;
             spring.mix(l, r);
-            if (l == 0 && r == 0)
+            if (l == 0 && r == 0 && regionGain == 1)
                 out[i * 2] = out[i * 2 + 1] = int16_t(value > 32767    ? 32767
                                                       : value < -32768 ? -32768
                                                                        : value);
             else {
-                out[2 * i] = protect(value + l);
-                out[2 * i + 1] = protect(value + r);
+                out[2 * i] = protect((value + l)*regionGain);
+                out[2 * i + 1] = protect((value + r)*regionGain);
             }
         }
     }
@@ -199,7 +207,9 @@ struct Sound {
         want.freq = 48000;
         want.format = AUDIO_S16SYS;
         want.channels = 2;
-        want.samples = 512;
+        // SDL test sinks sleep for an integer number of milliseconds per block.
+        const char *driver = SDL_GetCurrentAudioDriver();
+        want.samples = driver && (!strcmp(driver,"disk") || !strcmp(driver,"dummy")) ? 960 : 512;
         want.callback = render;
         want.userdata = this;
         device = SDL_OpenAudioDevice(nullptr, 0, &want, &got, 0);

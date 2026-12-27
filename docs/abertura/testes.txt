@@ -1,0 +1,31 @@
+time=35.100 wall=35.466 decoded=842 shown=842 audio=1 underruns=0 subtitles=1
+time=1.880 wall=1.954 decoded=46 shown=46 audio=1 underruns=0 subtitles=0
+time=1.440 wall=1.579 decoded=35 shown=35 audio=1 underruns=0 subtitles=1
+0 3840 0.999999841883156 1.0
+2 3840 0.999999928517601 1.0
+6 3840 0.9999999386345636 1.0
+19 3839 0.9999999606304875 1.0
+31 3839 0.9999991742444041 1.0
+34 3839 0.9999633110067829 1.0
+Idle: 0 footfalls; attack audio fired at animation tick 4 for all three cuts.
+Ground contact: limestone, wood, wet shale; no retrigger while planted, no air steps or double landing.
+Rest, ferry lock and departure, lift lock and departure, plume pickup OK.
+Synthetic cue test, stone left and flyer right, impact and concurrent tails: peak 9318/32768.
+Water moves right to left across the shell and reaches full level at drain.
+86 s: 2 cave wraps, 4 water wraps, 18.00 s score break, 2.50 s silence away from water, peak 3074/32768.
+Seam 1: maximum channel difference 124/32768.
+Seam 2: maximum channel difference 305/32768.
+Seam 0: maximum channel difference 69/32768.
+Master mute and transition OK.
+upper OK
+lower OK
+Detour, hidden path, shortcut persistence, spring, sixth feather and alternate ascent OK
+Stone plume before Garden feather OK
+01.12 migration, unique Plume, one/two air dashes, recharge, 60-tick heal and no phantom Echo OK
+Post-victory Coro, all 13 flags saved, return via all three shortcuts OK
+Both trials failed, retried and won. Ferry both ways, glass, echo, Garden, victory, lift, 7 HP and reload OK
+29 directed portal transfers, 9 locked or one-way checks OK
+dash landing 2519 1184
+Ground dash, air dash, wall slide and kick OK
+Three rests, two records, fallback, invalid saves, unavailable storage and death return OK
+278 surfaces verified

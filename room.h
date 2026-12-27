@@ -113,7 +113,7 @@ struct Room {
         draw(dst, m, &c, j.wait);
         Scenery::overlay(dst, m, c, j);
     }
-    void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr, int rest = 0) {
+    void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr, int rest = 0, bool showHud = true) {
         Motion m = source;
         // Widen the view while retaining the original damped follow and room boundaries.
         if (m.site < 0) {
@@ -290,7 +290,7 @@ struct Room {
             ink.text(835, 60, "R - REINICIAR", 0xffefbe);
 #endif
         }
-        if (!m.sanctum || !fight->boss.locked())
+        if (showHud && (!m.sanctum || !fight->boss.locked()))
             hud.draw(ink, fight->life);
         ink.panel(fight->lab, fight->life);
         // Common health values are confined to the open debug panel.

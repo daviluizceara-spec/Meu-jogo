@@ -1,6 +1,7 @@
 #pragma once
 #include <SDL2/SDL.h>
 #include "actor.h"
+#include <emmintrin.h>
 extern "C" {
 #include <libavformat/avformat.h>
 #include <libavcodec/avcodec.h>
@@ -140,17 +141,42 @@ struct FilmTrack {
             }
         }
     }
-    bool rgb(unsigned *dst, uint8_t *yuv) {
-        if (frame->width != width || frame->height != height || frame->format != AV_PIX_FMT_YUV420P)
+    // Limited-range BT.709, Q13 coefficients. Match the signed per-term
+    // rounding of the x86 FFmpeg reference. Both target CPUs support SSE2.
+    static __m128i term(__m128i samples, int center, int coefficient) {
+        auto delta = _mm_sub_epi16(samples, _mm_set1_epi16(center));
+        return _mm_mulhi_epi16(_mm_slli_epi16(delta, 3), _mm_set1_epi16(coefficient));
+    }
+    static __m128i chroma(const uint8_t *p) {
+        int group;
+        memcpy(&group, p, sizeof group);
+        auto bytes = _mm_cvtsi32_si128(group);
+        return _mm_unpacklo_epi8(_mm_unpacklo_epi8(bytes, bytes), _mm_setzero_si128());
+    }
+    bool rgb(unsigned *dst) {
+        static_assert(width % 8 == 0, "Convert complete groups of eight pixels");
+        if (frame->width != width || frame->height != height || frame->format != AV_PIX_FMT_YUV420P ||
+            frame->color_range == AVCOL_RANGE_JPEG ||
+            (frame->colorspace != AVCOL_SPC_BT709 && frame->colorspace != AVCOL_SPC_UNSPECIFIED))
             return false;
-        uint8_t *p = yuv;
-        for (int i = 0; i < 3; i++) {
-            int w = i ? width / 2 : width, h = i ? height / 2 : height;
-            for (int y = 0; y < h; y++, p += w)
-                memcpy(p, frame->data[i] + y * frame->linesize[i], w);
+        for (int row = 0; row < height; ++row) {
+            auto y = frame->data[0] + row * frame->linesize[0];
+            auto u = frame->data[1] + (row / 2) * frame->linesize[1];
+            auto v = frame->data[2] + (row / 2) * frame->linesize[2];
+            for (int x = 0; x < width; x += 8, dst += 8) {
+                auto bytes = _mm_loadl_epi64(reinterpret_cast<const __m128i *>(y + x));
+                auto luma = term(_mm_unpacklo_epi8(bytes, _mm_setzero_si128()), 16, 9539);
+                auto cb = chroma(u + x / 2), cr = chroma(v + x / 2);
+                auto red = _mm_add_epi16(luma, term(cr, 128, 14686));
+                auto blue = _mm_add_epi16(luma, term(cb, 128, 17305));
+                auto green = _mm_add_epi16(luma, _mm_add_epi16(term(cb, 128, -1747), term(cr, 128, -4366)));
+                auto bg = _mm_unpacklo_epi8(_mm_packus_epi16(blue, blue), _mm_packus_epi16(green, green));
+                auto ra = _mm_unpacklo_epi8(_mm_packus_epi16(red, red), _mm_set1_epi8(-1));
+                _mm_storeu_si128(reinterpret_cast<__m128i *>(dst), _mm_unpacklo_epi16(bg, ra));
+                _mm_storeu_si128(reinterpret_cast<__m128i *>(dst + 4), _mm_unpackhi_epi16(bg, ra));
+            }
         }
-        return !SDL_ConvertPixels(width, height, SDL_PIXELFORMAT_IYUV, yuv, width, SDL_PIXELFORMAT_ARGB8888,
-                                  dst, width * 4);
+        return true;
     }
 };
 

@@ -1,6 +1,6 @@
-# Travessia 01.17 · Abertura
+# Travessia 01.18 · Abertura
 
-[Baixar o executável Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/abertura/Travessia-117.exe) · 59.735.040 bytes. Basta o EXE. É possível manter os saves. Para testar com o mapa original embutido, abra em uma pasta sem LDtk externo.
+[Baixar o executável Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/abertura/Travessia-118.exe) · 59.735.040 bytes. Basta o EXE. É possível manter os saves. Para testar com o mapa original embutido, abra em uma pasta sem LDtk externo.
 
 | Ação | Teclado | DualShock 4 previsto |
 |---|---|---|
@@ -11,9 +11,16 @@
 
 As legendas iniciam ligadas e a opção vale até sair do aplicativo. O jogo inicia a abertura quando não há registro válido nos dois slots. Sair antes de salvar no primeiro descanso inicia outra partida nova na próxima execução. A revisão pelo menu congela a partida e retorna à sala de origem.
 
-## Avaliação
+## Cor da versão 01.18
 
-- O arquivo enviado foi renomeado sem transcodificação. SHA-256 do MP4 `ef1e1622c5cb15ed56597751e159e3f243a773a837003397f4eb19e9ee410a2b`. Localizado integralmente no EXE no deslocamento 33796081. SHA-256 do EXE `c3676140908210b54db600cd1014a9b65cb69dc6926e4a2daed022682ef78be3`.
+A conversão usa diretamente os planos YUV 4:2:0 da abertura BT.709 de faixa limitada. Ela dispensa uma cópia intermediária de 3.110.400 bytes e não altera o estado global de vídeo da SDL. A camada das legendas foi preservada.
+
+O teste Windows em Wine com tools/film_color_test.cpp decodificou os 842 quadros e gravou oito amostras sem escala ou interface. A comparação com FFmpeg em BGRA deu diferença máxima zero nos três canais em todas as amostras. Isso valida a conversão antes da apresentação. O perfil da tela, HDR e o processamento do reprodutor externo ainda podem afetar a aparência. Consulte [medições](cor-118.txt).
+
+- O arquivo enviado foi renomeado sem transcodificação. SHA-256 do MP4 `ef1e1622c5cb15ed56597751e159e3f243a773a837003397f4eb19e9ee410a2b`. Localizado integralmente no EXE no deslocamento 33796081. SHA-256 do EXE 01.18 `d026fcefb8fc12e8e170d67397ba45c220ef0f1890e854b1a15bf9c1a478ba73`.
+
+## Avaliação anterior da 01.17
+
 - [Registros](testes.txt) da execução Windows x64 pelo Wine 10 com Xvfb, SDL disk e saída virtual. O vídeo apresentou 842/842 quadros, 35,10 s no relógio de áudio e 35,47 s de tempo externo. Nenhum esvaziamento do buffer. Pico RSS observado do processo de 246,6 MiB, incluindo a região. O [contador na Nascente](after.png) marcou 60 FPS em repouso. Não é uma garantia de desempenho em todas as máquinas.
 - O teste de áudio compara janelas estéreo de um segundo com a faixa extraída via FFmpeg em PCM S16LE. As colunas após as três reproduções são segundo, deslocamento em amostras na gravação, correlação e erro máximo em unidades PCM. Inclui cerca de 80 ms de silêncio antes do início do vídeo na captura. Variação de uma amostra entre as janelas. Não mede latência de alto-falantes físicos.
 - Legendas marcadas por escuta, com fade antes do ataque vocal e margem de leitura. [Aethor](first.png) 2,02–5,23 s, [Lumea](second.png) 6,10–9,30 s e [Ne narei](third.png) 19,75–21,86 s. Máscaras independentes em DejaVu Serif, regeneráveis com Pillow e `python3 tools/legendas.py`.

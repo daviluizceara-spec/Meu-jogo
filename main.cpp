@@ -54,13 +54,10 @@ struct Game {
             return;
         }
         auto *image = (unsigned *)SDL_malloc(bytes);
-        auto *yuv = (Uint8 *)SDL_malloc(width * height * 3 / 2);
         auto *ring = new (std::nothrow) FilmAudio;
         auto dev = sound.device;
         bool audio = ring && dev && track.open(AVMEDIA_TYPE_AUDIO) && ring->clock(dev, track) >= 0;
-        auto mode = SDL_GetYUVConversionMode();
-        SDL_SetYUVConversionMode(SDL_YUV_CONVERSION_BT709);
-        bool ready = image && yuv && picture.rgb(image, yuv);
+        bool ready = image && picture.rgb(image);
         bool pending = ready && picture.next();
         if (dev) {
             SDL_LockAudioDevice(dev);
@@ -122,7 +119,7 @@ struct Game {
             while (pending && picture.time() <= t + .002) {
                 ++decoded;
                 if (picture.time() + 1. / 24 > t) {
-                    ready = picture.rgb(image, yuv);
+                    ready = picture.rgb(image);
                     changed = true;
                 }
                 pending = picture.next();
@@ -152,7 +149,6 @@ struct Game {
         }
         if (ready)
             memcpy(pixels(), image, bytes);
-        SDL_SetYUVConversionMode(mode);
 #ifndef PS4
         if (SDL_getenv("TRAVESSIA_TRACE")) {
             FILE *trace = fopen("abertura.log", "a");
@@ -165,7 +161,6 @@ struct Game {
 #endif
         delete ring;
         SDL_free(image);
-        SDL_free(yuv);
     }
     void dissolve(Controls &keys, bool &done, Motion &m, Combat &c, Journey &j, bool fresh) {
         auto *from = (unsigned *)SDL_malloc(bytes);

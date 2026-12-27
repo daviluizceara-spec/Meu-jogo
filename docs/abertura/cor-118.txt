@@ -1,0 +1,25 @@
+Windows x64 / Wine 10. Referência em tamanho original, antes das legendas.
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+ffmpeg -ss T -i video/Abertura_final.mp4 -frames:v 1 -pix_fmt bgra -f rawvideo -
+Segundo, diferenças médias B G R, erro absoluto médio RGB, desvio absoluto máximo
+01.17 SDL IYUV BT.709
+1 [0.916 1.312 0.923] 1.0503285751028806 4
+4 [0.925 1.328 0.933] 1.0622297775205762 4
+8 [0.968 1.386 0.988] 1.1140735918209876 4
+13 [0.806 1.282 0.799] 0.9621423289609053 4
+20 [0.801 1.192 0.736] 0.909728170010288 4
+26 [0.994 1.389 0.969] 1.1171965020576131 4
+31 [0.984 1.423 0.992] 1.1330516975308642 4
+34 [0.995 1.412 0.978] 1.1282913773148149 4
+01.18 tools/film_color_test.cpp
+1 [0. 0. 0.] 0.0 0
+4 [0. 0. 0.] 0.0 0
+8 [0. 0. 0.] 0.0 0
+13 [0. 0. 0.] 0.0 0
+20 [0. 0. 0.] 0.0 0
+26 [0. 0. 0.] 0.0 0
+31 [0. 0. 0.] 0.0 0
+34 [0. 0. 0.] 0.0 0
+Ciclos de reprodução no Wine com áudio virtual
+time=35.100 wall=37.077 decoded=842 shown=841 audio=1 underruns=0 subtitles=1
+time=35.100 wall=37.063 decoded=842 shown=842 audio=1 underruns=0 subtitles=0

@@ -325,7 +325,13 @@ void mapRead() {
     }
     FILE *f = fopen("build/test-save/broken.ldtk", "wb");
     assert(f);
+#ifdef PORTABLE
+    Data map("ldtk/Ruinas-do-Silencio.ldtk");
+    assert(map.left >= 4000);
+    fwrite(map.bytes, 1, 4000, f);
+#else
     fwrite(mapStart, 1, 4000, f);
+#endif
     fclose(f);
     assert(!external.load("build/test-save/broken.ldtk"));
     std::remove("build/test-save/broken.ldtk");
@@ -333,6 +339,19 @@ void mapRead() {
 }
 
 int main(int argc, char **argv) {
+#ifdef PORTABLE
+    for (auto &r : gameData) {
+        Data asset(r.path);
+        FILE *file = fopen(r.path, "rb");
+        assert(file && asset.left == size_t(r.rawSize));
+        std::vector<unsigned char> expected(asset.left);
+        assert(fread(expected.data(), 1, expected.size(), file) == expected.size());
+        assert(fgetc(file) == EOF && !ferror(file));
+        fclose(file);
+        assert(!memcmp(asset.bytes, expected.data(), expected.size()));
+        printf("%s: %d bytes identical\n", r.path, r.rawSize);
+    }
+#endif
     assert(world().load(nullptr));
     mapRead();
     progression();

@@ -12,6 +12,9 @@
 
 // The editor file is also the fallback for the standalone EXE and the console.
 // Read JSON only at startup. No paths, images or commands in the project are executed.
+#ifdef PORTABLE
+#include "data.h"
+#else
 extern "C" const unsigned char mapStart[], mapEnd[];
 #ifdef _WIN32
 asm(".section .rdata,\"dr\"");
@@ -19,6 +22,8 @@ asm(".section .rdata,\"dr\"");
 asm(".section .rodata");
 #endif
 asm(".balign 16\nmapStart:\n.incbin \"ldtk/Ruinas-do-Silencio.ldtk\"\nmapEnd:\n.text");
+
+#endif
 
 namespace Ruins {
 namespace Import {
@@ -293,8 +298,13 @@ inline bool populate(World &map, V root) {
 } // namespace Import
 inline bool World::load(const char *file) {
     memset(this, 0, sizeof *this);
+#ifdef PORTABLE
+    const char *src = nullptr;
+    size_t len = 0;
+#else
     const char *src = (const char *)mapStart;
     size_t len = (size_t)mapEnd - (size_t)mapStart;
+#endif
     char *buf = nullptr;
 #ifdef _WIN32
     if (SDL_RWops *f = file ? SDL_RWFromFile(file, "rb") : nullptr) {
@@ -324,6 +334,16 @@ inline bool World::load(const char *file) {
         }
         src = buf;
         len = n;
+    }
+#endif
+#ifdef PORTABLE
+    if (!src) {
+        Data map("ldtk/Ruinas-do-Silencio.ldtk");
+        if (!map.left)
+            return false;
+        len = map.left;
+        src = buf = (char *)map.owned;
+        map.owned = nullptr;
     }
 #endif
     jsmn_parser parser;

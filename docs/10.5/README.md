@@ -1,8 +1,22 @@
 # Ruínas do Silêncio · Exploração e progressão 01.13
 
-[Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.5/Travessia-113.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.5/Travessia-113.pkg) · [Vídeo com soluções](Travessia-113.mp4) · [LDtk 1.5.3](../../ldtk/) · [Testes](testes.txt) · [SHA-256](SHA256SUMS)
+[Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.5/Travessia-113b.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.5/Travessia-113.pkg) · [Vídeo com soluções](Travessia-113.mp4) · [LDtk 1.5.3](../../ldtk/) · [Testes](testes.txt) · [SHA-256](SHA256SUMS)
 
-O EXE é portátil. Se tiver uma cópia da etapa 10.4 chamada `Ruinas-do-Silencio.ldtk` ao lado do EXE, renomeie-a para carregar a região nova embutida. Para testar edições, copie o [projeto atualizado](../../ldtk/Ruinas-do-Silencio.ldtk) para essa pasta e reinicie o jogo.
+**Windows 01.13b** · O EXE portátil tem 3.630.080 bytes e inclui o LDtk, o áudio, a arte e a SDL2. A versão anterior continua disponível [aqui](Travessia-113.exe). A revisão compacta os dados sem perdas e reserva 8 MiB de pilha. O conteúdo e o formato do salvamento continuam iguais. O PKG permanece na versão 01.13.
+
+Se o Windows mostrar `0xc0000006`, baixe o novo EXE em uma pasta local vazia no disco C, aguarde a conclusão do download e abra-o ali. A mensagem indica falha de leitura de uma página de memória. O código sozinho não identifica o arquivo afetado. A falha relatada não foi reproduzida no Wine.
+
+[Captura da 01.13b no Wine](113b-wine.png) · [Comparação dos oito recursos e testes de percurso](113b-testes.txt)
+
+Para repetir a comparação no Linux, após compilar o EXE na raiz do projeto, execute
+
+```sh
+mkdir -p build/test-save
+g++ -std=c++14 -O2 -DPORTABLE -Ibuild tools/ruins_test.cpp -o build/113portable
+build/113portable
+```
+
+Se tiver uma cópia da etapa 10.4 chamada `Ruinas-do-Silencio.ldtk` ao lado do EXE, renomeie-a para carregar a região nova embutida. Para testar edições, copie o [projeto atualizado](../../ldtk/Ruinas-do-Silencio.ldtk) para essa pasta e reinicie o jogo.
 
 **A e D** movem, **Espaço** salta, **K** faz dash, **J** ataca, **W/S** orientam o golpe e **Q** mantido cura. No controle, use direcional ou analógico, Cruz, R1, Quadrado e L2. Pressione **E** ou **cima** no chão perto de uma passagem ou objeto. **F3** ou **Options** mostra os FPS.
 

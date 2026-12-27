@@ -2,47 +2,61 @@
 #include <stdio.h>
 #include <string.h>
 #ifdef PORTABLE
-#include "resources.h"
 #include <stdint.h>
-// Include the large sanctuary atlas directly, without materializing millions of C++ tokens.
-extern "C" const unsigned char sanctuaryStart[], sanctuaryEnd[];
+#include <stdlib.h>
+#define STBI_ONLY_ZLIB
+#define STBI_SUPPORT_ZLIB
+#define STBI_NO_STDIO
+#define STB_IMAGE_STATIC
+#define STB_IMAGE_IMPLEMENTATION
+#include "third_party/stb_image.h"
+
+struct Resource {
+    const char *path;
+    int offset, size, rawSize;
+    uint32_t adler;
+};
+#include "windows-data.h"
+extern "C" const unsigned char resourceStart[], resourceEnd[];
 #ifdef _WIN32
 asm(".section .rdata,\"dr\"");
 #else
 asm(".section .rodata");
 #endif
-asm(".balign 16\nsanctuaryStart:\n.incbin \"assets/guardian.bin\"\nsanctuaryEnd:\n.text");
+asm(".balign 16\nresourceStart:\n.incbin \"build/windows-data.bin\"\nresourceEnd:\n.text");
 #endif
-// One bounded reader for the portable Windows build and ordinary files on other targets.
+
+// Decode only the file being read. No temporary files or extra DLLs.
 struct Data {
 #ifdef PORTABLE
-    const unsigned char *bytes;
-    size_t left;
+    unsigned char *owned = nullptr;
+    const unsigned char *bytes = nullptr;
+    size_t left = 0;
+    Data(const Data &) = delete;
+    Data &operator=(const Data &) = delete;
+    ~Data() { free(owned); }
     explicit Data(const char *path) {
-        if (!strcmp(path, "assets/motion.bin")) {
-            bytes = motionData;
-            left = sizeof motionData;
-        } else if (!strcmp(path, "assets/nacar.bin")) {
-            bytes = nacarData;
-            left = sizeof nacarData;
-        } else if (!strcmp(path, "assets/guardian.bin")) {
-            bytes = sanctuaryStart;
-            left = uintptr_t(sanctuaryEnd) - uintptr_t(sanctuaryStart);
-        } else if (!strcmp(path, "assets/hud.bin")) {
-            bytes = hudData;
-            left = sizeof hudData;
-        } else if (!strcmp(path, "assets/vespera.bin")) {
-            bytes = vesperaData;
-            left = sizeof vesperaData;
-        } else if (!strcmp(path, "audio/impact.pcm")) {
-            bytes = impactData;
-            left = sizeof impactData;
-        } else if (!strcmp(path, "audio/whoosh.pcm")) {
-            bytes = whooshData;
-            left = sizeof whooshData;
-        } else {
-            bytes = nullptr;
-            left = 0;
+        for (const auto &r : gameData) {
+            if (strcmp(path, r.path))
+                continue;
+            size_t end = uintptr_t(resourceEnd) - uintptr_t(resourceStart);
+            if (size_t(r.offset) > end || size_t(r.size) > end - r.offset)
+                return;
+            owned = (unsigned char *)malloc(r.rawSize);
+            if (!owned || stbi_zlib_decode_buffer((char *)owned, r.rawSize,
+                           (const char *)resourceStart + r.offset, r.size) != r.rawSize)
+                return;
+            // stb checks lengths but does not check the Adler-32 trailer.
+            uint32_t a = 1, b = 0;
+            for (int i = 0; i < r.rawSize; i++) {
+                a = (a + owned[i]) % 65521;
+                b = (b + a) % 65521;
+            }
+            if (((b << 16) | a) != r.adler)
+                return;
+            bytes = owned;
+            left = r.rawSize;
+            return;
         }
     }
     bool skip(size_t n) {

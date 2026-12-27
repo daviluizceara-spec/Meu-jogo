@@ -5,7 +5,7 @@
 #include "nacar_art.h"
 #include "guardian_art.h"
 #include "scenery.h"
-#include "nascente.h"
+#include "gallery.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -13,6 +13,7 @@ struct Room {
     Actor actor;
     Calcario stone;
     Nascente spring;
+    Gallery gallery;
     MothArt moth;
     Hud hud;
     NacarArt jelly;
@@ -24,7 +25,7 @@ struct Room {
         free(dusk);
     }
     bool init(const char *path) {
-        if (!stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
+        if (!gallery.load() || !stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
         return true;
     }
@@ -104,6 +105,7 @@ struct Room {
     }
     // Reuse each old layer once the fade covers the full view. Never reveal a partial room.
     void explore(unsigned *dst, const Motion &m, const Combat &c, const Journey &j) {
+        if (j.leaving) gallery.preload(j.destination);
         if (m.site >= 0 && j.fade >= Journey::span - 6) {
 
             for (int k = 0; k < width * height; ++k)
@@ -137,10 +139,38 @@ struct Room {
                 free(dusk);
                 sky = dusk = nullptr;
             }
-            if(m.site==Ruins::Spring && !m.sanctum)
-                spring.draw({dst,cx,cy,zoom},m,stone,rest);
-            else
-                Scenery::draw({dst, cx, cy, zoom}, m);
+            Ink world{dst,cx,cy,zoom};
+            auto &g=gallery;
+            if (g.select(m.site)) {
+                g.view=world;
+                g.site=m.site;
+                g.seconds=m.time;
+                if (m.sanctum) {
+                    auto &l=Ruins::level(m.site);
+                    g.view.cx+=(l.w-2760)/2;
+                    g.view.cy+=l.find(Ruins::Floor)->y-900;
+                }
+                g.background();
+                g.compose(m);
+                g.view=world;
+                if (m.site==Ruins::Spring) {
+                    spring.draw(world,m,stone,rest,true);
+                    if (!(m.flags & Ruins::Victory))
+                        if(auto p=Ruins::level(m.site).find(Ruins::Lift))
+                            g.put(35,p->x,p->y,226);
+                }
+                else {
+                    g.terrain(m);
+                    auto &l=Ruins::level(m.site);
+                    if (auto p=l.find(Ruins::Seat)) {
+                        spring.glow(world,p->x,p->y,rest?155:73);
+                        if(m.site!=Ruins::Vigil) spring.put(world,"banco_a",p->x,p->y);
+                    }
+                    if (auto p=l.find(Ruins::Dock))
+                        spring.put(world,m.flags&Ruins::Ferry?"balsa_ativa":"balsa_travada",p->x,p->y);
+                    Scenery::markers(world,m);
+                }
+            } else Scenery::draw(world,m);
         } else if (m.sanctum && fight) {
             Ink hall{dst, 0, 0, 1};
             guardian.background(hall, fight->boss);
@@ -264,6 +294,8 @@ struct Room {
         if (m.sanctum)
             guardian.draw(ink, fight->boss, fight->lab.boxes);
         else if (m.arena) {
+            for (auto &part:moth.parts) part.cool=m.site>=0;
+            for (auto &part:jelly.parts) part.cool=m.site>=0;
             moth.draw(ink, fight->foe, fight->lab.boxes);
             if (fight->pair)
                 jelly.draw(ink, fight->nacar, fight->lab.boxes);
@@ -273,16 +305,17 @@ struct Room {
         if (fight->action.kind != Cut::None)
             m.face = fight->action.direction;
         ink.spectral(m);
-        bool inSpring = m.site == Ruins::Spring && !m.sanctum;
-        float actorScale = inSpring ? .85f : 1.f;
+        bool inRegion = m.site >= 0;
+        float actorScale = inRegion ? .85f : 1.f;
         ink.trail(m, fight->action, actorScale);
-        if (inSpring && m.grounded)
+        if (inRegion && m.grounded)
             spring.lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
         actor.draw(dst, m, fight->action, zoom, actorScale);
         Hud::petals(ink, m, fight->life);
         ink.recoil(m);
         ink.effects(*fight);
         if(m.site==Ruins::Spring&&!m.sanctum) spring.foreground(ink);
+        if(inRegion && gallery.active==Gallery::skyId(m.site)) gallery.foreground(m);
         ink.debug(m, *fight);
         ink.zoom = 1;
         if (m.sanctum)
@@ -295,7 +328,7 @@ struct Room {
 #endif
         }
         if (showHud && (!m.sanctum || !fight->boss.locked()))
-            hud.draw(ink, fight->life, inSpring);
+            hud.draw(ink, fight->life, inRegion);
         ink.panel(fight->lab, fight->life);
         // Common health values are confined to the open debug panel.
         if (m.arena && !m.sanctum && fight->lab.open && fight->lab.foeHud) {

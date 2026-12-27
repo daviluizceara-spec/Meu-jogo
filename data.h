@@ -4,7 +4,7 @@
 #ifdef PORTABLE
 #include <stdint.h>
 #include <stdlib.h>
-#define STBI_ONLY_ZLIB
+#define STBI_ONLY_JPEG
 #define STBI_SUPPORT_ZLIB
 #define STBI_NO_STDIO
 #define STB_IMAGE_STATIC

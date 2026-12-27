@@ -1,0 +1,16 @@
+{
+ "regiao":"Ruínas do Silêncio",
+ "regra":"Ancorar na geometria e entidades existentes no LDtk. Todas as colocações são direções visuais; nenhum novo marcador físico.",
+ "salas":[
+  {"sala":"A","identidade":"Nascente mineral","composicao":"Fonte e bacia junto à água existente; calcário em apoios e bordas, flores brancas nos patamares; guincho apenas junto ao mecanismo existente, caso não duplique sua arte. Dar respiro à entrada.","efeitos":["FX_cachoeira_fina","FX_respingo","FX_ondulacao","FX_nevoa"],"luz":"Azul frio, pequenos pontos âmbar"},
+  {"sala":"B","identidade":"Átrio do Sino","composicao":"Sino como centro visual, janelas distantes, relevo e pedestal junto às paredes; carrilhões discretos acima; preservar leitura do sino funcional.","efeitos":["FX_poeira","FX_facho","FX_lampiao_luz"],"luz":"Âmbar localizado e sombras ardósia"},
+  {"sala":"C","identidade":"Ponte quebrada","composicao":"Balaustradas nas bordas reais, suporte abaixo da ponte, arco partido afastado da faixa de combate; bandeira em ponto alto e pedras nas bases.","efeitos":["FX_nevoa","FX_facho","FX_folha"],"luz":"Violeta nebuloso"},
+  {"sala":"D","identidade":"Abismo vertical","composicao":"Espiras e pilares na distância; estalactites no teto, raízes pendentes longe das áreas de salto; ametista e lascas pontuais. Reforçar visualmente as superfícies de pouso.","efeitos":["FX_nevoa","FX_poeira"],"luz":"Índigo mineral"},
+  {"sala":"E","identidade":"Arquivo perdido","composicao":"Estantes em nichos, livros e atril em áreas seguras, esfera armilar em ponto focal não interativo, tecido ameixa e pergaminhos junto às paredes.","efeitos":["FX_poeira","FX_facho","FX_flama_ambar"],"luz":"Âmbar suave sobre madeira"},
+  {"sala":"F","identidade":"Canal subterrâneo","composicao":"Bica e aqueduto conectados visualmente à água existente; comporta alinhada à entidade real se houver, não substituir funcionamento; juncos e flores perto das margens.","efeitos":["FX_cachoeira_larga","FX_respingo","FX_ondulacao","FX_nevoa"],"luz":"Turquesa gasto"},
+  {"sala":"G","identidade":"Jardim silencioso","composicao":"Samambaias em sombra, arbustos brancos nos vãos iluminados, treliça e urna junto à arquitetura; ramos coral esparsos e rochas cobertas por flores.","efeitos":["FX_folha","FX_petalas","FX_facho"],"luz":"Verde sálvia e branco quente"},
+  {"sala":"H","identidade":"Coro abandonado","composicao":"Cadeiral e estátuas atrás do espaço transitável; rosácea partida acima, estandartes altos, castiçais afastados dos ataques inimigos.","efeitos":["FX_poeira","FX_facho","FX_flama_ambar"],"luz":"Roxo e dourado apagado"},
+  {"sala":"I","identidade":"Vigília","composicao":"Banco e amarra nos pontos compatíveis com o terreno existente; urnas memorial e relevo junto às paredes, lampião em zona segura, juncos nas margens.","efeitos":["FX_nevoa","FX_lampiao_luz","FX_ondulacao"],"luz":"Azul noturno e âmbar acolhedor"},
+  {"sala":"J","identidade":"Santuário","composicao":"Arena com centro livre; pilares cerimoniais e estátuas nos extremos, vitral e friso como silhuetas altas; estandarte e braseiro turquesa nas bordas, sem confundir com ataques.","efeitos":["FX_flama_turquesa","FX_poeira","FX_facho"],"luz":"Azul profundo, turquesa cerimonial"}
+ ]
+}

@@ -1,0 +1,173 @@
+#pragma once
+#include "nascente.h"
+#include "spring_stream.h"
+#include "arte/regiao/animacao/ambiente_animacao.h"
+
+// Compact premultiplied sprites are shared. Only the active panorama and an
+// incoming panorama can be expanded. The JPEG source stays compressed.
+struct Gallery {
+    struct Tile {
+        int w,h,ax,ay,size;
+        unsigned *pixels = nullptr;
+        unsigned char *jpeg = nullptr;
+        ~Tile(){free(pixels); free(jpeg);}
+    } art[106];
+    int active = -1, incoming = -1;
+#ifdef SDL_MAJOR_VERSION
+    SDL_Thread *loader = nullptr;
+#endif
+#ifdef REGION_AUDIT
+    bool visible[106] = {};
+#endif
+    static int skyId(int site) { return site ? site-1 : 33; }
+    static int decode(void *ptr) {
+        Tile &t = *static_cast<Tile*>(ptr);
+        int w,h,n;
+        auto data = stbi_load_from_memory(t.jpeg,t.size,&w,&h,&n,4);
+        if (!data || w!=t.w || h!=t.h) { stbi_image_free(data); return 0; }
+        for (int i=0;i<w*h;i++) {
+            auto p=data+4*i;
+            unsigned char r=p[0]; p[0]=p[2]; p[2]=r;
+        }
+        t.pixels=(unsigned*)data;
+        return 1;
+    }
+    void join() {
+#ifdef SDL_MAJOR_VERSION
+        if (loader) SDL_WaitThread(loader,nullptr);
+        loader=nullptr;
+#endif
+    }
+    ~Gallery(){join();}
+    void release(int id) {
+        if (id>=0) {free(art[id].pixels); art[id].pixels=nullptr;}
+    }
+    void preload(int site) {
+        if (site<0 || site>=Ruins::Count) return;
+        int id=skyId(site);
+        if (id==active || id==incoming) return;
+        join();
+        release(incoming);
+        incoming=id;
+#ifdef SDL_MAJOR_VERSION
+        loader=SDL_CreateThread(decode,"Panorama",&art[id]);
+        if (loader) return;
+#endif
+        decode(&art[id]);
+    }
+    bool select(int site) {
+        int id=skyId(site);
+        if (active==id) return true;
+        if (id!=incoming) {join(); release(incoming); incoming=id; decode(&art[id]);}
+        join();
+        incoming=-1;
+        if (!art[id].pixels) return false;
+        release(active);
+        active=id;
+        return true;
+    }
+    bool load() {
+#ifdef PS4
+        Data f("/app0/assets/region.bin");
+#else
+        Data f("assets/region.bin");
+#endif
+        char tag[4];
+        if (!f.read(tag,4) || memcmp(tag,"RUI1",4)) return false;
+        for(int i=0;i<106;i++){
+            Tile &t=art[i];
+            int v[5];
+            if(!f.read(v,sizeof v)) return false;
+            t.w=v[0]; t.h=v[1]; t.ax=v[2]; t.ay=v[3]; t.size=v[4];
+            bool sky=i<9 || i==33;
+            if(t.size<=0 || t.size>4000000 || t.w<1 || t.h<1 || t.w>2600 || t.h>1600 ||
+               (sky && (t.w<width || t.h<height)) || (!sky && (t.w>540 || t.h>540))) return false;
+            auto bytes=(unsigned char*)malloc(t.size);
+            if (!bytes || !f.read(bytes,t.size)) { free(bytes); return false; }
+            if(sky) {t.jpeg=bytes; continue;}
+            int total=t.w*t.h*4;
+            t.pixels=(unsigned*)malloc(total);
+            bool ok=t.pixels && stbi_zlib_decode_buffer((char*)t.pixels,total,(char*)bytes,t.size)==total;
+            free(bytes);
+            if(!ok) return false;
+        }
+        return select(Ruins::Spring);
+    }
+
+    Ink view{};
+    float seconds=0;
+    int site=0;
+    static int clamp(int x,int l,int r){return x<l?l:x>r?r:x;}
+    int sx(int x,float speed=1) const { return view.project(x)-view.project(int(view.cx*speed)); }
+    int sy(int y,float speed=1) const { return view.project(y)-view.project(int(view.cy*speed)); }
+    void background(){
+        auto &t=art[active];
+        int x=clamp((t.w-width)/2+int((view.cx-(Ruins::level(site).w-2880)/2)*.12f),0,t.w-width);
+        int y=clamp((t.h-height)/2+int((view.cy-(Ruins::level(site).h-1620)/2)*.12f),0,t.h-height);
+        for(int j=0;j<height;j++) memcpy(view.buf+j*width,t.pixels+(y+j)*t.w+x,width*4);
+#ifdef REGION_AUDIT
+        visible[active]=true;
+#endif
+    }
+    // World-space widths, signed for reflection. Manifest anchors stay fixed
+    // through animation. A hanging override registers a cutout by its top.
+    void put(int id,int x,int y,int size,int opacity=256,float speed=1,int tall=0,bool hanging=false) {
+        Tile &t=art[id];
+        bool flip=size<0;
+        int w=view.project(abs(size)), h=tall?view.project(tall):w*t.h/t.w;
+        int X=sx(x,speed),Y=sy(y,speed);
+        if(w<1 || h<1 || w>1920 || X+w<0 || X-w>width || Y+h<0 || Y-h>height) return;
+        float bend=0;
+        if(id>=94 || id==14 || id==16 || id==45 || id==50 || id==62 || id==79 || id==91 ||
+           id==17 || id==18 || id==67 || id==70 || id==72 || id==87) {
+            using T=ambiente::Tipo;
+            static const T types[]={T::Water,T::Water,T::Splash,T::Ripple,T::Mist,T::Light,T::Light,
+                                    T::Flame,T::Flame,T::Dust,T::Leaf,T::Petals};
+            auto pose=ambiente::avaliar(id>=94 ? types[id-94]:T::Sway,seconds,unsigned(x*17+y*3));
+            X+=int(w*pose.dx); Y+=int(h*pose.dy);
+            w=int(w*pose.sx); h=int(h*pose.sy);
+            opacity=int(opacity*pose.alpha); bend=pose.graus*.0174533f;
+        }
+        if(w<=0 || h<=0 || opacity<=0 || w>2048) return;
+        int top=hanging?4*h/t.h:t.ay*h/t.h;
+        int left=X-(flip?t.w-t.ax:t.ax)*w/t.w, base=Y-top;
+        if(left+w+32<=0 || left-32>=width || base+h<=0 || base>=height) return;
+        int u[2048];
+        int step=(t.w<<16)/w;
+        for(int i=0;i<w;i++){
+            int col=(step*i+step/2)>>16;
+            u[i]=flip?t.w-1-col:col;
+        }
+        int dy=(t.h<<16)/h;
+#ifdef REGION_AUDIT
+        int covered=0;
+#endif
+        for(int j=base<0?-base:0;j<h && j+base<height;++j){
+            int off=left+int(bend*(j-top));
+            int l=off<0?-off:0,r=off+w>width?width-off:w;
+            if(l>=r) continue;
+            int row=(dy*j+dy/2)>>16;
+            if(id==94 || id==95) row=clamp(row+int(2*sinf(row*.16f-seconds*8)),0,t.h-1);
+            auto src=t.pixels+row*t.w;
+            auto dst=view.buf+(j+base)*width+off+l;
+            for(int i=l;i<r;i++,dst++) {
+                unsigned p=src[u[i]];
+                if(!p) continue;
+#ifdef REGION_AUDIT
+                covered|=p>>24;
+#endif
+                *dst=Nascente::over(*dst,opacity==256?p:blend2(0,p,opacity));
+            }
+        }
+#ifdef REGION_AUDIT
+        if(covered) visible[id]=true;
+#endif
+    }
+    void lamp(int x,int y,int radius,unsigned color=0xffffb460) {
+        Nascente::lightPool(view,sx(x),sy(y),radius,radius,color,52+int(6*sinf(seconds*3+x)));
+    }
+    void terrain(const Motion &m);
+    void compose(const Motion &m);
+    void foreground(const Motion &m);
+};
+#include "compositions.h"

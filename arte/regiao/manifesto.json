@@ -1,0 +1,2433 @@
+{
+  "versao": 2,
+  "alvo": "Ruínas do Silêncio — arte integral",
+  "base": "01.20",
+  "regiao": "Ruínas do Silêncio",
+  "escopo": "A–J",
+  "total": 106,
+  "salas": [
+    {
+      "sala": "A",
+      "site_cpp": "Spring",
+      "fundo_id": "A_nascente",
+      "paleta": "Azul mineral, verde oliva e âmbar",
+      "nota": "Fundo alternativo coerente; preservar colisões, fonte e mecanismos.",
+      "camadas": [
+        {
+          "nome": "fundo_distante",
+          "parallax": 0.18
+        },
+        {
+          "nome": "decoracao_intermediaria",
+          "parallax": 0.65
+        },
+        {
+          "nome": "terreno_interativo",
+          "parallax": 1
+        },
+        {
+          "nome": "decoracao_frente",
+          "parallax": 1.08
+        }
+      ],
+      "exclusivos": [
+        "A_fonte_ornamental",
+        "A_guincho_decorativo",
+        "A_bacia",
+        "A_calcario",
+        "A_flores_brancas",
+        "A_musgo_gotas"
+      ]
+    },
+    {
+      "sala": "B",
+      "site_cpp": "Bell",
+      "fundo_id": "B_atrio_do_sino",
+      "paleta": "Âmbar e azul ardósia",
+      "decoracoes_sugeridas": [
+        "sino",
+        "coluna",
+        "arco",
+        "lampiao",
+        "estandarte"
+      ],
+      "nota": "sino e badalo de verdade devem continuar separados do fundo",
+      "camadas": [
+        {
+          "nome": "fundo_distante",
+          "parallax": 0.18
+        },
+        {
+          "nome": "decoracao_intermediaria",
+          "parallax": 0.65
+        },
+        {
+          "nome": "terreno_interativo",
+          "parallax": 1
+        },
+        {
+          "nome": "decoracao_frente",
+          "parallax": 1.08
+        }
+      ],
+      "exclusivos": [
+        "B_sino_grande",
+        "B_janela_sino",
+        "B_carrilhoes",
+        "B_relevo_sino",
+        "B_pedestal",
+        "B_vinha_rubra"
+      ]
+    },
+    {
+      "sala": "C",
+      "site_cpp": "Bridge",
+      "fundo_id": "C_ponte",
+      "paleta": "Azul névoa e violeta",
+      "decoracoes_sugeridas": [
+        "arco",
+        "coluna",
+        "rochas",
+        "trepadeira"
+      ],
+      "nota": "preservar escada e travas",
+      "camadas": [
+        {
+          "nome": "fundo_distante",
+          "parallax": 0.18
+        },
+        {
+          "nome": "decoracao_intermediaria",
+          "parallax": 0.65
+        },
+        {
+          "nome": "terreno_interativo",
+          "parallax": 1
+        },
+        {
+          "nome": "decoracao_frente",
+          "parallax": 1.08
+        }
+      ],
+      "exclusivos": [
+        "C_balaustrada",
+        "C_suporte_ponte",
+        "C_arco_partido",
+        "C_terminal_corrimao",
+        "C_bandeira_violeta",
+        "C_rochas_violetas"
+      ]
+    },
+    {
+      "sala": "D",
+      "site_cpp": "Steps",
+      "fundo_id": "D_abismo",
+      "paleta": "Índigo e lavanda",
+      "decoracoes_sugeridas": [
+        "rochas",
+        "estalactites",
+        "trepadeira"
+      ],
+      "nota": "ancorar pedras e estalactites à geometria; não esconder impulso/pouso",
+      "camadas": [
+        {
+          "nome": "fundo_distante",
+          "parallax": 0.18
+        },
+        {
+          "nome": "decoracao_intermediaria",
+          "parallax": 0.65
+        },
+        {
+          "nome": "terreno_interativo",
+          "parallax": 1
+        },
+        {
+          "nome": "decoracao_frente",
+          "parallax": 1.08
+        }
+      ],
+      "exclusivos": [
+        "D_lascas",
+        "D_estalactites",
+        "D_espira",
+        "D_pilar_inclinado",
+        "D_raiz",
+        "D_ametista"
+      ]
+    },
+    {
+      "sala": "E",
+      "site_cpp": "Archive",
+      "fundo_id": "E_arquivo",
+      "paleta": "Ameixa e dourado",
+      "decoracoes_sugeridas": [
+        "estante",
+        "lampiao",
+        "estandarte",
+        "coluna"
+      ],
+      "nota": "preservar acesso secreto e presilha",
+      "camadas": [
+        {
+          "nome": "fundo_distante",
+          "parallax": 0.18
+        },
+        {
+          "nome": "decoracao_intermediaria",
+          "parallax": 0.65
+        },
+        {
+          "nome": "terreno_interativo",
+          "parallax": 1
+        },
+        {
+          "nome": "decoracao_frente",
+          "parallax": 1.08
+        }
+      ],
+      "exclusivos": [
+        "E_estante",
+        "E_livros",
+        "E_atril",
+        "E_esfera_armilar",
+        "E_tecido_ameixa",
+        "E_nicho_pergaminho"
+      ]
+    },
+    {
+      "sala": "F",
+      "site_cpp": "Canal",
+      "fundo_id": "F_canal",
+      "paleta": "Turquesa e azul frio",
+      "decoracoes_sugeridas": [
+        "rochas",
+        "coluna",
+        "arco",
+        "samambaia"
+      ],
+      "nota": "manter fonte e água física distinguíveis",
+      "camadas": [
+        {
+          "nome": "fundo_distante",
+          "parallax": 0.18
+        },
+        {
+          "nome": "decoracao_intermediaria",
+          "parallax": 0.65
+        },
+        {
+          "nome": "terreno_interativo",
+          "parallax": 1
+        },
+        {
+          "nome": "decoracao_frente",
+          "parallax": 1.08
+        }
+      ],
+      "exclusivos": [
+        "F_bica",
+        "F_comporta",
+        "F_rochas_agua",
+        "F_juncos",
+        "F_aqueduto",
+        "F_flores_aquaticas"
+      ]
+    },
+    {
+      "sala": "G",
+      "site_cpp": "Garden",
+      "fundo_id": "G_jardim",
+      "paleta": "Verde suave e creme",
+      "decoracoes_sugeridas": [
+        "flores",
+        "samambaia",
+        "folhas_rubras",
+        "trepadeira"
+      ],
+      "nota": "não cobrir relíquia nem atalho",
+      "camadas": [
+        {
+          "nome": "fundo_distante",
+          "parallax": 0.18
+        },
+        {
+          "nome": "decoracao_intermediaria",
+          "parallax": 0.65
+        },
+        {
+          "nome": "terreno_interativo",
+          "parallax": 1
+        },
+        {
+          "nome": "decoracao_frente",
+          "parallax": 1.08
+        }
+      ],
+      "exclusivos": [
+        "G_samambaia_grande",
+        "G_arbusto_branco",
+        "G_ramo_coral",
+        "G_rocha_flores",
+        "G_urna",
+        "G_trelica"
+      ]
+    },
+    {
+      "sala": "H",
+      "site_cpp": "Choir",
+      "fundo_id": "H_coro",
+      "paleta": "Violeta e vermelho antigo",
+      "decoracoes_sugeridas": [
+        "estandarte",
+        "sino",
+        "coluna",
+        "lampiao"
+      ],
+      "nota": "manter inimigos, saídas e leitura de ataques",
+      "camadas": [
+        {
+          "nome": "fundo_distante",
+          "parallax": 0.18
+        },
+        {
+          "nome": "decoracao_intermediaria",
+          "parallax": 0.65
+        },
+        {
+          "nome": "terreno_interativo",
+          "parallax": 1
+        },
+        {
+          "nome": "decoracao_frente",
+          "parallax": 1.08
+        }
+      ],
+      "exclusivos": [
+        "H_cadeiral",
+        "H_carrilhoes",
+        "H_estatua",
+        "H_estandarte",
+        "H_rosacea_partida",
+        "H_castical"
+      ]
+    },
+    {
+      "sala": "I",
+      "site_cpp": "Vigil",
+      "fundo_id": "I_vigilia",
+      "paleta": "Azul profundo e âmbar",
+      "decoracoes_sugeridas": [
+        "lampiao",
+        "arco",
+        "flores",
+        "coluna"
+      ],
+      "nota": "não confundir balsa do fundo com a balsa interativa",
+      "camadas": [
+        {
+          "nome": "fundo_distante",
+          "parallax": 0.18
+        },
+        {
+          "nome": "decoracao_intermediaria",
+          "parallax": 0.65
+        },
+        {
+          "nome": "terreno_interativo",
+          "parallax": 1
+        },
+        {
+          "nome": "decoracao_frente",
+          "parallax": 1.08
+        }
+      ],
+      "exclusivos": [
+        "I_lampiao",
+        "I_banco",
+        "I_amarra",
+        "I_urna_memorial",
+        "I_relevo_pena",
+        "I_juncos"
+      ]
+    },
+    {
+      "sala": "J",
+      "site_cpp": "Shrine",
+      "fundo_id": "J_santuario",
+      "paleta": "Índigo e turquesa",
+      "decoracoes_sugeridas": [
+        "coluna",
+        "estandarte",
+        "arco"
+      ],
+      "nota": "preservar arena do chefe, sinais e barra de vida",
+      "camadas": [
+        {
+          "nome": "fundo_distante",
+          "parallax": 0.18
+        },
+        {
+          "nome": "decoracao_intermediaria",
+          "parallax": 0.65
+        },
+        {
+          "nome": "terreno_interativo",
+          "parallax": 1
+        },
+        {
+          "nome": "decoracao_frente",
+          "parallax": 1.08
+        }
+      ],
+      "exclusivos": [
+        "J_pilar_cerimonial",
+        "J_vitral_pena",
+        "J_estatua",
+        "J_estandarte",
+        "J_braseiro_turquesa",
+        "J_friso"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "B_atrio_do_sino",
+      "arquivo": "fundos/B_atrio_do_sino.png",
+      "tipo": "fundo",
+      "largura_px": 1672,
+      "altura_px": 941,
+      "transparente": false,
+      "sha256": "d58dafc1c4f943082b18233d75d7dae134f355ed5105287d28cd3f0c2030ebb4",
+      "camada": "fundo_distante",
+      "parallax_sugerido": 0.18,
+      "alpha": "opaco"
+    },
+    {
+      "id": "C_ponte",
+      "arquivo": "fundos/C_ponte.png",
+      "tipo": "fundo",
+      "largura_px": 1717,
+      "altura_px": 916,
+      "transparente": false,
+      "sha256": "2bd01851097c12ba359a8489c978fdc710540d0646eb8f2b5923f209a31cf41d",
+      "camada": "fundo_distante",
+      "parallax_sugerido": 0.18,
+      "alpha": "opaco"
+    },
+    {
+      "id": "D_abismo",
+      "arquivo": "fundos/D_abismo.png",
+      "tipo": "fundo",
+      "largura_px": 1672,
+      "altura_px": 941,
+      "transparente": false,
+      "sha256": "b9ca1905b95f9d1cca6cb7d024078397277c7ae3c0cb052355bd5fa6ec0eee1c",
+      "camada": "fundo_distante",
+      "parallax_sugerido": 0.18,
+      "alpha": "opaco"
+    },
+    {
+      "id": "E_arquivo",
+      "arquivo": "fundos/E_arquivo.png",
+      "tipo": "fundo",
+      "largura_px": 1672,
+      "altura_px": 941,
+      "transparente": false,
+      "sha256": "811080235cc2a3f31600957c04a11a163b88d81f2fcfd8cb01a731b4a8caacde",
+      "camada": "fundo_distante",
+      "parallax_sugerido": 0.18,
+      "alpha": "opaco"
+    },
+    {
+      "id": "F_canal",
+      "arquivo": "fundos/F_canal.png",
+      "tipo": "fundo",
+      "largura_px": 1717,
+      "altura_px": 916,
+      "transparente": false,
+      "sha256": "fc8363c53fed26abaa2a30c675132284847bdd8e952a9691ad12a776cf5d0d74",
+      "camada": "fundo_distante",
+      "parallax_sugerido": 0.18,
+      "alpha": "opaco"
+    },
+    {
+      "id": "G_jardim",
+      "arquivo": "fundos/G_jardim.png",
+      "tipo": "fundo",
+      "largura_px": 1717,
+      "altura_px": 916,
+      "transparente": false,
+      "sha256": "30d399c4c27e25e07e125ab4a27e9804fa4f55e0fa42996c838a62490a866d82",
+      "camada": "fundo_distante",
+      "parallax_sugerido": 0.18,
+      "alpha": "opaco"
+    },
+    {
+      "id": "H_coro",
+      "arquivo": "fundos/H_coro.png",
+      "tipo": "fundo",
+      "largura_px": 1672,
+      "altura_px": 941,
+      "transparente": false,
+      "sha256": "8197a311f71ceb5d0aba4f18b38c11a9321ecba83d58c0cb177cde99ec2f6a2e",
+      "camada": "fundo_distante",
+      "parallax_sugerido": 0.18,
+      "alpha": "opaco"
+    },
+    {
+      "id": "I_vigilia",
+      "arquivo": "fundos/I_vigilia.png",
+      "tipo": "fundo",
+      "largura_px": 1672,
+      "altura_px": 941,
+      "transparente": false,
+      "sha256": "dea609c81264cb95cfbd00fea1f1a70a9b4ba0d7ada2f78f91d16bb5e47bbae4",
+      "camada": "fundo_distante",
+      "parallax_sugerido": 0.18,
+      "alpha": "opaco"
+    },
+    {
+      "id": "J_santuario",
+      "arquivo": "fundos/J_santuario.png",
+      "tipo": "fundo",
+      "largura_px": 1717,
+      "altura_px": 916,
+      "transparente": false,
+      "sha256": "13aaea7acacb0ce8764bf7ed7ebd10a4fc8e65a018e2f8258812b1e75e10e97f",
+      "camada": "fundo_distante",
+      "parallax_sugerido": 0.18,
+      "alpha": "opaco"
+    },
+    {
+      "id": "coluna",
+      "arquivo": "decoracao/coluna.png",
+      "tipo": "sprite",
+      "largura_px": 192,
+      "altura_px": 346,
+      "transparente": true,
+      "sha256": "1dbc803ed35775ad9309362d6a834d2206245ea112a9bc162c6a212256bdb2ee",
+      "categoria": "decoracao",
+      "ancora_sugerida": "base",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        0,
+        0,
+        350,
+        359
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        176,
+        330
+      ],
+      "ancora_sugerida_px": [
+        96,
+        338
+      ]
+    },
+    {
+      "id": "arco",
+      "arquivo": "decoracao/arco.png",
+      "tipo": "sprite",
+      "largura_px": 299,
+      "altura_px": 343,
+      "transparente": true,
+      "sha256": "4fc562acb75363270375904d47bec1eeca9b30f8798f949304f5728d36d0ab06",
+      "categoria": "decoracao",
+      "ancora_sugerida": "base",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        360,
+        0,
+        360,
+        359
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        283,
+        327
+      ],
+      "ancora_sugerida_px": [
+        150,
+        335
+      ]
+    },
+    {
+      "id": "sino",
+      "arquivo": "decoracao/sino.png",
+      "tipo": "sprite",
+      "largura_px": 174,
+      "altura_px": 339,
+      "transparente": true,
+      "sha256": "4c88ee6d5e95d54f33f983dc40226609fb33d85c0dc206f579ef4ad69ccac306",
+      "categoria": "decoracao",
+      "ancora_sugerida": "topo",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        725,
+        0,
+        365,
+        359
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        158,
+        323
+      ],
+      "ancora_sugerida_px": [
+        87,
+        8
+      ]
+    },
+    {
+      "id": "lampiao",
+      "arquivo": "decoracao/lampiao.png",
+      "tipo": "sprite",
+      "largura_px": 149,
+      "altura_px": 350,
+      "transparente": true,
+      "sha256": "772d7a0bbcc61c0a5ae9548204ce188911c4c1fa14f98b4388694501e2738717",
+      "categoria": "decoracao",
+      "ancora_sugerida": "topo",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        1090,
+        0,
+        358,
+        359
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        133,
+        334
+      ],
+      "ancora_sugerida_px": [
+        75,
+        8
+      ]
+    },
+    {
+      "id": "estante",
+      "arquivo": "decoracao/estante.png",
+      "tipo": "sprite",
+      "largura_px": 241,
+      "altura_px": 350,
+      "transparente": true,
+      "sha256": "c7ac6478099464b440308f473e42838a9d22cd0c16233034320daf6b09f33b68",
+      "categoria": "decoracao",
+      "ancora_sugerida": "base",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        0,
+        360,
+        350,
+        368
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        225,
+        334
+      ],
+      "ancora_sugerida_px": [
+        121,
+        342
+      ]
+    },
+    {
+      "id": "estandarte",
+      "arquivo": "decoracao/estandarte.png",
+      "tipo": "sprite",
+      "largura_px": 268,
+      "altura_px": 343,
+      "transparente": true,
+      "sha256": "8a8b11e363c412bce9d87ffbe08c64268378dc4c40d547a2fc94cb781f498497",
+      "categoria": "decoracao",
+      "ancora_sugerida": "topo",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        360,
+        360,
+        355,
+        368
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        252,
+        327
+      ],
+      "ancora_sugerida_px": [
+        134,
+        8
+      ]
+    },
+    {
+      "id": "rochas",
+      "arquivo": "decoracao/rochas.png",
+      "tipo": "sprite",
+      "largura_px": 358,
+      "altura_px": 240,
+      "transparente": true,
+      "sha256": "0b2d642ac580c0b66f86b5c53f06d4a2dbf2f5ea4dab23c5d691c915714c1535",
+      "categoria": "decoracao",
+      "ancora_sugerida": "base",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        725,
+        360,
+        365,
+        368
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        342,
+        224
+      ],
+      "ancora_sugerida_px": [
+        179,
+        232
+      ]
+    },
+    {
+      "id": "trepadeira",
+      "arquivo": "decoracao/trepadeira.png",
+      "tipo": "sprite",
+      "largura_px": 252,
+      "altura_px": 349,
+      "transparente": true,
+      "sha256": "f62b68ac09692966ef0449953c12fde580cdc4d28c6ec9ec83d6088741b0a1f3",
+      "categoria": "decoracao",
+      "ancora_sugerida": "topo",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        1090,
+        360,
+        358,
+        368
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        236,
+        333
+      ],
+      "ancora_sugerida_px": [
+        126,
+        8
+      ]
+    },
+    {
+      "id": "samambaia",
+      "arquivo": "decoracao/samambaia.png",
+      "tipo": "sprite",
+      "largura_px": 329,
+      "altura_px": 234,
+      "transparente": true,
+      "sha256": "673d00e84295392d1ccb18cb74e6c17809670504ba8b3dd0b719d0fe41d54dc4",
+      "categoria": "decoracao",
+      "ancora_sugerida": "base",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        0,
+        730,
+        352,
+        356
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        313,
+        218
+      ],
+      "ancora_sugerida_px": [
+        165,
+        226
+      ]
+    },
+    {
+      "id": "flores",
+      "arquivo": "decoracao/flores.png",
+      "tipo": "sprite",
+      "largura_px": 285,
+      "altura_px": 284,
+      "transparente": true,
+      "sha256": "1050ae0275ec8e1494ead0bf08ed58cb179c7cbcb13d4af35c688a88ddab65fe",
+      "categoria": "decoracao",
+      "ancora_sugerida": "base",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        360,
+        730,
+        355,
+        356
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        269,
+        268
+      ],
+      "ancora_sugerida_px": [
+        143,
+        276
+      ]
+    },
+    {
+      "id": "estalactites",
+      "arquivo": "decoracao/estalactites.png",
+      "tipo": "sprite",
+      "largura_px": 338,
+      "altura_px": 285,
+      "transparente": true,
+      "sha256": "c6247652339dfe1148677efc9299a8a5624397a714ca22e79e6424ed0c5d7317",
+      "categoria": "decoracao",
+      "ancora_sugerida": "topo",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        725,
+        730,
+        363,
+        356
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        322,
+        269
+      ],
+      "ancora_sugerida_px": [
+        169,
+        8
+      ]
+    },
+    {
+      "id": "folhas_rubras",
+      "arquivo": "decoracao/folhas_rubras.png",
+      "tipo": "sprite",
+      "largura_px": 329,
+      "altura_px": 184,
+      "transparente": true,
+      "sha256": "fd6b91c0f9f94add826264f8df0ed84165de22d4c0454c63b90f0cf084545025",
+      "categoria": "decoracao",
+      "ancora_sugerida": "base",
+      "camada": "decoracao_intermediaria_ou_frente",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        1090,
+        730,
+        358,
+        356
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        313,
+        168
+      ],
+      "ancora_sugerida_px": [
+        165,
+        176
+      ]
+    },
+    {
+      "id": "parede_alvenaria",
+      "arquivo": "terreno/parede_alvenaria.png",
+      "tipo": "sprite",
+      "largura_px": 306,
+      "altura_px": 257,
+      "transparente": true,
+      "sha256": "de72f60205c9b571405302c9219cd8e8166494dca6a51c770377ec7cca420124",
+      "categoria": "terreno",
+      "ancora_sugerida": "topo",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        0,
+        0,
+        360,
+        350
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        290,
+        241
+      ],
+      "ancora_sugerida_px": [
+        153,
+        8
+      ]
+    },
+    {
+      "id": "parede_rocha",
+      "arquivo": "terreno/parede_rocha.png",
+      "tipo": "sprite",
+      "largura_px": 307,
+      "altura_px": 253,
+      "transparente": true,
+      "sha256": "498d78a0b26ede2c035aa73106d9b8bd0fa2b5d62eedb29fed19e5cbd394fa32",
+      "categoria": "terreno",
+      "ancora_sugerida": "topo",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        365,
+        0,
+        330,
+        350
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        291,
+        237
+      ],
+      "ancora_sugerida_px": [
+        154,
+        8
+      ]
+    },
+    {
+      "id": "capa_alvenaria",
+      "arquivo": "terreno/capa_alvenaria.png",
+      "tipo": "sprite",
+      "largura_px": 355,
+      "altura_px": 116,
+      "transparente": true,
+      "sha256": "0f82deabf8ea188b961097fbee9de67181cd0a0bec3ca8f4dcefc1296c4b2dc5",
+      "categoria": "terreno",
+      "ancora_sugerida": "topo",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        700,
+        0,
+        380,
+        350
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        339,
+        100
+      ],
+      "ancora_sugerida_px": [
+        178,
+        8
+      ]
+    },
+    {
+      "id": "capa_musgo",
+      "arquivo": "terreno/capa_musgo.png",
+      "tipo": "sprite",
+      "largura_px": 340,
+      "altura_px": 102,
+      "transparente": true,
+      "sha256": "698debe9c6f023e70efe00d3ab5aa05b37eadefa26f016cd974edab29afc0dbc",
+      "categoria": "terreno",
+      "ancora_sugerida": "topo",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        1080,
+        0,
+        368,
+        350
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        324,
+        86
+      ],
+      "ancora_sugerida_px": [
+        170,
+        8
+      ]
+    },
+    {
+      "id": "canto_esquerdo",
+      "arquivo": "terreno/canto_esquerdo.png",
+      "tipo": "sprite",
+      "largura_px": 243,
+      "altura_px": 253,
+      "transparente": true,
+      "sha256": "18afd3374a65fae1342dde22c4aa1ade7ead381b5fa6effe2f33026ec94dcd34",
+      "categoria": "terreno",
+      "ancora_sugerida": "topo",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        0,
+        365,
+        360,
+        335
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        227,
+        237
+      ],
+      "ancora_sugerida_px": [
+        122,
+        8
+      ]
+    },
+    {
+      "id": "canto_direito",
+      "arquivo": "terreno/canto_direito.png",
+      "tipo": "sprite",
+      "largura_px": 244,
+      "altura_px": 253,
+      "transparente": true,
+      "sha256": "3c679d85e8cf6b7c710603cfe20d928173a6a35b06c8a951992780feb02074e2",
+      "categoria": "terreno",
+      "ancora_sugerida": "topo",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        365,
+        365,
+        315,
+        335
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        228,
+        237
+      ],
+      "ancora_sugerida_px": [
+        122,
+        8
+      ]
+    },
+    {
+      "id": "ponte_dupla",
+      "arquivo": "terreno/ponte_dupla.png",
+      "tipo": "sprite",
+      "largura_px": 431,
+      "altura_px": 120,
+      "transparente": true,
+      "sha256": "ac090a3ea8cf463a3bd3023236e5fb0d91df711c2b896fab341c224f25aa48df",
+      "categoria": "terreno",
+      "ancora_sugerida": "topo",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        690,
+        365,
+        465,
+        335
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        415,
+        104
+      ],
+      "ancora_sugerida_px": [
+        216,
+        8
+      ]
+    },
+    {
+      "id": "beiral_curto",
+      "arquivo": "terreno/beiral_curto.png",
+      "tipo": "sprite",
+      "largura_px": 201,
+      "altura_px": 154,
+      "transparente": true,
+      "sha256": "5cefd5b0830e02c055f1a93a765839672d048762df8b1d89c9bac826693ed860",
+      "categoria": "terreno",
+      "ancora_sugerida": "topo",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        1160,
+        365,
+        288,
+        335
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        185,
+        138
+      ],
+      "ancora_sugerida_px": [
+        101,
+        8
+      ]
+    },
+    {
+      "id": "pilar_alvenaria",
+      "arquivo": "terreno/pilar_alvenaria.png",
+      "tipo": "sprite",
+      "largura_px": 151,
+      "altura_px": 308,
+      "transparente": true,
+      "sha256": "99e961c1d5942474d4e9d7b8385853c291fe5a7f1264d9e4331af26d09e8be23",
+      "categoria": "terreno",
+      "ancora_sugerida": "base",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        0,
+        710,
+        360,
+        376
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        135,
+        292
+      ],
+      "ancora_sugerida_px": [
+        76,
+        300
+      ]
+    },
+    {
+      "id": "pilar_rocha",
+      "arquivo": "terreno/pilar_rocha.png",
+      "tipo": "sprite",
+      "largura_px": 199,
+      "altura_px": 307,
+      "transparente": true,
+      "sha256": "de7574a007dc1592e00d712399bde46e8a3aa854291fedf6b7033eacb05f91d9",
+      "categoria": "terreno",
+      "ancora_sugerida": "base",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        365,
+        710,
+        295,
+        376
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        183,
+        291
+      ],
+      "ancora_sugerida_px": [
+        100,
+        299
+      ]
+    },
+    {
+      "id": "rampa_sobe",
+      "arquivo": "terreno/rampa_sobe.png",
+      "tipo": "sprite",
+      "largura_px": 363,
+      "altura_px": 227,
+      "transparente": true,
+      "sha256": "0e10f6648347cab0571a6df10987dc78d6a3a5840866b714243cab5d40eb7308",
+      "categoria": "terreno",
+      "ancora_sugerida": "base",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        665,
+        710,
+        390,
+        376
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        347,
+        211
+      ],
+      "ancora_sugerida_px": [
+        182,
+        219
+      ]
+    },
+    {
+      "id": "rampa_desce",
+      "arquivo": "terreno/rampa_desce.png",
+      "tipo": "sprite",
+      "largura_px": 358,
+      "altura_px": 226,
+      "transparente": true,
+      "sha256": "7c78bec5de4b0ce2258851395860fb26c8b3eaa89ce414e73643a4b0dd8814ec",
+      "categoria": "terreno",
+      "ancora_sugerida": "base",
+      "camada": "terreno_visual",
+      "colisao": "usar_IntGrid_existente",
+      "animado": false,
+      "origem_recorte_px": [
+        1060,
+        710,
+        388,
+        376
+      ],
+      "retangulo_visivel_px": [
+        8,
+        8,
+        342,
+        210
+      ],
+      "ancora_sugerida_px": [
+        179,
+        218
+      ]
+    },
+    {
+      "id": "A_nascente",
+      "arquivo": "fundos/A_nascente.png",
+      "tipo": "fundo",
+      "largura_px": 1672,
+      "altura_px": 941,
+      "transparente": false,
+      "sha256": "a3128906fcf98a31bcbc1d84d4a1cf95874e760efac282c2d76228007c48fcc5",
+      "camada": "fundo_distante",
+      "parallax_sugerido": 0.18
+    },
+    {
+      "id": "A_fonte_ornamental",
+      "arquivo": "exclusivos/A/A_fonte_ornamental.png",
+      "tipo": "sprite",
+      "largura_px": 383,
+      "altura_px": 479,
+      "transparente": true,
+      "sha256": "5278bea6ff65a3681babdb6d084ee7979f873eea8540569c870f275ee827741d",
+      "sala": "A",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        191,
+        475
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "A_guincho_decorativo",
+      "arquivo": "exclusivos/A/A_guincho_decorativo.png",
+      "tipo": "sprite",
+      "largura_px": 474,
+      "altura_px": 425,
+      "transparente": true,
+      "sha256": "7c5db2fe2b39bb6675bcf7809e26733448d74424d6b86b26a93bf30357ec6773",
+      "sala": "A",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        237,
+        421
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "A_bacia",
+      "arquivo": "exclusivos/A/A_bacia.png",
+      "tipo": "sprite",
+      "largura_px": 442,
+      "altura_px": 272,
+      "transparente": true,
+      "sha256": "86192e032dad5257c62211a53b5c5df4df50ef942253dcbcf8a0781839b6bf8c",
+      "sala": "A",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        221,
+        268
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "A_calcario",
+      "arquivo": "exclusivos/A/A_calcario.png",
+      "tipo": "sprite",
+      "largura_px": 401,
+      "altura_px": 475,
+      "transparente": true,
+      "sha256": "e7cbd5f6b0b352db8ec3ed45e26bfcdb965a0724b1aa6401e894b0f5215368d6",
+      "sala": "A",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        200,
+        471
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "A_flores_brancas",
+      "arquivo": "exclusivos/A/A_flores_brancas.png",
+      "tipo": "sprite",
+      "largura_px": 391,
+      "altura_px": 382,
+      "transparente": true,
+      "sha256": "4c5dd650f350aa131f907131998c44aa2a1ed1d4f92a6c37a9091d6a3797b9aa",
+      "sala": "A",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        195,
+        378
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "A_musgo_gotas",
+      "arquivo": "exclusivos/A/A_musgo_gotas.png",
+      "tipo": "sprite",
+      "largura_px": 479,
+      "altura_px": 416,
+      "transparente": true,
+      "sha256": "77ed9487b232ea22207d5ae3eeb981899baefcdb20bb14aa28d9db2795f84fb9",
+      "sala": "A",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        239,
+        412
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "B_sino_grande",
+      "arquivo": "exclusivos/B/B_sino_grande.png",
+      "tipo": "sprite",
+      "largura_px": 277,
+      "altura_px": 467,
+      "transparente": true,
+      "sha256": "79b945e51031c02d25b1ccd2e9feef7986541664b014cc6014650aad42c2dd3e",
+      "sala": "B",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        138,
+        463
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "B_janela_sino",
+      "arquivo": "exclusivos/B/B_janela_sino.png",
+      "tipo": "sprite",
+      "largura_px": 388,
+      "altura_px": 480,
+      "transparente": true,
+      "sha256": "445a5fe2e49226247cb6e71b474997a040009ed0d243734fd7c840d432f0eace",
+      "sala": "B",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        194,
+        476
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "B_carrilhoes",
+      "arquivo": "exclusivos/B/B_carrilhoes.png",
+      "tipo": "sprite",
+      "largura_px": 412,
+      "altura_px": 402,
+      "transparente": true,
+      "sha256": "fd5511a8082276a6e365cd3e13034c30b3bc602978dc792c7692fcec793888bd",
+      "sala": "B",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        206,
+        398
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "B_relevo_sino",
+      "arquivo": "exclusivos/B/B_relevo_sino.png",
+      "tipo": "sprite",
+      "largura_px": 393,
+      "altura_px": 402,
+      "transparente": true,
+      "sha256": "c4225ab7d812adf6dd939f6d0b801279eb36be2de88661b9857f24b00f4bd430",
+      "sala": "B",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        196,
+        398
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "B_pedestal",
+      "arquivo": "exclusivos/B/B_pedestal.png",
+      "tipo": "sprite",
+      "largura_px": 366,
+      "altura_px": 365,
+      "transparente": true,
+      "sha256": "37607e420f6293bd4def025b57c22ef688f581c97c2422d6f93f2676f838aec2",
+      "sala": "B",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        183,
+        361
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "B_vinha_rubra",
+      "arquivo": "exclusivos/B/B_vinha_rubra.png",
+      "tipo": "sprite",
+      "largura_px": 281,
+      "altura_px": 479,
+      "transparente": true,
+      "sha256": "49bda9473787e09c521ac8c1864d75ab14444072b096beb130fd1633838af483",
+      "sala": "B",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        140,
+        475
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "C_balaustrada",
+      "arquivo": "exclusivos/C/C_balaustrada.png",
+      "tipo": "sprite",
+      "largura_px": 456,
+      "altura_px": 274,
+      "transparente": true,
+      "sha256": "e9d20c0a0ab069a628863395ea323b9f3e2d0d2530d6cd5d2db9af94fd68eac0",
+      "sala": "C",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        228,
+        270
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "C_suporte_ponte",
+      "arquivo": "exclusivos/C/C_suporte_ponte.png",
+      "tipo": "sprite",
+      "largura_px": 437,
+      "altura_px": 467,
+      "transparente": true,
+      "sha256": "cf192dc76e7f5d70e73b907dc88fdd733d9e52871becfa69f7089fc227216c70",
+      "sala": "C",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        218,
+        463
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "C_arco_partido",
+      "arquivo": "exclusivos/C/C_arco_partido.png",
+      "tipo": "sprite",
+      "largura_px": 438,
+      "altura_px": 445,
+      "transparente": true,
+      "sha256": "4f112523374ee3cf6023832b91f282504167f416e4b8bd4cbc47836a42933789",
+      "sala": "C",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        219,
+        441
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "C_terminal_corrimao",
+      "arquivo": "exclusivos/C/C_terminal_corrimao.png",
+      "tipo": "sprite",
+      "largura_px": 379,
+      "altura_px": 457,
+      "transparente": true,
+      "sha256": "00efa3201e86c467e1e54df32846788d3f74ecba2cbb692797a783db2c12c192",
+      "sala": "C",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        189,
+        453
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "C_bandeira_violeta",
+      "arquivo": "exclusivos/C/C_bandeira_violeta.png",
+      "tipo": "sprite",
+      "largura_px": 341,
+      "altura_px": 461,
+      "transparente": true,
+      "sha256": "06bae4aa7507c00f06c7f93bb654064eb0f28bc0f368c4bc5ac308023e2986da",
+      "sala": "C",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        170,
+        457
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "C_rochas_violetas",
+      "arquivo": "exclusivos/C/C_rochas_violetas.png",
+      "tipo": "sprite",
+      "largura_px": 456,
+      "altura_px": 294,
+      "transparente": true,
+      "sha256": "bec2603b9c4dfbd914e8272617ff7a5a85523b56670a9e34215461f001b15d90",
+      "sala": "C",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        228,
+        290
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "D_lascas",
+      "arquivo": "exclusivos/D/D_lascas.png",
+      "tipo": "sprite",
+      "largura_px": 423,
+      "altura_px": 452,
+      "transparente": true,
+      "sha256": "b72fb1fab5bc9ccab8f4e57c3dcf3fed52f293d1dae278aff0cf76b9efc49e28",
+      "sala": "D",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        211,
+        448
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "D_estalactites",
+      "arquivo": "exclusivos/D/D_estalactites.png",
+      "tipo": "sprite",
+      "largura_px": 465,
+      "altura_px": 408,
+      "transparente": true,
+      "sha256": "65d496557eda1323247bd9fe4ea2a7fc2fded13bd45daa5346dd5c11da8c3343",
+      "sala": "D",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        232,
+        404
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "D_espira",
+      "arquivo": "exclusivos/D/D_espira.png",
+      "tipo": "sprite",
+      "largura_px": 431,
+      "altura_px": 465,
+      "transparente": true,
+      "sha256": "3c9a3ba0c1d08cbf64d6d1d740d450c8889d3c78a2fd47b2e255da774a4ae1be",
+      "sala": "D",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        215,
+        461
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "D_pilar_inclinado",
+      "arquivo": "exclusivos/D/D_pilar_inclinado.png",
+      "tipo": "sprite",
+      "largura_px": 381,
+      "altura_px": 442,
+      "transparente": true,
+      "sha256": "f66ba20af61e542f2ec676472f99d54f88e505163c8f5e9fe725f5309640db74",
+      "sala": "D",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        190,
+        438
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "D_raiz",
+      "arquivo": "exclusivos/D/D_raiz.png",
+      "tipo": "sprite",
+      "largura_px": 465,
+      "altura_px": 407,
+      "transparente": true,
+      "sha256": "14351029edb60801e5b459acf37e4f24657a5ade95e8e0e84ab645f2f2914ceb",
+      "sala": "D",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        232,
+        403
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "D_ametista",
+      "arquivo": "exclusivos/D/D_ametista.png",
+      "tipo": "sprite",
+      "largura_px": 362,
+      "altura_px": 296,
+      "transparente": true,
+      "sha256": "09448b3a577deef5e5a136b2814859cc27c3bffa6648daac07fbb2abb4743a7a",
+      "sala": "D",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        181,
+        292
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "E_estante",
+      "arquivo": "exclusivos/E/E_estante.png",
+      "tipo": "sprite",
+      "largura_px": 355,
+      "altura_px": 491,
+      "transparente": true,
+      "sha256": "55bf27d487ce5430ff18500ab998b0a6e7e4969961cb68b7221575285894ba67",
+      "sala": "E",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        177,
+        487
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "E_livros",
+      "arquivo": "exclusivos/E/E_livros.png",
+      "tipo": "sprite",
+      "largura_px": 447,
+      "altura_px": 285,
+      "transparente": true,
+      "sha256": "fffd4da151e0ba5fe10824258e68045faaec0ed6babc5234049b6ae5fd95fa25",
+      "sala": "E",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        223,
+        281
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "E_atril",
+      "arquivo": "exclusivos/E/E_atril.png",
+      "tipo": "sprite",
+      "largura_px": 321,
+      "altura_px": 429,
+      "transparente": true,
+      "sha256": "a9432c12a8bc9d402b01842804724a1e41bf99ecbda7fe4adeeac80c7fc8f5c3",
+      "sala": "E",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        160,
+        425
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "E_esfera_armilar",
+      "arquivo": "exclusivos/E/E_esfera_armilar.png",
+      "tipo": "sprite",
+      "largura_px": 277,
+      "altura_px": 472,
+      "transparente": true,
+      "sha256": "137bbdb2486054924112c2ba30befe82bca6baec55aa2a9e179a1f2974ba0f4a",
+      "sala": "E",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        138,
+        468
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "E_tecido_ameixa",
+      "arquivo": "exclusivos/E/E_tecido_ameixa.png",
+      "tipo": "sprite",
+      "largura_px": 382,
+      "altura_px": 494,
+      "transparente": true,
+      "sha256": "a89d40306c74a72349000bbd7f5b1d78f9a37df89781f65ef18d8c305782e360",
+      "sala": "E",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        191,
+        490
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "E_nicho_pergaminho",
+      "arquivo": "exclusivos/E/E_nicho_pergaminho.png",
+      "tipo": "sprite",
+      "largura_px": 341,
+      "altura_px": 492,
+      "transparente": true,
+      "sha256": "83eb7af8b1cb15fc300801e1ecef4375a44d1091d72c4ecef4a8a8293809985c",
+      "sala": "E",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        170,
+        488
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "F_bica",
+      "arquivo": "exclusivos/F/F_bica.png",
+      "tipo": "sprite",
+      "largura_px": 330,
+      "altura_px": 471,
+      "transparente": true,
+      "sha256": "bc7eddda8439128b054e71617affac81f5acb0bdb738701037bd68aadc1fe910",
+      "sala": "F",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        165,
+        467
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "F_comporta",
+      "arquivo": "exclusivos/F/F_comporta.png",
+      "tipo": "sprite",
+      "largura_px": 469,
+      "altura_px": 405,
+      "transparente": true,
+      "sha256": "ed4096300b2978dd39a726cfac3752fd9befc092df92892e5c9cbb95a29e1440",
+      "sala": "F",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        234,
+        401
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "F_rochas_agua",
+      "arquivo": "exclusivos/F/F_rochas_agua.png",
+      "tipo": "sprite",
+      "largura_px": 465,
+      "altura_px": 245,
+      "transparente": true,
+      "sha256": "a667c1911f3808fa94209c706d96c7442b39c9b219863a3bf416bc1c686b103c",
+      "sala": "F",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        232,
+        241
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "F_juncos",
+      "arquivo": "exclusivos/F/F_juncos.png",
+      "tipo": "sprite",
+      "largura_px": 403,
+      "altura_px": 411,
+      "transparente": true,
+      "sha256": "d493e93339ccba0d30304a77ef63085bc160887ba757adcd5c12d5bff855d79f",
+      "sala": "F",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        201,
+        407
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "F_aqueduto",
+      "arquivo": "exclusivos/F/F_aqueduto.png",
+      "tipo": "sprite",
+      "largura_px": 487,
+      "altura_px": 362,
+      "transparente": true,
+      "sha256": "baaf23c9054f383d01f9a9bdff94cc2e562598304c99626bc91ab1d086796952",
+      "sala": "F",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        243,
+        358
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "F_flores_aquaticas",
+      "arquivo": "exclusivos/F/F_flores_aquaticas.png",
+      "tipo": "sprite",
+      "largura_px": 369,
+      "altura_px": 316,
+      "transparente": true,
+      "sha256": "2fff6eff12d222c3185b657b974b8ac9fef35e604e68e860a3b4ca6be904cfb6",
+      "sala": "F",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        184,
+        312
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "G_samambaia_grande",
+      "arquivo": "exclusivos/G/G_samambaia_grande.png",
+      "tipo": "sprite",
+      "largura_px": 488,
+      "altura_px": 413,
+      "transparente": true,
+      "sha256": "ac6455eaa9b2eba17d50720205b28c011649c1fb1571563cf7a6c5535c8a3698",
+      "sala": "G",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        244,
+        409
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "G_arbusto_branco",
+      "arquivo": "exclusivos/G/G_arbusto_branco.png",
+      "tipo": "sprite",
+      "largura_px": 486,
+      "altura_px": 413,
+      "transparente": true,
+      "sha256": "f85234b6c52c4bc17aa69c3714fe17feca24f479df0930e17758f47ea51e40d6",
+      "sala": "G",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        243,
+        409
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "G_ramo_coral",
+      "arquivo": "exclusivos/G/G_ramo_coral.png",
+      "tipo": "sprite",
+      "largura_px": 502,
+      "altura_px": 486,
+      "transparente": true,
+      "sha256": "d0328e82b2fa83a0ad4e1f7fbed93f4baa995557592dc312d07cedc20296d5eb",
+      "sala": "G",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        251,
+        482
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "G_rocha_flores",
+      "arquivo": "exclusivos/G/G_rocha_flores.png",
+      "tipo": "sprite",
+      "largura_px": 451,
+      "altura_px": 301,
+      "transparente": true,
+      "sha256": "f9bf72e34f0e59fdfc4bd0658d04b721a08e46b6fe2fd5a2c61179b5f1c18b9d",
+      "sala": "G",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        225,
+        297
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "G_urna",
+      "arquivo": "exclusivos/G/G_urna.png",
+      "tipo": "sprite",
+      "largura_px": 431,
+      "altura_px": 457,
+      "transparente": true,
+      "sha256": "c1a164fbd3d90210b655ac3ee8ff9b9c645cbce455016e0b81b45607b6af6d5e",
+      "sala": "G",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        215,
+        453
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "G_trelica",
+      "arquivo": "exclusivos/G/G_trelica.png",
+      "tipo": "sprite",
+      "largura_px": 464,
+      "altura_px": 471,
+      "transparente": true,
+      "sha256": "d90e69a0d6b558bc205596890939c37759feca31f76e5817c7aae288c58abf24",
+      "sala": "G",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        232,
+        467
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "H_cadeiral",
+      "arquivo": "exclusivos/H/H_cadeiral.png",
+      "tipo": "sprite",
+      "largura_px": 446,
+      "altura_px": 450,
+      "transparente": true,
+      "sha256": "b00ad9099d967768cd4c07e48b98cf55d8713e7168fdbbe714a091929f531ec7",
+      "sala": "H",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        223,
+        446
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "H_carrilhoes",
+      "arquivo": "exclusivos/H/H_carrilhoes.png",
+      "tipo": "sprite",
+      "largura_px": 266,
+      "altura_px": 493,
+      "transparente": true,
+      "sha256": "ce5d43abcb5847490c2abc41cf66a90e9f883bae261d6ce24963e6c733b1aa96",
+      "sala": "H",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        133,
+        489
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "H_estatua",
+      "arquivo": "exclusivos/H/H_estatua.png",
+      "tipo": "sprite",
+      "largura_px": 350,
+      "altura_px": 488,
+      "transparente": true,
+      "sha256": "4ded7071ffa34b6dffa37bf68ef672cde901ce46d924b20ea7ca57afaa03bb0e",
+      "sala": "H",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        175,
+        484
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "H_estandarte",
+      "arquivo": "exclusivos/H/H_estandarte.png",
+      "tipo": "sprite",
+      "largura_px": 289,
+      "altura_px": 489,
+      "transparente": true,
+      "sha256": "61d373c9658d161aeae89fdcdb66e9cec1820e873932b5f478695569901e8d2a",
+      "sala": "H",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        144,
+        485
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "H_rosacea_partida",
+      "arquivo": "exclusivos/H/H_rosacea_partida.png",
+      "tipo": "sprite",
+      "largura_px": 443,
+      "altura_px": 411,
+      "transparente": true,
+      "sha256": "7f151dacf1f5600cbe803f77545d593af615882800594f0dd50fb7e48c5ffbb8",
+      "sala": "H",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        221,
+        407
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "H_castical",
+      "arquivo": "exclusivos/H/H_castical.png",
+      "tipo": "sprite",
+      "largura_px": 406,
+      "altura_px": 369,
+      "transparente": true,
+      "sha256": "34ba6cc2167c7ad262cab8e7fba4325abbf33d73e081a0e2cbf0a788f703c323",
+      "sala": "H",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        203,
+        365
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "light"
+    },
+    {
+      "id": "I_lampiao",
+      "arquivo": "exclusivos/I/I_lampiao.png",
+      "tipo": "sprite",
+      "largura_px": 280,
+      "altura_px": 478,
+      "transparente": true,
+      "sha256": "b2c4c079ad749435957267a378cb651590febc095af2de8e9aa07f5b1c8a4ad4",
+      "sala": "I",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        140,
+        474
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "light"
+    },
+    {
+      "id": "I_banco",
+      "arquivo": "exclusivos/I/I_banco.png",
+      "tipo": "sprite",
+      "largura_px": 473,
+      "altura_px": 208,
+      "transparente": true,
+      "sha256": "2846ff4452defa611d23743444bd570fac61140dfcb651b1cadcfc97361671f8",
+      "sala": "I",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        236,
+        204
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "I_amarra",
+      "arquivo": "exclusivos/I/I_amarra.png",
+      "tipo": "sprite",
+      "largura_px": 369,
+      "altura_px": 391,
+      "transparente": true,
+      "sha256": "db292dd274da986e9fa1ddfedccb6828090ffc94da2182bf97143d76e2bd656c",
+      "sala": "I",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        184,
+        387
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "I_urna_memorial",
+      "arquivo": "exclusivos/I/I_urna_memorial.png",
+      "tipo": "sprite",
+      "largura_px": 294,
+      "altura_px": 413,
+      "transparente": true,
+      "sha256": "844c2757f6fd85a276aabcdc81623acd45be7c56410d8175073f3876f8ba5f40",
+      "sala": "I",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        147,
+        409
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "I_relevo_pena",
+      "arquivo": "exclusivos/I/I_relevo_pena.png",
+      "tipo": "sprite",
+      "largura_px": 340,
+      "altura_px": 458,
+      "transparente": true,
+      "sha256": "6cc5fd60d4ec86c5cfe46195b4b3f9159b35546957b94aa8e7dac9f9658afacb",
+      "sala": "I",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        170,
+        454
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "I_juncos",
+      "arquivo": "exclusivos/I/I_juncos.png",
+      "tipo": "sprite",
+      "largura_px": 411,
+      "altura_px": 420,
+      "transparente": true,
+      "sha256": "3cff722f522189e46d8f25c034563f7e8770ccb92aecb501c47566a20cf686d2",
+      "sala": "I",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        205,
+        416
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "J_pilar_cerimonial",
+      "arquivo": "exclusivos/J/J_pilar_cerimonial.png",
+      "tipo": "sprite",
+      "largura_px": 250,
+      "altura_px": 488,
+      "transparente": true,
+      "sha256": "6d27fa7545e04c8871a84803ed7ca66a1ae1cc21029aada1bbd6f3578fe6cf89",
+      "sala": "J",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        125,
+        484
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "J_vitral_pena",
+      "arquivo": "exclusivos/J/J_vitral_pena.png",
+      "tipo": "sprite",
+      "largura_px": 462,
+      "altura_px": 467,
+      "transparente": true,
+      "sha256": "b43879dae726d97c3510805ed62246d7c331281777333e52e25b1bef328f613d",
+      "sala": "J",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        231,
+        463
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "J_estatua",
+      "arquivo": "exclusivos/J/J_estatua.png",
+      "tipo": "sprite",
+      "largura_px": 312,
+      "altura_px": 508,
+      "transparente": true,
+      "sha256": "41ca607294d7d283305dee4f207ec28acd57fb6a07ea20d6822298d9b1be76db",
+      "sala": "J",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        156,
+        504
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "J_estandarte",
+      "arquivo": "exclusivos/J/J_estandarte.png",
+      "tipo": "sprite",
+      "largura_px": 341,
+      "altura_px": 501,
+      "transparente": true,
+      "sha256": "7a2bda298f1d123f4c8ab2d8e6965438dab75694eb6f59704ab799e86032dc99",
+      "sala": "J",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        170,
+        497
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "sway"
+    },
+    {
+      "id": "J_braseiro_turquesa",
+      "arquivo": "exclusivos/J/J_braseiro_turquesa.png",
+      "tipo": "sprite",
+      "largura_px": 323,
+      "altura_px": 443,
+      "transparente": true,
+      "sha256": "56f7330d3e5028fe5ebc819823763bc7b9c99b8d5c9c6120f42f7332f35fa384",
+      "sala": "J",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        161,
+        439
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "light"
+    },
+    {
+      "id": "J_friso",
+      "arquivo": "exclusivos/J/J_friso.png",
+      "tipo": "sprite",
+      "largura_px": 483,
+      "altura_px": 377,
+      "transparente": true,
+      "sha256": "a15b88f02942e9508610a3e986d89dcfc1bcfbf18b08d6e2bdf5fd59836ae4dc",
+      "sala": "J",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        241,
+        373
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes"
+    },
+    {
+      "id": "FX_cachoeira_fina",
+      "arquivo": "efeitos/FX_cachoeira_fina.png",
+      "tipo": "sprite",
+      "largura_px": 174,
+      "altura_px": 370,
+      "transparente": true,
+      "sha256": "a2c7477bea1c8a3e4a16a239c50a848951bc370dc5f7d63c84ddfecd9dd1f922",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        87,
+        366
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "water"
+    },
+    {
+      "id": "FX_cachoeira_larga",
+      "arquivo": "efeitos/FX_cachoeira_larga.png",
+      "tipo": "sprite",
+      "largura_px": 339,
+      "altura_px": 269,
+      "transparente": true,
+      "sha256": "d2db580d400063b11fc838c0e3672cfda9b7b6cbcc86907d5aeea4bb898d6f97",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        169,
+        265
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "water"
+    },
+    {
+      "id": "FX_respingo",
+      "arquivo": "efeitos/FX_respingo.png",
+      "tipo": "sprite",
+      "largura_px": 335,
+      "altura_px": 269,
+      "transparente": true,
+      "sha256": "11230b77141e9ddd3b847b702d45e0380b0b5cc93e689612a02895be2846b0cc",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        167,
+        265
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "splash"
+    },
+    {
+      "id": "FX_ondulacao",
+      "arquivo": "efeitos/FX_ondulacao.png",
+      "tipo": "sprite",
+      "largura_px": 319,
+      "altura_px": 118,
+      "transparente": true,
+      "sha256": "1d148ff43f3fb0d76d164eab917c27fb304db9ab6aeb9b4f03827e4e38bb7c27",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        159,
+        114
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "ripple"
+    },
+    {
+      "id": "FX_nevoa",
+      "arquivo": "efeitos/FX_nevoa.png",
+      "tipo": "sprite",
+      "largura_px": 361,
+      "altura_px": 370,
+      "transparente": true,
+      "sha256": "6155d0da5524a256a2245ea37972a5bab1e44535dfcd0d602e048227a752c5cd",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        180,
+        366
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "mist"
+    },
+    {
+      "id": "FX_facho",
+      "arquivo": "efeitos/FX_facho.png",
+      "tipo": "sprite",
+      "largura_px": 370,
+      "altura_px": 370,
+      "transparente": true,
+      "sha256": "37d4141e9cf93d601bc05d28b6a7aa1e79c66d482a7c7fdf4f20a0b0ad183c85",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        185,
+        366
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "light"
+    },
+    {
+      "id": "FX_lampiao_luz",
+      "arquivo": "efeitos/FX_lampiao_luz.png",
+      "tipo": "sprite",
+      "largura_px": 336,
+      "altura_px": 320,
+      "transparente": true,
+      "sha256": "96364258fef13f6c101e3c15da25a3f20bbc76e976df6a35ed52189270cfdac0",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        168,
+        316
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "light"
+    },
+    {
+      "id": "FX_flama_turquesa",
+      "arquivo": "efeitos/FX_flama_turquesa.png",
+      "tipo": "sprite",
+      "largura_px": 207,
+      "altura_px": 318,
+      "transparente": true,
+      "sha256": "7824eaaa68cfdfc4d50dd98492a3274b3919cf17fffbb44e8cad44cc39030d2a",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        103,
+        314
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "flame"
+    },
+    {
+      "id": "FX_flama_ambar",
+      "arquivo": "efeitos/FX_flama_ambar.png",
+      "tipo": "sprite",
+      "largura_px": 202,
+      "altura_px": 336,
+      "transparente": true,
+      "sha256": "7605940a0b38d3e75c25fd0edead8e59442b6e0560a5920409c1eb412436e851",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        101,
+        332
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "flame"
+    },
+    {
+      "id": "FX_poeira",
+      "arquivo": "efeitos/FX_poeira.png",
+      "tipo": "sprite",
+      "largura_px": 249,
+      "altura_px": 309,
+      "transparente": true,
+      "sha256": "0543297787c2f12a6110fa9585ab6a9cf5966a7c47224bf0aa9e278e7b32af43",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        124,
+        305
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "dust"
+    },
+    {
+      "id": "FX_folha",
+      "arquivo": "efeitos/FX_folha.png",
+      "tipo": "sprite",
+      "largura_px": 207,
+      "altura_px": 180,
+      "transparente": true,
+      "sha256": "0edf58edd01eb7af680a0e9785784af1828dde326a6640da647c788604815e1b",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        103,
+        176
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "leaf"
+    },
+    {
+      "id": "FX_petalas",
+      "arquivo": "efeitos/FX_petalas.png",
+      "tipo": "sprite",
+      "largura_px": 283,
+      "altura_px": 286,
+      "transparente": true,
+      "sha256": "5f74bf812d145e02b6bd3eec4fac56c293202286891b22a2e00267f753dd2bdf",
+      "sala": "FX",
+      "camada": "decoracao_intermediaria",
+      "ancora_sugerida_px": [
+        141,
+        282
+      ],
+      "colisao": "nenhuma; respeitar geometria e interacoes existentes",
+      "animacao": "petals"
+    }
+  ],
+  "observacoes": [
+    "Fundos são ilustrações opacas de um plano, não arquivos de camadas desmontadas.",
+    "Os 24 recortes RGBA são elementos separados para camadas reais no motor.",
+    "Terrenos modulares não são tiles seamless; alinhar cada cap e recorte ao IntGrid.",
+    "Não modificar mapa, física, colisões, combate, saves, NPCs ou vídeo nesta etapa.",
+    "Nenhum mapa/EXE/PKG foi compilado aqui."
+  ],
+  "efeitos": [
+    "FX_cachoeira_fina",
+    "FX_cachoeira_larga",
+    "FX_respingo",
+    "FX_ondulacao",
+    "FX_nevoa",
+    "FX_facho",
+    "FX_lampiao_luz",
+    "FX_flama_turquesa",
+    "FX_flama_ambar",
+    "FX_poeira",
+    "FX_folha",
+    "FX_petalas"
+  ]
+}

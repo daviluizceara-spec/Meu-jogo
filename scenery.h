@@ -1,6 +1,7 @@
 #pragma once
 #include "journey.h"
 #include "ink.h"
+#include "nascente.h"
 
 struct Scenery {
     static void rect(unsigned *dst, int x, int y, int w, int h, unsigned c) {
@@ -24,6 +25,10 @@ struct Scenery {
                                      0x316571, 0x446956, 0x714956, 0x645976, 0x54455f};
         unsigned tint = palettes[m.site] | 0xff000000;
         int cx = ink.cx, cy = ink.cy;
+        auto box = [&](int x, int y, int w, int h, unsigned c) {
+            int u=ink.project(x),v=ink.project(y);
+            rect(fb,u,v,ink.project(x+w)-u,ink.project(y+h)-v,c);
+        };
         for (int y = 0; y < height; y++) {
             int k = abs(y - height / 2);
             unsigned c = blend2(0xff172130, tint, 225 - k / 4);
@@ -35,10 +40,6 @@ struct Scenery {
             rect(fb, ink.project(x - cx), 0, 1, height, grid);
         for (int y = (cy / 240) * 240; y < cy + 1620; y += 240)
             rect(fb, 0, ink.project(y - cy), width, 1, grid);
-        auto box = [&](int x, int y, int w, int h, unsigned c) {
-            int u = ink.project(x), v = ink.project(y);
-            rect(fb, u, v, ink.project(x + w) - u, ink.project(y + h) - v, c);
-        };
         if (!m.sanctum) {
             auto &room = level(m.site);
             for (int i = 0; i < room.n; ++i) {
@@ -131,8 +132,16 @@ struct Scenery {
                 from = until;
             }
         }
-        if (m.sanctum)
-            return;
+        markers(ink,m,false);
+    }
+    static void markers(Ink ink, const Motion &m, bool markersOnly=true) {
+        using namespace Ruins;
+        if (m.sanctum) return;
+        int cx=ink.cx,cy=ink.cy;
+        auto box = [&](int x, int y, int w, int h, unsigned c) {
+            int u=ink.project(x),v=ink.project(y);
+            rect(ink.buf,u,v,ink.project(x+w)-u,ink.project(y+h)-v,c);
+        };
         auto &l = level(m.site);
         for (int k = 0; k < l.n; k++) {
             auto &p = l.points[k];
@@ -140,6 +149,7 @@ struct Scenery {
             if (x < -240 || x > 3120 || y < 0 || y > 2220)
                 continue;
             unsigned col = 0x77f3d4;
+            if (markersOnly && p.kind == Dock) continue;
             if (p.kind == Dock) {
                 unsigned light = (m.flags & Ferry) ? col : 0xeab178;
                 for (int d : {-1, 1}) {
@@ -219,7 +229,9 @@ struct Scenery {
                     col = 0xff9669;
                 int dir = p.side == Right ? 1 : p.side == Left ? -1 : 0;
                 int vert = p.side == Top ? -1 : p.side == Bottom ? 1 : 0;
-                if (dir) {
+                if (markersOnly) {
+                    Nascente::lightPool(ink,ink.project(x),ink.project(y-180),72,92,col|0xff000000,51);
+                } else if (dir) {
                     box(x - dir * 35 - 5, y - p.h, 10, p.h, col);
                     for (int j = 0; j < 3; j++)
                         box(x - dir * 35 - 13, y - p.h + 14 + j * 20, 26, 6, 0x152232);
@@ -258,6 +270,7 @@ struct Scenery {
                 }
                 continue;
             }
+            if (markersOnly && p.kind == Seat) continue;
             if (p.kind == Seat) {
                 box(x - 86, y - 73, 172, 16, col);
                 box(x - 63, y - 57, 18, 57, 0x243745);
@@ -291,13 +304,6 @@ struct Scenery {
         Ink ui{dst, 0, 0, 1};
         if (!m.sanctum && !c.lab.open && !j.fade) {
             auto &l = level(m.site);
-            if (m.site != Spring) {
-                int len = int(strlen(l.name)) * 18;
-                rect(dst, width - len - 126, 41, len + 86, 49, 0x122030);
-                ui.text(width - len - 109, 55, l.name, 0xd7eaed);
-                char letter[] = {char('A' + m.site), 0};
-                ui.text(width - 76, 55, letter, 0xffcc88);
-            }
             if (j.timer) {
                 bool bells = l.find(Chimes);
                 int total = bells ? j.bellTime : j.flightTime;

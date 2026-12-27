@@ -3,6 +3,7 @@
 #endif
 // Offline render audit. Pass an existing directory to retain 480x270 PPM
 // thumbnails, indexed by site, world coordinates and progression flags.
+#define REGION_AUDIT
 #include "../ldtk.h"
 #include "../room.h"
 #include "ruins_route.h"
@@ -90,6 +91,13 @@ int main(int argc, char **argv) {
         printf("%c %-10s surfaces=%zu frames=%zu p50=%.2f ms p95=%.2f ms\n",
                'A'+site,l.name,graph.rows.size(),times.size(),times[times.size()/2],times[times.size()*95/100]);
     }
+    int seen=0;
+    for (int i=0;i<106;i++) {
+        if (roomRenderer.gallery.visible[i]) ++seen;
+        else printf("Unseen asset %d\n",i);
+    }
+    printf("%d/106 assets sampled\n",seen);
+    assert(seen==106);
     assert(links.size() == 15 && directions == 29);
     printf("%d opaque frames, %zu links, %d supported arrivals\n",total,links.size(),directions);
 }

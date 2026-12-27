@@ -4,7 +4,7 @@ import zlib
 
 paths = [
     "assets/vespera.bin", "assets/hud.bin", "assets/nacar.bin", "assets/motion.bin",
-    "assets/guardian.bin", "assets/calcario.bin", "assets/xisto.bin", "assets/nascente.bin", "audio/whoosh.pcm", "audio/impact.pcm", "ldtk/Ruinas-do-Silencio.ldtk",
+    "assets/guardian.bin", "assets/calcario.bin", "assets/xisto.bin", "assets/region.bin", "assets/nascente.bin", "audio/whoosh.pcm", "audio/impact.pcm", "ldtk/Ruinas-do-Silencio.ldtk",
 ]
 tracks = sorted(Path("audio/nascente").glob("*/*.wav"))
 if len(tracks) != 15:

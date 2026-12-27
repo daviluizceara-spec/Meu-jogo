@@ -201,7 +201,8 @@ int main(int argc, char **argv) {
     for (int x : {-20, 0, 480, 960, 980})
         for (int y : {-20, 0, 630, 1260, 1280}) {
             std::fill_n(pixels, width * height, 0u);
-            spring.sky({pixels, x, y, Room::zoom});
+            // Exercise the retained standalone spring renderer as well as the regional pass.
+            spring.draw({pixels, x, y, Room::zoom}, a.m, scene.stone, 0);
             for (unsigned p : pixels)
                 assert((p >> 24) == 255);
         }

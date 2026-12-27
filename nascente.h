@@ -126,10 +126,15 @@ struct Nascente {
         drawAt(ink.buf, get("ruinas_distantes"), -clamp(ink.project(ink.cx) / 7, 0, 100),
                783 - ink.project(ink.cy) / 2);
     }
-    void planes(Ink ink, int first, int last, float time) const {
+    void planes(Ink ink, int first, int last, float time, bool regional=false) const {
         for (int i = 0; i < n; ++i) {
             auto &t = sheets[i];
+
             if (t.layer < first || t.layer > last || t.layer == 30)
+                continue;
+            // These props belonged to the old arch and lantern. The new
+            // panorama removes the arch, and the fountain occupies the lamp site.
+            if (regional && (!strcmp(t.name,"cachoeira_fina_02") || !strcmp(t.name,"lampiao_02")))
                 continue;
             float speed = t.layer < 20 ? .82f : t.layer == 70 ? 1.09f : 1.f;
             int x = t.x - ink.project(ink.cx * speed), y = t.y - ink.project(ink.cy * speed);
@@ -315,22 +320,22 @@ struct Nascente {
             }
         }
     }
-    void draw(Ink ink, const Motion &m, const Calcario &stone, int rest) {
+    void draw(Ink ink, const Motion &m, const Calcario &stone, int rest, bool regional=false) {
         using namespace Ruins;
         auto &levelA = level(Spring);
         if (!walls && !prepare(levelA))
             return;
         int tick = int(m.time * 12.f + .0001f);
-        sky(ink);
+        if (!regional) sky(ink);
         auto point = [&](Feature f, const char *name, int frame = 0, int dx = 0, int dy = 0, int id = 0) {
             if (auto p = levelA.find(f, id))
                 put(ink, name, p->x, p->y, frame, dx, dy);
         };
-        planes(ink, 18, 19, m.time);
+        planes(ink, regional ? 19 : 18, 19, m.time, regional);
         masonry(ink);
         // An external LDtk override may move the floor. Never show stale platforms there.
         if (originalGrid) {
-            planes(ink, 34, 44, m.time);
+            planes(ink, 34, 44, m.time, regional);
             auto lamp = [&](int x, int y, int radius) {
                 lightPool(ink,ink.project(x-ink.cx),ink.project(y-ink.cy),radius,radius,
                           0xffffa34c,55 + int(5*sinf(m.time*4 + x)));
@@ -354,7 +359,7 @@ struct Nascente {
         bool active = m.flags & Ferry, lift = m.flags & Victory;
         // Registration compensates for unequal transparent margins between states.
         point(Dock, active ? "balsa_ativa" : "balsa_travada", 0, active ? 6 : -6);
-        point(Lift, lift ? "guincho_ativo" : "guincho_travado", 0, lift ? 5 : -5);
+        if (!regional || lift) point(Lift, lift ? "guincho_ativo" : "guincho_travado", 0, lift ? 5 : -5);
         point(Balcony, "retorno");
         if (!(m.flags & Plume))
             point(Crest, "pluma", tick);

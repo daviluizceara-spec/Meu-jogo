@@ -1,0 +1,78 @@
+"""Compile the approved A-J inventory. Images in arte/regiao are never overwritten."""
+import hashlib
+import io
+import json
+import struct
+import zlib
+from pathlib import Path
+from PIL import Image, ImageFilter, ImageOps, ImageEnhance, ImageChops
+
+root = Path(__file__).resolve().parents[1]
+src = root / 'arte/regiao'
+manifest = json.loads((src/'manifesto.json').read_text(encoding='utf8'))
+plan = json.loads((src/'composicao.json').read_text(encoding='utf8'))
+rows = manifest['assets']
+# Placement indices refer to this revision of the manifest.
+if len(rows) != 106 or hashlib.sha256('\n'.join(a['id'] for a in rows).encode()).hexdigest() != '3e79b4da3be0b09b1ac20633868b21bbdc0538307115b49da0b3738c712459b5':
+    raise ValueError('Reconcile placement IDs with the updated inventory')
+if [s['sala'] for s in plan['salas']] != list('ABCDEFGHIJ'):
+    raise ValueError('Expected A-J composition')
+target = root/'assets/region.bin'
+assets = [src/r['arquivo'] for r in rows]
+if target.exists() and target.stat().st_mtime > max(p.stat().st_mtime for p in
+        assets+[src/'manifesto.json',src/'composicao.json',Path(__file__)]):
+    raise SystemExit
+target.parent.mkdir(exist_ok=True)
+temp = target.resolve().with_suffix('.tmp')
+with temp.open('wb') as out:
+    out.write(b'RUI1')
+    for i,(r,path) in enumerate(zip(rows,assets)):
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=r['sha256']:
+            raise ValueError(path)
+        im=Image.open(path)
+        if im.size != (r['largura_px'],r['altura_px']) or ('A' in im.getbands()) != r['transparente']:
+            raise ValueError(path)
+        if r['tipo']=='fundo':
+            # Overscan covers camera travel at 0.18x, even in Canal and Abismo.
+            room=next(j for j,s in enumerate(manifest['salas']) if s['fundo_id']==r['id'])
+            w,h=[(2090,1240),(2080,1240),(2300,1180),(2000,1510),(2240,1260),
+                 (2480,1260),(2090,1240),(2300,1260),(2300,1180),(2016,1160)][room]
+            im=ImageOps.fit(im.convert('RGB'),(w,h),method=Image.Resampling.LANCZOS)
+            im=ImageEnhance.Color(im).enhance(.88).filter(ImageFilter.GaussianBlur(1.1))
+            im=Image.blend(im,Image.new('RGB',im.size,(16,23,44)),.25 if not room else .14)
+            buf=io.BytesIO()
+            im.save(buf,'JPEG',quality=94,subsampling=0)
+            data=buf.getvalue()
+            x=y=0
+        else:
+            ax,ay=r['ancora_sugerida_px']
+            if i in (21,22):
+                # Feather both axes over shifted copies of the painted interiors.
+                # No reflected crystals or grid of identical keystones.
+                tile=im.crop((18,105 if i==21 else 24,284,230)).convert('RGB')
+                tile=tile.resize((480,320),Image.Resampling.LANCZOS)
+                for vertical in (False,True):
+                    if vertical: tile=tile.transpose(Image.Transpose.TRANSPOSE)
+                    band=62
+                    w,h=tile.size
+                    strip=tile.crop((0,0,band,h))
+                    mask=Image.new("L",(band,1))
+                    mask.putdata([round(255*(j/(band-1))**2) for j in range(band)])
+                    tile.paste(strip,(w-band,0),mask.resize(strip.size))
+                    tile=tile.crop((band,0,w,h))
+                    if vertical: tile=tile.transpose(Image.Transpose.TRANSPOSE)
+                variation=ImageChops.offset(tile.rotate(180),79,93)
+                tile=Image.blend(tile,variation,.28)
+                im=Image.blend(tile,Image.new('RGB',tile.size,(9,14,30)),.68).convert('RGBA')
+                ax=ay=0
+            ow,oh=im.size
+            limit=540 if i in (21,22) else 340 if i in (10,27,34,40,48,54,58,68,78,80,88,89,90) else 238
+            im=im.convert('RGBa')
+            im.thumbnail((limit,limit),Image.Resampling.LANCZOS)
+            x,y=round(ax*im.width/ow),round(ay*im.height/oh)
+            red,g,b,a=im.split()
+            data=zlib.compress(Image.merge('RGBA',(b,g,red,a)).tobytes(),8)
+        out.write(struct.pack('<5i',*im.size,x,y,len(data)))
+        out.write(data)
+temp.replace(target.resolve())
+print('106 assets validated, packed bytes',target.stat().st_size)

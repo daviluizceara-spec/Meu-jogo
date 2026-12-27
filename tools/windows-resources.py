@@ -6,6 +6,10 @@ paths = [
     "assets/vespera.bin", "assets/hud.bin", "assets/nacar.bin", "assets/motion.bin",
     "assets/guardian.bin", "assets/calcario.bin", "assets/xisto.bin", "assets/nascente.bin", "audio/whoosh.pcm", "audio/impact.pcm", "ldtk/Ruinas-do-Silencio.ldtk",
 ]
+tracks = sorted(Path("audio/nascente").glob("*/*.wav"))
+if len(tracks) != 15:
+    raise ValueError("Incomplete Nascente audio bank")
+paths.extend(p.as_posix() for p in tracks)
 output = Path("build/windows-data.bin")
 index = Path("build/windows-data.h")
 if all(t.exists() for t in (output, index)) and min(t.stat().st_mtime for t in (output, index)) > max(

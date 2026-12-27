@@ -1,0 +1,261 @@
+Travessia 01.16 · Nascente · integração
+15/15 WAV files identical to the supplied archive.
+audio/nascente/ambiente/agua_loop.wav EXE bytes and PS4 file list OK
+audio/nascente/ambiente/caverna_loop.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/ataque_ar.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/aterrissagem.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/balsa.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/coleta.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/descanso.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/guincho.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/impacto.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/inimigo_pedra.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/inimigo_voador.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/passo_calcario.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/passo_madeira.wav EXE bytes and PS4 file list OK
+audio/nascente/efeitos/passo_xisto_molhado.wav EXE bytes and PS4 file list OK
+audio/nascente/musica/nascente_tema_loop.wav EXE bytes and PS4 file list OK
+26/26 Windows embedded resources OK.
+
+Captura do EXE pelo Wine, SDL_AUDIODRIVER=disk
+Wine / SDL disk audio: 15.16s, 48 kHz stereo. First attack input near 11.17 s.
+L/R peaks (dBFS) [-13.99611572 -12.80198477]
+L/R RMS (dBFS) [-36.65515484 -37.9708037 ]
+
+Roteiro de gameplay
+Scene textures and wall runs: 45190500 bytes
+Nascente: 12 solid tops, 9 platforms, 22 variants, 9 rounding offsets, 50784 contact samples. Alpha and edges OK.
+Wall mask 2560 x 1920 exact. 25 camera positions covered, including shake.
+385 NASCENTE at 624 1456 hp=5 flags=0
+801 NASCENTE at 1024 1408 hp=5 flags=0
+frame 587: feet 1407.9 1248.0
+frame 802: feet 1967.9 1344.0
+frame 1019: feet 2543.9 1504.0
+frame 1317: feet 2672.1 1920.0
+frame 1524: feet 1920.1 2064.0
+frame 1807: feet 1839.9 2288.0
+frame 2005: feet 2112.1 2512.0
+frame 2192: feet 1919.9 2784.0
+1416 NASCENTE at 3488 672 hp=5 flags=136
+1840 NASCENTE at 2576 480 hp=6 flags=4232
+2305 NASCENTE at 3344 1664 hp=6 flags=4232
+Audio: 3369 video frames, 2695200 stereo sample frames.
+
+PCM 48 kHz stereo · FFmpeg EBU R128
+  Integrated loudness:
+    I:         -32.5 LUFS
+    Threshold: -42.7 LUFS
+
+  Loudness range:
+    LRA:         7.4 LU
+    Threshold: -52.7 LUFS
+    LRA low:   -36.2 LUFS
+    LRA high:  -28.8 LUFS
+
+  True peak:
+    Peak:       -9.0 dBFS
+
+PS4 OpenOrbis · pkg_validate
+[OK]    (Limit) PKG Size @ 0x418
+[OK]    (Hash) Content Digest @ 0x2920
+[OK]    (Hash) Game Digest @ 0x2940
+[OK]    (Hash) Header Digest @ 0x2960
+[OK]    (Hash) Major Param Digest @ 0x29A0
+[OK]    (Hash) Param Digest @ 0x29C0
+[OK]    (Hash) ENTRY_KEYS digest @ 0x2C60
+[OK]    (Hash) IMAGE_KEY digest @ 0x2C80
+[OK]    (Hash) GENERAL_DIGESTS digest @ 0x2CA0
+[OK]    (Hash) METAS digest @ 0x2CC0
+[OK]    (Hash) ENTRY_NAMES digest @ 0x2CE0
+[OK]    (Hash) LICENSE_DAT digest @ 0x2D00
+[OK]    (Hash) LICENSE_INFO digest @ 0x2D20
+[OK]    (Hash) PSRESERVED_DAT digest @ 0x2D40
+[OK]    (Hash) PARAM_SFO digest @ 0x2D60
+[OK]    (Hash) PLAYGO_CHUNK_DAT digest @ 0x2D80
+[OK]    (Hash) PLAYGO_CHUNK_SHA digest @ 0x2DA0
+[OK]    (Hash) PLAYGO_MANIFEST_XML digest @ 0x2DC0
+[OK]    (Hash) ICON0_PNG digest @ 0x2DE0
+[OK]    (Hash) PFS Signed Digest @ 0x460
+[OK]    (Hash) PFS Image Digest @ 0x440
+[OK]    (Hash) Body Digest @ 0x160
+[OK]    (Hash) Digest Table Hash @ 0x140
+[OK]    (Hash) SC Entries Hash 1 @ 0x100
+[OK]    (Hash) SC Entries Hash 2 @ 0x120
+[OK]    (Hash) PKG Header Digest @ 0xFE0
+[OK]    (Signature) PKG Header Signature @ 0x1000
+[OK]    (Signature) Debug RIF Signature @ 0x4950
+
+Regressão · tools/test-advanced.sh
+Jump heights (px) tap 61.1 / 100 ms 171.7 / held 289.6; no auto-repeat
+Walk, sprint, braking, dead zone OK
+Coyote time and jump buffer, valid and expired OK
+Room boundaries, raised blocks, platform ascent, landing and underside OK
+120000 deterministic ticks, 1194 launches, 1039 landings; max feet y=970.8, top overshoot=0.0
+Queued attack keeps the direction at button press OK
+24 cases OK: ground/air, left/right, 3 arcs, hit and miss, sound cues, single contact, freeze length
+Ascending blade misses target 310 px above initial foot position during descent, both sides OK
+Queued jump during hitstop, chained attack, motion and camera with hitstop off OK
+Lab toggles, parameter limits and attack edge detection OK
+31 audio events at 48 kHz, playback and mute OK
+Idle: 0 footfalls; attack audio fired at animation tick 4 for all three cuts.
+Ground contact: limestone, wood, wet shale; no retrigger while planted, no air steps or double landing.
+Rest, ferry lock and departure, lift lock and departure, plume pickup OK.
+Synthetic cue test, stone left and flyer right, impact and concurrent tails: peak 9318/32768.
+Water moves right to left across the shell and reaches full level at drain.
+86 s: 2 cave wraps, 4 water wraps, 18.00 s score break, 2.50 s silence away from water, peak 3074/32768.
+Seam 1: maximum channel difference 124/32768.
+Seam 2: maximum channel difference 305/32768.
+Seam 0: maximum channel difference 69/32768.
+Master mute and transition OK.
+Simultaneous jump and dash preserve takeoff OK
+dir -1 | dash 290.5 px, cooldown, air limit and landing recharge, wall stop, slide and grace jump OK
+dir +1 | dash 290.5 px, cooldown, air limit and landing recharge, wall stop, slide and grace jump OK
+Damage interrupt, invulnerability, recovery and dash input during hitstop OK
+Demo: 2 ground, 4 air, 2 slides, 2 kicks, 3 reactions
+200000 advanced ticks at minimum and maximum lab values, solid collision and finite state OK
+12 animated sword cases: ground and air, left and right, horizontal/up/down; distinct recoil, one hit and exact pause OK
+228 lane cases: 19 starting ranges, both sides, 3 initial and 2 final heights. Locked aim, avoidance and recovery OK
+24 paired dives: high/low, both sides, 1/2 HP, stationary/jump/dash. One warning, locked return and recovery OK
+Rapid repeated uppercuts trigger evasive climb. Last hit interrupts dive with hitstop disabled OK
+Demo: 11 states, 5 dives, 3 dodges, 1 interruption, 1 recoil, 4 blade hits, death, all eleven enemy cues OK
+Both directions: detection, loss of sight, single strike, interrupted windup, knockback, no wing hit OK
+Blade edges and corners, reset and room switch OK
+60000 mixed duel ticks with edges, interrupts and resets OK
+Room cycle, two-enemy clear condition, shared strike and one Lume per target OK
+Nacar: 12 animated sword hits, ground/air, horizontal/up/down, left/right, distinct recoil OK
+120 thrust trials: 15 distances, both directions, locked ground/air aim and dodges. Needle boundary, immunity, harmless streamers and interruption OK
+Gameplay: ten states, five Nacar cues, three thrusts, seven successful cuts, two hits taken, one heal, both enemies defeated OK
+Wall -1: 9 Nacar attacks, 9 Vespera attacks, no flank loop OK
+Wall 1: 9 Nacar attacks, 9 Vespera attacks, no flank loop OK
+80000 mixed steps: 118 thrusts, 173 dives, 35 defeats, no overlapping attack commitments or range errors OK
+Guardian: 16 patterns (4 attacks x 2 directions x 2 phases), safe tells, one contact per attack, spire gaps and recovery OK
+Common enemy HUD: pixel-identical gameplay at different HP and debug settings, values available inside lab only OK
+Guardian: input replay, all 8 states, 4 moves per phase, 16 hits, delayed health, 5 distinct cue IDs, win/loss retries and 4 rooms OK
+Embedded and external collisions match, truncated map rejected
+32960 states: home, boss, sealed chamber and all rewards reachable from each state
+NASCENTE 18 surfaces, 0 missing paths
+ATRIO 21 surfaces, 0 missing paths
+PONTE 27 surfaces, 0 missing paths
+ABISMO 51 surfaces, 0 missing paths
+ARQUIVO 42 surfaces, 0 missing paths
+CANAL 39 surfaces, 0 missing paths
+JARDIM 29 surfaces, 0 missing paths
+CORO 22 surfaces, 0 missing paths
+VIGILIA 23 surfaces, 0 missing paths
+SANTUARIO 6 surfaces, 0 missing paths
+1419 ATRIO at 240 1664 hp=5 flags=0
+2925 ARQUIVO at 1104 2784 hp=5 flags=0
+5056 ARQUIVO at 2624 752 hp=5 flags=64
+6440 PONTE at 960 448 hp=5 flags=64
+8154 SANTUARIO at 240 1184 hp=5 flags=64
+8590 SANTUARIO at 868 900 hp=5 flags=64
+13348 VIGILIA at 3600 448 hp=4 flags=72
+1225 CANAL at 1920 448 hp=5 flags=0
+3935 ABISMO at 240 3104 hp=5 flags=0
+5264 CORO at 240 2144 hp=5 flags=0
+10079 VIGILIA at 3984 1824 hp=3 flags=32
+11465 VIGILIA at 2928 1152 hp=5 flags=32
+12513 SANTUARIO at 1056 1824 hp=5 flags=32
+13487 SANTUARIO at 868 900 hp=5 flags=32
+17874 PONTE at 5520 1184 hp=4 flags=40
+1419 ATRIO at 240 1664 hp=5 flags=0
+2925 ARQUIVO at 1104 2784 hp=5 flags=0
+4822 JARDIM at 240 1664 hp=5 flags=16
+6203 JARDIM at 3056 688 hp=6 flags=20
+7254 JARDIM at 2784 2784 hp=6 flags=22
+7491 PONTE at 4320 448 hp=6 flags=22
+8981 PONTE at 384 1184 hp=5 flags=23
+9206 ATRIO at 3120 1184 hp=5 flags=23
+1308 CANAL at 1920 448 hp=6 flags=23
+2444 CANAL at 480 2336 hp=6 flags=23
+6024 ABISMO at 240 3104 hp=4 flags=23
+8489 VIGILIA at 240 1184 hp=4 flags=23
+9558 VIGILIA at 2928 1152 hp=6 flags=23
+1416 NASCENTE at 3488 672 hp=6 flags=76
+1840 NASCENTE at 2576 480 hp=7 flags=4172
+2305 NASCENTE at 3344 1664 hp=7 flags=4172
+2365 NASCENTE at 3488 672 hp=7 flags=4172
+1416 NASCENTE at 3488 672 hp=5 flags=40
+1840 NASCENTE at 2576 480 hp=6 flags=4136
+2305 NASCENTE at 3344 1664 hp=6 flags=4136
+2552 ATRIO at 240 1664 hp=6 flags=4136
+4058 ARQUIVO at 1104 2784 hp=6 flags=4136
+5955 JARDIM at 240 1664 hp=6 flags=4152
+7336 JARDIM at 3056 688 hp=7 flags=4156
+1274 NASCENTE at 3344 1664 hp=5 flags=0
+2242 NASCENTE at 1024 1408 hp=5 flags=0
+3497 ATRIO at 240 1664 hp=5 flags=0
+3698 ATRIO at 736 1664 hp=5 flags=0
+5620 ATRIO at 736 1664 hp=5 flags=0
+bell 1 tick 6331 time 1209 note 1
+bell 2 tick 6873 time 667 note 2
+bell 3 tick 7204 time 0 note 3
+7966 ATRIO at 528 1664 hp=5 flags=256
+9230 ABISMO at 688 960 hp=5 flags=256
+9834 ABISMO at 1696 1184 hp=5 flags=256
+10559 ABISMO at 1696 1184 hp=5 flags=256
+flight 10694 at 2487 1184 flags 768
+10917 VIGILIA at 240 1184 hp=5 flags=768
+11407 VIGILIA at 1616 928 hp=5 flags=896
+11467 NASCENTE at 1024 1408 hp=5 flags=896
+11527 VIGILIA at 1616 928 hp=5 flags=896
+11587 NASCENTE at 1024 1408 hp=5 flags=896
+12648 CANAL at 1920 448 hp=5 flags=896
+secret 13911 at 280 2336 flags 1920
+14052 CANAL at 480 2336 hp=5 flags=1920
+17690 ABISMO at 240 3104 hp=2 flags=1920
+21129 PONTE at 1104 1824 hp=5 flags=1920
+secret 23251 at 4306 1808 flags 3968
+25070 PONTE at 384 1184 hp=3 flags=3969
+25295 ATRIO at 3120 1184 hp=3 flags=3969
+27685 ARQUIVO at 1104 2784 hp=3 flags=3969
+29816 ARQUIVO at 2624 752 hp=3 flags=4033
+30918 JARDIM at 240 1664 hp=3 flags=4049
+32299 JARDIM at 3056 688 hp=6 flags=4053
+33350 JARDIM at 2784 2784 hp=6 flags=4055
+33587 PONTE at 4320 448 hp=6 flags=4055
+34199 SANTUARIO at 240 1184 hp=6 flags=4055
+34635 SANTUARIO at 868 900 hp=6 flags=4055
+39393 VIGILIA at 3600 448 hp=5 flags=4063
+40386 NASCENTE at 1024 1408 hp=5 flags=4063
+41555 NASCENTE at 3488 672 hp=5 flags=4063
+41979 NASCENTE at 2576 480 hp=7 flags=8159
+42444 NASCENTE at 3344 1664 hp=7 flags=8159
+127 ATRIO at 528 1664 hp=7 flags=8159
+1391 ABISMO at 688 960 hp=7 flags=8159
+2898 CORO at 240 2144 hp=7 flags=8159
+7713 VIGILIA at 3984 1824 hp=5 flags=8191
+9099 VIGILIA at 2928 1152 hp=7 flags=8191
+721 NASCENTE at 1024 1408 hp=7 flags=8191
+1976 ATRIO at 240 1664 hp=7 flags=8191
+3286 PONTE at 240 1184 hp=7 flags=8191
+5598 JARDIM at 2064 2784 hp=6 flags=8191
+7358 ARQUIVO at 5040 1664 hp=6 flags=8191
+295 NASCENTE at 624 1456 hp=5 flags=0
+1767 ATRIO at 240 1664 hp=5 flags=0
+2022 ATRIO at 528 1664 hp=5 flags=0
+3286 ABISMO at 688 960 hp=5 flags=0
+upper OK
+lower OK
+Detour, hidden path, shortcut persistence, spring, sixth feather and alternate ascent OK
+Stone plume before Garden feather OK
+01.12 migration, unique Plume, one/two air dashes, recharge, 60-tick heal and no phantom Echo OK
+Post-victory Coro, all 13 flags saved, return via all three shortcuts OK
+Both trials failed, retried and won. Ferry both ways, glass, echo, Garden, victory, lift, 7 HP and reload OK
+29 directed portal transfers, 9 locked or one-way checks OK
+dash landing 2519 1184
+Ground dash, air dash, wall slide and kick OK
+Three rests, two records, fallback, invalid saves, unavailable storage and death return OK
+278 surfaces verified
+1-8 HP: one loss per 82 ticks, recovery, lethal hit, incapacitation and restart OK
+Heal: 84 ticks, release at tick 83, one use per hold, full/empty/half charge, HUD easing, gong and cap OK
+Cancellation: movement, jump, dash, damage, airborne, stun, attack, enemy hit on final tick (lethal and nonlethal) OK
+Lab controls: HP, Lume, enemy HUD, hold input and quick reset OK
+Gameplay: 2 hits received, 4 single-hit grants, 2 completed heals, 5 HP and 2 Lume at end OK
+750 frames | 24 stances, 370 locked samples | drift 0.00000 px | disconnected (>8px) 0 | camera delta 1.300 | poses 15 | dust 156
+HUD: distinct full/empty feathers and half charges at 960x540, 1280x720, 1920x1080 using SDL_BlitScaled OK
+Idle silhouette at 1080p: 304 -> 203 px, 33.22% smaller
+76 extreme camera frames, max shake, collision overlay and lab OK
+97 paired arena frames with collision overlays covering all 10 Nacar states OK
+SDL virtual pad: heal trigger, dash, damage, stick, up strike, hold, jump, release, D-pad, FPS toggle, disconnect OK
+182 updates incl. quit; 3.042 s between first and last updates; 59.51 FPS (SDL dummy)

@@ -112,31 +112,34 @@ static void inspect(const Motion &m) {
             "Alpha and edges OK.\n",
             count[1], count[2], checked);
 }
-static bool movie;
+static bool movie, audioOnly;
 static Sound sound;
 static FILE *pcm;
 static void observe(const Expedition &e) {
     if (e.ticks % 2)
         return;
-    auto start = std::chrono::steady_clock::now();
-    scene.explore(pixels, e.m, e.c, e.j);
-    times.push_back(
-        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+    if (!audioOnly) {
+        auto start = std::chrono::steady_clock::now();
+        scene.explore(pixels, e.m, e.c, e.j);
+        times.push_back(
+            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+    }
     if (movie) {
-        sound.environment(e.m.site, e.c.lab.volume);
-        sound.trigger(e.c.sounds, e.c.lab.volume);
+        sound.update(e.m, e.c, e.j);
         int16_t samples[1600];
         sound.mixFrames(samples, 800);
         assert(fwrite(samples, 2, 1600, pcm) == 1600);
-        assert(fwrite(pixels, 4, width * height, stdout) == width * height);
+        if (!audioOnly)
+            assert(fwrite(pixels, 4, width * height, stdout) == width * height);
     }
     ++frames;
 }
-int main(int argc, char **) {
+int main(int argc, char **argv) {
+    audioOnly = argc == 2 && !strcmp(argv[1], "--audio");
     movie = argc > 1;
     assert(world().load(nullptr) && scene.init("assets/motion.bin"));
     if (movie) {
-        pcm = fopen("build/nas/preview.pcm", "wb");
+        pcm = fopen(audioOnly ? "build/nas/spring.pcm" : "build/nas/preview.pcm", "wb");
         assert(pcm && sound.load());
     }
     assert(scene.spring.prepare(level(Spring)));
@@ -221,6 +224,10 @@ int main(int argc, char **) {
         fclose(pcm);
     Expedition reloaded(graphs, dir);
     assert(reloaded.m.flags == (Ferry | Victory | Plume));
+    if (audioOnly) {
+        fprintf(stderr, "Audio: %d video frames, %d stereo sample frames.\n", frames, frames * 800);
+        return 0;
+    }
     for (int i = 0; i < spring.n; i++) {
         auto &t = spring.sheets[i];
         assert(t.selected == (1u << t.count) - 1);

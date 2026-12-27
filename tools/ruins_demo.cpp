@@ -31,8 +31,7 @@ static void observe(const Expedition &e) {
     int f = e.ticks / 2;
     int left = reel(f);
     if (pcm) {
-        sound.environment(m.site, c.lab.volume);
-        sound.trigger(c.sounds, c.lab.volume);
+        sound.update(m, c, e.j);
         int16_t samples[1600];
         sound.mixFrames(samples, 800);
         if (left < 0)

@@ -118,8 +118,7 @@ struct Game {
                 controls.request = Cut::None;
                 input.tap = input.dash = input.hurt = false;
             }
-            sound.environment(m.site, combat.lab.volume);
-            sound.trigger(combat.sounds, combat.lab.volume);
+            sound.update(m, combat, journey);
             combat.sounds = 0;
             room.explore((unsigned *)buffer->pixels, m, combat, journey);
             if (now - mark >= freq) {

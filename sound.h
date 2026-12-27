@@ -5,7 +5,9 @@
 #include <stdint.h>
 #include "data.h"
 #include "region.h"
+#include "spring_audio.h"
 struct Sound {
+    SpringAudio spring;
     static constexpr int length = 17280;
     int16_t clips[21][length]{};
     struct Voice {
@@ -91,7 +93,22 @@ struct Sound {
             }
             clips[9][i] = int16_t((1 - u) * (7200 * shards + 8700 * wave));
         }
-        return true;
+        return spring.load();
+    }
+    // Update listener and animation edges together, between SDL audio callbacks.
+    void update(const Motion &m, const Combat &c, const Journey &j) {
+        if (device)
+            SDL_LockAudioDevice(device);
+        spring.update(m, c, j);
+        bool local = spring.active;
+        if (local)
+            airTarget = waterTarget = 0;
+        if (device)
+            SDL_UnlockAudioDevice(device);
+        if (!local) {
+            environment(m.site, c.lab.volume);
+            trigger(c.sounds, c.lab.volume);
+        }
     }
     void trigger(int mask, int volume) {
         if (!mask)
@@ -133,6 +150,13 @@ struct Sound {
         if (device)
             SDL_UnlockAudioDevice(device);
     }
+    // Soft knee for coincident effects. Below -2 dB the signal is untouched.
+    static int16_t protect(float v) {
+        float over = fabsf(v) - 26000.f;
+        if (over <= 0)
+            return int16_t(v);
+        return int16_t(copysignf(26000.f + 6600.f * over / (6600.f + over), v));
+    }
     void mixFrames(int16_t *out, int count) {
         for (int i = 0; i < count; i++) {
             int value = 0;
@@ -153,7 +177,16 @@ struct Sound {
                     if (v.offset >= length * 256)
                         v.gain = 0;
                 }
-            out[i * 2] = out[i * 2 + 1] = int16_t(value > 32767 ? 32767 : value < -32768 ? -32768 : value);
+            float l = 0, r = 0;
+            spring.mix(l, r);
+            if (l == 0 && r == 0)
+                out[i * 2] = out[i * 2 + 1] = int16_t(value > 32767    ? 32767
+                                                      : value < -32768 ? -32768
+                                                                       : value);
+            else {
+                out[2 * i] = protect(value + l);
+                out[2 * i + 1] = protect(value + r);
+            }
         }
     }
     static void SDLCALL render(void *user, Uint8 *out, int len) {

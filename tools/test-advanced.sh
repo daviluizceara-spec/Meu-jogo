@@ -2,7 +2,7 @@
 set -eo pipefail
 mkdir -p build/test-save
 export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
-for test in motion combat advanced duel pair boss ruins survival pose framing pair_render controller; do
+for test in motion combat spring_audio advanced duel pair boss ruins survival pose framing pair_render controller; do
     opts="-O2 -fsanitize=undefined -fno-sanitize-recover=all"
     case "$test" in
         pose|controller) opts="-O3" ;;

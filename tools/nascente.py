@@ -1,6 +1,8 @@
 """Build the room's display textures. PNGs remain the source of truth."""
 
 import struct
+import json
+import spring_v2
 from pathlib import Path
 
 from PIL import ImageChops
@@ -15,19 +17,20 @@ def pack():
     source = arte.ROOT / "arte/ruinas"
     output = arte.ROOT / "assets/nascente.bin"
     rows = arte.catalog(arte.read_map())
-    selected = arte.select(source, rows, False, "A")
-    assert len(selected) == 135
+    families = [r for r in rows if "A" in r["salas"] and
+                (r["grupo"] == "interativos" or r["recurso"] == "luz_banco")]
+    selected = [name for row in families for name, _, _ in arte.names(row)]
     deps = [Path(__file__), Path(arte.__file__), arte.DOC / "catalogo.csv"]
+    deps += [Path(spring_v2.__file__), arte.MAP, spring_v2.MANIFEST, *spring_v2.ROOT.rglob("*.png")]
     deps += [source / name for name in selected]
     if output.exists() and all(
         p.stat().st_mtime < output.stat().st_mtime for p in deps
     ):
         return
 
-    families = [r for r in rows if "A" in r["salas"] and r["grupo"] != "plataformas"]
-    temp = output.with_suffix(".tmp")
+    temp = output.resolve().with_suffix(".tmp")
     with temp.open("wb") as out:
-        out.write(struct.pack("<4sI", b"NAS1", len(families)))
+        out.write(struct.pack("<4sI", b"NAS2", len(families)))
         for row in families:
             key = row["recurso"]
             w, h = arte.target(row)
@@ -57,8 +60,17 @@ def pack():
             for tile in tiles:
                 out.write(tile.tobytes())
             del tiles
-    temp.replace(output)
-    print(f"{len(families)} families + two terrain sets, {output.stat().st_size} bytes")
+        project = json.loads(arte.MAP.read_bytes())
+        spring = next(v for v in project["levels"] if v["identifier"] == "A_Nascente")
+        grid = next(l for l in spring["layerInstances"] if l["__identifier"] == "Collision")
+        count = spring_v2.bake(out, grid)
+        if count + len(families) > 224:
+            raise ValueError("Too many NAS2 layers")
+        out.write(bytes(grid["intGridCsv"]))
+        out.seek(4)
+        out.write(struct.pack("<I", len(families)+count))
+    temp.replace(output.resolve())
+    print(f"{len(families)} interactive families + {count} V2 layers, {output.stat().st_size} bytes")
 
 
 if __name__ == "__main__":

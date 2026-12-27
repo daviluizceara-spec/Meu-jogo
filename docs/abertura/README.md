@@ -1,6 +1,6 @@
 # Travessia 01.18 · Abertura
 
-[Baixar o executável Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/abertura/Travessia-118.exe) · 59.735.040 bytes. Basta o EXE. É possível manter os saves. Para testar com o mapa original embutido, abra em uma pasta sem LDtk externo.
+[Baixar o executável Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/8be1ed3408c9c2b2239fb2cd7a577cb9ff34c367/docs/abertura/Travessia-118.exe) · 59.735.040 bytes. Basta o EXE. É possível manter os saves. Para testar com o mapa original embutido, abra em uma pasta sem LDtk externo.
 
 | Ação | Teclado | DualShock 4 previsto |
 |---|---|---|

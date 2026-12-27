@@ -22,7 +22,26 @@ static int cell(const Motion &m, int x, int y) {
             return b.ledge ? 2 : 1;
     return 0;
 }
+static int deckPixels, worst;
 static void checkRun(const Motion &m, int x, int y, int end, bool ledge) {
+    // Validate the actual V2 contact strip separately from the external-map fallback.
+    for (int sx = Room::screen(x); sx < Room::screen(end); ++sx) {
+        int first = 99;
+        for (int i = 0; i < scene.spring.n; ++i) {
+            auto &t = scene.spring.sheets[i];
+            if (t.layer != 40 || sx < t.x || sx >= t.x+t.w)
+                continue;
+            for (int dy = 0; dy <= 5; ++dy) {
+                int sy = Room::screen(y)+dy-t.y;
+                if (sy >= 0 && sy < t.h && (t.data[sy*t.w+sx-t.x] >> 24) >= 128)
+                    first = std::min(first,dy);
+            }
+        }
+        assert(first <= 5);
+        worst = std::max(first,worst);
+        ++deckPixels;
+    }
+    // Regression coverage for the limestone fallback.
     const auto &stone = y >= 1856 ? scene.spring.xisto : scene.stone;
     auto &used = variants[stone.schist];
     for (int dx = 0; dx < 3; ++dx)
@@ -160,7 +179,9 @@ int main(int argc, char **argv) {
     remove("build/nas/saves/ruinas-0.sav");
     remove("build/nas/saves/ruinas-1.sav");
     Expedition a(graphs, dir);
+    assert(spring.originalGrid);
     inspect(a.m);
+    fprintf(stderr,"V2: %d projected deck columns covered, max gap %d px.\n",deckPixels,worst);
     // The compacted rows must cover every projected Solid cell, including
     // internal corners, without a single pixel spilling onto a Platform.
     std::vector<bool> mask(spring.ww * spring.wh);
@@ -234,7 +255,7 @@ int main(int argc, char **argv) {
     }
     fprintf(
         stderr,
-        "135/135 assets selected. Seat, locked ferry, active lift, crest, return and reloaded flags OK.\n");
+        "NAS2 layers selected. Seat, locked ferry, active lift, crest, return and reloaded flags OK.\n");
     std::sort(times.begin(), times.end());
     fprintf(stderr, "1920x1080 CPU render: %d frames, p50 %.2f ms, p95 %.2f ms\n", frames, times[frames / 2],
             times[frames * 95 / 100]);

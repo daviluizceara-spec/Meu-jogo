@@ -1,0 +1,3234 @@
+{
+  "versao": 1,
+  "regiao": "Nascente",
+  "pacote": "arte_v2",
+  "formato": "PNG",
+  "coordenadas": "px; origem no topo esquerdo; retangulo [x,y,w,h]",
+  "total": 106,
+  "total_png_transparentes": 102,
+  "total_png_opacos": 4,
+  "contagem_por_categoria": {
+    "terreno/plataformas": 13,
+    "terreno/blocos": 9,
+    "terreno/bordas": 10,
+    "terreno/inclinacoes": 5,
+    "terreno/unioes": 3,
+    "estrutura/arcos": 6,
+    "decoracao/rochas": 10,
+    "decoracao/vegetacao": 20,
+    "decoracao/estatuas": 3,
+    "decoracao/iluminacao": 6,
+    "decoracao/tecidos": 5,
+    "efeitos/agua": 8,
+    "efeitos/particulas": 4,
+    "fundos": 2,
+    "referencias": 2
+  },
+  "fontes": {
+    "terreno": {
+      "nome": "Assets de Terreno da Nascente.png",
+      "dimensoes_px": [
+        1536,
+        1024
+      ]
+    },
+    "cenario": {
+      "nome": "Nascente: Assets de Cenário do Inferno Eterno.png",
+      "dimensoes_px": [
+        1536,
+        1024
+      ]
+    }
+  },
+  "observacoes": [
+    "PNG RGBA 8 bits nos sprites",
+    "Origem em pranchas parcialmente opacas; transparência estimada e corrigida manualmente nas sombras de algumas peças",
+    "Sprites preservados na resolução de origem; sem upscale, sem garantia de escala relativa entre imagens",
+    "Não é um tileset repetível/autotile de grade fixa",
+    "Efeitos estáticos; não representam quadros de um loop temporal",
+    "Fundos são composições opacas e não camadas isoladas",
+    "Colisão deve continuar no mapa existente; não inferir pela transparência"
+  ],
+  "assets": [
+    {
+      "id": "piso_longo_flores",
+      "arquivo": "terreno/plataformas/piso_longo_flores.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 338,
+      "altura_px": 130,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        24,
+        121,
+        341,
+        126
+      ],
+      "deslocamento_recorte_px": [
+        4,
+        -2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "4ca0be38bd6596ed2989e3570862ccb86cdbebda8fc1cc1dd621c349809546c7"
+    },
+    {
+      "id": "piso_medio_flores",
+      "arquivo": "terreno/plataformas/piso_medio_flores.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 205,
+      "altura_px": 128,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        375,
+        119,
+        208,
+        129
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "c01d12c9408ddee5b16b7a1abc1ee0cd9235a7361d2b5cedee4770424f444822"
+    },
+    {
+      "id": "piso_curto",
+      "arquivo": "terreno/plataformas/piso_curto.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 136,
+      "altura_px": 87,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        589,
+        145,
+        141,
+        101
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        7
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "7a907f9fe3c11a9152850176700ad7c241d0e930ec6aa9d0d02b64c5238c5e20"
+    },
+    {
+      "id": "piso_vermelho",
+      "arquivo": "terreno/plataformas/piso_vermelho.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 137,
+      "altura_px": 87,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        22,
+        251,
+        142,
+        91
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "d8e3c940885dead68afcf8398f16be7511747ae5f7aaa37ae72f3683c3a93f40"
+    },
+    {
+      "id": "piso_pedra",
+      "arquivo": "terreno/plataformas/piso_pedra.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 148,
+      "altura_px": 80,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        168,
+        250,
+        152,
+        93
+      ],
+      "deslocamento_recorte_px": [
+        4,
+        9
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "57e0a4dccffb33156cb75568d566485bce7bc9ca7b555eda9979a466a8ade5e6"
+    },
+    {
+      "id": "piso_musgo",
+      "arquivo": "terreno/plataformas/piso_musgo.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 151,
+      "altura_px": 99,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        327,
+        245,
+        153,
+        100
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "cbef9f516cab5ce5053fb510dfae5423754c8b4031b67d0b423d3d9871fb5ea1"
+    },
+    {
+      "id": "piso_pequeno",
+      "arquivo": "terreno/plataformas/piso_pequeno.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 91,
+      "altura_px": 50,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        487,
+        263,
+        96,
+        63
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        4
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "dde5c626c01daf3c0528fc17197724f695e1a4a9be49a8c5a383d40fbf0dbc4e"
+    },
+    {
+      "id": "piso_pendente",
+      "arquivo": "terreno/plataformas/piso_pendente.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 139,
+      "altura_px": 94,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        587,
+        247,
+        144,
+        97
+      ],
+      "deslocamento_recorte_px": [
+        4,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "35581ea41780a41e70c4b81e75d25dabf16a9a34017c62dc557f06b2473c46f4"
+    },
+    {
+      "id": "borda_pendente_01",
+      "arquivo": "terreno/plataformas/borda_pendente_01.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 104,
+      "altura_px": 185,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        763,
+        138,
+        110,
+        187
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        3
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "28a4c6e2292968466bb92b374698516e10c1d2d21e39ca75011cd01bf53e173e"
+    },
+    {
+      "id": "borda_pendente_02",
+      "arquivo": "terreno/plataformas/borda_pendente_02.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 101,
+      "altura_px": 187,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        882,
+        129,
+        105,
+        192
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "3ead357aa3fd892da2bc9ab885b42ef6beb0826d42557426760518cbb01bbdc7"
+    },
+    {
+      "id": "borda_pendente_03",
+      "arquivo": "terreno/plataformas/borda_pendente_03.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 89,
+      "altura_px": 176,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        997,
+        136,
+        93,
+        175
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        1
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "c7e3b3b57cec41f45c2a77274905fecbfd4547f99abe18172bfce318053871d0"
+    },
+    {
+      "id": "plataforma_corrente",
+      "arquivo": "terreno/plataformas/plataforma_corrente.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 136,
+      "altura_px": 110,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1133,
+        141,
+        143,
+        112
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        4
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "7505f64f6b825e65504287de283ddd03c938f1e20c75e9d53368eb7113887b97"
+    },
+    {
+      "id": "plataforma_madeira",
+      "arquivo": "terreno/plataformas/plataforma_madeira.png",
+      "categoria": "terreno/plataformas",
+      "largura_px": 227,
+      "altura_px": 96,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1286,
+        132,
+        231,
+        103
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "fb4be2c5de6b3fe786844f446d78258c572260aeeb6794d26081c52a7b7ae52a"
+    },
+    {
+      "id": "bloco_01",
+      "arquivo": "terreno/blocos/bloco_01.png",
+      "categoria": "terreno/blocos",
+      "largura_px": 120,
+      "altura_px": 123,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        25,
+        398,
+        126,
+        123
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        -2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "009fa2541f190be0e77fa03183ae94fc782479e824d61ac01332c54810cc144d"
+    },
+    {
+      "id": "bloco_02",
+      "arquivo": "terreno/blocos/bloco_02.png",
+      "categoria": "terreno/blocos",
+      "largura_px": 124,
+      "altura_px": 120,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        157,
+        398,
+        126,
+        123
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        0
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "ba41ed4858f3b27709b5b97211874e2030610dd21955c8269c348af6047a015a"
+    },
+    {
+      "id": "bloco_03",
+      "arquivo": "terreno/blocos/bloco_03.png",
+      "categoria": "terreno/blocos",
+      "largura_px": 116,
+      "altura_px": 122,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        289,
+        396,
+        120,
+        125
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        0
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "a6e16d0d5fe28fd83d35d3865fd51f28de6b1e351102b7a7c979fbb6cd8fd18f"
+    },
+    {
+      "id": "bloco_04",
+      "arquivo": "terreno/blocos/bloco_04.png",
+      "categoria": "terreno/blocos",
+      "largura_px": 123,
+      "altura_px": 110,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        24,
+        524,
+        126,
+        113
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        1
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "94f1f187795b6234532d6e4e1e2de0dc0328ae7d2aa6d82bbb2fcfddeee541a6"
+    },
+    {
+      "id": "bloco_05",
+      "arquivo": "terreno/blocos/bloco_05.png",
+      "categoria": "terreno/blocos",
+      "largura_px": 126,
+      "altura_px": 109,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        156,
+        524,
+        127,
+        113
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        1
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "3406a12dce31d042d7c71362e13e134a8ffec032d19658b8e5fddc6630ae6aa3"
+    },
+    {
+      "id": "bloco_06",
+      "arquivo": "terreno/blocos/bloco_06.png",
+      "categoria": "terreno/blocos",
+      "largura_px": 114,
+      "altura_px": 110,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        289,
+        523,
+        120,
+        115
+      ],
+      "deslocamento_recorte_px": [
+        4,
+        0
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "50ca46689b398a6e76f7b2dd439b33e22e84c8591e4f4c4f462f14501d6bdb8b"
+    },
+    {
+      "id": "bloco_07",
+      "arquivo": "terreno/blocos/bloco_07.png",
+      "categoria": "terreno/blocos",
+      "largura_px": 122,
+      "altura_px": 83,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        24,
+        641,
+        126,
+        88
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        1
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "a9030b0210e6b1c97d4e68ae6b09748359ecb0ed85c565106f1ea722432ea036"
+    },
+    {
+      "id": "bloco_08",
+      "arquivo": "terreno/blocos/bloco_08.png",
+      "categoria": "terreno/blocos",
+      "largura_px": 124,
+      "altura_px": 86,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        156,
+        640,
+        127,
+        89
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        0
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "d100e24dc1d15d697b7c880e9aed87b14562458595d0b2a49d57a526d1f4caad"
+    },
+    {
+      "id": "bloco_09",
+      "arquivo": "terreno/blocos/bloco_09.png",
+      "categoria": "terreno/blocos",
+      "largura_px": 117,
+      "altura_px": 85,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        289,
+        641,
+        120,
+        88
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        0
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "39b5c4c8d4e8917a0b30b0c19e530f038aac883c10662f1505f9ef6083a1954d"
+    },
+    {
+      "id": "canto_musgo",
+      "arquivo": "terreno/bordas/canto_musgo.png",
+      "categoria": "terreno/bordas",
+      "largura_px": 178,
+      "altura_px": 142,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        418,
+        383,
+        181,
+        138
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        -2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "b3f8bd9b93c49614f73c9a3a5918ebddcd0a711352fe0638b5df84f792564489"
+    },
+    {
+      "id": "canto_pedra",
+      "arquivo": "terreno/bordas/canto_pedra.png",
+      "categoria": "terreno/bordas",
+      "largura_px": 118,
+      "altura_px": 123,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        615,
+        394,
+        122,
+        129
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "e8ca7e5c8b4911a1689dc4644eff574ef3b911f617c6990d553184c438feea4d"
+    },
+    {
+      "id": "canto_folhas",
+      "arquivo": "terreno/bordas/canto_folhas.png",
+      "categoria": "terreno/bordas",
+      "largura_px": 163,
+      "altura_px": 111,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        418,
+        523,
+        166,
+        115
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        1
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "20df01d96cd76ffd537f5f73771039707776bc8e79e6849298bf62d89379574a"
+    },
+    {
+      "id": "quina_01",
+      "arquivo": "terreno/bordas/quina_01.png",
+      "categoria": "terreno/bordas",
+      "largura_px": 62,
+      "altura_px": 109,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        596,
+        525,
+        64,
+        112
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        0
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "46e5846edc36057f435a464083a40052bc7276bfc8307a6d44bdee539a39f5cf"
+    },
+    {
+      "id": "quina_02",
+      "arquivo": "terreno/bordas/quina_02.png",
+      "categoria": "terreno/bordas",
+      "largura_px": 62,
+      "altura_px": 109,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        671,
+        525,
+        66,
+        112
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        -1
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "6128079188324eccb4b82a7f04e770d31179b149d0c2f088e306e0d4bd472295"
+    },
+    {
+      "id": "arco_meio_esq",
+      "arquivo": "terreno/bordas/arco_meio_esq.png",
+      "categoria": "terreno/bordas",
+      "largura_px": 66,
+      "altura_px": 84,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        418,
+        641,
+        70,
+        88
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "42cd62fc16c0a03e2e144b5b616029b11978314f56f6a252db169d9105593066"
+    },
+    {
+      "id": "arco_meio_dir",
+      "arquivo": "terreno/bordas/arco_meio_dir.png",
+      "categoria": "terreno/bordas",
+      "largura_px": 64,
+      "altura_px": 86,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        493,
+        640,
+        67,
+        89
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "195ddad3fc1fc8f1478d4f69e9b1551460b8d85548e850907302149e9738edaf"
+    },
+    {
+      "id": "fragmento_01",
+      "arquivo": "terreno/bordas/fragmento_01.png",
+      "categoria": "terreno/bordas",
+      "largura_px": 50,
+      "altura_px": 38,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        626,
+        646,
+        54,
+        44
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "ec34411be98f6296a940950f8a8fa1d137ce9c9d3d918a460bd8c6b60a599f91"
+    },
+    {
+      "id": "fragmento_02",
+      "arquivo": "terreno/bordas/fragmento_02.png",
+      "categoria": "terreno/bordas",
+      "largura_px": 36,
+      "altura_px": 44,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        691,
+        643,
+        42,
+        49
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        1
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "ae3f1cba533894f700f588965641b8729f189beeeb6a23f05dc04e4789c1cfb5"
+    },
+    {
+      "id": "fragmento_03",
+      "arquivo": "terreno/bordas/fragmento_03.png",
+      "categoria": "terreno/bordas",
+      "largura_px": 62,
+      "altura_px": 36,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        656,
+        692,
+        69,
+        38
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        1
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "205dec4b78dfe114fa1e4ddd210e4a4c6ed959d81a07aad647827ddd1d35a93a"
+    },
+    {
+      "id": "rampa_sobe_longa",
+      "arquivo": "terreno/inclinacoes/rampa_sobe_longa.png",
+      "categoria": "terreno/inclinacoes",
+      "largura_px": 206,
+      "altura_px": 87,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        21,
+        782,
+        209,
+        91
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        1
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "2dc312966a2c196efb185ed8547f8be901007d6c83da6070becdb9eec8de147c"
+    },
+    {
+      "id": "rampa_desce_longa",
+      "arquivo": "terreno/inclinacoes/rampa_desce_longa.png",
+      "categoria": "terreno/inclinacoes",
+      "largura_px": 178,
+      "altura_px": 79,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        239,
+        783,
+        185,
+        85
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "943edd9c4f54b73126e9385d8d528598edca32196d3519707970dc035ac688de"
+    },
+    {
+      "id": "rampa_sobe_curta",
+      "arquivo": "terreno/inclinacoes/rampa_sobe_curta.png",
+      "categoria": "terreno/inclinacoes",
+      "largura_px": 94,
+      "altura_px": 97,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        440,
+        782,
+        100,
+        102
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "008abbfb7c755d15413ed0b902728490bdcbdf331b7c987d6ec8f21bb1809f8a"
+    },
+    {
+      "id": "borda_rocha_esq",
+      "arquivo": "terreno/inclinacoes/borda_rocha_esq.png",
+      "categoria": "terreno/inclinacoes",
+      "largura_px": 130,
+      "altura_px": 97,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        19,
+        895,
+        133,
+        102
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        1
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "2158e32c6090059f22605195340c8556e9713fcac9e7510fe879af1f5f9395b7"
+    },
+    {
+      "id": "arco_curto",
+      "arquivo": "terreno/inclinacoes/arco_curto.png",
+      "categoria": "terreno/inclinacoes",
+      "largura_px": 97,
+      "altura_px": 103,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        445,
+        889,
+        103,
+        107
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        -2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "2a7e2d5fae1d81b3a4da08db0547ba799a31b78981f07fd6eb0cc0b137531b22"
+    },
+    {
+      "id": "uniao_01",
+      "arquivo": "terreno/unioes/uniao_01.png",
+      "categoria": "terreno/unioes",
+      "largura_px": 108,
+      "altura_px": 41,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        587,
+        787,
+        114,
+        48
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        3
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "dcf0374dbec4b724077b4dcdfaf07c275f3cfa3989d2f78ce99fb664c0c78175"
+    },
+    {
+      "id": "uniao_02",
+      "arquivo": "terreno/unioes/uniao_02.png",
+      "categoria": "terreno/unioes",
+      "largura_px": 103,
+      "altura_px": 44,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        716,
+        786,
+        108,
+        51
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "8f67f6327edc1739bce96ae749dcfe2e51b8fc8f5ce7594165655357a8640dbe"
+    },
+    {
+      "id": "uniao_03",
+      "arquivo": "terreno/unioes/uniao_03.png",
+      "categoria": "terreno/unioes",
+      "largura_px": 76,
+      "altura_px": 42,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        834,
+        786,
+        82,
+        50
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        2
+      ],
+      "ancora_sugerida_px": [
+        0,
+        0
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "terreno_visual",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "c0b19f3170eeaef9121699cc1080c121ea79f2bae9a45daab10c80849a2b3190"
+    },
+    {
+      "id": "uniao_arco_esq",
+      "arquivo": "estrutura/arcos/uniao_arco_esq.png",
+      "categoria": "estrutura/arcos",
+      "largura_px": 81,
+      "altura_px": 142,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        577,
+        841,
+        86,
+        150
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        41,
+        140
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "cenario_intermediario",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "186165c88622daf63f0f42a519406e1a46876c48a0d803e40f67349427e9be9a"
+    },
+    {
+      "id": "uniao_arco_dir",
+      "arquivo": "estrutura/arcos/uniao_arco_dir.png",
+      "categoria": "estrutura/arcos",
+      "largura_px": 87,
+      "altura_px": 145,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        675,
+        841,
+        93,
+        150
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        2
+      ],
+      "ancora_sugerida_px": [
+        44,
+        143
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "cenario_intermediario",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "dc7988eefbce8484ac156892a952e9c22873805dcf5abdee1f968b830984227c"
+    },
+    {
+      "id": "uniao_arco_musgo",
+      "arquivo": "estrutura/arcos/uniao_arco_musgo.png",
+      "categoria": "estrutura/arcos",
+      "largura_px": 132,
+      "altura_px": 147,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        780,
+        839,
+        136,
+        153
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        2
+      ],
+      "ancora_sugerida_px": [
+        66,
+        145
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "cenario_intermediario",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "9c095123644eb9f0e22be8b0c783d756f3a046755f703f8a6fa176801a867874"
+    },
+    {
+      "id": "coluna_01",
+      "arquivo": "estrutura/arcos/coluna_01.png",
+      "categoria": "estrutura/arcos",
+      "largura_px": 113,
+      "altura_px": 148,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1310,
+        380,
+        111,
+        151
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        1
+      ],
+      "ancora_sugerida_px": [
+        57,
+        146
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "cenario_intermediario",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "8901d4f7dc7d8747bdcb8a6335b4c2eec32ad4f0ef788aabddb1b0eda5c4791b"
+    },
+    {
+      "id": "coluna_02",
+      "arquivo": "estrutura/arcos/coluna_02.png",
+      "categoria": "estrutura/arcos",
+      "largura_px": 99,
+      "altura_px": 147,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1418,
+        380,
+        101,
+        151
+      ],
+      "deslocamento_recorte_px": [
+        -2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        50,
+        145
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "cenario_intermediario",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "72bed6ab05d2dd4ecfc6325b584b38adf9656629d4049b0b10eab19589f357f4"
+    },
+    {
+      "id": "ruina_arco",
+      "arquivo": "estrutura/arcos/ruina_arco.png",
+      "categoria": "estrutura/arcos",
+      "largura_px": 215,
+      "altura_px": 187,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1302,
+        543,
+        217,
+        189
+      ],
+      "deslocamento_recorte_px": [
+        -2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        108,
+        185
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "cenario_intermediario",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "a6e128dd44131229de2299cc9312ad24e31f6089041f9a81b08cbebd0e02254f"
+    },
+    {
+      "id": "rocha_01",
+      "arquivo": "decoracao/rochas/rocha_01.png",
+      "categoria": "decoracao/rochas",
+      "largura_px": 84,
+      "altura_px": 70,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        963,
+        790,
+        91,
+        71
+      ],
+      "deslocamento_recorte_px": [
+        4,
+        -1
+      ],
+      "ancora_sugerida_px": [
+        42,
+        68
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "fd7697ea000e1f1f81eecd55b1b143022f3a9aba881c11097f655e922c298592"
+    },
+    {
+      "id": "rocha_02",
+      "arquivo": "decoracao/rochas/rocha_02.png",
+      "categoria": "decoracao/rochas",
+      "largura_px": 137,
+      "altura_px": 75,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1059,
+        781,
+        141,
+        80
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        1
+      ],
+      "ancora_sugerida_px": [
+        69,
+        73
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "6af30cfa6ee30011bdc2203e4887a4b8f262e576008f7653768a4d5b83add48e"
+    },
+    {
+      "id": "rocha_grupo_01",
+      "arquivo": "decoracao/rochas/rocha_grupo_01.png",
+      "categoria": "decoracao/rochas",
+      "largura_px": 116,
+      "altura_px": 59,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1203,
+        790,
+        121,
+        68
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        58,
+        57
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "7f3da02c9836adc304c05b52c6a64159ed904a149ace1b84f105c33bd3b74e79"
+    },
+    {
+      "id": "rocha_grupo_02",
+      "arquivo": "decoracao/rochas/rocha_grupo_02.png",
+      "categoria": "decoracao/rochas",
+      "largura_px": 151,
+      "altura_px": 57,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        960,
+        936,
+        161,
+        61
+      ],
+      "deslocamento_recorte_px": [
+        6,
+        2
+      ],
+      "ancora_sugerida_px": [
+        76,
+        55
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "37e217c9cd876cafc34c9e69e3aa243d4a7e2db6025fe1f28eb8b6b904384331"
+    },
+    {
+      "id": "flores_01",
+      "arquivo": "decoracao/vegetacao/flores_01.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 118,
+      "altura_px": 84,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1325,
+        770,
+        118,
+        85
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        -1
+      ],
+      "ancora_sugerida_px": [
+        59,
+        82
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "c910a4375be0872b8e679e0307dd41309f5f86b2775b64e537e320c1cc13b666"
+    },
+    {
+      "id": "folhas_rubras_01",
+      "arquivo": "decoracao/vegetacao/folhas_rubras_01.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 70,
+      "altura_px": 74,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1448,
+        775,
+        75,
+        80
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        2
+      ],
+      "ancora_sugerida_px": [
+        35,
+        72
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "b0e229b03cba55c18faa9ecd47fce10d1a4320081fb90c3b12bf22a8f85a6a6c"
+    },
+    {
+      "id": "planta_azul_01",
+      "arquivo": "decoracao/vegetacao/planta_azul_01.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 97,
+      "altura_px": 77,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        948,
+        859,
+        105,
+        81
+      ],
+      "deslocamento_recorte_px": [
+        5,
+        4
+      ],
+      "ancora_sugerida_px": [
+        49,
+        75
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "febea614a4293c78d4f5b032b6611aa2530180c78f78a8684829b1ba40d3369e"
+    },
+    {
+      "id": "flores_02",
+      "arquivo": "decoracao/vegetacao/flores_02.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 71,
+      "altura_px": 47,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1056,
+        880,
+        78,
+        55
+      ],
+      "deslocamento_recorte_px": [
+        4,
+        1
+      ],
+      "ancora_sugerida_px": [
+        36,
+        45
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "c525dec1e330fcb6e5e1016bb0146361129f8804936680d40f360c0018c85d9c"
+    },
+    {
+      "id": "grama_01",
+      "arquivo": "decoracao/vegetacao/grama_01.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 78,
+      "altura_px": 52,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1143,
+        860,
+        87,
+        67
+      ],
+      "deslocamento_recorte_px": [
+        6,
+        3
+      ],
+      "ancora_sugerida_px": [
+        39,
+        50
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "8c24919a590217f375e457e4619e09d402b2c0f755406377293fc423fbf6f0eb"
+    },
+    {
+      "id": "grama_02",
+      "arquivo": "decoracao/vegetacao/grama_02.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 68,
+      "altura_px": 48,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1233,
+        864,
+        74,
+        59
+      ],
+      "deslocamento_recorte_px": [
+        4,
+        3
+      ],
+      "ancora_sugerida_px": [
+        34,
+        46
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "80691c01aaa977dec453ef6c432d1a3a1185096926c1721b9550fba328def438"
+    },
+    {
+      "id": "folhas_rubras_02",
+      "arquivo": "decoracao/vegetacao/folhas_rubras_02.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 105,
+      "altura_px": 57,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1312,
+        859,
+        113,
+        65
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        53,
+        55
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "5130d9af02583728892a1e1a1b921b32127416270badb8e72be8de41aa341d9d"
+    },
+    {
+      "id": "grama_03",
+      "arquivo": "decoracao/vegetacao/grama_03.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 89,
+      "altura_px": 51,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1426,
+        857,
+        95,
+        69
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        7
+      ],
+      "ancora_sugerida_px": [
+        45,
+        49
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "a0965368baca828d293f5da64befd3e56d22206e921b6d093b23f7863b924610"
+    },
+    {
+      "id": "musgo_pendente_01",
+      "arquivo": "decoracao/vegetacao/musgo_pendente_01.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 84,
+      "altura_px": 66,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1140,
+        929,
+        91,
+        68
+      ],
+      "deslocamento_recorte_px": [
+        4,
+        4
+      ],
+      "ancora_sugerida_px": [
+        42,
+        64
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "1550f41c935cbf3841e80df0bf6ecb66afeeda7cf84fbb0019c4ea7cf23b745b"
+    },
+    {
+      "id": "musgo_pendente_02",
+      "arquivo": "decoracao/vegetacao/musgo_pendente_02.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 94,
+      "altura_px": 68,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1251,
+        928,
+        102,
+        69
+      ],
+      "deslocamento_recorte_px": [
+        5,
+        3
+      ],
+      "ancora_sugerida_px": [
+        47,
+        66
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "8112fe4f9cbeb7595af4d971175ffa2b8bf7b485405c9342d60d661b7e851653"
+    },
+    {
+      "id": "musgo_pendente_rocha",
+      "arquivo": "decoracao/vegetacao/musgo_pendente_rocha.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 142,
+      "altura_px": 69,
+      "transparente": true,
+      "fonte": "terreno",
+      "retangulo_fonte_px": [
+        1369,
+        927,
+        147,
+        70
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        3
+      ],
+      "ancora_sugerida_px": [
+        71,
+        67
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "06c2822b99827c01665b6ac2e60b3907213d34604f9a52e37d7ba53543899050"
+    },
+    {
+      "id": "estatua_sacerdote",
+      "arquivo": "decoracao/estatuas/estatua_sacerdote.png",
+      "categoria": "decoracao/estatuas",
+      "largura_px": 217,
+      "altura_px": 256,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        927,
+        91,
+        221,
+        261
+      ],
+      "deslocamento_recorte_px": [
+        6,
+        2
+      ],
+      "ancora_sugerida_px": [
+        109,
+        254
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "0bd9b01192f0dae6fefc653c59fb91d8524d3ab5d62c6da2c370326af4248f79"
+    },
+    {
+      "id": "estatua_rosto",
+      "arquivo": "decoracao/estatuas/estatua_rosto.png",
+      "categoria": "decoracao/estatuas",
+      "largura_px": 156,
+      "altura_px": 242,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1142,
+        106,
+        156,
+        246
+      ],
+      "deslocamento_recorte_px": [
+        -2,
+        2
+      ],
+      "ancora_sugerida_px": [
+        78,
+        240
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "c16af096c87798a778084191519bbebbd4bc0fe7e15ea19cec78493378e50871"
+    },
+    {
+      "id": "arco_estandartes",
+      "arquivo": "decoracao/estatuas/arco_estandartes.png",
+      "categoria": "decoracao/estatuas",
+      "largura_px": 219,
+      "altura_px": 266,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1296,
+        82,
+        222,
+        270
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        2
+      ],
+      "ancora_sugerida_px": [
+        110,
+        264
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "7dbf464dbacd08206e786f8e9476147f322c67d59b2c20ffb99490267e7c9639"
+    },
+    {
+      "id": "lampiao_01",
+      "arquivo": "decoracao/iluminacao/lampiao_01.png",
+      "categoria": "decoracao/iluminacao",
+      "largura_px": 84,
+      "altura_px": 127,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        568,
+        390,
+        84,
+        127
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        1
+      ],
+      "ancora_sugerida_px": [
+        42,
+        125
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "2c00fa7bea7d4eb7ab09685c1f11f6f275af74cfd3622d02ecb6895969649add"
+    },
+    {
+      "id": "lampiao_02",
+      "arquivo": "decoracao/iluminacao/lampiao_02.png",
+      "categoria": "decoracao/iluminacao",
+      "largura_px": 88,
+      "altura_px": 119,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        656,
+        397,
+        86,
+        120
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        2
+      ],
+      "ancora_sugerida_px": [
+        44,
+        117
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "0b59e8e95df171d86878980625a4e8814df042b608999fc68fabdc8d75cc4d06"
+    },
+    {
+      "id": "lampiao_03",
+      "arquivo": "decoracao/iluminacao/lampiao_03.png",
+      "categoria": "decoracao/iluminacao",
+      "largura_px": 53,
+      "altura_px": 104,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        762,
+        396,
+        49,
+        113
+      ],
+      "deslocamento_recorte_px": [
+        -2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        27,
+        102
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "8f8a03eccda977170f9de5f3c3288ac176d79d1dc19e6b06ab6695e37cf8b7cf"
+    },
+    {
+      "id": "braseiro",
+      "arquivo": "decoracao/iluminacao/braseiro.png",
+      "categoria": "decoracao/iluminacao",
+      "largura_px": 70,
+      "altura_px": 86,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        827,
+        425,
+        66,
+        87
+      ],
+      "deslocamento_recorte_px": [
+        -2,
+        -1
+      ],
+      "ancora_sugerida_px": [
+        35,
+        84
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "760f5c8b02d460fff318c7b924ecb797cd555673d16e561a4263fe702e4e2865"
+    },
+    {
+      "id": "velas",
+      "arquivo": "decoracao/iluminacao/velas.png",
+      "categoria": "decoracao/iluminacao",
+      "largura_px": 58,
+      "altura_px": 62,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        895,
+        449,
+        60,
+        64
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        0
+      ],
+      "ancora_sugerida_px": [
+        29,
+        60
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "5db778786e3178656e9894e8e68753d89d1d04a56752de0a3945bc8cdf15ba2e"
+    },
+    {
+      "id": "obelisco_luz",
+      "arquivo": "decoracao/iluminacao/obelisco_luz.png",
+      "categoria": "decoracao/iluminacao",
+      "largura_px": 84,
+      "altura_px": 125,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        960,
+        386,
+        86,
+        131
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        2
+      ],
+      "ancora_sugerida_px": [
+        42,
+        123
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "1872b8c1d73421d0291a9c94f254c8b8d2fc6ea7e619073ea15c1bc48e466289"
+    },
+    {
+      "id": "bandeira_01",
+      "arquivo": "decoracao/tecidos/bandeira_01.png",
+      "categoria": "decoracao/tecidos",
+      "largura_px": 64,
+      "altura_px": 117,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1093,
+        395,
+        70,
+        122
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        2
+      ],
+      "ancora_sugerida_px": [
+        32,
+        115
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "80e8baa5c7f730571d2872fac9812f42d8f84f0fa312c0a6046f61ef9cdfe637"
+    },
+    {
+      "id": "bandeira_02",
+      "arquivo": "decoracao/tecidos/bandeira_02.png",
+      "categoria": "decoracao/tecidos",
+      "largura_px": 77,
+      "altura_px": 119,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1165,
+        395,
+        80,
+        122
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        39,
+        117
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "2c63b55cef7b6db9143a12502d5be0dcda23186401e515b4c63e4839c6a98822"
+    },
+    {
+      "id": "bandeira_03",
+      "arquivo": "decoracao/tecidos/bandeira_03.png",
+      "categoria": "decoracao/tecidos",
+      "largura_px": 67,
+      "altura_px": 119,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1248,
+        395,
+        70,
+        122
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        1
+      ],
+      "ancora_sugerida_px": [
+        34,
+        117
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "41fcbd95cfc4721b2e6c55f29fb0a4bd69d5eb1fab1596b931e17006daa19c64"
+    },
+    {
+      "id": "bandeira_04",
+      "arquivo": "decoracao/tecidos/bandeira_04.png",
+      "categoria": "decoracao/tecidos",
+      "largura_px": 49,
+      "altura_px": 114,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1318,
+        384,
+        54,
+        120
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        1
+      ],
+      "ancora_sugerida_px": [
+        25,
+        112
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "c8a31d3804dbc5d615afb27c369cb9016181da29642e341c1b4f76889d984f3d"
+    },
+    {
+      "id": "tecido_suspenso",
+      "arquivo": "decoracao/tecidos/tecido_suspenso.png",
+      "categoria": "decoracao/tecidos",
+      "largura_px": 140,
+      "altura_px": 86,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1368,
+        386,
+        142,
+        85
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        1
+      ],
+      "ancora_sugerida_px": [
+        70,
+        84
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "a42ba010cc04e92eea8caeddbcfd6a334cded15a5340b141bf2719d19fe4d0de"
+    },
+    {
+      "id": "folhas_rubras_03",
+      "arquivo": "decoracao/vegetacao/folhas_rubras_03.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 110,
+      "altura_px": 59,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        19,
+        559,
+        116,
+        66
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        3
+      ],
+      "ancora_sugerida_px": [
+        55,
+        57
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "e3a0d02b2a3658aad5dae766fe51fafc846e9681eb2345c1d8f3f79d12682ff6"
+    },
+    {
+      "id": "flores_03",
+      "arquivo": "decoracao/vegetacao/flores_03.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 65,
+      "altura_px": 56,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        140,
+        565,
+        71,
+        56
+      ],
+      "deslocamento_recorte_px": [
+        2,
+        -1
+      ],
+      "ancora_sugerida_px": [
+        33,
+        54
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "c08c15b768ff332304624685e4b464a54c078a6884a6a75f9928a3aee307d582"
+    },
+    {
+      "id": "flores_04",
+      "arquivo": "decoracao/vegetacao/flores_04.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 53,
+      "altura_px": 55,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        214,
+        564,
+        56,
+        56
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        0
+      ],
+      "ancora_sugerida_px": [
+        27,
+        53
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "522dd828f501b1d9587e0038b1b3d1e0a8d1a8f8210e6d092450954463fb16b3"
+    },
+    {
+      "id": "planta_azul_02",
+      "arquivo": "decoracao/vegetacao/planta_azul_02.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 95,
+      "altura_px": 61,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        275,
+        551,
+        101,
+        72
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        6
+      ],
+      "ancora_sugerida_px": [
+        48,
+        59
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "ae59fc24351e5a296c58042a4f2d3d466e9820c590e33763295e4a53ac051af5"
+    },
+    {
+      "id": "folhas_verdes_01",
+      "arquivo": "decoracao/vegetacao/folhas_verdes_01.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 75,
+      "altura_px": 64,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        20,
+        624,
+        80,
+        70
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        3
+      ],
+      "ancora_sugerida_px": [
+        38,
+        62
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "ac0644bd77f4ccb64572d48d139c9d017578721297f81f1d56a9ab38d4416a8c"
+    },
+    {
+      "id": "folhas_verdes_02",
+      "arquivo": "decoracao/vegetacao/folhas_verdes_02.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 68,
+      "altura_px": 61,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        100,
+        627,
+        71,
+        67
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        3
+      ],
+      "ancora_sugerida_px": [
+        34,
+        59
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "97e90103174fbb5a7e43d08a546815debae48415c9608dce5ff96fd81ac0e167"
+    },
+    {
+      "id": "planta_azul_03",
+      "arquivo": "decoracao/vegetacao/planta_azul_03.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 59,
+      "altura_px": 66,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        172,
+        623,
+        59,
+        72
+      ],
+      "deslocamento_recorte_px": [
+        -1,
+        4
+      ],
+      "ancora_sugerida_px": [
+        30,
+        64
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "b36532862c521f52bd05e9a349836de87d82d54bfe032163af4f5bd029afd990"
+    },
+    {
+      "id": "musgo_pendente_03",
+      "arquivo": "decoracao/vegetacao/musgo_pendente_03.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 70,
+      "altura_px": 69,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        238,
+        621,
+        75,
+        75
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        3
+      ],
+      "ancora_sugerida_px": [
+        35,
+        67
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "71a81d5d52628dccf6d3da72d7839541fb64576ad2250f0eec6c7cf207072280"
+    },
+    {
+      "id": "musgo_pendente_rubro",
+      "arquivo": "decoracao/vegetacao/musgo_pendente_rubro.png",
+      "categoria": "decoracao/vegetacao",
+      "largura_px": 58,
+      "altura_px": 71,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        316,
+        621,
+        58,
+        75
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        3
+      ],
+      "ancora_sugerida_px": [
+        29,
+        69
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "5251cbeb64e0b98d5e7b43ede6a0d2ef38dae5c6cb1a00099205812496cc07af"
+    },
+    {
+      "id": "rocha_musgo_01",
+      "arquivo": "decoracao/rochas/rocha_musgo_01.png",
+      "categoria": "decoracao/rochas",
+      "largura_px": 119,
+      "altura_px": 64,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        405,
+        552,
+        122,
+        70
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        2
+      ],
+      "ancora_sugerida_px": [
+        60,
+        62
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "bb73eb1add6b78ef6f83e2fdc56ec0728c84a8a5c252fdc13a58110a32220395"
+    },
+    {
+      "id": "rocha_grupo_03",
+      "arquivo": "decoracao/rochas/rocha_grupo_03.png",
+      "categoria": "decoracao/rochas",
+      "largura_px": 111,
+      "altura_px": 59,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        532,
+        553,
+        115,
+        69
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        5
+      ],
+      "ancora_sugerida_px": [
+        56,
+        57
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "ac5440c671ea033722d4f637335156d80e5d3e885359ade2a83f325d2cd6bf66"
+    },
+    {
+      "id": "rocha_03",
+      "arquivo": "decoracao/rochas/rocha_03.png",
+      "categoria": "decoracao/rochas",
+      "largura_px": 46,
+      "altura_px": 35,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        655,
+        559,
+        52,
+        42
+      ],
+      "deslocamento_recorte_px": [
+        3,
+        1
+      ],
+      "ancora_sugerida_px": [
+        23,
+        33
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "a15004cb0db737b4fd0c502d8b4399df96042088c9cd00a1925599a21daf241c"
+    },
+    {
+      "id": "rocha_alta",
+      "arquivo": "decoracao/rochas/rocha_alta.png",
+      "categoria": "decoracao/rochas",
+      "largura_px": 53,
+      "altura_px": 87,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        705,
+        551,
+        56,
+        90
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        1
+      ],
+      "ancora_sugerida_px": [
+        27,
+        85
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "1f2ddae7406d13168be2b5cc1396edff5655fff66f4abc4621d0bd1566e4d393"
+    },
+    {
+      "id": "rocha_04",
+      "arquivo": "decoracao/rochas/rocha_04.png",
+      "categoria": "decoracao/rochas",
+      "largura_px": 60,
+      "altura_px": 38,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        404,
+        624,
+        59,
+        39
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        0
+      ],
+      "ancora_sugerida_px": [
+        30,
+        36
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "f8a3d5124611b4f1c9bb3a122e855cd16016c841e0223dd9096c8f33e1da8cc2"
+    },
+    {
+      "id": "pedras_pequenas",
+      "arquivo": "decoracao/rochas/pedras_pequenas.png",
+      "categoria": "decoracao/rochas",
+      "largura_px": 87,
+      "altura_px": 41,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        609,
+        613,
+        91,
+        44
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        0
+      ],
+      "ancora_sugerida_px": [
+        44,
+        39
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "decoracao",
+      "uso": "sprite",
+      "revisao": "recorte_revisado_conferir_escala",
+      "sha256": "87b849bb2b0c6f627ae2724da4ba782e3379f5535df24782d31f7318c479ab8d"
+    },
+    {
+      "id": "cachoeira_rocha",
+      "arquivo": "efeitos/agua/cachoeira_rocha.png",
+      "categoria": "efeitos/agua",
+      "largura_px": 98,
+      "altura_px": 159,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        578,
+        101,
+        94,
+        167
+      ],
+      "deslocamento_recorte_px": [
+        -2,
+        1
+      ],
+      "ancora_sugerida_px": [
+        49,
+        157
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "2da9f52d30a8d5e98d9bd1f3958cd09b9026eaa3d68d68c059a624c6ced52f92"
+    },
+    {
+      "id": "cachoeira_larga",
+      "arquivo": "efeitos/agua/cachoeira_larga.png",
+      "categoria": "efeitos/agua",
+      "largura_px": 102,
+      "altura_px": 177,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        674,
+        104,
+        100,
+        174
+      ],
+      "deslocamento_recorte_px": [
+        -2,
+        -1
+      ],
+      "ancora_sugerida_px": [
+        51,
+        175
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "8c7afc8bb2efe2de6a6744986c90a60a27b77db4db94a96f6080a08e49dc065c"
+    },
+    {
+      "id": "cachoeira_fina_01",
+      "arquivo": "efeitos/agua/cachoeira_fina_01.png",
+      "categoria": "efeitos/agua",
+      "largura_px": 64,
+      "altura_px": 183,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        779,
+        94,
+        60,
+        184
+      ],
+      "deslocamento_recorte_px": [
+        -2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        32,
+        181
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "8ed50f52dfb0d77f759e0ad646bf8912216f7ff4fa72c7069b719dd12e0b28ab"
+    },
+    {
+      "id": "cachoeira_fina_02",
+      "arquivo": "efeitos/agua/cachoeira_fina_02.png",
+      "categoria": "efeitos/agua",
+      "largura_px": 63,
+      "altura_px": 183,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        841,
+        94,
+        61,
+        184
+      ],
+      "deslocamento_recorte_px": [
+        -2,
+        3
+      ],
+      "ancora_sugerida_px": [
+        32,
+        181
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "88e76907f368a8180c63ed478d5724805c537fce33bc7ba7b908a786d763f0b7"
+    },
+    {
+      "id": "queda_baixa",
+      "arquivo": "efeitos/agua/queda_baixa.png",
+      "categoria": "efeitos/agua",
+      "largura_px": 101,
+      "altura_px": 69,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        567,
+        280,
+        103,
+        66
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        -2
+      ],
+      "ancora_sugerida_px": [
+        51,
+        67
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "4f26e7f074b4c6c0a47e91bfc065e5db3d3e0121fef42f6900801223132ddaf4"
+    },
+    {
+      "id": "respingo_01",
+      "arquivo": "efeitos/agua/respingo_01.png",
+      "categoria": "efeitos/agua",
+      "largura_px": 78,
+      "altura_px": 55,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        674,
+        286,
+        77,
+        59
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        4
+      ],
+      "ancora_sugerida_px": [
+        39,
+        53
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "cc41a8d6ddf8308607db8266cc7c5fdce24518f7001d4b8e81aa36a4a5db6fe2"
+    },
+    {
+      "id": "respingo_02",
+      "arquivo": "efeitos/agua/respingo_02.png",
+      "categoria": "efeitos/agua",
+      "largura_px": 62,
+      "altura_px": 54,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        760,
+        286,
+        71,
+        59
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        5
+      ],
+      "ancora_sugerida_px": [
+        31,
+        52
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "006cdc03d0600a26e9f289d223645439019e78ee3b0eae5a9304057c08300e72"
+    },
+    {
+      "id": "respingo_03",
+      "arquivo": "efeitos/agua/respingo_03.png",
+      "categoria": "efeitos/agua",
+      "largura_px": 69,
+      "altura_px": 53,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        834,
+        286,
+        68,
+        59
+      ],
+      "deslocamento_recorte_px": [
+        -2,
+        5
+      ],
+      "ancora_sugerida_px": [
+        35,
+        51
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "2dded7c72faaa7eac1199c9537cf56ecf1e7bf218d95980750ce78b1edde2664"
+    },
+    {
+      "id": "particulas_luz",
+      "arquivo": "efeitos/particulas/particulas_luz.png",
+      "categoria": "efeitos/particulas",
+      "largura_px": 52,
+      "altura_px": 53,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1228,
+        554,
+        71,
+        71
+      ],
+      "deslocamento_recorte_px": [
+        5,
+        12
+      ],
+      "ancora_sugerida_px": [
+        26,
+        51
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "13f4630d30d5f05282a097631f612338d9e6da6cb26813be521db7a462417843"
+    },
+    {
+      "id": "petalas_brancas",
+      "arquivo": "efeitos/particulas/petalas_brancas.png",
+      "categoria": "efeitos/particulas",
+      "largura_px": 50,
+      "altura_px": 51,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1303,
+        556,
+        55,
+        68
+      ],
+      "deslocamento_recorte_px": [
+        1,
+        10
+      ],
+      "ancora_sugerida_px": [
+        25,
+        49
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "70db59c9cad710ae7ee6f6e94fa623a64c4c5ef3b19340ccc87f66962d5d545f"
+    },
+    {
+      "id": "petalas_rubras",
+      "arquivo": "efeitos/particulas/petalas_rubras.png",
+      "categoria": "efeitos/particulas",
+      "largura_px": 50,
+      "altura_px": 61,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1360,
+        556,
+        62,
+        69
+      ],
+      "deslocamento_recorte_px": [
+        8,
+        10
+      ],
+      "ancora_sugerida_px": [
+        25,
+        59
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "5cb3513d8f21f1292fc0e935628a984d3d710830d1c034ace47482f876948a2c"
+    },
+    {
+      "id": "nevoa",
+      "arquivo": "efeitos/particulas/nevoa.png",
+      "categoria": "efeitos/particulas",
+      "largura_px": 124,
+      "altura_px": 58,
+      "transparente": true,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        1225,
+        628,
+        121,
+        66
+      ],
+      "deslocamento_recorte_px": [
+        -1,
+        5
+      ],
+      "ancora_sugerida_px": [
+        62,
+        56
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "efeitos",
+      "uso": "efeito_estatico",
+      "revisao": "alpha_aproximado_conferir_em_jogo",
+      "sha256": "278c896fd4e8a918c54378815019ec81149547368cf9be75c1525b231068a2f3"
+    },
+    {
+      "id": "panorama_ruinas",
+      "arquivo": "fundos/panorama_ruinas.png",
+      "categoria": "fundos",
+      "largura_px": 516,
+      "altura_px": 254,
+      "transparente": false,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        20,
+        91,
+        516,
+        254
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        0
+      ],
+      "ancora_sugerida_px": [
+        258,
+        252
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "fundo_composto",
+      "uso": "fundo_opaco_composto",
+      "revisao": "composicao_opaca",
+      "sha256": "7f8b7a874048aabde5fa448387a340b9b81526e52b06d128f0a314c49914ae96"
+    },
+    {
+      "id": "ruinas_distantes",
+      "arquivo": "fundos/ruinas_distantes.png",
+      "categoria": "fundos",
+      "largura_px": 518,
+      "altura_px": 125,
+      "transparente": false,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        20,
+        386,
+        518,
+        125
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        0
+      ],
+      "ancora_sugerida_px": [
+        259,
+        123
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "fundo_composto",
+      "uso": "fundo_opaco_composto",
+      "revisao": "composicao_opaca",
+      "sha256": "9ecf5d59a0c361341484eca340a0e2ad62054ff42e30a8d53e28ba755f805739"
+    },
+    {
+      "id": "composicao",
+      "arquivo": "referencias/composicao.png",
+      "categoria": "referencias",
+      "largura_px": 865,
+      "altura_px": 273,
+      "transparente": false,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        320,
+        737,
+        865,
+        273
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        0
+      ],
+      "ancora_sugerida_px": [
+        433,
+        271
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "somente_referencia",
+      "uso": "nao_importar_como_sprite",
+      "revisao": "composicao_opaca",
+      "sha256": "36a04c4713bdd36d1fd9e287e5a1428758ccbada6736d82ef27588497997cb51"
+    },
+    {
+      "id": "primeiro_plano_composto",
+      "arquivo": "referencias/primeiro_plano_composto.png",
+      "categoria": "referencias",
+      "largura_px": 403,
+      "altura_px": 142,
+      "transparente": false,
+      "fonte": "cenario",
+      "retangulo_fonte_px": [
+        791,
+        550,
+        403,
+        142
+      ],
+      "deslocamento_recorte_px": [
+        0,
+        0
+      ],
+      "ancora_sugerida_px": [
+        202,
+        140
+      ],
+      "escala_nativa": 1,
+      "animado": false,
+      "colisao": "nenhuma_definida",
+      "camada": "somente_referencia",
+      "uso": "nao_importar_como_sprite",
+      "revisao": "composicao_opaca",
+      "sha256": "5d859ae299da5d7421851569bb829a09acae5033344606c3e0a89f889327422f"
+    }
+  ]
+}

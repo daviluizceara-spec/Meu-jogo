@@ -10,5 +10,5 @@ eboot.bin: cinema.h video/labels.bin $(FFMPEG_DIR)/lib/libavcodec.a nascente.h c
 	$(LD) travessia.o -o travessia.elf -m elf_x86_64 -pie --script $(OO)/link.x --eh-frame-hdr -L$(OO)/lib $(LIBS) $(OO)/lib/crt1.o
 	$(OO)/bin/linux/create-fself -in=travessia.elf -out=travessia.oelf --eboot $@ --paid 0x3800000000000011
 
-assets/nascente.bin assets/xisto.bin assets/calcario.bin &: tools/nascente.py tools/calcario.py tools/arte.py docs/10.6/catalogo.csv $(wildcard arte/ruinas/*/*.png)
+assets/nascente.bin assets/xisto.bin assets/calcario.bin &: tools/spring_v2.py arte/nascente_v2/manifesto.json $(wildcard arte/nascente_v2/*/*.png arte/nascente_v2/*/*/*.png) tools/nascente.py tools/calcario.py tools/arte.py docs/10.6/catalogo.csv $(wildcard arte/ruinas/*/*.png)
 	python3 -B tools/nascente.py

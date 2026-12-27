@@ -4,7 +4,7 @@ import zlib
 
 paths = [
     "assets/vespera.bin", "assets/hud.bin", "assets/nacar.bin", "assets/motion.bin",
-    "assets/guardian.bin", "audio/whoosh.pcm", "audio/impact.pcm", "ldtk/Ruinas-do-Silencio.ldtk",
+    "assets/guardian.bin", "assets/calcario.bin", "audio/whoosh.pcm", "audio/impact.pcm", "ldtk/Ruinas-do-Silencio.ldtk",
 ]
 output = Path("build/windows-data.bin")
 index = Path("build/windows-data.h")

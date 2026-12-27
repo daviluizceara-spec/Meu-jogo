@@ -10,6 +10,7 @@ struct Room {
     static constexpr int bw = 2784, bh = 1440;
     unsigned *sky = nullptr;
     Actor actor;
+    Calcario stone;
     MothArt moth;
     Hud hud;
     NacarArt jelly;
@@ -21,7 +22,7 @@ struct Room {
         free(dusk);
     }
     bool init(const char *path) {
-        if (!actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
+        if (!stone.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
         return true;
     }
@@ -134,7 +135,7 @@ struct Room {
                 free(dusk);
                 sky = dusk = nullptr;
             }
-            Scenery::draw({dst, cx, cy, zoom}, m);
+            Scenery::draw({dst, cx, cy, zoom}, m, stone);
         } else if (m.sanctum && fight) {
             Ink hall{dst, 0, 0, 1};
             guardian.background(hall, fight->boss);

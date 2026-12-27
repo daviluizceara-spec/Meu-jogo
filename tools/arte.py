@@ -299,7 +299,7 @@ def inspect_png(raw, r):
     return im
 
 
-def encode(im, row, out):
+def display_image(im, row):
     """Resample in premultiplied space, keep the uncropped canvas as pivot reference."""
     from PIL import Image
 
@@ -314,6 +314,15 @@ def encode(im, row, out):
         b, g, r = im.getchannel(2), im.getchannel(1), im.getchannel(0)
         a = im.getchannel(3) if alpha else Image.new("L", size, 255)
         im = Image.merge("RGBA", (b, g, r, a))
+    return im
+
+
+def encode(im, row, out):
+    from PIL import Image
+
+    alpha = im.mode == "RGBA"
+    im = display_image(im, row)
+    size = im.size
     blocks = []
     for y in range(0, size[1], TILE):
         for x in range(0, size[0], TILE):

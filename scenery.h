@@ -1,6 +1,7 @@
 #pragma once
 #include "journey.h"
 #include "ink.h"
+#include "calcario.h"
 
 struct Scenery {
     static void rect(unsigned *dst, int x, int y, int w, int h, unsigned c) {
@@ -17,7 +18,7 @@ struct Scenery {
                 row[i] = 0xff000000 | c;
         }
     }
-    static void draw(Ink ink, const Motion &m) {
+    static void draw(Ink ink, const Motion &m, const Calcario &stone) {
         using namespace Ruins;
         unsigned *fb = ink.buf;
         const unsigned palettes[] = {0x446677, 0x595576, 0x496175, 0x36475f, 0x715965,
@@ -99,9 +100,23 @@ struct Scenery {
                 }
             }
         }
+        bool limestone = m.site == Spring && !m.sanctum;
+        // Fill masses first so a later block cannot paint over a projecting stone edge.
+        if (limestone)
+            for (auto b : m.layout())
+                if (!b.ledge)
+                    box(b.x - cx, b.y - cy, b.w, b.h, 0x152232);
         for (auto b : m.layout()) {
             int x = b.x - cx, y = b.y - cy;
-            if (x + b.w < 0 || x >= 2880 || y + b.h < 0 || y >= 1620)
+            if (limestone) {
+                if (b.x < 0 || b.x >= m.mapW || b.y <= 0 || b.y >= m.mapH)
+                    continue;
+                if (b.ledge) {
+                    stone.surface(ink, m.layout(), b.x, b.y, b.x + b.w, true);
+                    continue;
+                }
+            }
+            if (x + b.w < 0 || x >= 2880 || y + b.h < (limestone ? -96 : 0) || y >= (limestone ? 1650 : 1620))
                 continue;
             if (b.ledge) {
                 box(x, y, b.w, b.h, 0x594f50);
@@ -110,7 +125,8 @@ struct Scenery {
                     box(x + k, y + 8, 10, 4, 0xc6a676);
                 continue;
             }
-            box(x, y, b.w, b.h, 0x152232);
+            if (!limestone)
+                box(x, y, b.w, b.h, 0x152232);
             // Do not draw a walkable lip inside a merged mass.
             int end = b.x + b.w, from = b.x;
             while (from < end) {
@@ -126,8 +142,12 @@ struct Scenery {
                     from = next;
                     continue;
                 }
-                box(from - cx, y, until - from, 7, 0xb4d4d9);
-                box(from - cx, y + 7, until - from, 8, 0x416577);
+                if (limestone)
+                    stone.surface(ink, m.layout(), from, b.y, until, false);
+                else {
+                    box(from - cx, y, until - from, 7, 0xb4d4d9);
+                    box(from - cx, y + 7, until - from, 8, 0x416577);
+                }
                 from = until;
             }
         }

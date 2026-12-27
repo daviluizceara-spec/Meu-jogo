@@ -50,10 +50,12 @@ Calculating SHA256 of finished outer PFS...
 [OK]    (Hash) SC Entries Hash 2 @ 0x120
 [OK]    (Hash) PKG Header Digest @ 0xFE0
 [OK]    (Signature) PKG Header Signature @ 0x1000
-[OK]    (Signature) Debug RIF Signature @ 0x5050
+[OK]    (Signature) Debug RIF Signature @ 0x4980
 
-Travessia-119.pkg    116981760 bytes
-SHA-256  ba7157e65cf229f9303234f8328d097228f27b462f1ec219a65cec9732dc1f9d
-31 arquivos extraídos idênticos às entradas, incluindo eboot.bin, o vídeo, 15 WAVs e a arte.
+Travessia-119.pkg    88604672 bytes
+SHA-256  638f8e9fe2bec68e9fba784e97bf5cbed93fdb4b963e871a6d108426c55f020f
+31 arquivos extraídos idênticos às entradas, incluindo eboot.bin, o vídeo, 15 WAVs e o arquivo compactado da Nascente.
 SFO extraído com APP_VER e VERSION 01.19, TITLE_ID MOVE02601.
+tools/ps4_stream_test.cpp executado no Linux com os dados extraídos e o leitor usado no PS4.
+NAS2: 42098828 bytes identical after decoding.
 Instalação e execução no console ainda não testadas.

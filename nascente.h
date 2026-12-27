@@ -1,6 +1,9 @@
 #pragma once
 #include "calcario.h"
 #include "journey.h"
+#ifdef PS4
+#include "spring_stream.h"
+#endif
 #include <string.h>
 
 // One family per inventory row, frames contiguous in variation-major order.
@@ -11,7 +14,7 @@ struct Nascente {
         int w, h, x, y, layer, count;
         unsigned *data = nullptr;
         ~Art() { free(data); }
-        bool read(Data &f) {
+        template <typename Reader> bool read(Reader &f) {
             int v[6];
             if (!f.read(name, sizeof name) || name[31] || !f.read(v, sizeof v))
                 return false;
@@ -64,7 +67,7 @@ struct Nascente {
         if (!xisto.load(true))
             return false;
 #ifdef PS4
-        Data f("/app0/assets/nascente.bin");
+        SpringStream f("/app0/assets/nascente.zbin");
 #else
         Data f("assets/nascente.bin");
 #endif

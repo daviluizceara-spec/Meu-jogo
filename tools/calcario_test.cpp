@@ -1,3 +1,5 @@
+#define NASCENTE_TEST
+#include "../sound.h"
 #include "../ldtk.h"
 #include "../room.h"
 #include "ruins_route.h"
@@ -8,7 +10,7 @@ static Room scene;
 static SurfaceGraph graphs[Count];
 static unsigned pixels[width * height];
 static unsigned light[width * 96];
-static bool used[Calcario::Count];
+static bool variants[2][Calcario::Count];
 static int checked, frames;
 static std::vector<double> times;
 
@@ -21,7 +23,8 @@ static int cell(const Motion &m, int x, int y) {
     return 0;
 }
 static void checkRun(const Motion &m, int x, int y, int end, bool ledge) {
-    const auto &stone = scene.stone;
+    const auto &stone = y >= 1856 ? scene.spring.xisto : scene.stone;
+    auto &used = variants[stone.schist];
     for (int dx = 0; dx < 3; ++dx)
         for (int dy = 0; dy < 3; ++dy) {
             Ink ink{pixels, x - 120 + dx, y - 48 + dy, Room::zoom};
@@ -49,12 +52,14 @@ static void checkRun(const Motion &m, int x, int y, int end, bool ledge) {
             for (int id = 0; id < Calcario::Count; ++id) {
                 const auto &p = stone.pieces[id];
                 for (int k = 0; k + 10 <= p.w && !used[id]; ++k) {
-                    int start = id == Calcario::Left + 1 ? p.w - k - 1 : k;
+                    int start = !stone.schist && id == Calcario::Left + 1 ? p.w - k - 1 : k;
                     auto row = p.pixels + p.w * p.t;
                     for (int i = a; i + 10 <= b; ++i) {
                         int t = 0;
-                        while (t < 10 && pixels[top * width + i + t] ==
-                                             (0xff000000u | row[start + (id == Calcario::Left + 1 ? -t : t)]))
+                        while (t < 10 &&
+                               pixels[top * width + i + t] ==
+                                   (0xff000000u |
+                                    row[start + (!stone.schist && id == Calcario::Left + 1 ? -t : t)]))
                             ++t;
                         if (t == 10) {
                             used[id] = true;
@@ -68,19 +73,20 @@ static void checkRun(const Motion &m, int x, int y, int end, bool ledge) {
 static void inspect(const Motion &m) {
     assert(m.site == Spring && Room::zoom == 2.f / 3);
     int count[3] = {};
-    for (auto &p : scene.stone.pieces) {
-        assert((p.w <= 43 && p.h == 43) || (p.w > 90 && p.w <= 171 && (p.h == 43 || p.h == 64)));
-        bool clear = false, solid = false, partial = false;
-        for (int i = 0; i < p.w * p.h; i++) {
-            unsigned v = p.pixels[i], a = v >> 24;
-            clear |= !a;
-            solid |= a >= 250;
-            partial |= a > 0 && a < 250;
-            for (int shift : {0, 8, 16})
-                assert(((v >> shift) & 255) <= a);
+    for (auto set : {&scene.stone, &scene.spring.xisto})
+        for (auto &p : set->pieces) {
+            assert((p.w <= 43 && p.h == 43) || (p.w > 90 && p.w <= 171 && (p.h == 43 || p.h == 64)));
+            bool clear = false, solid = false, partial = false;
+            for (int i = 0; i < p.w * p.h; i++) {
+                unsigned v = p.pixels[i], a = v >> 24;
+                clear |= !a;
+                solid |= a >= 250;
+                partial |= a > 0 && a < 250;
+                for (int shift : {0, 8, 16})
+                    assert(((v >> shift) & 255) <= a);
+            }
+            assert(clear && solid && partial);
         }
-        assert(clear && solid && partial);
-    }
     for (int y = 16; y < m.mapH; y += 16) {
         auto kind = [&](int x) {
             int k = cell(m, x, y);
@@ -98,14 +104,17 @@ static void inspect(const Motion &m) {
         }
     }
     assert(count[1] == 12 && count[2] == 9);
-    for (bool seen : used)
-        assert(seen);
+    for (int j = 0; j < 2; j++)
+        for (int i = 0; i < Calcario::Count; i++)
+            assert(variants[j][i]);
     fprintf(stderr,
-            "Nascente: %d solid tops, %d platforms, 11 variants, 9 rounding offsets, %d contact samples. "
+            "Nascente: %d solid tops, %d platforms, 22 variants, 9 rounding offsets, %d contact samples. "
             "Alpha and edges OK.\n",
             count[1], count[2], checked);
 }
 static bool movie;
+static Sound sound;
+static FILE *pcm;
 static void observe(const Expedition &e) {
     if (e.ticks % 2)
         return;
@@ -113,19 +122,74 @@ static void observe(const Expedition &e) {
     scene.explore(pixels, e.m, e.c, e.j);
     times.push_back(
         std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
-    if (movie)
+    if (movie) {
+        sound.environment(e.m.site, e.c.lab.volume);
+        sound.trigger(e.c.sounds, e.c.lab.volume);
+        int16_t samples[1600];
+        sound.mixFrames(samples, 800);
+        assert(fwrite(samples, 2, 1600, pcm) == 1600);
         assert(fwrite(pixels, 4, width * height, stdout) == width * height);
+    }
     ++frames;
 }
 int main(int argc, char **) {
     movie = argc > 1;
     assert(world().load(nullptr) && scene.init("assets/motion.bin"));
+    if (movie) {
+        pcm = fopen("build/nas/preview.pcm", "wb");
+        assert(pcm && sound.load());
+    }
+    assert(scene.spring.prepare(level(Spring)));
+    auto &spring = scene.spring;
+    int bytes = spring.wallPixels * 4 + spring.runCount * sizeof(Nascente::Run);
+    for (int i = 0; i < spring.n; i++) {
+        auto &t = spring.sheets[i];
+        if (t.data)
+            bytes += t.w * t.h * t.count * (t.layer == 45 ? 1 : 4);
+    }
+    for (auto set : {&scene.stone, &spring.xisto})
+        for (auto &p : set->pieces)
+            bytes += 4 * p.w * p.h;
+    fprintf(stderr, "Scene textures and wall runs: %d bytes\n", bytes);
+    assert(bytes < 48 * 1024 * 1024);
     graphs[Spring].build(level(Spring));
-    Expedition a(graphs, "build/cal/saves");
+    const char *dir = "build/nas/saves";
+    remove("build/nas/saves/ruinas-0.sav");
+    remove("build/nas/saves/ruinas-1.sav");
+    Expedition a(graphs, dir);
     inspect(a.m);
+    // The compacted rows must cover every projected Solid cell, including
+    // internal corners, without a single pixel spilling onto a Platform.
+    std::vector<bool> mask(spring.ww * spring.wh);
+    for (int i = 0; i < spring.runCount; i++) {
+        auto r = spring.runs[i];
+        assert(r.x >= 0 && r.x + r.length <= spring.ww && r.y >= 0 && r.y < spring.wh);
+        for (int j = 0; j < r.length; j++)
+            mask[r.y * spring.ww + r.x + j] = true;
+    }
+    for (int y = 0; y < a.m.mapH; y += 16)
+        for (int x = 0; x < a.m.mapW; x += 16) {
+            bool solid = cell(a.m, x, y) == 1;
+            for (int j = Room::screen(y); j < Room::screen(y + 16); j++)
+                for (int i = Room::screen(x); i < Room::screen(x + 16); i++)
+                    assert(mask[j * spring.ww + i] == solid);
+        }
+    for (int x : {-20, 0, 480, 960, 980})
+        for (int y : {-20, 0, 630, 1260, 1280}) {
+            std::fill_n(pixels, width * height, 0u);
+            spring.sky({pixels, x, y, Room::zoom});
+            for (unsigned p : pixels)
+                assert((p >> 24) == 255);
+        }
+    fprintf(stderr, "Wall mask %d x %d exact. 25 camera positions covered, including shake.\n", spring.ww,
+            spring.wh);
     a.observe = observe;
     for (int i = 0; i < 90; i++)
         a.tick();
+    a.use(Seat);
+    assert(!a.j.failed && a.j.journal.current.revision);
+    a.use(Dock);
+    assert(a.m.site == Spring && !a.j.flags);
     for (auto pos : std::vector<std::pair<int, int>>{{1408, 1248},
                                                      {1968, 1344},
                                                      {2544, 1504},
@@ -140,6 +204,30 @@ int main(int argc, char **) {
         fprintf(stderr, "frame %d: feet %.1f %.1f\n", frames, a.m.x, a.m.y);
         assert(a.m.grounded && a.m.y == pos.second);
     }
+    // Reenter using a separate post-victory save to exercise both active mechanisms.
+    assert(a.j.journal.commit(Spring, Ferry | Victory));
+    Expedition b(graphs, dir);
+    assert(b.m.flags == (Ferry | Victory));
+    b.observe = observe;
+    b.use(Lift);
+    assert(b.m.y == level(Spring).find(Balcony)->y);
+    b.use(Crest);
+    assert(b.m.flags & Plume);
+    b.use(Balcony);
+    assert(b.m.y == level(Spring).find(Lift)->y);
+    for (int i = 0; i < 80; i++)
+        b.tick();
+    if (pcm)
+        fclose(pcm);
+    Expedition reloaded(graphs, dir);
+    assert(reloaded.m.flags == (Ferry | Victory | Plume));
+    for (int i = 0; i < spring.n; i++) {
+        auto &t = spring.sheets[i];
+        assert(t.selected == (1u << t.count) - 1);
+    }
+    fprintf(
+        stderr,
+        "135/135 assets selected. Seat, locked ferry, active lift, crest, return and reloaded flags OK.\n");
     std::sort(times.begin(), times.end());
     fprintf(stderr, "1920x1080 CPU render: %d frames, p50 %.2f ms, p95 %.2f ms\n", frames, times[frames / 2],
             times[frames * 95 / 100]);

@@ -14,12 +14,20 @@ CONTACT = {
 }
 
 
-def pack():
+SCHIST = {
+    "xisto_piso": (8, 8, 8, 8),
+    "xisto_passo": (6, 9, 6),
+    "xisto_ponta_esq": (5, 4),
+    "xisto_ponta_dir": (5, 5),
+}
+
+
+def pack(material=CONTACT, name="calcario"):
     source = arte.ROOT / "arte/ruinas"
-    output = arte.ROOT / "assets/calcario.bin"
+    output = arte.ROOT / "assets" / (name + ".bin")
     rows = {r["recurso"]: r for r in arte.catalog(arte.read_map())}
     files = []
-    for key, anchors in CONTACT.items():
+    for key, anchors in material.items():
         row = rows[key]
         arte.require(row["variacoes"] == len(anchors) and row["frames"] == 1, key)
         for path, variant, _ in arte.names(row):
@@ -51,3 +59,4 @@ def pack():
 
 if __name__ == "__main__":
     pack()
+    pack(SCHIST, "xisto")

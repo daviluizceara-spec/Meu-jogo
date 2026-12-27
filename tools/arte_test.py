@@ -46,6 +46,17 @@ class Assets(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "LDtk"):
             arte.read_map(self.path)
 
+    def test_bench_fade(self):
+        row = next(r for r in self.rows if r["recurso"] == "pulso_banco")
+        names = list(arte.names(row))
+        for i in (0,9):
+            path = names[i][0]
+            png = (arte.ROOT / "arte/ruinas" / path).read_bytes()
+            with arte.inspect_png(png, row, path) as im:
+                self.assertIsNone(im.getchannel("A").getbbox())
+            with self.assertRaisesRegex(ValueError, "visível"):
+                arte.inspect_png(png, row, names[4][0])
+
     def test_wrong_mode(self):
         with self.assertRaisesRegex(ValueError, "RGBA8"):
             arte.inspect_png(self.capture, self.row)

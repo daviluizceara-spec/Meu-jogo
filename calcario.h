@@ -6,11 +6,13 @@
 struct Calcario {
     enum { Floor = 0, Step = 4, Left = 7, Right = 9, Count = 11 };
     Piece pieces[Count];
-    bool load() {
+    bool schist = false;
+    bool load(bool dark = false) {
+        schist = dark;
 #ifdef PS4
-        Data data("/app0/assets/calcario.bin");
+        Data data(dark ? "/app0/assets/xisto.bin" : "/app0/assets/calcario.bin");
 #else
-        Data data("assets/calcario.bin");
+        Data data(dark ? "assets/xisto.bin" : "assets/calcario.bin");
 #endif
         for (auto &p : pieces)
             if (!p.read(data) || p.t < 0 || p.t >= p.h || p.w < 20)
@@ -32,7 +34,7 @@ struct Calcario {
             auto row = p.pixels + j * p.w;
             for (int i = x0; i < x1; ++i) {
                 // The brace of the second left cap faces out in the supplied sheet.
-                unsigned src = row[id == Left + 1 ? p.w - 1 - (i - x) : i - x];
+                unsigned src = row[!schist && id == Left + 1 ? p.w - 1 - (i - x) : i - x];
                 unsigned a = src >> 24;
                 if (a == 255)
                     out[i] = src;

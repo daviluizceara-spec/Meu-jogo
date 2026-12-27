@@ -72,6 +72,8 @@ struct Game {
 #endif
             return false;
         }
+        if (!room.spring.prepare(Ruins::level(Ruins::Spring)))
+            return false;
         Controls controls;
         Motion m;
         Combat combat;

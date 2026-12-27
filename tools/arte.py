@@ -261,7 +261,7 @@ def export(rows, rooms):
     (DOC / "salas.json").write_bytes(json_bytes(rooms))
 
 
-def inspect_png(raw, r):
+def inspect_png(raw, r, path=None):
     from PIL import Image, ImageCms
 
     require(raw[:8] == b"\x89PNG\r\n\x1a\n" and len(raw) >= 33 and raw[12:16] == b"IHDR", "PNG inválido")
@@ -293,7 +293,9 @@ def inspect_png(raw, r):
     require(im.getexif().get(274, 1) == 1, "remova a rotação EXIF antes de exportar")
     if im.mode == "RGBA":
         lo, hi = im.getchannel("A").getextrema()
-        require(lo == 0 and hi > 0, "precisa ter transparência e conteúdo visível")
+        # The bench flash intentionally fades to zero at both ends.
+        silent = path in ("interativos/pulso_banco_v01_f001.png", "interativos/pulso_banco_v01_f010.png")
+        require(lo == 0 and (hi > 0 or silent), "precisa ter transparência e conteúdo visível")
     if im.mode == "L":
         require(im.getextrema()[0] != im.getextrema()[1], "máscara uniforme")
     return im
@@ -394,8 +396,9 @@ def process(source, rows, rooms, destination=None, partial=False, room=None):
                     require(file.stat().st_size <= 96 * 1024 * 1024, "arquivo acima de 96 MiB")
                     raw = file.read_bytes()
                     key = r["recurso"]
-                    with inspect_png(raw, r) as im:
-                        blocks = encode(im, r, out) if staging else []
+                    with inspect_png(raw, r, path) as im:
+                        blank = im.mode == "RGBA" and not im.getchannel("A").getbbox()
+                        blocks = encode(im, r, out) if staging and not blank else []
                     entries[path] = {
                         "id": key,
                         "variacao": v,

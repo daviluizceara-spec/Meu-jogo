@@ -5,12 +5,14 @@
 #include "nacar_art.h"
 #include "guardian_art.h"
 #include "scenery.h"
+#include "nascente.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
     unsigned *sky = nullptr;
     Actor actor;
     Calcario stone;
+    Nascente spring;
     MothArt moth;
     Hud hud;
     NacarArt jelly;
@@ -22,7 +24,7 @@ struct Room {
         free(dusk);
     }
     bool init(const char *path) {
-        if (!stone.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
+        if (!stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
         return true;
     }
@@ -108,10 +110,10 @@ struct Room {
                 dst[k] = 0xff080814;
             return;
         }
-        draw(dst, m, &c);
+        draw(dst, m, &c, j.wait);
         Scenery::overlay(dst, m, c, j);
     }
-    void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr) {
+    void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr, int rest = 0) {
         Motion m = source;
         // Widen the view while retaining the original damped follow and room boundaries.
         if (m.site < 0) {
@@ -135,7 +137,10 @@ struct Room {
                 free(dusk);
                 sky = dusk = nullptr;
             }
-            Scenery::draw({dst, cx, cy, zoom}, m, stone);
+            if(m.site==Ruins::Spring && !m.sanctum)
+                spring.draw({dst,cx,cy,zoom},m,stone,rest);
+            else
+                Scenery::draw({dst, cx, cy, zoom}, m);
         } else if (m.sanctum && fight) {
             Ink hall{dst, 0, 0, 1};
             guardian.background(hall, fight->boss);
@@ -273,6 +278,7 @@ struct Room {
         Hud::petals(ink, m, fight->life);
         ink.recoil(m);
         ink.effects(*fight);
+        if(m.site==Ruins::Spring&&!m.sanctum) spring.foreground(ink);
         ink.debug(m, *fight);
         ink.zoom = 1;
         if (m.sanctum)

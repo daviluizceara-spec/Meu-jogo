@@ -2,15 +2,15 @@
 
 **Etapa 10.6 · Preparação artística** · [Inventário em Excel](docs/10.6/Inventario.xlsx) · [Arquivos, escala e importação](docs/10.6/)
 
-**Travessia 01.14 · [Calcário na Nascente](docs/calcario/) · Ruínas do Silêncio**
+**Travessia 01.15 · [Nascente](docs/nascente/) · Ruínas do Silêncio**
 
-[Baixar Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/calcario/Travessia-114.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/calcario/Travessia-114.pkg) · [Percurso na Nascente](docs/calcario/Nascente.mp4) · [Controles, edição e testes](docs/10.5/) · [Projeto LDtk](ldtk/)
+[Baixar Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/nascente/Travessia-115.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/nascente/Travessia-115.pkg) · [Percurso na Nascente](docs/nascente/Nascente-115.mp4) · [Controles, edição e testes](docs/10.5/) · [Projeto LDtk](ldtk/)
 
-O greybox jogável contém dez salas, quinze passagens, uma balsa e duas rotas até o Guardião Ancestral. Abra o EXE diretamente em uma pasta sem uma cópia antiga do LDtk. Use **A e D** para correr, **Espaço** para saltar, **K** para dash, **J** para atacar e **Q** para curar. Pressione **E** com os pés no chão junto das setas, descansos e mecanismos. **F3** alterna o contador de FPS.
+A Nascente recebeu 135 PNGs, dois planos de parallax e iluminação local. As demais salas mantêm a apresentação anterior. A região contém dez salas, quinze passagens, uma balsa e duas rotas até o Guardião Ancestral. Abra o EXE diretamente em uma pasta sem uma cópia antiga do LDtk. Use **A e D** para correr, **Espaço** para saltar, **K** para dash, **J** para atacar e **Q** para curar. Pressione **E** com os pés no chão junto das passagens, descansos e mecanismos. **F3** alterna o contador de FPS.
 
-![Nascente · Calcário no cais](docs/calcario/windows.png)
+![Nascente · Descanso e cais](docs/nascente/windows.png)
 
-[Versão anterior 01.13b](docs/10.5/) · [01.12](docs/10.4/)
+[Versão anterior 01.14](docs/calcario/) · [01.13b](docs/10.5/) · [01.12](docs/10.4/)
 
 <details>
 <summary>Histórico da região · 01.11</summary>
@@ -285,7 +285,7 @@ A sala usa repouso articulado para misturar poses sem carregar os antigos 150 qu
 
 ## Compilar e testar
 
-No Linux x64 com GCC, libpng, SDL2 de desenvolvimento, FFmpeg, Python 3, librsvg 2, Cairo, liblz4.so.1 e a fonte URW Bookman, execute na raiz
+No Linux x64 com GCC, libpng, SDL2 de desenvolvimento, FFmpeg, Python 3 com Pillow, librsvg 2, Cairo, liblz4.so.1 e a fonte URW Bookman, execute na raiz
 
 ```sh
 bash tools/build-rig.sh
@@ -293,9 +293,9 @@ bash tools/test-advanced.sh
 bash tools/ruins-preview.sh
 ```
 
-O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os seis arquivos binários de arte com o script acima e Pillow. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-114.exe`.
+O controle virtual requer SDL 2.0.14 ou superior. Para compilar a versão portátil do Windows em Linux, gere os oito arquivos binários de arte com o script acima e Pillow. Disponibilize Python 3 e LLVM-MinGW no PATH e defina SDL2_DIR com o diretório x86_64-w64-mingw32 do SDL2 2.32.4 MinGW. Execute `bash tools/windows.sh`. O resultado fica em `build/Travessia-115.exe`.
 
-Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin, assets/hud.bin, assets/nacar.bin, assets/guardian.bin e assets/calcario.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
+Para PS4, defina OO_PS4_TOOLCHAIN com o caminho absoluto do PS4Toolchain v0.5.4 no Linux. Após gerar assets/motion.bin, assets/vespera.bin, assets/hud.bin, assets/nacar.bin, assets/guardian.bin, assets/calcario.bin, assets/xisto.bin e assets/nascente.bin com tools/build-rig.sh, execute make com clang++ e ld.lld, seguido de bash package.sh. O PkgTool.Core usado depende de libssl 1.1. O título MOVE02601 é separado do idle. O pacote requer um console compatível com homebrew OpenOrbis.
 
 ## Evidências
 

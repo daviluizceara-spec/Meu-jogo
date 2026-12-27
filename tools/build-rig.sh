@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 mkdir -p build assets
-python3 -B tools/calcario.py
+python3 -B tools/nascente.py
 if [ ! -e assets/motion.bin ] || [ tools/approved.png -nt assets/motion.bin ] || [ tools/rig.cpp -nt assets/motion.bin ] || [ tools/bake.cpp -nt assets/motion.bin ]; then
     ${CXX:-g++} -std=c++17 -O3 tools/rig.cpp -lpng -o build/rig
     build/rig

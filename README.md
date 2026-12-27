@@ -1,5 +1,7 @@
 # Meu jogo · Travessia
 
+**Travessia 01.20 · Nascente** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.20/docs/nascente-v3/Travessia-120.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.20/docs/nascente-v3/Travessia-120.pkg) · [Comparação e testes](docs/nascente-v3/)
+
 **Travessia 01.19 · Nascente V2** · [Baixar para Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/nascente-v2/Travessia-119.exe) · [Baixar PKG para PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/ps4-01.19/docs/nascente-v2/Travessia-119.pkg) · [Capturas e testes](docs/nascente-v2/) · [Abertura e bibliotecas de vídeo](docs/abertura/)
 
 **Etapa 10.6 · Preparação artística** · [Inventário em Excel](docs/10.6/Inventario.xlsx) · [Arquivos, escala e importação](docs/10.6/)

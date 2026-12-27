@@ -1,0 +1,19 @@
+Scene textures and wall runs: 49669228 bytes
+Nascente: 12 solid tops, 9 platforms, 22 variants, 9 rounding offsets, 50784 contact samples. Alpha and edges OK.
+V2: 5642 projected deck columns covered, max gap 5 px.
+Wall mask 2560 x 1920 exact. 25 camera positions covered, including shake.
+385 NASCENTE at 624 1456 hp=5 flags=0
+801 NASCENTE at 1024 1408 hp=5 flags=0
+frame 587: feet 1407.9 1248.0
+frame 802: feet 1967.9 1344.0
+frame 1019: feet 2543.9 1504.0
+frame 1317: feet 2672.1 1920.0
+frame 1524: feet 1920.1 2064.0
+frame 1807: feet 1839.9 2288.0
+frame 2005: feet 2112.1 2512.0
+frame 2192: feet 1919.9 2784.0
+1416 NASCENTE at 3488 672 hp=5 flags=136
+1840 NASCENTE at 2576 480 hp=6 flags=4232
+2305 NASCENTE at 3344 1664 hp=6 flags=4232
+NAS2 layers selected. Seat, locked ferry, active lift, crest, return and reloaded flags OK.
+1920x1080 CPU render: 3369 frames, p50 7.38 ms, p95 9.38 ms

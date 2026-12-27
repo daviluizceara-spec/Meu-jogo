@@ -120,7 +120,7 @@ def bake(out, layer):
     sky = Image.new("RGBA", (2090, 1310))
     sky.paste(vista, (0,252))
     sky.paste(right, (1855,252))
-    cap = sky.crop((0,252,2090,255)).resize((2090,252)).filter(ImageFilter.GaussianBlur(12))
+    cap = ImageOps.flip(sky.crop((0,252,2090,504))).filter(ImageFilter.GaussianBlur(28))
     fade = Image.new("L", (1,252))
     fade.putdata([int(255*(1-y/251)**1.3) for y in range(252)])
     sky.paste(cap, (0,0))
@@ -128,13 +128,13 @@ def bake(out, layer):
     # Feather the extension through the dark upper cliff, avoiding a horizontal seam.
     blend = Image.new("L", (1,135))
     blend.putdata([round(255*(1-k/134)**2) for k in range(135)])
-    sky.paste(cap.crop((0,117,2090,252)), (0,252), blend.resize((2090,135)))
+    sky.paste(ImageOps.flip(cap.crop((0,117,2090,252))), (0,252), blend.resize((2090,135)))
     sky = tone(sky.filter(ImageFilter.GaussianBlur(1.4)), "#34557b", .17)
     add("panorama_ruinas", 0, sky)
     # The second opaque panorama has a dark sky. Fade its borders into the mist.
-    distant = resized(art["ruinas_distantes"], 2280, 550)
-    alpha = Image.new("L", (1,550))
-    alpha.putdata([int(202*min(1,y/150,(550-y)/130)) for y in range(550)])
+    distant = resized(art["ruinas_distantes"], 2020, 318)
+    alpha = Image.new("L", (1,318))
+    alpha.putdata([int(138*min(1,y/116,(317-y)/105)) for y in range(318)])
     distant.putalpha(alpha.resize(distant.size))
     add("ruinas_distantes", 10, tone(distant, "#385778", .32))
 
@@ -178,11 +178,20 @@ def bake(out, layer):
         if key.startswith("cachoeira"):
             feather(im,.72)
             feather(im,.85,reverse=True)
-        if plane == 70 or key.startswith("rampa_") or (plane == 41 and key in ("rocha_grupo_03","estatua_rosto")):
+        if key == "nevoa":
+            im.putalpha(im.getchannel("A").point(lambda v: round(.42*v)))
+        if key in ("rocha_alta","rocha_01","rocha_grupo_03","rocha_musgo_01") and tint == .48:
+            feather(im,.52)
+        if plane == 34:
+            feather(im,.39)
+            im = tone(im, "#293f59", .32)
+        if plane == 70 or key == "borda_rocha_esq" or key.startswith("rampa_") or (plane == 41 and key in ("rocha_grupo_03","estatua_rosto")):
             feather(im,.67)
         if plane == 35 and top and key.startswith(("piso_", "borda_", "musgo_pendente_rocha")):
             feather(im,.55,reverse=True)
-        add(key, plane, im, px(x)-width//2, px(y)-(0 if top else height))
+        left, upper, right, lower = im.getbbox()
+        add(key, plane, im.crop((left, upper, right, lower)),
+            px(x)-width//2+left, px(y)-(0 if top else height)+upper)
 
     # Ruins in the middle distance. Only their lower ends pass under the decks.
     place("ruina_arco", 1070, 1540, 840, 18, tint=.32)
@@ -193,8 +202,8 @@ def bake(out, layer):
     place("ruina_arco", 2590, 2830, 730, 18, tint=.45, flip=True)
     place("cachoeira_larga", 1920, 2780, 424, 19, h=1540, tint=.32)
     place("cachoeira_fina_01", 1560, 2600, 172, 19, h=1515, tint=.28)
-    place("nevoa", 2370, 2100, 750, 19)
-    place("nevoa", 1710, 2770, 830, 19, flip=True)
+    place("nevoa", 2370, 2100, 674, 19)
+    place("nevoa", 1710, 2770, 699, 19, flip=True)
 
     # The jagged undersides of the mossy cutouts soften the ceiling steps.
     for j,(x,y,w) in enumerate([(128,736,370),(455,528,376),(721,416,262),(893,288,388),
@@ -230,8 +239,8 @@ def bake(out, layer):
     place("bandeira_04", 2403, 116, 107, top=True,tint=.3)
     place("lampiao_03", 3189, 108, 81, top=True)
     place("rocha_musgo_01", 3559, 1956, 249, 41, tint=.24)
-    place("estatua_rosto", 1157, 2672, 689, 41, tint=.43)
-    place("rocha_grupo_03", 1127, 2820, 735, 41, tint=.46)
+    place("estatua_rosto", 1157, 2672, 608, 41, tint=.43)
+    place("rocha_grupo_03", 1127, 2820, 633, 41, tint=.46)
     place("musgo_pendente_02", 917, 1406, 134, 41, top=True)
     place("musgo_pendente_01", 1342, 1265, 187, 41, top=True)
 
@@ -248,6 +257,39 @@ def bake(out, layer):
     place("respingo_01", 2022, 2784, 144, 36)
     place("respingo_03", 1963, 2787, 94, 36)
     place("respingo_02", 2170, 2786, 111, 36)
+
+    # Recessed ribs beneath the spillway, ledges and lower timber gallery.
+    for key,x,y,w,h in [
+        ("arco_meio_esq",1859,1354,208,361),("arco_meio_dir",2074,1354,217,398),
+        ("uniao_arco_dir",2610,1532,258,310),("coluna_01",2670,1560,112,490),
+        ("uniao_arco_esq",1710,1882,299,234),("uniao_arco_dir",2712,1937,245,292),
+        ("coluna_02",1810,2081,84,255),("coluna_01",2019,2081,75,220),
+        ("arco_meio_esq",1773,2301,173,281),("arco_curto",2114,2534,312,266),
+        ("uniao_arco_dir",2732,579,112,136)]:
+        place(key,x,y,w,34,top=True,h=h,tint=.36)
+
+    place("rocha_01",2344,723,111,35,h=222,tint=.48)
+    place("musgo_pendente_03",2347,493,103,41,top=True,tint=.27)
+    place("rocha_grupo_03",2974,2314,164,35,h=197,tint=.48)
+    # Stagger the outer silhouettes of the two banks and keep the tops recessed.
+    for i,(x,y,w,h) in enumerate([
+        (1510,1528,207,239),(1489,1750,272,334),(1530,1945,168,291),
+        (1481,2171,281,307),(1520,2452,188,295),(1474,2705,302,337),
+        (1501,2832,256,229),(2901,1911,242,231),(3011,2164,229,215),
+        (2778,2530,241,161),(2406,2790,197,213)]):
+        key = ("rocha_alta","rocha_grupo_03","rocha_01","rocha_musgo_01")[i%4]
+        place(key,x,y,w,35,h=h,flip=i%3==1,tint=.48)
+    place("cachoeira_fina_01",1566,2714,95,36,h=1440,tint=.34)
+    place("nevoa",1755,1845,488,36,flip=True)
+    place("nevoa",2510,2330,476,36)
+    for x,y,w,key in [(1491,1510,98,"musgo_pendente_02"),(1467,1894,124,"musgo_pendente_01"),
+                      (1841,1350,82,"flores_03"),(2570,1512,69,"grama_01"),
+                      (1900,2298,86,"folhas_verdes_02"),(1789,2301,61,"flores_04"),
+                      (2241,2522,83,"grama_02"),(2785,1932,103,"folhas_rubras_03"),
+                      (1701,1880,62,"grama_03"),(2838,2372,89,"flores_01")]:
+        place(key,x,y,w,41,tint=.17)
+    for x,y in [(629,1372),(1831,1660),(2567,1869),(1619,2614),(2922,630)]:
+        place("particulas_luz",x,y,111,44)
 
     # Broken capitals inside the vault, never on a traversable surface.
     for key,x,y,w in [
@@ -315,7 +357,7 @@ def bake(out, layer):
         place(key,x,y-9,w,41,top=True)
     for key,x,y,w in [("musgo_pendente_02",1510,1421,143),
                       ("folhas_rubras_01",1500,2049,150),("planta_azul_02",1504,2260,168),
-                      ("rocha_grupo_01",1525,2274,213),("musgo_pendente_03",1512,2319,139),
+                      ("rocha_grupo_01",1505,2274,194),("musgo_pendente_03",1512,2319,139),
                       ("planta_azul_03",1634,2792,145),("rocha_01",1510,2813,207),
                       ("rocha_02",2238,2821,206),("pedras_pequenas",2275,2794,100),
                       ("folhas_rubras_03",3680,681,126),("grama_02",2582,1937,73),

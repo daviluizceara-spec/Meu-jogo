@@ -16,9 +16,11 @@ struct Hud {
     }
 
     // Use the same premultiplied pieces as the actor, in screen coordinates.
-    void draw(Ink &ink, const Vitality &v) {
+    void draw(Ink ink, const Vitality &v, bool compact = false) {
+        if (compact) ink.zoom = .76f;
         auto stamp = [&](int i, int x, int y, int opacity = 256, int light = 0, int flip = 1) {
             Piece &p = art[i];
+            p.zoom = ink.zoom;
             p.opacity = opacity;
             p.light = light;
             p.paint(ink.buf, Joint(0, {0, 0}, {float(x * flip), float(y)}), flip);
@@ -67,6 +69,7 @@ struct Hud {
                 ink.disc(107 + int(52 * cosf(a)), 106 + int(52 * sinf(a)), 2, 0xaaffee, 216);
             }
         }
+        ink.zoom = 1;
         if (!v.alive() && v.fallen > 24) {
             int alpha = int(215 * Motion::ease((v.fallen - 24) / 50.f));
             for (int y = 0; y < height; ++y)

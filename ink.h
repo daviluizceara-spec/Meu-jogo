@@ -90,10 +90,13 @@ struct Ink {
             return {a.x * u + b.x * v + c.x * w + d.x * z, a.y * u + b.y * v + c.y * w + d.y * z};
         }
     };
-    void trail(const Motion &m, const Action &cut) {
+    void trail(const Motion &m, const Action &cut, float scale = 1) {
         if (cut.tick < 5 || cut.tick > 25)
             return;
         auto arm = stance(m, cut, m.x * m.face, m.y).arm;
+        // Keep the stroke attached to the scaled hand, retaining its full reach.
+        arm.point.x = mix(m.x * m.face, arm.point.x, scale);
+        arm.point.y = mix(m.y, arm.point.y, scale);
         float a = atan2f(arm.s, arm.c) + .89f, co = cosf(a), si = sinf(a);
         float opacity = 1 - Motion::ease((cut.tick - 16) / 9.f);
         float reach = limit(.08f + cut.sweep() * 1.6f, 0, 1);

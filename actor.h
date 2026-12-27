@@ -43,6 +43,7 @@ struct Piece {
         return pixels && f.read(pixels, w * h * 4);
     }
     float zoom = 1;
+    bool cool = false;
     // Project the wing span about its hinge, keeping the head and body rigid.
     float span = 1, dissolve = 0;
     int opacity = 256, light = 0;
@@ -108,6 +109,8 @@ struct Piece {
                 if (opacity < 256)
                     color = blend2(0, color, opacity);
                 unsigned a = color >> 24;
+                if (cool)
+                    color = blend2(color, blend2(0, 0xff6697bd, a), 19);
                 if (light)
                     color = blend2(color, a * 0x01010101u, light);
                 if (shade != 256)
@@ -282,15 +285,17 @@ struct Actor {
 
         return ok;
     }
-    void draw(unsigned *fb, const Motion &m, const Action &cut = {}, float zoom = 1) {
+    void draw(unsigned *fb, const Motion &m, const Action &cut = {}, float zoom = 1, float scale = 1) {
         for (auto &part : piece) {
-            part.zoom = zoom;
+            part.zoom = zoom * scale;
+            part.cool = scale < 1;
             part.light = m.immunity > 0 && !m.collapse
                              ? int(155 * Motion::ease((m.immunity - 71) / 11.f) +
                                    32 * (1 + cosf(.30f * m.immunity)) * Motion::ease(m.immunity / 20.f))
                              : 0;
         }
-        float x = (m.x - floorf(m.cam + .5f)) * m.face, y = m.y - floorf(m.camY + .5f);
+        // Scale around the ground contact, independent of camera projection.
+        float x = (m.x - floorf(m.cam + .5f)) * m.face / scale, y = (m.y - floorf(m.camY + .5f)) / scale;
         float a = Motion::ease(m.air), run = m.sprint, step = m.stride * (1 - a);
         float wave = 2 * pi * m.phase;
         auto pose = stance(m, cut, x, y);

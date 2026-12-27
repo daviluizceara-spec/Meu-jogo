@@ -64,7 +64,7 @@ def pack():
         spring = next(v for v in project["levels"] if v["identifier"] == "A_Nascente")
         grid = next(l for l in spring["layerInstances"] if l["__identifier"] == "Collision")
         count = spring_v2.bake(out, grid)
-        if count + len(families) > 224:
+        if count + len(families) > 320:
             raise ValueError("Too many NAS2 layers")
         out.write(bytes(grid["intGridCsv"]))
         out.seek(4)

@@ -291,11 +291,13 @@ struct Scenery {
         Ink ui{dst, 0, 0, 1};
         if (!m.sanctum && !c.lab.open && !j.fade) {
             auto &l = level(m.site);
-            int len = int(strlen(l.name)) * 18;
-            rect(dst, width - len - 126, 41, len + 86, 49, 0x122030);
-            ui.text(width - len - 109, 55, l.name, 0xd7eaed);
-            char letter[] = {char('A' + m.site), 0};
-            ui.text(width - 76, 55, letter, 0xffcc88);
+            if (m.site != Spring) {
+                int len = int(strlen(l.name)) * 18;
+                rect(dst, width - len - 126, 41, len + 86, 49, 0x122030);
+                ui.text(width - len - 109, 55, l.name, 0xd7eaed);
+                char letter[] = {char('A' + m.site), 0};
+                ui.text(width - 76, 55, letter, 0xffcc88);
+            }
             if (j.timer) {
                 bool bells = l.find(Chimes);
                 int total = bells ? j.bellTime : j.flightTime;

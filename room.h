@@ -273,8 +273,12 @@ struct Room {
         if (fight->action.kind != Cut::None)
             m.face = fight->action.direction;
         ink.spectral(m);
-        ink.trail(m, fight->action);
-        actor.draw(dst, m, fight->action, zoom);
+        bool inSpring = m.site == Ruins::Spring && !m.sanctum;
+        float actorScale = inSpring ? .85f : 1.f;
+        ink.trail(m, fight->action, actorScale);
+        if (inSpring && m.grounded)
+            spring.lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
+        actor.draw(dst, m, fight->action, zoom, actorScale);
         Hud::petals(ink, m, fight->life);
         ink.recoil(m);
         ink.effects(*fight);
@@ -291,7 +295,7 @@ struct Room {
 #endif
         }
         if (showHud && (!m.sanctum || !fight->boss.locked()))
-            hud.draw(ink, fight->life);
+            hud.draw(ink, fight->life, inSpring);
         ink.panel(fight->lab, fight->life);
         // Common health values are confined to the open debug panel.
         if (m.arena && !m.sanctum && fight->lab.open && fight->lab.foeHud) {

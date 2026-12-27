@@ -41,7 +41,7 @@ struct Nascente {
             return data + (k % count) * w * h;
         }
     };
-    Art sheets[224];
+    Art sheets[320];
     unsigned char approved[240 * 180];
     bool originalGrid = true;
     int n = 0;
@@ -72,7 +72,7 @@ struct Nascente {
         Data f("assets/nascente.bin");
 #endif
         char magic[4];
-        if (!f.read(magic, 4) || memcmp(magic, "NAS2", 4) || !f.read(&n, 4) || n < 1 || n > 224)
+        if (!f.read(magic, 4) || memcmp(magic, "NAS2", 4) || !f.read(&n, 4) || n < 1 || n > 320)
             return false;
         for (int i = 0; i < n; i++)
             if (!sheets[i].read(f))
@@ -89,24 +89,28 @@ struct Nascente {
     }
     static int px(int v) { return (2 * v + 1) / 3; }
     static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
-    static void drawAt(unsigned *buf, const Art &t, int x, int y, int frame = 0, float flow = 0) {
+    static void drawAt(unsigned *buf, const Art &t, int x, int y, int frame = 0, float flow = 0, float wind = 0) {
         int l = x < 0 ? -x : 0, r = x + t.w > width ? width - x : t.w;
         if (l >= r || y >= height || y + t.h <= 0)
             return;
         auto src = t.frame(frame);
         for (int j = y < 0 ? -y : 0; j < t.h && y + j < height; j++) {
-            auto out = buf + (j + y) * width + (x + l);
+            float tip = wind ? 1.f - float(j) / t.h : 0;
+            int left = wind ? x + int(roundf(wind * tip * tip)) : x;
+            int start = left < 0 ? -left : 0, end = t.w + left > width ? width - left : t.w;
+            if (end <= start) continue;
+            auto out = buf + (j + y) * width + (left + start);
             int sample = j;
             if (flow != 0) {
                 // Advect highlights down the falls without moving the lip or base.
                 float wave = sinf(j * .048f - flow * 5.1f) + .65f * sinf(j * .091f - flow * 8.6f);
                 sample += int(wave * 2.7f * sinf(pi * j / t.h));
             }
-            auto in = src + clamp(sample, 0, t.h - 1) * t.w + l;
+            auto in = src + clamp(sample, 0, t.h - 1) * t.w + start;
             if (t.layer == 0)
-                memcpy(out, in, (r - l) * 4);
+                memcpy(out, in, (end - start) * 4);
             else
-                for (int i = 0; i < r - l; i++)
+                for (int i = 0; i < end - start; i++)
                     out[i] = over(out[i], in[i]);
         }
     }
@@ -119,8 +123,8 @@ struct Nascente {
         int x = clamp(ink.project(ink.cx) / 3, 0, vista.w - width);
         int y = clamp(ink.project(ink.cy) / 5, 0, vista.h - height);
         drawAt(ink.buf, vista, -x, -y);
-        drawAt(ink.buf, get("ruinas_distantes"), -clamp(ink.project(ink.cx) / 2, 0, 360),
-               621 - ink.project(ink.cy) / 2);
+        drawAt(ink.buf, get("ruinas_distantes"), -clamp(ink.project(ink.cx) / 7, 0, 100),
+               783 - ink.project(ink.cy) / 2);
     }
     void planes(Ink ink, int first, int last, float time) const {
         for (int i = 0; i < n; ++i) {
@@ -141,7 +145,13 @@ struct Nascente {
                 else
                     y += int(2 * sinf(time * 5.f + i));
             }
-            drawAt(ink.buf, t, x, y, 0, flow);
+            float wind = 0;
+            if (!strncmp(t.name,"folhas_",7) || !strncmp(t.name,"grama_",6) ||
+                !strncmp(t.name,"planta_",7) || !strncmp(t.name,"flores_",7))
+                wind = t.h * .037f * (sinf(1.65f*time + .009f*t.x) + .28f*sinf(3.1f*time + i));
+            if (t.layer == 40)
+                lightPool(ink,x+t.w/2,y+t.h/2,t.w*2/3,t.h*3/4,0xff060c19,153);
+            drawAt(ink.buf, t, x, y, 0, flow, wind);
         }
     }
 
@@ -279,6 +289,20 @@ struct Nascente {
             }
         }
     }
+    // Quadratic falloff in screen space for occlusion, contact shadows and lamp light.
+    static void lightPool(Ink ink, int x, int y, int rx, int ry, unsigned color, int strength) {
+        if (rx <= 0 || ry <= 0 || x + rx <= 0 || x - rx >= width) return;
+        float sx = 1.f / (rx * rx), sy = 1.f / (ry * ry);
+        for (int j = clamp(y-ry,0,height); j < y+ry && j < height; ++j) {
+            float span = 1.f - (j-y)*(j-y)*sy;
+            int half = int(rx * sqrtf(span > 0 ? span : 0));
+            for (int i = clamp(x-half,0,width); i < x+half && i < width; ++i) {
+                float f = span - (i-x)*(i-x)*sx;
+                auto &p = ink.buf[j*width+i];
+                p = blend2(p,color,int(strength*f*f));
+            }
+        }
+    }
     void glow(Ink ink, int x, int y, int strength) const {
         auto &t = get("luz_banco");
         int l = ink.project(x - ink.cx) - t.x, top = ink.project(y - ink.cy) - t.y;
@@ -305,9 +329,18 @@ struct Nascente {
         planes(ink, 18, 19, m.time);
         masonry(ink);
         // An external LDtk override may move the floor. Never show stale platforms there.
-        if (originalGrid)
-            planes(ink, 35, 44, m.time);
-        else
+        if (originalGrid) {
+            planes(ink, 34, 44, m.time);
+            auto lamp = [&](int x, int y, int radius) {
+                lightPool(ink,ink.project(x-ink.cx),ink.project(y-ink.cy),radius,radius,
+                          0xffffa34c,55 + int(5*sinf(m.time*4 + x)));
+            };
+            lamp(1450,1175,152);
+            lamp(3080,1500,142);
+            lamp(2460,2520,119);
+            lamp(795,1430,75);
+            lamp(417,630,128);
+        } else
             surfaces(ink, m, stone);
         auto seat = levelA.find(Seat);
         if (seat)

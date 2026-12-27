@@ -1,5 +1,7 @@
 # Meu jogo · Travessia
 
+**Etapa 10.6 · Preparação artística** · [Inventário em Excel](docs/10.6/Inventario.xlsx) · [Arquivos, escala e importação](docs/10.6/)
+
 **Travessia 01.13 · Etapa 10.5 · Ruínas do Silêncio**
 
 [Baixar Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.5/Travessia-113b.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/10.5/Travessia-113.pkg) · [Gameplay](docs/10.5/Travessia-113.mp4) · [Controles, edição e testes](docs/10.5/) · [Projeto LDtk](ldtk/)

@@ -1,0 +1,189 @@
+﻿grupo,recurso,salas,largura,altura,variacoes,frames,ciclo,formato,camada,px_por_u,pivo_x,pivo_y,ponto,uso
+plataformas,calcario_piso,ABI,512,192,4,1,fixa,RGBA8,40,2,0,16,Solid,"M1 · Calcário seco com pó nos cortes e centro polido, topo sólido. Faixa útil de 256 u."
+plataformas,calcario_passo,ABI,512,128,3,1,fixa,RGBA8,40,2,0,16,Platform,"M1 · Calcário seco com pó nos cortes e centro polido, passagem por baixo, borda inferior interrompida. Faixa útil de 256 u."
+plataformas,calcario_ponta_esq,ABI,128,128,2,1,fixa,RGBA8,41,2,0,16,Platform|Solid,M1 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,calcario_ponta_dir,ABI,128,128,2,1,fixa,RGBA8,41,2,128,16,Platform|Solid,M1 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,xisto_piso,ADF,512,192,4,1,fixa,RGBA8,40,2,0,16,Solid,"M2 · Xisto molhado com lâminas escuras e borda de sal, topo sólido. Faixa útil de 256 u."
+plataformas,xisto_passo,ADF,512,128,3,1,fixa,RGBA8,40,2,0,16,Platform,"M2 · Xisto molhado com lâminas escuras e borda de sal, passagem por baixo, borda inferior interrompida. Faixa útil de 256 u."
+plataformas,xisto_ponta_esq,ADF,128,128,2,1,fixa,RGBA8,41,2,0,16,Platform|Solid,M2 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,xisto_ponta_dir,ADF,128,128,2,1,fixa,RGBA8,41,2,128,16,Platform|Solid,M2 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,naval_piso,CE,512,192,4,1,fixa,RGBA8,40,2,0,16,Solid,"M3 · Madeira naval com encaixes e furos de cavilha, topo sólido. Faixa útil de 256 u."
+plataformas,naval_passo,CE,512,128,3,1,fixa,RGBA8,40,2,0,16,Platform,"M3 · Madeira naval com encaixes e furos de cavilha, passagem por baixo, borda inferior interrompida. Faixa útil de 256 u."
+plataformas,naval_ponta_esq,CE,128,128,2,1,fixa,RGBA8,41,2,0,16,Platform|Solid,M3 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,naval_ponta_dir,CE,128,128,2,1,fixa,RGBA8,41,2,128,16,Platform|Solid,M3 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,barro_piso,EH,512,192,4,1,fixa,RGBA8,40,2,0,16,Solid,"M4 · Barro cozido com borda lascada e marcas de prensa, topo sólido. Faixa útil de 256 u."
+plataformas,barro_passo,EH,512,128,3,1,fixa,RGBA8,40,2,0,16,Platform,"M4 · Barro cozido com borda lascada e marcas de prensa, passagem por baixo, borda inferior interrompida. Faixa útil de 256 u."
+plataformas,barro_ponta_esq,EH,128,128,2,1,fixa,RGBA8,41,2,0,16,Platform|Solid,M4 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,barro_ponta_dir,EH,128,128,2,1,fixa,RGBA8,41,2,128,16,Platform|Solid,M4 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,raiz_piso,GI,512,192,4,1,fixa,RGBA8,40,2,0,16,Solid,"M5 · Raiz entrançada com fibra achatada pelo uso, topo sólido. Faixa útil de 256 u."
+plataformas,raiz_passo,GI,512,128,3,1,fixa,RGBA8,40,2,0,16,Platform,"M5 · Raiz entrançada com fibra achatada pelo uso, passagem por baixo, borda inferior interrompida. Faixa útil de 256 u."
+plataformas,raiz_ponta_esq,GI,128,128,2,1,fixa,RGBA8,41,2,0,16,Platform|Solid,M5 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,raiz_ponta_dir,GI,128,128,2,1,fixa,RGBA8,41,2,128,16,Platform|Solid,M5 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,bronze_piso,BCJ,512,192,4,1,fixa,RGBA8,40,2,0,16,Solid,"M6 · Bronze gasto sobre feltro com rebites afastados, topo sólido. Faixa útil de 256 u."
+plataformas,bronze_passo,BCJ,512,128,3,1,fixa,RGBA8,40,2,0,16,Platform,"M6 · Bronze gasto sobre feltro com rebites afastados, passagem por baixo, borda inferior interrompida. Faixa útil de 256 u."
+plataformas,bronze_ponta_esq,BCJ,128,128,2,1,fixa,RGBA8,41,2,0,16,Platform|Solid,M6 · Arremate de 64 u. Manter o apoio na linha de contato.
+plataformas,bronze_ponta_dir,BCJ,128,128,2,1,fixa,RGBA8,41,2,128,16,Platform|Solid,M6 · Arremate de 64 u. Manter o apoio na linha de contato.
+paredes,cal_massa,ABDI,1024,1024,3,1,fixa,RGB8,30,2,0,0,Solid,"Calcário vazado, veios descem nas quinas. Massa sob máscara de sólidos."
+paredes,cal_lado_e,ABDI,192,768,2,1,fixa,RGBA8,32,2,16,0,Solid,"Calcário vazado, veios descem nas quinas. Face exposta à esquerda."
+paredes,cal_lado_d,ABDI,192,768,2,1,fixa,RGBA8,32,2,176,0,Solid,"Calcário vazado, veios descem nas quinas. Face exposta à direita."
+paredes,cal_teto,ABDI,768,192,2,1,fixa,RGBA8,32,2,0,176,Solid,"Calcário vazado, veios descem nas quinas. Intradorso."
+paredes,cal_quina,ABDI,192,192,4,1,fixa,RGBA8,32,2,96,96,Solid,"Calcário vazado, veios descem nas quinas. Quina externa, ordem NO NE SE SO."
+paredes,cal_junta,ABDI,192,192,4,1,fixa,RGBA8,32,2,96,96,Solid,"Calcário vazado, veios descem nas quinas. Quina interna, ordem NO NE SE SO."
+paredes,sal_massa,ADF,1024,1024,3,1,fixa,RGB8,30,2,0,0,Solid,"Xisto com sais, lascas sob o nível de água. Massa sob máscara de sólidos."
+paredes,sal_lado_e,ADF,192,768,2,1,fixa,RGBA8,32,2,16,0,Solid,"Xisto com sais, lascas sob o nível de água. Face exposta à esquerda."
+paredes,sal_lado_d,ADF,192,768,2,1,fixa,RGBA8,32,2,176,0,Solid,"Xisto com sais, lascas sob o nível de água. Face exposta à direita."
+paredes,sal_teto,ADF,768,192,2,1,fixa,RGBA8,32,2,0,176,Solid,"Xisto com sais, lascas sob o nível de água. Intradorso."
+paredes,sal_quina,ADF,192,192,4,1,fixa,RGBA8,32,2,96,96,Solid,"Xisto com sais, lascas sob o nível de água. Quina externa, ordem NO NE SE SO."
+paredes,sal_junta,ADF,192,192,4,1,fixa,RGBA8,32,2,96,96,Solid,"Xisto com sais, lascas sob o nível de água. Quina interna, ordem NO NE SE SO."
+paredes,tijolo_massa,EH,1024,1024,3,1,fixa,RGB8,30,2,0,0,Solid,Junta de barro e fiadas interrompidas. Massa sob máscara de sólidos.
+paredes,tijolo_lado_e,EH,192,768,2,1,fixa,RGBA8,32,2,16,0,Solid,Junta de barro e fiadas interrompidas. Face exposta à esquerda.
+paredes,tijolo_lado_d,EH,192,768,2,1,fixa,RGBA8,32,2,176,0,Solid,Junta de barro e fiadas interrompidas. Face exposta à direita.
+paredes,tijolo_teto,EH,768,192,2,1,fixa,RGBA8,32,2,0,176,Solid,Junta de barro e fiadas interrompidas. Intradorso.
+paredes,tijolo_quina,EH,192,192,4,1,fixa,RGBA8,32,2,96,96,Solid,"Junta de barro e fiadas interrompidas. Quina externa, ordem NO NE SE SO."
+paredes,tijolo_junta,EH,192,192,4,1,fixa,RGBA8,32,2,96,96,Solid,"Junta de barro e fiadas interrompidas. Quina interna, ordem NO NE SE SO."
+paredes,casco_massa,BCJ,1024,1024,3,1,fixa,RGB8,30,2,0,0,Solid,Chapas rebitadas com forro de madeira. Massa sob máscara de sólidos.
+paredes,casco_lado_e,BCJ,192,768,2,1,fixa,RGBA8,32,2,16,0,Solid,Chapas rebitadas com forro de madeira. Face exposta à esquerda.
+paredes,casco_lado_d,BCJ,192,768,2,1,fixa,RGBA8,32,2,176,0,Solid,Chapas rebitadas com forro de madeira. Face exposta à direita.
+paredes,casco_teto,BCJ,768,192,2,1,fixa,RGBA8,32,2,0,176,Solid,Chapas rebitadas com forro de madeira. Intradorso.
+paredes,casco_quina,BCJ,192,192,4,1,fixa,RGBA8,32,2,96,96,Solid,"Chapas rebitadas com forro de madeira. Quina externa, ordem NO NE SE SO."
+paredes,casco_junta,BCJ,192,192,4,1,fixa,RGBA8,32,2,96,96,Solid,"Chapas rebitadas com forro de madeira. Quina interna, ordem NO NE SE SO."
+paredes,fibra_massa,GI,1024,1024,3,1,fixa,RGB8,30,2,0,0,Solid,Trama radicular cortada por pedra. Massa sob máscara de sólidos.
+paredes,fibra_lado_e,GI,192,768,2,1,fixa,RGBA8,32,2,16,0,Solid,Trama radicular cortada por pedra. Face exposta à esquerda.
+paredes,fibra_lado_d,GI,192,768,2,1,fixa,RGBA8,32,2,176,0,Solid,Trama radicular cortada por pedra. Face exposta à direita.
+paredes,fibra_teto,GI,768,192,2,1,fixa,RGBA8,32,2,0,176,Solid,Trama radicular cortada por pedra. Intradorso.
+paredes,fibra_quina,GI,192,192,4,1,fixa,RGBA8,32,2,96,96,Solid,"Trama radicular cortada por pedra. Quina externa, ordem NO NE SE SO."
+paredes,fibra_junta,GI,192,192,4,1,fixa,RGBA8,32,2,96,96,Solid,"Trama radicular cortada por pedra. Quina interna, ordem NO NE SE SO."
+parallax,a_concha_longe,A,2920,1832,1,1,fixa,RGB8,0,8/9,128,128,Fundo,Bacia de calcário vista pela fenda. Sangria de 128 px já incluída.
+parallax,a_concha_meio,A,3144,2128,1,1,fixa,RGBA8,10,8/9,128,128,Fundo,Estratos curvos e boca do dreno. Sangria de 128 px já incluída.
+arquitetura,a_concha,A,1920,1440,1,1,fixa,RGBA8,20,1,960,1224,Marco,Concha de calcário partida sob um lábio de bronze.
+decoracoes,a_concha_gesto,A,768,512,1,12,loop,RGBA8,24,2,384,512,Marco,Faixa molhada adere e cede. Defasar o início em cada instância.
+parallax,b_sino_longe,B,2872,1832,1,1,fixa,RGB8,0,8/9,128,128,Fundo,Galerias altas fora de prumo. Sangria de 128 px já incluída.
+parallax,b_sino_meio,B,2984,2128,1,1,fixa,RGBA8,10,8/9,128,128,Fundo,Casulos de corda entre vigas. Sangria de 128 px já incluída.
+arquitetura,b_sino,B,2560,1920,1,1,fixa,RGBA8,20,1,1280,1152,Marco,"Sino menor deitado, badalo amarrado de lado."
+decoracoes,b_sino_gesto,B,1024,768,1,10,loop,RGBA8,24,2,512,768,Marco,Corda puxa uma dobra. Defasar o início em cada instância.
+parallax,c_costelas_longe,C,3128,1728,1,1,fixa,RGB8,0,8/9,128,128,Fundo,Margem oposta sob névoa seca. Sangria de 128 px já incluída.
+parallax,c_costelas_meio,C,3792,1800,1,1,fixa,RGBA8,10,8/9,128,128,Fundo,Cascos suspensos e negativo do vão. Sangria de 128 px já incluída.
+arquitetura,c_costelas,C,3072,1280,1,1,fixa,RGBA8,20,1,1536,1088,Farol,Costelas de casco reaproveitadas como passarela.
+decoracoes,c_costelas_gesto,C,768,896,1,12,loop,RGBA8,24,2,384,896,Farol,Esteira presa só por uma ponta. Defasar o início em cada instância.
+parallax,d_poco_longe,D,2816,2040,1,1,fixa,RGB8,0,8/9,128,128,Fundo,Fundo do poço e luz na boca. Sangria de 128 px já incluída.
+parallax,d_poco_meio,D,2816,2776,1,1,fixa,RGBA8,10,8/9,128,128,Fundo,Guias de contrapeso em planos verticais. Sangria de 128 px já incluída.
+arquitetura,d_poco,D,1536,3072,1,1,fixa,RGBA8,20,1,768,1040,Marco#Fenda,Poço recortado pela falta de um contrapeso.
+decoracoes,d_poco_gesto,D,768,1024,1,16,loop,RGBA8,24,2,384,1024,Marco#Fenda,Sombra de cabo percorre o vazio. Defasar o início em cada instância.
+parallax,e_leques_longe,E,3072,1832,1,1,fixa,RGB8,0,8/9,128,128,Fundo,Depósitos de argila em degraus. Sangria de 128 px já incluída.
+parallax,e_leques_meio,E,3632,2128,1,1,fixa,RGBA8,10,8/9,128,128,Fundo,Feixes de lâminas em suspensão. Sangria de 128 px já incluída.
+arquitetura,e_leques,E,2304,2048,1,1,fixa,RGBA8,20,1,1152,1024,Farol,Lâminas de argila furada em leques de alturas desiguais.
+interativos,e_leques_gesto,E,896,768,1,14,evento,RGBA8,52,2,448,768,Objetivo,A presilha solta um fio de cada vez. Presilha solta.
+parallax,f_canaleta_longe,F,3280,1832,1,1,fixa,RGB8,0,8/9,128,128,Fundo,Leito antigo em cal branca. Sangria de 128 px já incluída.
+parallax,f_canaleta_meio,F,4280,2128,1,1,fixa,RGBA8,10,8/9,128,128,Fundo,Vertedouros cegos em três cotas. Sangria de 128 px já incluída.
+arquitetura,f_canaleta,F,3072,1440,1,1,fixa,RGBA8,20,1,928,1248,Farol,Canaleta com bordas esbranquiçadas de sal.
+decoracoes,f_canaleta_gesto,F,768,1152,1,18,loop,RGBA8,24,2,384,1152,Farol,Um véu de água se divide no nicho. Defasar o início em cada instância.
+parallax,g_berco_longe,G,2920,1832,1,1,fixa,RGB8,0,8/9,128,128,Fundo,Copas fechadas em torno da claraboia. Sangria de 128 px já incluída.
+parallax,g_berco_meio,G,3144,2128,1,1,fixa,RGBA8,10,8/9,128,128,Fundo,Raízes pendentes e bolsões de ar. Sangria de 128 px já incluída.
+arquitetura,g_berco,G,2304,1920,1,1,fixa,RGBA8,20,1,1152,1632,Farol,Coroa de raízes crescendo dentro de um berço suspenso.
+interativos,g_berco_gesto,G,896,896,1,16,evento,RGBA8,52,2,448,896,Recompensa,Pólen preso à pena se desprende. Coleta da pena.
+parallax,h_tubos_longe,H,3128,1832,1,1,fixa,RGB8,0,8/9,128,128,Fundo,Garganta de pedra comprimida. Sangria de 128 px já incluída.
+parallax,h_tubos_meio,H,3792,2128,1,1,fixa,RGBA8,10,8/9,128,128,Fundo,Foles vazios por trás da arena. Sangria de 128 px já incluída.
+arquitetura,h_tubos,H,2880,1800,1,1,fixa,RGBA8,20,1,1440,1440,Farol,Tubos de barro esmagados sob dois casulos.
+interativos,h_tubos_gesto,H,1024,1024,1,16,evento,RGBA8,52,2,512,1024,Objetivo,O contrapeso desce e trinca um tubo. Vitória no Coro.
+parallax,i_chamine_longe,I,3128,1728,1,1,fixa,RGB8,0,8/9,128,128,Fundo,Última réstia de brasa suspensa. Sangria de 128 px já incluída.
+parallax,i_chamine_meio,I,3792,1800,1,1,fixa,RGBA8,10,8/9,128,128,Fundo,Chaminés de alturas desiguais. Sangria de 128 px já incluída.
+arquitetura,i_chamine,I,2304,1280,1,1,fixa,RGBA8,20,1,1152,1024,Farol,Banco aquecido por uma chaminé quase extinta.
+decoracoes,i_chamine_gesto,I,640,512,1,10,loop,RGBA8,24,2,320,512,Descanso,Cinza escapa da junta no assento. Defasar o início em cada instância.
+parallax,j_abobada_longe,J,2816,1728,1,1,fixa,RGB8,0,8/9,128,128,Fundo,Interior escuro do sino maior. Sangria de 128 px já incluída.
+parallax,j_abobada_meio,J,2816,1800,1,1,fixa,RGBA8,10,8/9,128,128,Fundo,Nervuras radiais atrás do duelo. Sangria de 128 px já incluída.
+arquitetura,j_abobada,J,2880,1620,1,1,fixa,RGBA8,20,1,1760,1215,Farol,"Abóbada vista por dentro do sino, rasgo na altura da mão."
+interativos,j_abobada_gesto,J,1536,896,1,20,evento,RGBA8,52,2,768,896,Limiar,Bainha do tecido cai após a derrota. Derrota do Guardião.
+arquitetura,reservatorio,A,1472,608,1,1,fixa,RGBA8,21,1,1168,576,Retorno,"Câmara superior, embocadura do guincho à direita."
+arquitetura,dreno,AF,832,640,2,1,fixa,RGBA8,21,2,416,640,Passagem.02,Borda do dreno em A e saída da água em F.
+arquitetura,suporte,ABE,640,896,3,1,fixa,RGBA8,21,2,320,896,Platform,Mão francesa sob estantes e prateleiras.
+arquitetura,roldana,BD,576,768,2,1,fixa,RGBA8,21,2,288,768,Marco,Desvio de cabo e eixo sem carga.
+arquitetura,caverna,CF,896,576,2,1,fixa,RGBA8,21,2,448,576,Solid,Arco quebrado sobre os nichos do vidro e do eco.
+arquitetura,cais,AI,1088,448,2,1,fixa,RGBA8,21,2,544,448,Balsa,Amarração local de pedra e madeira.
+arquitetura,montante,BCI,384,1056,3,1,fixa,RGBA8,21,2,192,1056,Solid,Travessa deformada pelo peso de vigas.
+arquitetura,berco_baixo,G,928,736,1,1,fixa,RGBA8,21,2,464,736,Alavanca,Encaixe das raízes que sustentam a saída.
+arquitetura,verniz,EH,768,448,2,1,fixa,RGBA8,21,2,384,448,Reserva,Placa de barro em branco para futura inscrição.
+arquitetura,alcova,BI,1024,768,2,1,fixa,RGBA8,21,2,512,768,Reserva,Recesso livre para NPC em B e cena em I.
+arquitetura,friso_nicho,I,832,192,1,1,fixa,RGBA8,21,2,416,192,Marco,Friso de fuligem no nicho leste. Preservar o vazio da cena.
+arquitetura,suspensao,HJ,912,1152,2,1,fixa,RGBA8,21,2,456,1152,Farol,Braços assimétricos de suporte dos tubos e abóbada.
+arquitetura,piso_duelo,J,800,192,1,1,fixa,RGBA8,40,2,0,0,PisoDuelo,"Faixa de 400 u, visível apenas durante o duelo."
+arquitetura,vao_01,AB,640,1024,1,1,fixa,RGBA8,25,2,320,1024,Passagem.01,Terraço seco. A corda aparece dos dois lados. Altura livre de 448 u.
+arquitetura,vao_02,AF,1024,480,1,1,fixa,RGBA8,25,2,512,480,Passagem.02,Descida pelo dreno. Degraus de volta sob o jato. Boca de 416 u.
+arquitetura,vao_03,BE,1024,480,1,1,fixa,RGBA8,25,2,512,480,Passagem.03,Subida interna por prateleiras ancoradas na parede. Boca de 416 u.
+arquitetura,vao_04,CE,1024,480,1,1,fixa,RGBA8,25,2,512,480,Passagem.04,Alçapão aberto. Reentrar pelo andaime norte. Boca de 416 u.
+arquitetura,vao_05,BD,640,1024,1,1,fixa,RGBA8,25,2,320,1024,Passagem.05,B para D. Vê-se a bacia de recepção antes da borda. Altura livre de 448 u.
+arquitetura,vao_06,DF,640,1024,1,1,fixa,RGBA8,25,2,320,1024,Passagem.06,"Cota de água contínua, faixa seca para pousar. Altura livre de 448 u."
+arquitetura,vao_07,CD,1024,480,1,1,fixa,RGBA8,25,2,512,480,Passagem.07,Fenda sob a ponte. Parede e patamares de retorno. Boca de 416 u.
+arquitetura,vao_08,DH,640,1024,1,1,fixa,RGBA8,25,2,320,1024,Passagem.08,Soleira resguardada. Recuo possível mesmo durante o duelo. Altura livre de 448 u.
+arquitetura,vao_09,HI,1024,480,1,1,fixa,RGBA8,25,2,512,480,Passagem.09,Escada lateral do Coro. Contorna o piso de luta. Boca de 416 u.
+arquitetura,vao_10,DI,640,1024,1,1,fixa,RGBA8,25,2,320,1024,Passagem.10,Travessia alta sobre o poço. Apoios para voltar. Altura livre de 448 u.
+arquitetura,vao_11,CJ,640,1024,1,1,fixa,RGBA8,25,2,320,1024,Passagem.11,Passadiço do alto. Soleira segura a oeste. Altura livre de 448 u.
+arquitetura,vao_12,IJ,1024,480,1,1,fixa,RGBA8,25,2,512,480,Passagem.12,Subida curta da Vigília ao mesmo vestíbulo. Boca de 416 u.
+arquitetura,vao_13,EG,640,1024,1,1,fixa,RGBA8,25,2,320,1024,Passagem.13,Uma faixa de seda respira contra o vento. Acesso pelos dois lados. Altura livre de 448 u.
+arquitetura,vao_14,BC,640,1024,1,1,fixa,RGBA8,25,2,320,1024,Passagem.14,"Do lado C, soltar a escada enrolada. Voltar por B. Altura livre de 448 u."
+arquitetura,vao_15,CG,1024,480,1,1,fixa,RGBA8,25,2,512,480,Passagem.15,"Do lado G, baixar o berço de raízes. Subir por C. Boca de 416 u."
+decoracoes,cordame,ABCE,256,832,4,1,fixa,RGBA8,34,2,128,832,Solid,Sisal rompido com peso na ponta.
+decoracoes,concrecao,ADF,416,256,4,1,fixa,RGBA8,34,2,208,256,Solid,Cristas de sal sob infiltração.
+decoracoes,fiapos,BEGJ,384,256,4,1,fixa,RGBA8,34,2,192,256,Platform,Fios sob as juntas de tecido.
+decoracoes,reparo,BCIJ,320,256,3,1,fixa,RGBA8,34,2,160,256,Solid,Tala de cobre martelada.
+decoracoes,cacos,EH,352,144,3,1,fixa,RGBA8,34,2,176,144,Solid,Fragmentos achatados de barro.
+decoracoes,musgo,AFG,512,208,3,1,fixa,RGBA8,34,2,256,208,Solid,Musgo alinhado pelo escoamento.
+decoracoes,vagem,GI,288,384,3,1,fixa,RGBA8,34,2,144,384,Solid,Vagem e raiz enovelada.
+decoracoes,fuligem,HIJ,384,256,3,1,fixa,RGBA8,34,2,192,256,Solid,Fuligem sob os encaixes.
+decoracoes,gotas,ADF,160,320,2,8,loop,RGBA8,34,2,80,320,Solid,Pingo curto na face úmida.
+decoracoes,po,BEHI,224,288,2,8,loop,RGBA8,34,2,112,288,Fundo,Poeira em feixe lateral.
+decoracoes,seda,EG,352,464,2,8,loop,RGBA8,34,2,176,464,Passagem.13,Seda contra a corrente na fresta.
+decoracoes,a_recorte,A,1024,896,2,1,fixa,RGBA8,70,2,512,896,Borda,"Primeiro plano lateral, manter a zona de jogo livre. Estratos curvos e boca do dreno."
+decoracoes,b_recorte,B,1024,896,2,1,fixa,RGBA8,70,2,512,896,Borda,"Primeiro plano lateral, manter a zona de jogo livre. Casulos de corda entre vigas."
+decoracoes,c_recorte,C,1024,896,2,1,fixa,RGBA8,70,2,512,896,Borda,"Primeiro plano lateral, manter a zona de jogo livre. Cascos suspensos e negativo do vão."
+decoracoes,d_recorte,D,1024,896,2,1,fixa,RGBA8,70,2,512,896,Borda,"Primeiro plano lateral, manter a zona de jogo livre. Guias de contrapeso em planos verticais."
+decoracoes,e_recorte,E,1024,896,2,1,fixa,RGBA8,70,2,512,896,Borda,"Primeiro plano lateral, manter a zona de jogo livre. Feixes de lâminas em suspensão."
+decoracoes,f_recorte,F,1024,896,2,1,fixa,RGBA8,70,2,512,896,Borda,"Primeiro plano lateral, manter a zona de jogo livre. Vertedouros cegos em três cotas."
+decoracoes,g_recorte,G,1024,896,2,1,fixa,RGBA8,70,2,512,896,Borda,"Primeiro plano lateral, manter a zona de jogo livre. Raízes pendentes e bolsões de ar."
+decoracoes,h_recorte,H,1024,896,2,1,fixa,RGBA8,70,2,512,896,Borda,"Primeiro plano lateral, manter a zona de jogo livre. Foles vazios por trás da arena."
+decoracoes,i_recorte,I,1024,896,2,1,fixa,RGBA8,70,2,512,896,Borda,"Primeiro plano lateral, manter a zona de jogo livre. Chaminés de alturas desiguais."
+decoracoes,j_recorte,J,1024,896,2,1,fixa,RGBA8,70,2,512,896,Borda,"Primeiro plano lateral, manter a zona de jogo livre. Nervuras radiais atrás do duelo."
+decoracoes,luz_banco,ABI,768,768,1,1,fixa,L8,45,2,384,384,Descanso,"Máscara de luz local, centro na origem do objeto."
+decoracoes,luz_fonte,F,768,768,1,1,fixa,L8,45,2,384,384,Fonte,"Máscara de luz local, centro na origem do objeto."
+decoracoes,luz_placa,EH,768,768,1,1,fixa,L8,45,2,384,384,Objetivo,"Máscara de luz local, centro na origem do objeto."
+decoracoes,luz_soleira,J,768,768,1,1,fixa,L8,45,2,384,384,Limiar,"Máscara de luz local, centro na origem do objeto."
+interativos,banco_a,A,768,768,1,1,fixa,RGBA8,50,2,384,768,Descanso,Assento de calcário em rebaixo. Turquesa durante o descanso.
+interativos,banco_b,B,768,768,1,1,fixa,RGBA8,50,2,384,768,Descanso,Assento de corda sob o sino. Turquesa durante o descanso.
+interativos,banco_i,I,768,768,1,1,fixa,RGBA8,50,2,384,768,Descanso,Assento de braseiro e cinza. Turquesa durante o descanso.
+interativos,pulso_banco,ABI,416,384,1,10,evento,RGBA8,50,2,208,384,Descanso,Reflexo compartilhado ao sentar e gravar.
+interativos,balsa_travada,AI,768,544,1,1,fixa,RGBA8,50,2,384,544,Balsa,Balsa e cabo · travado.
+interativos,balsa_ativa,AI,768,544,1,1,fixa,RGBA8,50,2,384,544,Balsa,Balsa e cabo · ativo.
+interativos,guincho_travado,A,768,544,1,1,fixa,RGBA8,50,2,384,544,Guincho,Plataforma de subida · travado.
+interativos,guincho_ativo,A,768,544,1,1,fixa,RGBA8,50,2,384,544,Guincho,Plataforma de subida · ativo.
+interativos,retorno,A,624,288,1,1,fixa,RGBA8,50,2,312,288,Retorno,"Comando de descida, livre no reservatório."
+interativos,pluma,A,240,288,1,8,loop,RGBA8,50,2,120,288,Pluma,Pedra branca lascada. Remover após coleta.
+interativos,badalo,B,256,416,1,1,fixa,RGBA8,50,2,128,416,Badalo,Aciona o carrilhão.
+interativos,sino,B,256,464,3,1,fixa,RGBA8,50,2,128,464,Sino,"Um, dois e três entalhes na ordem do campo Nome."
+interativos,toque,B,288,448,1,6,evento,RGBA8,50,2,144,448,Sino,Resposta ao pouso válido.
+interativos,eco,C,256,256,1,1,fixa,RGBA8,50,2,128,128,Ressonador,Centro a 325 u acima dos pés. Ocultar após o golpe.
+interativos,eco_ruptura,C,512,512,1,8,evento,RGBA8,50,2,256,256,Ressonador,Ruptura no mesmo centro de impacto.
+interativos,vidro,F,256,256,1,1,fixa,RGBA8,50,2,128,128,Vidro,Centro a 134 u acima dos pés. Ocultar após o golpe.
+interativos,vidro_ruptura,F,512,512,1,8,evento,RGBA8,50,2,256,256,Vidro,Ruptura no mesmo centro de impacto.
+interativos,vento_partida,D,416,224,1,1,fixa,RGBA8,50,2,208,224,Impulso,Chapa de partida do voo. Desligar após sucesso.
+interativos,vento_chegada,D,416,224,1,1,fixa,RGBA8,50,2,208,224,Pouso,Chapa de chegada do voo. Desligar após sucesso.
+interativos,vento_foco,D,416,256,1,8,loop,RGBA8,50,2,208,256,Pouso,Vibração durante a tentativa.
+interativos,bica,F,576,704,1,1,fixa,RGBA8,50,2,288,704,Fonte,Bacia de reposição de Lume.
+interativos,pena,G,256,352,1,10,loop,RGBA8,50,2,128,352,Recompensa,Pena do Jardim. Retirar na coleta.
+interativos,tecido,J,576,800,1,1,fixa,RGBA8,50,2,288,800,Limiar,Tecido no limiar. Retirar durante a luta e após vitória.
+interativos,presilha_presa,E,768,768,1,1,fixa,RGBA8,50,2,384,768,Objetivo,Presilha do Arquivo · presa. Usar o gesto local entre os estados.
+interativos,presilha_solta,E,768,768,1,1,fixa,RGBA8,50,2,384,768,Objetivo,Presilha do Arquivo · solta. Usar o gesto local entre os estados.
+interativos,peso_preso,H,768,768,1,1,fixa,RGBA8,50,2,384,768,Objetivo,Contrapeso do Coro · preso. Usar o gesto local entre os estados.
+interativos,peso_solto,H,768,768,1,1,fixa,RGBA8,50,2,384,768,Objetivo,Contrapeso do Coro · solto. Usar o gesto local entre os estados.
+interativos,escada_alavanca,C,272,304,1,1,fixa,RGBA8,50,2,136,304,Alavanca,Alça de 14. Recolher ao destravar.
+interativos,escada_recolhida,BC,1024,1024,1,1,fixa,RGBA8,50,2,512,1024,Passagem.14,Atalho 14. Estado recolhido. Não atrasar a passagem.
+interativos,escada_intermediaria,BC,1024,1024,1,1,fixa,RGBA8,50,2,512,1024,Passagem.14,Atalho 14. Estado intermediário. Não atrasar a passagem.
+interativos,escada_aberta,BC,1024,1024,1,1,fixa,RGBA8,50,2,512,1024,Passagem.14,Atalho 14. Estado aberto. Não atrasar a passagem.
+interativos,raizes_alavanca,G,272,304,1,1,fixa,RGBA8,50,2,136,304,Alavanca,Alça de 15. Recolher ao destravar.
+interativos,raizes_recolhida,CG,1024,1024,1,1,fixa,RGBA8,50,2,512,1024,Passagem.15,Atalho 15. Estado recolhido. Não atrasar a passagem.
+interativos,raizes_intermediaria,CG,1024,1024,1,1,fixa,RGBA8,50,2,512,1024,Passagem.15,Atalho 15. Estado intermediário. Não atrasar a passagem.
+interativos,raizes_aberta,CG,1024,1024,1,1,fixa,RGBA8,50,2,512,1024,Passagem.15,Atalho 15. Estado aberto. Não atrasar a passagem.
+interativos,entrada_11_tensa,CJ,1536,1536,1,1,fixa,RGBA8,50,2,768,1536,Passagem.11,Entrada do Santuário. Faixa tensa.
+interativos,entrada_11_solta,CJ,1536,1536,1,1,fixa,RGBA8,50,2,768,1536,Passagem.11,Entrada do Santuário. Faixa solta.
+interativos,entrada_12_tensa,IJ,1536,1536,1,1,fixa,RGBA8,50,2,768,1536,Passagem.12,Entrada do Santuário. Faixa tensa.
+interativos,entrada_12_solta,IJ,1536,1536,1,1,fixa,RGBA8,50,2,768,1536,Passagem.12,Entrada do Santuário. Faixa solta.
+interativos,fresta_fechada,EG,512,928,1,1,fixa,RGBA8,50,2,256,928,Passagem.13,"Camuflagem da fresta de seda, retirar na descoberta."
+interativos,fresta_fio,E,336,256,1,1,fixa,RGBA8,50,2,168,256,Segredo,"Fio puxado para a fresta, ocultar após descoberta."

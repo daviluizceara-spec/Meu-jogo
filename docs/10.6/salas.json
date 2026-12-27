@@ -1,0 +1,3021 @@
+{
+  "A": {
+    "plataformas": [
+      [
+        2896,
+        576,
+        224
+      ],
+      [
+        1760,
+        1344,
+        416
+      ],
+      [
+        2352,
+        1504,
+        368
+      ],
+      [
+        1600,
+        1872,
+        336
+      ],
+      [
+        2512,
+        1920,
+        288
+      ],
+      [
+        1760,
+        2064,
+        336
+      ],
+      [
+        1696,
+        2288,
+        288
+      ],
+      [
+        1936,
+        2512,
+        352
+      ],
+      [
+        1712,
+        2784,
+        416
+      ]
+    ],
+    "pontos": [
+      {
+        "ancora": [
+          1024,
+          1408
+        ],
+        "iid": "0a6fe546-a45f-5475-983b-55251c93d069",
+        "nome": "Cais A",
+        "origem": [
+          1024,
+          1408
+        ],
+        "ponto": "Balsa",
+        "recursos": [
+          "cais",
+          "balsa_travada",
+          "balsa_ativa"
+        ]
+      },
+      {
+        "ancora": [
+          3344,
+          1664
+        ],
+        "iid": "a549a75f-218e-534e-89a0-3d4ba1b1053b",
+        "nome": "Guincho",
+        "origem": [
+          3344,
+          1664
+        ],
+        "ponto": "Guincho",
+        "recursos": [
+          "guincho_travado",
+          "guincho_ativo"
+        ]
+      },
+      {
+        "ancora": [
+          3488,
+          672
+        ],
+        "iid": "9e6f35d9-a35e-556a-bdfc-8d2d777a2e93",
+        "nome": "Descer",
+        "origem": [
+          3488,
+          672
+        ],
+        "ponto": "Retorno",
+        "recursos": [
+          "reservatorio",
+          "retorno"
+        ]
+      },
+      {
+        "ancora": [
+          2576,
+          480
+        ],
+        "iid": "8dc81d48-47c5-592b-aef3-e59f84bf587b",
+        "nome": "Pluma de pedra",
+        "origem": [
+          2576,
+          480
+        ],
+        "ponto": "Pluma",
+        "recursos": [
+          "pluma"
+        ]
+      },
+      {
+        "ancora": [
+          336,
+          1456
+        ],
+        "iid": "3dbaa4ed-f478-50d6-96b0-face0a094b49",
+        "nome": "Cena",
+        "origem": [
+          336,
+          1456
+        ],
+        "ponto": "Reserva",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          288,
+          1456
+        ],
+        "iid": "d4332d92-7af9-56c3-8a65-b8db47e673e8",
+        "nome": "Partida",
+        "origem": [
+          288,
+          1456
+        ],
+        "ponto": "Inicio",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          624,
+          1456
+        ],
+        "iid": "abb2731f-f88a-5a1a-8a1f-36f4a9b55d32",
+        "nome": "Nascente",
+        "origem": [
+          624,
+          1456
+        ],
+        "ponto": "Descanso",
+        "recursos": [
+          "luz_banco",
+          "banco_a",
+          "pulso_banco"
+        ]
+      },
+      {
+        "ancora": [
+          1424,
+          1248
+        ],
+        "iid": "23a24388-7222-5590-8f11-4c6f8521fecc",
+        "nome": "Fio e dreno",
+        "origem": [
+          1424,
+          1248
+        ],
+        "ponto": "Marco",
+        "recursos": [
+          "a_concha",
+          "a_concha_gesto"
+        ]
+      },
+      {
+        "ancora": [
+          3776,
+          1664
+        ],
+        "iid": "60ddd461-aab1-50b8-a30c-902730d64f8a",
+        "nome": "01 B",
+        "origem": [
+          3712,
+          1216
+        ],
+        "ponto": "Passagem.01",
+        "recursos": [
+          "vao_01"
+        ]
+      },
+      {
+        "ancora": [
+          3600,
+          1664
+        ],
+        "iid": "841699f9-dcc2-51e3-9f56-ce902770d08d",
+        "nome": "01",
+        "origem": [
+          3600,
+          1664
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          1920,
+          2784
+        ],
+        "iid": "7a88dc53-a4a0-5f8d-b259-f5fcc64c4e09",
+        "nome": "02 F",
+        "origem": [
+          1712,
+          2784
+        ],
+        "ponto": "Passagem.02",
+        "recursos": [
+          "dreno",
+          "vao_02"
+        ]
+      },
+      {
+        "ancora": [
+          2256,
+          2784
+        ],
+        "iid": "9f188e29-4b57-5e98-ba24-b919df8975d8",
+        "nome": "02",
+        "origem": [
+          2256,
+          2784
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      }
+    ],
+    "recursos": [
+      "calcario_piso",
+      "calcario_passo",
+      "calcario_ponta_esq",
+      "calcario_ponta_dir",
+      "xisto_piso",
+      "xisto_passo",
+      "xisto_ponta_esq",
+      "xisto_ponta_dir",
+      "cal_massa",
+      "cal_lado_e",
+      "cal_lado_d",
+      "cal_teto",
+      "cal_quina",
+      "cal_junta",
+      "sal_massa",
+      "sal_lado_e",
+      "sal_lado_d",
+      "sal_teto",
+      "sal_quina",
+      "sal_junta",
+      "a_concha_longe",
+      "a_concha_meio",
+      "a_concha",
+      "a_concha_gesto",
+      "reservatorio",
+      "dreno",
+      "suporte",
+      "cais",
+      "vao_01",
+      "vao_02",
+      "cordame",
+      "concrecao",
+      "musgo",
+      "gotas",
+      "a_recorte",
+      "luz_banco",
+      "banco_a",
+      "pulso_banco",
+      "balsa_travada",
+      "balsa_ativa",
+      "guincho_travado",
+      "guincho_ativo",
+      "retorno",
+      "pluma"
+    ],
+    "sala": "Nascente",
+    "solidos": 19391,
+    "tamanho": [
+      3840,
+      2880
+    ]
+  },
+  "B": {
+    "plataformas": [
+      [
+        1232,
+        448,
+        416
+      ],
+      [
+        1376,
+        576,
+        336
+      ],
+      [
+        1040,
+        688,
+        320
+      ],
+      [
+        1360,
+        880,
+        304
+      ],
+      [
+        1056,
+        1072,
+        352
+      ],
+      [
+        1280,
+        1280,
+        448
+      ],
+      [
+        2032,
+        1376,
+        352
+      ],
+      [
+        1008,
+        1472,
+        368
+      ],
+      [
+        1312,
+        1872,
+        336
+      ],
+      [
+        2304,
+        1872,
+        336
+      ],
+      [
+        1728,
+        2112,
+        368
+      ],
+      [
+        2480,
+        2320,
+        400
+      ]
+    ],
+    "pontos": [
+      {
+        "ancora": [
+          736,
+          1664
+        ],
+        "iid": "9717f505-bae8-593f-a148-fdc92541aa1f",
+        "nome": "Carrilhão",
+        "origem": [
+          736,
+          1664
+        ],
+        "ponto": "Badalo",
+        "recursos": [
+          "badalo"
+        ]
+      },
+      {
+        "ancora": [
+          1200,
+          1072
+        ],
+        "iid": "3efaa991-be48-5245-bf14-e56bc82d13a9",
+        "nome": "1",
+        "origem": [
+          1200,
+          1072
+        ],
+        "ponto": "Sino",
+        "recursos": [
+          "sino",
+          "toque"
+        ]
+      },
+      {
+        "ancora": [
+          1184,
+          688
+        ],
+        "iid": "5735d624-7f01-51cc-bf61-2d0453e449e5",
+        "nome": "2",
+        "origem": [
+          1184,
+          688
+        ],
+        "ponto": "Sino",
+        "recursos": [
+          "sino",
+          "toque"
+        ]
+      },
+      {
+        "ancora": [
+          1536,
+          448
+        ],
+        "iid": "560775ea-f8cf-5ece-9ad6-56af76e799df",
+        "nome": "3",
+        "origem": [
+          1536,
+          448
+        ],
+        "ponto": "Sino",
+        "recursos": [
+          "sino",
+          "toque"
+        ]
+      },
+      {
+        "ancora": [
+          2608,
+          1184
+        ],
+        "iid": "1e767df8-eb8a-5879-93ea-12b7fe86309f",
+        "nome": "NPC",
+        "origem": [
+          2608,
+          1184
+        ],
+        "ponto": "Reserva",
+        "recursos": [
+          "alcova"
+        ]
+      },
+      {
+        "ancora": [
+          528,
+          1664
+        ],
+        "iid": "316edbf9-98eb-5350-9912-bf7e781e1567",
+        "nome": "Átrio",
+        "origem": [
+          528,
+          1664
+        ],
+        "ponto": "Descanso",
+        "recursos": [
+          "luz_banco",
+          "banco_b",
+          "pulso_banco"
+        ]
+      },
+      {
+        "ancora": [
+          1568,
+          1280
+        ],
+        "iid": "7ba09779-97c8-5fbd-8f08-aeb84123e80a",
+        "nome": "Carretel",
+        "origem": [
+          1568,
+          1280
+        ],
+        "ponto": "Marco",
+        "recursos": [
+          "b_sino",
+          "b_sino_gesto",
+          "roldana"
+        ]
+      },
+      {
+        "ancora": [
+          64,
+          1664
+        ],
+        "iid": "34354d54-94d4-5374-896b-4867c2b84537",
+        "nome": "01 A",
+        "origem": [
+          0,
+          1216
+        ],
+        "ponto": "Passagem.01",
+        "recursos": [
+          "vao_01"
+        ]
+      },
+      {
+        "ancora": [
+          240,
+          1664
+        ],
+        "iid": "eb169133-8fd5-57df-95f5-5fe796399f41",
+        "nome": "01",
+        "origem": [
+          240,
+          1664
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          1440,
+          448
+        ],
+        "iid": "9e27ffa4-c205-5a3f-9223-de0249a3e729",
+        "nome": "03 E",
+        "origem": [
+          1232,
+          0
+        ],
+        "ponto": "Passagem.03",
+        "recursos": [
+          "vao_03"
+        ]
+      },
+      {
+        "ancora": [
+          1440,
+          448
+        ],
+        "iid": "18a645a2-9514-5cb9-bdd8-549d1071011c",
+        "nome": "03",
+        "origem": [
+          1440,
+          448
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          3296,
+          2624
+        ],
+        "iid": "1185cecc-2f1e-5e2e-b891-7389ed091649",
+        "nome": "05 D",
+        "origem": [
+          3232,
+          2176
+        ],
+        "ponto": "Passagem.05",
+        "recursos": [
+          "vao_05"
+        ]
+      },
+      {
+        "ancora": [
+          3296,
+          1184
+        ],
+        "iid": "298f9979-56a8-5a6a-8906-799f4e2c95da",
+        "nome": "14 C",
+        "origem": [
+          3232,
+          736
+        ],
+        "ponto": "Passagem.14",
+        "recursos": [
+          "vao_14",
+          "escada_recolhida",
+          "escada_intermediaria",
+          "escada_aberta"
+        ]
+      },
+      {
+        "ancora": [
+          3120,
+          1184
+        ],
+        "iid": "cad8ca4e-2dea-57b1-9fa1-30eab722cad5",
+        "nome": "14",
+        "origem": [
+          3120,
+          1184
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      }
+    ],
+    "recursos": [
+      "calcario_piso",
+      "calcario_passo",
+      "calcario_ponta_esq",
+      "calcario_ponta_dir",
+      "bronze_piso",
+      "bronze_passo",
+      "bronze_ponta_esq",
+      "bronze_ponta_dir",
+      "cal_massa",
+      "cal_lado_e",
+      "cal_lado_d",
+      "cal_teto",
+      "cal_quina",
+      "cal_junta",
+      "casco_massa",
+      "casco_lado_e",
+      "casco_lado_d",
+      "casco_teto",
+      "casco_quina",
+      "casco_junta",
+      "b_sino_longe",
+      "b_sino_meio",
+      "b_sino",
+      "b_sino_gesto",
+      "suporte",
+      "roldana",
+      "montante",
+      "alcova",
+      "vao_01",
+      "vao_03",
+      "vao_05",
+      "vao_14",
+      "cordame",
+      "fiapos",
+      "reparo",
+      "po",
+      "b_recorte",
+      "luz_banco",
+      "banco_b",
+      "pulso_banco",
+      "badalo",
+      "sino",
+      "toque",
+      "escada_recolhida",
+      "escada_intermediaria",
+      "escada_aberta"
+    ],
+    "sala": "Átrio",
+    "solidos": 15774,
+    "tamanho": [
+      3360,
+      2880
+    ]
+  },
+  "C": {
+    "plataformas": [
+      [
+        752,
+        448,
+        416
+      ],
+      [
+        4112,
+        448,
+        416
+      ],
+      [
+        464,
+        576,
+        368
+      ],
+      [
+        4064,
+        608,
+        400
+      ],
+      [
+        768,
+        784,
+        384
+      ],
+      [
+        4512,
+        800,
+        368
+      ],
+      [
+        1120,
+        976,
+        352
+      ],
+      [
+        3936,
+        1008,
+        416
+      ],
+      [
+        1328,
+        1184,
+        400
+      ],
+      [
+        4272,
+        1184,
+        352
+      ],
+      [
+        4192,
+        1376,
+        416
+      ],
+      [
+        3936,
+        1408,
+        240
+      ],
+      [
+        1552,
+        1424,
+        336
+      ],
+      [
+        4048,
+        1600,
+        368
+      ],
+      [
+        1056,
+        1616,
+        336
+      ],
+      [
+        1232,
+        1824,
+        416
+      ]
+    ],
+    "pontos": [
+      {
+        "ancora": [
+          4256,
+          1483
+        ],
+        "iid": "dde88a33-2b48-5853-b426-e978bfbcb6d1",
+        "nome": "Eco",
+        "origem": [
+          4256,
+          1808
+        ],
+        "ponto": "Ressonador",
+        "recursos": [
+          "eco",
+          "eco_ruptura"
+        ]
+      },
+      {
+        "ancora": [
+          2160,
+          1184
+        ],
+        "iid": "2ddb8cbf-4c26-5bf9-aa8b-d476b48f6e4b",
+        "nome": "Arco",
+        "origem": [
+          2160,
+          1184
+        ],
+        "ponto": "Farol",
+        "recursos": [
+          "c_costelas",
+          "c_costelas_gesto"
+        ]
+      },
+      {
+        "ancora": [
+          384,
+          1184
+        ],
+        "iid": "229a0768-dc00-5d1f-9fae-ad3d8cb410e2",
+        "nome": "14 · Escada",
+        "origem": [
+          384,
+          1184
+        ],
+        "ponto": "Alavanca",
+        "recursos": [
+          "escada_alavanca"
+        ]
+      },
+      {
+        "ancora": [
+          2864,
+          1184
+        ],
+        "iid": "e32a3c2d-61a6-56ed-ab30-1d725eec4b7c",
+        "nome": "Véspera",
+        "origem": [
+          2864,
+          1184
+        ],
+        "ponto": "Vespera",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          960,
+          448
+        ],
+        "iid": "6e406218-9d1a-50ea-91a4-18e34744d893",
+        "nome": "04 E",
+        "origem": [
+          752,
+          0
+        ],
+        "ponto": "Passagem.04",
+        "recursos": [
+          "vao_04"
+        ]
+      },
+      {
+        "ancora": [
+          960,
+          448
+        ],
+        "iid": "60443e3e-0df1-5a17-ab5e-e7e462b3d8ba",
+        "nome": "04",
+        "origem": [
+          960,
+          448
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          1440,
+          1824
+        ],
+        "iid": "304e8058-d8e9-505e-aa78-0efd6fa7de7a",
+        "nome": "07 D",
+        "origem": [
+          1232,
+          1824
+        ],
+        "ponto": "Passagem.07",
+        "recursos": [
+          "vao_07"
+        ]
+      },
+      {
+        "ancora": [
+          1104,
+          1824
+        ],
+        "iid": "96babfc3-addc-50be-b495-88107896c4f7",
+        "nome": "07",
+        "origem": [
+          1104,
+          1824
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          5696,
+          1184
+        ],
+        "iid": "8b4c44f4-94cf-58d3-82fc-61c795d22179",
+        "nome": "11 J",
+        "origem": [
+          5632,
+          736
+        ],
+        "ponto": "Passagem.11",
+        "recursos": [
+          "vao_11",
+          "entrada_11_tensa",
+          "entrada_11_solta"
+        ]
+      },
+      {
+        "ancora": [
+          5520,
+          1184
+        ],
+        "iid": "fb2197a7-51bd-5243-95c4-2ac9ed5547ff",
+        "nome": "11",
+        "origem": [
+          5520,
+          1184
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          64,
+          1184
+        ],
+        "iid": "5cdfdbf9-3cbb-5c2f-9a8c-05b41347deac",
+        "nome": "14 B",
+        "origem": [
+          0,
+          736
+        ],
+        "ponto": "Passagem.14",
+        "recursos": [
+          "vao_14",
+          "escada_recolhida",
+          "escada_intermediaria",
+          "escada_aberta"
+        ]
+      },
+      {
+        "ancora": [
+          240,
+          1184
+        ],
+        "iid": "f85c95f7-78c2-5a67-944c-207c84cc5007",
+        "nome": "14",
+        "origem": [
+          240,
+          1184
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          4320,
+          448
+        ],
+        "iid": "47d772e3-1b3f-50bc-9f59-0dd1406d5765",
+        "nome": "15 G",
+        "origem": [
+          4112,
+          0
+        ],
+        "ponto": "Passagem.15",
+        "recursos": [
+          "vao_15",
+          "raizes_recolhida",
+          "raizes_intermediaria",
+          "raizes_aberta"
+        ]
+      },
+      {
+        "ancora": [
+          4320,
+          448
+        ],
+        "iid": "65192e38-da82-52a8-a671-9242f2f284c1",
+        "nome": "15",
+        "origem": [
+          4320,
+          448
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      }
+    ],
+    "recursos": [
+      "naval_piso",
+      "naval_passo",
+      "naval_ponta_esq",
+      "naval_ponta_dir",
+      "bronze_piso",
+      "bronze_passo",
+      "bronze_ponta_esq",
+      "bronze_ponta_dir",
+      "casco_massa",
+      "casco_lado_e",
+      "casco_lado_d",
+      "casco_teto",
+      "casco_quina",
+      "casco_junta",
+      "c_costelas_longe",
+      "c_costelas_meio",
+      "c_costelas",
+      "c_costelas_gesto",
+      "caverna",
+      "montante",
+      "vao_04",
+      "vao_07",
+      "vao_11",
+      "vao_14",
+      "vao_15",
+      "cordame",
+      "reparo",
+      "c_recorte",
+      "eco",
+      "eco_ruptura",
+      "escada_alavanca",
+      "escada_recolhida",
+      "escada_intermediaria",
+      "escada_aberta",
+      "raizes_recolhida",
+      "raizes_intermediaria",
+      "raizes_aberta",
+      "entrada_11_tensa",
+      "entrada_11_solta"
+    ],
+    "sala": "Ponte",
+    "solidos": 16741,
+    "tamanho": [
+      5760,
+      1920
+    ]
+  },
+  "D": {
+    "plataformas": [
+      [
+        1232,
+        448,
+        416
+      ],
+      [
+        816,
+        560,
+        336
+      ],
+      [
+        544,
+        752,
+        320
+      ],
+      [
+        1072,
+        768,
+        400
+      ],
+      [
+        544,
+        960,
+        320
+      ],
+      [
+        1456,
+        976,
+        320
+      ],
+      [
+        656,
+        1152,
+        320
+      ],
+      [
+        1376,
+        1184,
+        400
+      ],
+      [
+        576,
+        1360,
+        352
+      ],
+      [
+        1776,
+        1360,
+        416
+      ],
+      [
+        400,
+        1552,
+        368
+      ],
+      [
+        1952,
+        1552,
+        384
+      ],
+      [
+        1984,
+        1728,
+        624
+      ],
+      [
+        624,
+        1744,
+        336
+      ],
+      [
+        1008,
+        1936,
+        560
+      ],
+      [
+        2080,
+        1936,
+        368
+      ],
+      [
+        800,
+        2128,
+        368
+      ],
+      [
+        1984,
+        2144,
+        384
+      ],
+      [
+        480,
+        2336,
+        400
+      ],
+      [
+        1248,
+        2336,
+        400
+      ],
+      [
+        2144,
+        2352,
+        352
+      ],
+      [
+        1856,
+        2544,
+        336
+      ],
+      [
+        1392,
+        2736,
+        400
+      ],
+      [
+        2176,
+        2736,
+        304
+      ],
+      [
+        576,
+        2896,
+        352
+      ],
+      [
+        1216,
+        2928,
+        320
+      ],
+      [
+        2016,
+        2944,
+        400
+      ],
+      [
+        448,
+        3104,
+        368
+      ],
+      [
+        1280,
+        3120,
+        400
+      ],
+      [
+        832,
+        3296,
+        384
+      ],
+      [
+        1504,
+        3328,
+        336
+      ],
+      [
+        1168,
+        3520,
+        352
+      ],
+      [
+        720,
+        3696,
+        336
+      ],
+      [
+        1264,
+        3872,
+        368
+      ],
+      [
+        1744,
+        4064,
+        384
+      ],
+      [
+        992,
+        4096,
+        400
+      ],
+      [
+        1424,
+        4304,
+        336
+      ]
+    ],
+    "pontos": [
+      {
+        "ancora": [
+          1696,
+          1184
+        ],
+        "iid": "729fcae9-f13c-5ba1-9400-0b84d08bf0aa",
+        "nome": "Voo",
+        "origem": [
+          1696,
+          1184
+        ],
+        "ponto": "Impulso",
+        "recursos": [
+          "vento_partida"
+        ]
+      },
+      {
+        "ancora": [
+          2464,
+          1184
+        ],
+        "iid": "cbccb412-7f3f-5e3a-9b12-35ba7e2bd378",
+        "nome": "Pouso",
+        "origem": [
+          2464,
+          1184
+        ],
+        "ponto": "Pouso",
+        "recursos": [
+          "vento_chegada",
+          "vento_foco"
+        ]
+      },
+      {
+        "ancora": [
+          1568,
+          1184
+        ],
+        "iid": "83f3b420-9012-5601-ae7c-a5c206568304",
+        "nome": "Fenda",
+        "origem": [
+          1568,
+          1184
+        ],
+        "ponto": "Marco",
+        "recursos": [
+          "d_poco",
+          "d_poco_gesto",
+          "roldana"
+        ]
+      },
+      {
+        "ancora": [
+          400,
+          3104
+        ],
+        "iid": "e4bc562f-aa82-55d4-8689-6f8bb85bc263",
+        "nome": "Calcário",
+        "origem": [
+          400,
+          3104
+        ],
+        "ponto": "Marco",
+        "recursos": [
+          "roldana"
+        ]
+      },
+      {
+        "ancora": [
+          64,
+          704
+        ],
+        "iid": "c401c5c9-f729-5350-a231-f74cb02e4026",
+        "nome": "05 B ↓",
+        "origem": [
+          0,
+          256
+        ],
+        "ponto": "Passagem.05",
+        "recursos": [
+          "vao_05"
+        ]
+      },
+      {
+        "ancora": [
+          688,
+          960
+        ],
+        "iid": "520a7e83-40d1-5305-a29d-7cb4f51577b7",
+        "nome": "05",
+        "origem": [
+          688,
+          960
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          64,
+          3104
+        ],
+        "iid": "2a58df9e-51f2-59ed-a79a-3ea9d583dec0",
+        "nome": "06 F",
+        "origem": [
+          0,
+          2656
+        ],
+        "ponto": "Passagem.06",
+        "recursos": [
+          "vao_06"
+        ]
+      },
+      {
+        "ancora": [
+          240,
+          3104
+        ],
+        "iid": "e99cade0-e328-5c60-8d3e-5ead4daad2ad",
+        "nome": "06",
+        "origem": [
+          240,
+          3104
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          1440,
+          448
+        ],
+        "iid": "d354dd40-e398-5066-854a-7d7d5d71c4c6",
+        "nome": "07 C",
+        "origem": [
+          1232,
+          0
+        ],
+        "ponto": "Passagem.07",
+        "recursos": [
+          "vao_07"
+        ]
+      },
+      {
+        "ancora": [
+          1440,
+          448
+        ],
+        "iid": "933b1951-4fa6-5edf-8cff-e04f414c87e2",
+        "nome": "07",
+        "origem": [
+          1440,
+          448
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          2816,
+          4064
+        ],
+        "iid": "df9fba13-78cf-59aa-a987-6e30f57b0fee",
+        "nome": "08 H",
+        "origem": [
+          2752,
+          3616
+        ],
+        "ponto": "Passagem.08",
+        "recursos": [
+          "vao_08"
+        ]
+      },
+      {
+        "ancora": [
+          2640,
+          4064
+        ],
+        "iid": "70add64b-7660-5463-913a-e19a4c695902",
+        "nome": "08",
+        "origem": [
+          2640,
+          4064
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          2816,
+          1184
+        ],
+        "iid": "784230a0-4524-53e2-92e2-7c3d286a17d7",
+        "nome": "10 I",
+        "origem": [
+          2752,
+          736
+        ],
+        "ponto": "Passagem.10",
+        "recursos": [
+          "vao_10"
+        ]
+      },
+      {
+        "ancora": [
+          2640,
+          1184
+        ],
+        "iid": "8c50a4cd-5543-5acf-befa-f16f5b45ad5c",
+        "nome": "10",
+        "origem": [
+          2640,
+          1184
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      }
+    ],
+    "recursos": [
+      "xisto_piso",
+      "xisto_passo",
+      "xisto_ponta_esq",
+      "xisto_ponta_dir",
+      "cal_massa",
+      "cal_lado_e",
+      "cal_lado_d",
+      "cal_teto",
+      "cal_quina",
+      "cal_junta",
+      "sal_massa",
+      "sal_lado_e",
+      "sal_lado_d",
+      "sal_teto",
+      "sal_quina",
+      "sal_junta",
+      "d_poco_longe",
+      "d_poco_meio",
+      "d_poco",
+      "d_poco_gesto",
+      "roldana",
+      "vao_05",
+      "vao_06",
+      "vao_07",
+      "vao_08",
+      "vao_10",
+      "concrecao",
+      "gotas",
+      "d_recorte",
+      "vento_partida",
+      "vento_chegada",
+      "vento_foco"
+    ],
+    "sala": "Abismo",
+    "solidos": 15022,
+    "tamanho": [
+      2880,
+      4800
+    ]
+  },
+  "E": {
+    "plataformas": [
+      [
+        3072,
+        880,
+        272
+      ],
+      [
+        1856,
+        912,
+        368
+      ],
+      [
+        1440,
+        1056,
+        336
+      ],
+      [
+        2896,
+        1088,
+        320
+      ],
+      [
+        1152,
+        1264,
+        336
+      ],
+      [
+        2352,
+        1296,
+        384
+      ],
+      [
+        3616,
+        1360,
+        368
+      ],
+      [
+        1008,
+        1472,
+        368
+      ],
+      [
+        2608,
+        1504,
+        384
+      ],
+      [
+        3808,
+        1568,
+        416
+      ],
+      [
+        1328,
+        1664,
+        288
+      ],
+      [
+        4352,
+        1664,
+        512
+      ],
+      [
+        2192,
+        1680,
+        400
+      ],
+      [
+        3312,
+        1728,
+        288
+      ],
+      [
+        2944,
+        1744,
+        336
+      ],
+      [
+        464,
+        1856,
+        352
+      ],
+      [
+        1712,
+        1872,
+        384
+      ],
+      [
+        4192,
+        1872,
+        320
+      ],
+      [
+        3536,
+        1952,
+        368
+      ],
+      [
+        848,
+        2080,
+        1456
+      ],
+      [
+        4400,
+        2080,
+        400
+      ],
+      [
+        3584,
+        2144,
+        352
+      ],
+      [
+        4224,
+        2368,
+        336
+      ],
+      [
+        1232,
+        2784,
+        416
+      ],
+      [
+        4112,
+        2784,
+        416
+      ]
+    ],
+    "pontos": [
+      {
+        "ancora": [
+          1904,
+          2080
+        ],
+        "iid": "3d1ea778-4bbe-5017-9d25-0f145898b1ac",
+        "nome": "Inscrição",
+        "origem": [
+          1904,
+          2080
+        ],
+        "ponto": "Reserva",
+        "recursos": [
+          "verniz"
+        ]
+      },
+      {
+        "ancora": [
+          1504,
+          1056
+        ],
+        "iid": "6335a08c-d2c9-5b20-9981-a80765dff6fd",
+        "nome": "Estantes",
+        "origem": [
+          1504,
+          1056
+        ],
+        "ponto": "Farol",
+        "recursos": [
+          "e_leques"
+        ]
+      },
+      {
+        "ancora": [
+          2624,
+          752
+        ],
+        "iid": "7b5b9de1-db51-5c3b-8b7f-047a8f068945",
+        "nome": "E · Presilha",
+        "origem": [
+          2624,
+          752
+        ],
+        "ponto": "Objetivo",
+        "recursos": [
+          "e_leques_gesto",
+          "luz_placa",
+          "presilha_presa",
+          "presilha_solta"
+        ]
+      },
+      {
+        "ancora": [
+          4832,
+          1664
+        ],
+        "iid": "c3ce43e9-4352-5a77-ad57-5ebc7591406e",
+        "nome": "13 · Seda",
+        "origem": [
+          4832,
+          1664
+        ],
+        "ponto": "Segredo",
+        "recursos": [
+          "fresta_fio"
+        ]
+      },
+      {
+        "ancora": [
+          1440,
+          2784
+        ],
+        "iid": "f484cd41-6ec4-554f-a005-097e115d55de",
+        "nome": "03 B",
+        "origem": [
+          1232,
+          2784
+        ],
+        "ponto": "Passagem.03",
+        "recursos": [
+          "vao_03"
+        ]
+      },
+      {
+        "ancora": [
+          1104,
+          2784
+        ],
+        "iid": "921e2164-7bec-5994-9a57-39eafade2ffa",
+        "nome": "03",
+        "origem": [
+          1104,
+          2784
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          4320,
+          2784
+        ],
+        "iid": "0c84f413-5aeb-5a2e-9352-75a4dbc558d8",
+        "nome": "04 C",
+        "origem": [
+          4112,
+          2784
+        ],
+        "ponto": "Passagem.04",
+        "recursos": [
+          "vao_04"
+        ]
+      },
+      {
+        "ancora": [
+          3984,
+          2784
+        ],
+        "iid": "6edc5b0a-4145-52ff-98bd-94014159a399",
+        "nome": "04",
+        "origem": [
+          3984,
+          2784
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          5216,
+          1664
+        ],
+        "iid": "2d3fdd1f-727e-5ba7-8d1c-391cc2743d1b",
+        "nome": "13 G",
+        "origem": [
+          5152,
+          1216
+        ],
+        "ponto": "Passagem.13",
+        "recursos": [
+          "vao_13",
+          "seda",
+          "fresta_fechada"
+        ]
+      },
+      {
+        "ancora": [
+          5040,
+          1664
+        ],
+        "iid": "0e887c3e-1f30-5049-b029-85f1371a5b91",
+        "nome": "13",
+        "origem": [
+          5040,
+          1664
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      }
+    ],
+    "recursos": [
+      "naval_piso",
+      "naval_passo",
+      "naval_ponta_esq",
+      "naval_ponta_dir",
+      "barro_piso",
+      "barro_passo",
+      "barro_ponta_esq",
+      "barro_ponta_dir",
+      "tijolo_massa",
+      "tijolo_lado_e",
+      "tijolo_lado_d",
+      "tijolo_teto",
+      "tijolo_quina",
+      "tijolo_junta",
+      "e_leques_longe",
+      "e_leques_meio",
+      "e_leques",
+      "e_leques_gesto",
+      "suporte",
+      "verniz",
+      "vao_03",
+      "vao_04",
+      "vao_13",
+      "cordame",
+      "fiapos",
+      "cacos",
+      "po",
+      "seda",
+      "e_recorte",
+      "luz_placa",
+      "presilha_presa",
+      "presilha_solta",
+      "fresta_fechada",
+      "fresta_fio"
+    ],
+    "sala": "Arquivo",
+    "solidos": 21178,
+    "tamanho": [
+      5280,
+      2880
+    ]
+  },
+  "F": {
+    "plataformas": [
+      [
+        1712,
+        448,
+        416
+      ],
+      [
+        1440,
+        576,
+        272
+      ],
+      [
+        1728,
+        752,
+        400
+      ],
+      [
+        1424,
+        944,
+        352
+      ],
+      [
+        2096,
+        944,
+        352
+      ],
+      [
+        1168,
+        1136,
+        288
+      ],
+      [
+        3040,
+        1360,
+        336
+      ],
+      [
+        1344,
+        1520,
+        272
+      ],
+      [
+        3440,
+        1552,
+        384
+      ],
+      [
+        3040,
+        1568,
+        320
+      ],
+      [
+        2464,
+        1584,
+        432
+      ],
+      [
+        4400,
+        1584,
+        256
+      ],
+      [
+        3936,
+        1680,
+        352
+      ],
+      [
+        1856,
+        1712,
+        432
+      ],
+      [
+        5216,
+        1824,
+        352
+      ],
+      [
+        4672,
+        1888,
+        288
+      ],
+      [
+        3984,
+        2096,
+        480
+      ],
+      [
+        1040,
+        2128,
+        320
+      ],
+      [
+        4784,
+        2192,
+        368
+      ]
+    ],
+    "pontos": [
+      {
+        "ancora": [
+          176,
+          2202
+        ],
+        "iid": "b0d4f264-809a-5b50-b448-6598d9a5ae18",
+        "nome": "Veio",
+        "origem": [
+          176,
+          2336
+        ],
+        "ponto": "Vidro",
+        "recursos": [
+          "vidro",
+          "vidro_ruptura"
+        ]
+      },
+      {
+        "ancora": [
+          976,
+          2528
+        ],
+        "iid": "6b3627a9-64d5-5913-a633-eaa16db476ce",
+        "nome": "Cascata",
+        "origem": [
+          976,
+          2528
+        ],
+        "ponto": "Farol",
+        "recursos": [
+          "f_canaleta",
+          "f_canaleta_gesto"
+        ]
+      },
+      {
+        "ancora": [
+          480,
+          2336
+        ],
+        "iid": "cd207d70-18d4-583c-b438-04ebe6096fea",
+        "nome": "Lume",
+        "origem": [
+          480,
+          2336
+        ],
+        "ponto": "Fonte",
+        "recursos": [
+          "luz_fonte",
+          "bica"
+        ]
+      },
+      {
+        "ancora": [
+          3792,
+          1680
+        ],
+        "iid": "13152b34-fcbe-5842-b4e5-cf7ad1d9d2c8",
+        "nome": "Nácar",
+        "origem": [
+          3792,
+          1680
+        ],
+        "ponto": "Nacar",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          1920,
+          448
+        ],
+        "iid": "fc05a34a-830e-576f-9701-665040eaf911",
+        "nome": "02 A",
+        "origem": [
+          1712,
+          0
+        ],
+        "ponto": "Passagem.02",
+        "recursos": [
+          "dreno",
+          "vao_02"
+        ]
+      },
+      {
+        "ancora": [
+          1920,
+          448
+        ],
+        "iid": "90ccd9bd-9503-5a09-ae76-b155ebd51d8d",
+        "nome": "02",
+        "origem": [
+          1920,
+          448
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          7136,
+          2144
+        ],
+        "iid": "ede57434-03b9-5e1e-971e-76f0de71ecda",
+        "nome": "06 D",
+        "origem": [
+          7072,
+          1696
+        ],
+        "ponto": "Passagem.06",
+        "recursos": [
+          "vao_06"
+        ]
+      },
+      {
+        "ancora": [
+          6960,
+          2144
+        ],
+        "iid": "e979549a-5768-5edd-ad0d-3b08a5da496b",
+        "nome": "06",
+        "origem": [
+          6960,
+          2144
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      }
+    ],
+    "recursos": [
+      "xisto_piso",
+      "xisto_passo",
+      "xisto_ponta_esq",
+      "xisto_ponta_dir",
+      "sal_massa",
+      "sal_lado_e",
+      "sal_lado_d",
+      "sal_teto",
+      "sal_quina",
+      "sal_junta",
+      "f_canaleta_longe",
+      "f_canaleta_meio",
+      "f_canaleta",
+      "f_canaleta_gesto",
+      "dreno",
+      "caverna",
+      "vao_02",
+      "vao_06",
+      "concrecao",
+      "musgo",
+      "gotas",
+      "f_recorte",
+      "luz_fonte",
+      "vidro",
+      "vidro_ruptura",
+      "bica"
+    ],
+    "sala": "Canal",
+    "solidos": 45102,
+    "tamanho": [
+      7200,
+      2880
+    ]
+  },
+  "G": {
+    "plataformas": [
+      [
+        2384,
+        864,
+        304
+      ],
+      [
+        1632,
+        880,
+        368
+      ],
+      [
+        3408,
+        928,
+        320
+      ],
+      [
+        2080,
+        1056,
+        368
+      ],
+      [
+        2896,
+        1136,
+        352
+      ],
+      [
+        752,
+        1280,
+        320
+      ],
+      [
+        2096,
+        1280,
+        368
+      ],
+      [
+        3296,
+        1344,
+        304
+      ],
+      [
+        1680,
+        1456,
+        320
+      ],
+      [
+        688,
+        1488,
+        352
+      ],
+      [
+        1984,
+        1696,
+        320
+      ],
+      [
+        3136,
+        1696,
+        320
+      ],
+      [
+        2640,
+        1904,
+        352
+      ],
+      [
+        1632,
+        1920,
+        368
+      ],
+      [
+        3072,
+        2112,
+        320
+      ],
+      [
+        2064,
+        2128,
+        384
+      ],
+      [
+        2384,
+        2336,
+        352
+      ],
+      [
+        2192,
+        2784,
+        416
+      ]
+    ],
+    "pontos": [
+      {
+        "ancora": [
+          2336,
+          2128
+        ],
+        "iid": "ddd5f169-22b9-50af-9a79-9c6b4f533b78",
+        "nome": "Raízes",
+        "origem": [
+          2336,
+          2128
+        ],
+        "ponto": "Farol",
+        "recursos": [
+          "g_berco"
+        ]
+      },
+      {
+        "ancora": [
+          3056,
+          688
+        ],
+        "iid": "2164e24b-7f34-55b4-96d9-6cbad0431edb",
+        "nome": "Sexta pena",
+        "origem": [
+          3056,
+          688
+        ],
+        "ponto": "Recompensa",
+        "recursos": [
+          "g_berco_gesto",
+          "pena"
+        ]
+      },
+      {
+        "ancora": [
+          2784,
+          2784
+        ],
+        "iid": "c11b764d-04ce-5712-9b51-f8917e1d9108",
+        "nome": "15 · Raízes",
+        "origem": [
+          2784,
+          2784
+        ],
+        "ponto": "Alavanca",
+        "recursos": [
+          "berco_baixo",
+          "raizes_alavanca"
+        ]
+      },
+      {
+        "ancora": [
+          64,
+          1664
+        ],
+        "iid": "2b70a8c9-b032-53b6-90eb-fe6a6a268f66",
+        "nome": "13 E",
+        "origem": [
+          0,
+          1216
+        ],
+        "ponto": "Passagem.13",
+        "recursos": [
+          "vao_13",
+          "seda",
+          "fresta_fechada"
+        ]
+      },
+      {
+        "ancora": [
+          240,
+          1664
+        ],
+        "iid": "0ac6c8f5-3f96-56d3-bc19-e2422e39e95f",
+        "nome": "13",
+        "origem": [
+          240,
+          1664
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          2400,
+          2784
+        ],
+        "iid": "d857239e-8aa3-5e00-979a-787819d2e173",
+        "nome": "15 C",
+        "origem": [
+          2192,
+          2784
+        ],
+        "ponto": "Passagem.15",
+        "recursos": [
+          "vao_15",
+          "raizes_recolhida",
+          "raizes_intermediaria",
+          "raizes_aberta"
+        ]
+      },
+      {
+        "ancora": [
+          2064,
+          2784
+        ],
+        "iid": "54293ced-dee9-5110-b10e-b64f98ab76a8",
+        "nome": "15",
+        "origem": [
+          2064,
+          2784
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      }
+    ],
+    "recursos": [
+      "raiz_piso",
+      "raiz_passo",
+      "raiz_ponta_esq",
+      "raiz_ponta_dir",
+      "fibra_massa",
+      "fibra_lado_e",
+      "fibra_lado_d",
+      "fibra_teto",
+      "fibra_quina",
+      "fibra_junta",
+      "g_berco_longe",
+      "g_berco_meio",
+      "g_berco",
+      "g_berco_gesto",
+      "berco_baixo",
+      "vao_13",
+      "vao_15",
+      "fiapos",
+      "musgo",
+      "vagem",
+      "seda",
+      "g_recorte",
+      "pena",
+      "raizes_alavanca",
+      "raizes_recolhida",
+      "raizes_intermediaria",
+      "raizes_aberta",
+      "fresta_fechada"
+    ],
+    "sala": "Jardim",
+    "solidos": 16667,
+    "tamanho": [
+      3840,
+      2880
+    ]
+  },
+  "H": {
+    "plataformas": [
+      [
+        4112,
+        448,
+        416
+      ],
+      [
+        4352,
+        560,
+        384
+      ],
+      [
+        4032,
+        768,
+        416
+      ],
+      [
+        4592,
+        960,
+        368
+      ],
+      [
+        4272,
+        1280,
+        480
+      ],
+      [
+        3904,
+        1472,
+        448
+      ],
+      [
+        5072,
+        1600,
+        448
+      ],
+      [
+        4544,
+        1696,
+        336
+      ],
+      [
+        4160,
+        1888,
+        464
+      ],
+      [
+        3888,
+        2096,
+        464
+      ],
+      [
+        992,
+        2160,
+        448
+      ],
+      [
+        3328,
+        2240,
+        384
+      ],
+      [
+        1248,
+        2320,
+        432
+      ]
+    ],
+    "pontos": [
+      {
+        "ancora": [
+          368,
+          2144
+        ],
+        "iid": "41ed4f26-206d-5afc-983a-8ce8d95b34db",
+        "nome": "Inscrição",
+        "origem": [
+          368,
+          2144
+        ],
+        "ponto": "Reserva",
+        "recursos": [
+          "verniz"
+        ]
+      },
+      {
+        "ancora": [
+          2896,
+          2608
+        ],
+        "iid": "6235ba81-53d2-5add-b0fc-bbb935a52d8d",
+        "nome": "Tubos",
+        "origem": [
+          2896,
+          2608
+        ],
+        "ponto": "Farol",
+        "recursos": [
+          "h_tubos",
+          "suspensao"
+        ]
+      },
+      {
+        "ancora": [
+          2112,
+          2608
+        ],
+        "iid": "9ac9d63d-76e4-5e8e-a161-415202dcf722",
+        "nome": "Véspera",
+        "origem": [
+          2112,
+          2608
+        ],
+        "ponto": "Vespera",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          3216,
+          1904
+        ],
+        "iid": "f2c0247f-65e6-5496-8560-0639fa8782bc",
+        "nome": "Nácar",
+        "origem": [
+          3216,
+          1904
+        ],
+        "ponto": "Nacar",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          3840,
+          2608
+        ],
+        "iid": "0d5809f0-6174-5095-a1cc-94902670b6c1",
+        "nome": "H · Contrapeso",
+        "origem": [
+          3840,
+          2608
+        ],
+        "ponto": "Objetivo",
+        "recursos": [
+          "h_tubos_gesto",
+          "luz_placa",
+          "peso_preso",
+          "peso_solto"
+        ]
+      },
+      {
+        "ancora": [
+          64,
+          2144
+        ],
+        "iid": "c6559642-1335-595e-b081-075dc6996193",
+        "nome": "08 D",
+        "origem": [
+          0,
+          1696
+        ],
+        "ponto": "Passagem.08",
+        "recursos": [
+          "vao_08"
+        ]
+      },
+      {
+        "ancora": [
+          240,
+          2144
+        ],
+        "iid": "5ab5f845-1488-52ba-ad23-7861de853ae7",
+        "nome": "08",
+        "origem": [
+          240,
+          2144
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          4320,
+          448
+        ],
+        "iid": "d9ba133d-c5b1-5b92-b476-bb52debbefb8",
+        "nome": "09 I",
+        "origem": [
+          4112,
+          0
+        ],
+        "ponto": "Passagem.09",
+        "recursos": [
+          "vao_09"
+        ]
+      },
+      {
+        "ancora": [
+          4320,
+          448
+        ],
+        "iid": "79abb664-da65-563f-b203-f3a39e30f679",
+        "nome": "09",
+        "origem": [
+          4320,
+          448
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      }
+    ],
+    "recursos": [
+      "barro_piso",
+      "barro_passo",
+      "barro_ponta_esq",
+      "barro_ponta_dir",
+      "tijolo_massa",
+      "tijolo_lado_e",
+      "tijolo_lado_d",
+      "tijolo_teto",
+      "tijolo_quina",
+      "tijolo_junta",
+      "h_tubos_longe",
+      "h_tubos_meio",
+      "h_tubos",
+      "h_tubos_gesto",
+      "verniz",
+      "suspensao",
+      "vao_08",
+      "vao_09",
+      "cacos",
+      "fuligem",
+      "po",
+      "h_recorte",
+      "luz_placa",
+      "peso_preso",
+      "peso_solto"
+    ],
+    "sala": "Coro",
+    "solidos": 25089,
+    "tamanho": [
+      5760,
+      2880
+    ]
+  },
+  "I": {
+    "plataformas": [
+      [
+        3392,
+        448,
+        416
+      ],
+      [
+        3136,
+        576,
+        320
+      ],
+      [
+        3616,
+        752,
+        320
+      ],
+      [
+        3216,
+        944,
+        336
+      ],
+      [
+        800,
+        1104,
+        368
+      ],
+      [
+        2064,
+        1104,
+        352
+      ],
+      [
+        4752,
+        1104,
+        368
+      ],
+      [
+        3856,
+        1152,
+        272
+      ],
+      [
+        4288,
+        1344,
+        368
+      ],
+      [
+        4112,
+        1824,
+        416
+      ]
+    ],
+    "pontos": [
+      {
+        "ancora": [
+          1616,
+          928
+        ],
+        "iid": "44d098b3-e154-5073-95c9-280ca8b40e1b",
+        "nome": "Cais I",
+        "origem": [
+          1616,
+          928
+        ],
+        "ponto": "Balsa",
+        "recursos": [
+          "cais",
+          "balsa_travada",
+          "balsa_ativa"
+        ]
+      },
+      {
+        "ancora": [
+          5376,
+          1456
+        ],
+        "iid": "6c207a34-25c7-50f6-bb27-260df47b20c5",
+        "nome": "Cena",
+        "origem": [
+          5376,
+          1456
+        ],
+        "ponto": "Reserva",
+        "recursos": [
+          "alcova"
+        ]
+      },
+      {
+        "ancora": [
+          2928,
+          1152
+        ],
+        "iid": "9467e548-2e17-5abc-9fcb-b510f375eca5",
+        "nome": "Lanterna",
+        "origem": [
+          2928,
+          1152
+        ],
+        "ponto": "Farol",
+        "recursos": [
+          "i_chamine"
+        ]
+      },
+      {
+        "ancora": [
+          2928,
+          1152
+        ],
+        "iid": "f25b0968-dab0-5072-844c-a966704f4771",
+        "nome": "Vigília",
+        "origem": [
+          2928,
+          1152
+        ],
+        "ponto": "Descanso",
+        "recursos": [
+          "i_chamine_gesto",
+          "luz_banco",
+          "banco_i",
+          "pulso_banco"
+        ]
+      },
+      {
+        "ancora": [
+          5360,
+          1456
+        ],
+        "iid": "01efc358-dfe0-573c-8973-4dc24b637f18",
+        "nome": "Nicho",
+        "origem": [
+          5360,
+          1456
+        ],
+        "ponto": "Marco",
+        "recursos": [
+          "friso_nicho"
+        ]
+      },
+      {
+        "ancora": [
+          4320,
+          1824
+        ],
+        "iid": "c73e3e10-8953-5c2c-a498-cbdd1aa9bca0",
+        "nome": "09 H",
+        "origem": [
+          4112,
+          1824
+        ],
+        "ponto": "Passagem.09",
+        "recursos": [
+          "vao_09"
+        ]
+      },
+      {
+        "ancora": [
+          3984,
+          1824
+        ],
+        "iid": "b86a400a-0724-5738-b917-e1944df3955f",
+        "nome": "09",
+        "origem": [
+          3984,
+          1824
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          64,
+          1184
+        ],
+        "iid": "9d119f03-8cdb-57e0-8a85-40610566ccc2",
+        "nome": "10 D",
+        "origem": [
+          0,
+          736
+        ],
+        "ponto": "Passagem.10",
+        "recursos": [
+          "vao_10"
+        ]
+      },
+      {
+        "ancora": [
+          240,
+          1184
+        ],
+        "iid": "78ce10ae-b04c-585f-bd28-76c88abba77f",
+        "nome": "10",
+        "origem": [
+          240,
+          1184
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          3600,
+          448
+        ],
+        "iid": "9900149f-8a5f-5ac0-9bd0-90cbf3fe7cfe",
+        "nome": "12 J",
+        "origem": [
+          3392,
+          0
+        ],
+        "ponto": "Passagem.12",
+        "recursos": [
+          "vao_12",
+          "entrada_12_tensa",
+          "entrada_12_solta"
+        ]
+      },
+      {
+        "ancora": [
+          3600,
+          448
+        ],
+        "iid": "91948a38-a4dc-588e-a675-75316ced9f24",
+        "nome": "12",
+        "origem": [
+          3600,
+          448
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      }
+    ],
+    "recursos": [
+      "calcario_piso",
+      "calcario_passo",
+      "calcario_ponta_esq",
+      "calcario_ponta_dir",
+      "raiz_piso",
+      "raiz_passo",
+      "raiz_ponta_esq",
+      "raiz_ponta_dir",
+      "cal_massa",
+      "cal_lado_e",
+      "cal_lado_d",
+      "cal_teto",
+      "cal_quina",
+      "cal_junta",
+      "fibra_massa",
+      "fibra_lado_e",
+      "fibra_lado_d",
+      "fibra_teto",
+      "fibra_quina",
+      "fibra_junta",
+      "i_chamine_longe",
+      "i_chamine_meio",
+      "i_chamine",
+      "i_chamine_gesto",
+      "cais",
+      "montante",
+      "alcova",
+      "friso_nicho",
+      "vao_09",
+      "vao_10",
+      "vao_12",
+      "reparo",
+      "vagem",
+      "fuligem",
+      "po",
+      "i_recorte",
+      "luz_banco",
+      "banco_i",
+      "pulso_banco",
+      "balsa_travada",
+      "balsa_ativa",
+      "entrada_12_tensa",
+      "entrada_12_solta"
+    ],
+    "sala": "Vigília",
+    "solidos": 17887,
+    "tamanho": [
+      5760,
+      1920
+    ]
+  },
+  "J": {
+    "plataformas": [
+      [
+        736,
+        1184,
+        640
+      ],
+      [
+        352,
+        1392,
+        384
+      ],
+      [
+        880,
+        1584,
+        320
+      ],
+      [
+        512,
+        1824,
+        416
+      ]
+    ],
+    "pontos": [
+      {
+        "ancora": [
+          2480,
+          1184
+        ],
+        "iid": "ebf95751-ea03-5b74-96a8-3d5ad89b9aa6",
+        "nome": "Cena",
+        "origem": [
+          2480,
+          1184
+        ],
+        "ponto": "Reserva",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          1760,
+          1184
+        ],
+        "iid": "8ed5d054-0577-5799-bea6-be5cb4e428f7",
+        "nome": "Coroa",
+        "origem": [
+          1760,
+          1184
+        ],
+        "ponto": "Farol",
+        "recursos": [
+          "j_abobada",
+          "suspensao"
+        ]
+      },
+      {
+        "ancora": [
+          336,
+          1184
+        ],
+        "iid": "c06f0427-dac8-55a0-9458-a302f94d7a55",
+        "nome": "Piso de duelo",
+        "origem": [
+          336,
+          1184
+        ],
+        "ponto": "PisoDuelo",
+        "recursos": [
+          "piso_duelo"
+        ]
+      },
+      {
+        "ancora": [
+          928,
+          1184
+        ],
+        "iid": "3621b31f-ce2d-5edd-8405-4bb7ec6d511c",
+        "nome": "Iniciar duelo",
+        "origem": [
+          928,
+          1184
+        ],
+        "ponto": "Limiar",
+        "recursos": [
+          "j_abobada_gesto",
+          "luz_soleira",
+          "tecido"
+        ]
+      },
+      {
+        "ancora": [
+          2080,
+          1184
+        ],
+        "iid": "34d3b098-f6d8-573d-b42d-88ac927fd563",
+        "nome": "Guardião Ancestral",
+        "origem": [
+          2080,
+          1184
+        ],
+        "ponto": "Guardiao",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          64,
+          1184
+        ],
+        "iid": "04721be8-d4f5-5fb6-b033-e746e28f4b4f",
+        "nome": "11 C",
+        "origem": [
+          0,
+          736
+        ],
+        "ponto": "Passagem.11",
+        "recursos": [
+          "vao_11",
+          "entrada_11_tensa",
+          "entrada_11_solta"
+        ]
+      },
+      {
+        "ancora": [
+          240,
+          1184
+        ],
+        "iid": "7de45ff2-3442-55eb-ae57-2cb477796bdc",
+        "nome": "11",
+        "origem": [
+          240,
+          1184
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      },
+      {
+        "ancora": [
+          720,
+          1824
+        ],
+        "iid": "72fd783e-2652-5d4a-939c-1b02e068413b",
+        "nome": "12 I",
+        "origem": [
+          512,
+          1824
+        ],
+        "ponto": "Passagem.12",
+        "recursos": [
+          "vao_12",
+          "entrada_12_tensa",
+          "entrada_12_solta"
+        ]
+      },
+      {
+        "ancora": [
+          1056,
+          1824
+        ],
+        "iid": "be665b9d-df7e-55f9-85fe-a15394da2bb0",
+        "nome": "12",
+        "origem": [
+          1056,
+          1824
+        ],
+        "ponto": "Chegada",
+        "recursos": []
+      }
+    ],
+    "recursos": [
+      "bronze_piso",
+      "bronze_passo",
+      "bronze_ponta_esq",
+      "bronze_ponta_dir",
+      "casco_massa",
+      "casco_lado_e",
+      "casco_lado_d",
+      "casco_teto",
+      "casco_quina",
+      "casco_junta",
+      "j_abobada_longe",
+      "j_abobada_meio",
+      "j_abobada",
+      "j_abobada_gesto",
+      "suspensao",
+      "piso_duelo",
+      "vao_11",
+      "vao_12",
+      "fiapos",
+      "reparo",
+      "fuligem",
+      "j_recorte",
+      "luz_soleira",
+      "tecido",
+      "entrada_11_tensa",
+      "entrada_11_solta",
+      "entrada_12_tensa",
+      "entrada_12_solta"
+    ],
+    "sala": "Santuário",
+    "solidos": 7729,
+    "tamanho": [
+      2880,
+      1920
+    ]
+  }
+}

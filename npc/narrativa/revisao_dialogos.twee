@@ -1,0 +1,334 @@
+:: StoryTitle
+Ruínas do Silêncio — NPCs
+
+:: StoryData
+{"ifid": "F87FF5C1-ED2A-4AF0-9A65-CFC33584B4C1", "format": "SugarCube", "format-version": "2.37.3", "start": "Start"}
+
+:: Start
+Selecione o NPC para revisar as passagens. Este arquivo é uma vista editorial; as condições executáveis estão no JSON.
+[[Peregrino Velado -> peregrino_indice]]
+[[O Arquivista -> arquivista_indice]]
+[[Jardineira do Silêncio -> jardineira_indice]]
+[[Barqueiro Sem Nome -> barqueiro_indice]]
+
+:: peregrino_indice
+Peregrino Velado — Ecos do Passado
+[[first -> peregrino_first]]
+[[first_late -> peregrino_first_late]]
+[[offer -> peregrino_offer]]
+[[question -> peregrino_question]]
+[[accept -> peregrino_accept]]
+[[defer -> peregrino_defer]]
+[[active -> peregrino_active]]
+[[active_late -> peregrino_active_late]]
+[[ready -> peregrino_ready]]
+[[done -> peregrino_done]]
+[[post -> peregrino_post]]
+[[Voltar -> Start]]
+
+:: peregrino_first
+…Você voltou.
+
+Não como eu esperava, mas voltou. Há ecos em você que estas pedras reconhecem.
+[[Ouvir o pedido -> peregrino_offer]]
+[[Perguntar sobre as ruínas -> peregrino_question]]
+[[Partir -> peregrino_defer]]
+
+:: peregrino_first_late
+O Santuário se calou. Mesmo assim, seu passo ainda me é familiar.
+
+Não é tarde para procurar o que foi esquecido.
+[[Ouvir o pedido -> peregrino_offer]]
+[[Perguntar sobre as ruínas -> peregrino_question]]
+[[Partir -> peregrino_defer]]
+
+:: peregrino_offer
+No Arquivo, procure o que restou dos registros. Não a palavra mais antiga: a que alguém tentou apagar.
+
+Traga consigo a lembrança do que leu. Eu aguardarei aqui.
+[[Vou procurar -> peregrino_accept]]
+[[Talvez depois -> peregrino_defer]]
+
+:: peregrino_question
+Eu conheci alguém que carregava a mesma promessa. Não sei se você é essa pessoa.
+
+A água leva os nomes; as pedras guardam o peso de cada escolha.
+[[Ouvir o pedido -> peregrino_offer]]
+[[Partir -> peregrino_defer]]
+
+:: peregrino_accept
+Então leve estas palavras consigo.
+[[Encerrar -> peregrino_indice]]
+
+:: peregrino_defer
+Não faça uma promessa por minha causa. Vá quando puder.
+[[Encerrar -> peregrino_indice]]
+
+:: peregrino_active
+O caminho do Arquivo guarda mais perguntas do que respostas.
+
+Procure os registros antes de voltar.
+[[Encerrar -> peregrino_indice]]
+
+:: peregrino_active_late
+O Guardião caiu, mas os registros ainda podem falar.
+
+Uma vitória não devolve tudo que foi perdido.
+[[Encerrar -> peregrino_indice]]
+
+:: peregrino_ready
+Então você viu os registros. Alguém apagou a promessa, mas conservou a cerimônia.
+
+Guarde este fragmento. Não é uma resposta; é a primeira lembrança que você escolheu manter.
+[[Encerrar -> peregrino_indice]]
+
+:: peregrino_done
+Você voltou a escolher o próprio caminho. É o suficiente, por agora.
+[[Encerrar -> peregrino_indice]]
+
+:: peregrino_post
+Ele caiu. O ciclo mudou, não acabou.
+
+O que espera além destas ruínas talvez não conheça seu nome. Vá assim mesmo.
+[[Encerrar -> peregrino_indice]]
+
+:: arquivista_indice
+O Arquivista — Registros Perdidos
+[[first -> arquivista_first]]
+[[first_late -> arquivista_first_late]]
+[[offer -> arquivista_offer]]
+[[question -> arquivista_question]]
+[[accept -> arquivista_accept]]
+[[defer -> arquivista_defer]]
+[[active -> arquivista_active]]
+[[active_late -> arquivista_active_late]]
+[[ready -> arquivista_ready]]
+[[done -> arquivista_done]]
+[[post -> arquivista_post]]
+[[Voltar -> Start]]
+
+:: arquivista_first
+Livros não mentem. Mas as pessoas que os escrevem, sim.
+
+O que procura nestas ruínas já foi apagado uma vez. Talvez ainda reste algo entre as lacunas.
+[[Ouvir o pedido -> arquivista_offer]]
+[[Perguntar sobre as ruínas -> arquivista_question]]
+[[Partir -> arquivista_defer]]
+
+:: arquivista_first_late
+O Guardião não responde mais. Agora ninguém pode ordenar que eu feche estes livros.
+
+Ainda faltam páginas.
+[[Ouvir o pedido -> arquivista_offer]]
+[[Perguntar sobre as ruínas -> arquivista_question]]
+[[Partir -> arquivista_defer]]
+
+:: arquivista_offer
+Três registros sobreviveram: um perto do sino, outro junto à ponte, o último no Coro.
+
+Se os encontrar, traga as marcas até mim.
+[[Vou procurar -> arquivista_accept]]
+[[Talvez depois -> arquivista_defer]]
+
+:: arquivista_question
+Houve um ritual para manter o silêncio. Não para nos proteger; para impedir que certas coisas fossem lembradas.
+
+Os registros contradizem uns aos outros. Isso os torna preciosos.
+[[Ouvir o pedido -> arquivista_offer]]
+[[Partir -> arquivista_defer]]
+
+:: arquivista_accept
+Então leve estas palavras consigo.
+[[Encerrar -> arquivista_indice]]
+
+:: arquivista_defer
+O papel pode esperar. As pessoas, quase nunca.
+[[Encerrar -> arquivista_indice]]
+
+:: arquivista_active
+Quando reunir as três marcas, poderemos comparar as versões.
+
+Nenhuma página isolada conta a história inteira.
+[[Encerrar -> arquivista_indice]]
+
+:: arquivista_active_late
+O Guardião já não nos observa. Ainda precisamos das três marcas para entender o que aconteceu.
+[[Encerrar -> arquivista_indice]]
+
+:: arquivista_ready
+Três versões, uma ausência: o nome de quem devia lembrar.
+
+Tome o Amuleto da Memória. Ele guarda as pistas que encontrei; o sentido delas será sua escolha.
+[[Encerrar -> arquivista_indice]]
+
+:: arquivista_done
+Os registros ficarão abertos. Volte se precisar consultar o que descobrimos.
+[[Encerrar -> arquivista_indice]]
+
+:: arquivista_post
+Antes, a história terminava sempre na mesma sentença.
+
+Pela primeira vez, posso deixar uma página em branco.
+[[Encerrar -> arquivista_indice]]
+
+:: jardineira_indice
+Jardineira do Silêncio — Sementes Esquecidas
+[[first -> jardineira_first]]
+[[first_late -> jardineira_first_late]]
+[[offer -> jardineira_offer]]
+[[question -> jardineira_question]]
+[[accept -> jardineira_accept]]
+[[defer -> jardineira_defer]]
+[[active -> jardineira_active]]
+[[active_late -> jardineira_active_late]]
+[[ready -> jardineira_ready]]
+[[done -> jardineira_done]]
+[[post -> jardineira_post]]
+[[Voltar -> Start]]
+
+:: jardineira_first
+Ainda existem flores. Poucas, mas suficientes para lembrar que isto já foi um jardim.
+
+O silêncio não é o mesmo que a ausência de vida.
+[[Ouvir o pedido -> jardineira_offer]]
+[[Perguntar sobre as ruínas -> jardineira_question]]
+[[Partir -> jardineira_defer]]
+
+:: jardineira_first_late
+Ouvi o último eco do Guardião. As raízes estremeceram, mas não se partiram.
+
+Ainda podemos cultivar alguma coisa aqui.
+[[Ouvir o pedido -> jardineira_offer]]
+[[Perguntar sobre as ruínas -> jardineira_question]]
+[[Partir -> jardineira_defer]]
+
+:: jardineira_offer
+Três sementes repousam perto da água, no Canal e entre estas plantas.
+
+Se encontrar alguma, traga-a. Não arranque o que ainda cresce.
+[[Vou procurar -> jardineira_accept]]
+[[Talvez depois -> jardineira_defer]]
+
+:: jardineira_question
+Estas flores só abrem quando a pedra esfria. Antes havia alguém que cuidava delas comigo.
+
+Hoje não sei seu nome. Sei apenas que sempre deixava espaço para a primeira flor.
+[[Ouvir o pedido -> jardineira_offer]]
+[[Partir -> jardineira_defer]]
+
+:: jardineira_accept
+Então leve estas palavras consigo.
+[[Encerrar -> jardineira_indice]]
+
+:: jardineira_defer
+Não há pressa. Sementes conhecem a arte de esperar.
+[[Encerrar -> jardineira_indice]]
+
+:: jardineira_active
+Procure nas margens seguras. As sementes caídas brilham como gotas claras.
+
+Não precisam ser colhidas todas de uma vez.
+[[Encerrar -> jardineira_indice]]
+
+:: jardineira_active_late
+A água parece mais tranquila desde a queda do Guardião.
+
+Traga as sementes que ainda faltam.
+[[Encerrar -> jardineira_indice]]
+
+:: jardineira_ready
+Três sementes. Três lugares que ainda guardam vida.
+
+Leve este Frasco Florido. Que ele seja lembrança de um cuidado que não terminou.
+[[Encerrar -> jardineira_indice]]
+
+:: jardineira_done
+Escute: até o jardim mais quieto tem pequenos movimentos. Volte quando quiser descansar.
+[[Encerrar -> jardineira_indice]]
+
+:: jardineira_post
+Agora as flores podem crescer sem o antigo chamado.
+
+Talvez um dia estas ruínas tenham outro nome.
+[[Encerrar -> jardineira_indice]]
+
+:: barqueiro_indice
+Barqueiro Sem Nome — A Travessia
+[[first -> barqueiro_first]]
+[[first_late -> barqueiro_first_late]]
+[[offer -> barqueiro_offer]]
+[[question -> barqueiro_question]]
+[[accept -> barqueiro_accept]]
+[[defer -> barqueiro_defer]]
+[[active -> barqueiro_active]]
+[[active_late -> barqueiro_active_late]]
+[[ready -> barqueiro_ready]]
+[[done -> barqueiro_done]]
+[[post -> barqueiro_post]]
+[[Voltar -> Start]]
+
+:: barqueiro_first
+A água sempre encontra um caminho… assim como você.
+
+Mas conhecer o rumo não é o mesmo que poder atravessar.
+[[Ouvir o pedido -> barqueiro_offer]]
+[[Perguntar sobre as ruínas -> barqueiro_question]]
+[[Partir -> barqueiro_defer]]
+
+:: barqueiro_first_late
+O som do Santuário cessou. A corrente continua.
+
+Há mais rotas do que as que o Guardião vigiava.
+[[Ouvir o pedido -> barqueiro_offer]]
+[[Perguntar sobre as ruínas -> barqueiro_question]]
+[[Partir -> barqueiro_defer]]
+
+:: barqueiro_offer
+Há duas marcas nas pedras: uma junto à ponte e outra perto do canal.
+
+Traga a direção das duas. Vou mostrar qual passagem os antigos deixaram fora dos mapas.
+[[Vou procurar -> barqueiro_accept]]
+[[Talvez depois -> barqueiro_defer]]
+
+:: barqueiro_question
+Por que não tenho nome? Um nome pertence a um lugar. Eu pertenço à margem entre dois lugares.
+
+Não confunda minha rota com sua obrigação. A travessia é sua.
+[[Ouvir o pedido -> barqueiro_offer]]
+[[Partir -> barqueiro_defer]]
+
+:: barqueiro_accept
+Então leve estas palavras consigo.
+[[Encerrar -> barqueiro_indice]]
+
+:: barqueiro_defer
+A corrente não exige resposta. Estarei na margem.
+[[Encerrar -> barqueiro_indice]]
+
+:: barqueiro_active
+Uma marca não basta para distinguir a saída do retorno.
+
+Procure as duas, na Ponte e no Canal.
+[[Encerrar -> barqueiro_indice]]
+
+:: barqueiro_active_late
+O Guardião se foi, mas as marcas ainda indicam o rumo.
+
+Não confie apenas no silêncio da água.
+[[Encerrar -> barqueiro_indice]]
+
+:: barqueiro_ready
+Agora vejo: a corrente muda ao encontrar a segunda marca.
+
+Guarde o Mapa das Correntes. Ele aponta uma passagem que já existe, além da rota mais óbvia.
+[[Encerrar -> barqueiro_indice]]
+
+:: barqueiro_done
+O mapa não escolhe por você. Se a rota parecer impossível, procure o retorno que já conhece.
+[[Encerrar -> barqueiro_indice]]
+
+:: barqueiro_post
+As águas mudam, os remos permanecem.
+
+Não espere que as próximas margens tenham todas a mesma forma.
+[[Encerrar -> barqueiro_indice]]

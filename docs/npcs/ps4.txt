@@ -1,0 +1,56 @@
+NAS2: 24118216 bytes identical after decoding.
+[OK]    (Limit) PKG Size @ 0x418
+[OK]    (Hash) Content Digest @ 0x2920
+[OK]    (Hash) Game Digest @ 0x2940
+[OK]    (Hash) Header Digest @ 0x2960
+[OK]    (Hash) Major Param Digest @ 0x29A0
+[OK]    (Hash) Param Digest @ 0x29C0
+[OK]    (Hash) ENTRY_KEYS digest @ 0x2C60
+[OK]    (Hash) IMAGE_KEY digest @ 0x2C80
+[OK]    (Hash) GENERAL_DIGESTS digest @ 0x2CA0
+[OK]    (Hash) METAS digest @ 0x2CC0
+[OK]    (Hash) ENTRY_NAMES digest @ 0x2CE0
+[OK]    (Hash) LICENSE_DAT digest @ 0x2D00
+[OK]    (Hash) LICENSE_INFO digest @ 0x2D20
+[OK]    (Hash) PSRESERVED_DAT digest @ 0x2D40
+[OK]    (Hash) PARAM_SFO digest @ 0x2D60
+[OK]    (Hash) PLAYGO_CHUNK_DAT digest @ 0x2D80
+[OK]    (Hash) PLAYGO_CHUNK_SHA digest @ 0x2DA0
+[OK]    (Hash) PLAYGO_MANIFEST_XML digest @ 0x2DC0
+[OK]    (Hash) ICON0_PNG digest @ 0x2DE0
+[OK]    (Hash) PFS Signed Digest @ 0x460
+[OK]    (Hash) PFS Image Digest @ 0x440
+[OK]    (Hash) Body Digest @ 0x160
+[OK]    (Hash) Digest Table Hash @ 0x140
+[OK]    (Hash) SC Entries Hash 1 @ 0x100
+[OK]    (Hash) SC Entries Hash 2 @ 0x120
+[OK]    (Hash) PKG Header Digest @ 0xFE0
+[OK]    (Signature) PKG Header Signature @ 0x1000
+[OK]    (Signature) Debug RIF Signature @ 0x4C60
+video/Abertura_final.mp4 OK
+assets/calcario.bin OK
+assets/guardian.bin OK
+assets/hud.bin OK
+assets/motion.bin OK
+assets/nacar.bin OK
+assets/npc.bin OK
+assets/region.bin OK
+assets/vespera.bin OK
+assets/xisto.bin OK
+audio/impact.pcm OK
+audio/whoosh.pcm OK
+audio/nascente/ambiente/agua_loop.wav OK
+audio/nascente/ambiente/caverna_loop.wav OK
+audio/nascente/efeitos/ataque_ar.wav OK
+audio/nascente/efeitos/aterrissagem.wav OK
+audio/nascente/efeitos/balsa.wav OK
+audio/nascente/efeitos/coleta.wav OK
+audio/nascente/efeitos/descanso.wav OK
+audio/nascente/efeitos/guincho.wav OK
+audio/nascente/efeitos/impacto.wav OK
+audio/nascente/efeitos/inimigo_pedra.wav OK
+audio/nascente/efeitos/inimigo_voador.wav OK
+audio/nascente/efeitos/passo_calcario.wav OK
+audio/nascente/efeitos/passo_madeira.wav OK
+audio/nascente/efeitos/passo_xisto_molhado.wav OK
+audio/nascente/musica/nascente_tema_loop.wav OK

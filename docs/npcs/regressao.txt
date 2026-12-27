@@ -1,0 +1,164 @@
+01 A -> B at 240,1664 OK
+02 A -> F at 1920,448 OK
+01 B -> A at 3600,1664 OK
+03 B -> E at 1104,2784 OK
+05 B -> D at 688,960 OK
+14 B -> C at 240,1184 OK
+04 C -> E at 3984,2784 OK
+07 C -> D at 1440,448 OK
+11 C -> J at 240,1184 OK
+14 C -> B at 3120,1184 OK
+15 C -> G at 2064,2784 OK
+06 D -> F at 6960,2144 OK
+07 D -> C at 1104,1824 OK
+08 D -> H at 240,2144 OK
+10 D -> I at 240,1184 OK
+03 E -> B at 1440,448 OK
+04 E -> C at 960,448 OK
+13 E -> G at 240,1664 OK
+02 F -> A at 2256,2784 OK
+06 F -> D at 240,3104 OK
+13 G -> E at 5040,1664 OK
+15 G -> C at 4320,448 OK
+08 H -> D at 2640,4064 OK
+09 H -> I at 3984,1824 OK
+09 I -> H at 4320,448 OK
+10 I -> D at 2640,1184 OK
+12 I -> J at 1056,1824 OK
+11 J -> C at 5520,1184 OK
+12 J -> I at 3600,448 OK
+Embedded and external collisions match, truncated map rejected
+32960 states: home, boss, sealed chamber and all rewards reachable from each state
+NASCENTE 18 surfaces, 0 missing paths
+ATRIO 21 surfaces, 0 missing paths
+PONTE 27 surfaces, 0 missing paths
+ABISMO 51 surfaces, 0 missing paths
+ARQUIVO 42 surfaces, 0 missing paths
+CANAL 39 surfaces, 0 missing paths
+JARDIM 29 surfaces, 0 missing paths
+CORO 22 surfaces, 0 missing paths
+VIGILIA 23 surfaces, 0 missing paths
+SANTUARIO 6 surfaces, 0 missing paths
+1419 ATRIO at 240 1664 hp=5 flags=0
+2925 ARQUIVO at 1104 2784 hp=5 flags=0
+5056 ARQUIVO at 2624 752 hp=5 flags=64
+6440 PONTE at 960 448 hp=5 flags=64
+8154 SANTUARIO at 240 1184 hp=5 flags=64
+8590 SANTUARIO at 868 900 hp=5 flags=64
+13348 VIGILIA at 3600 448 hp=4 flags=72
+1225 CANAL at 1920 448 hp=5 flags=0
+3935 ABISMO at 240 3104 hp=5 flags=0
+5264 CORO at 240 2144 hp=5 flags=0
+10079 VIGILIA at 3984 1824 hp=3 flags=32
+11465 VIGILIA at 2928 1152 hp=5 flags=32
+12513 SANTUARIO at 1056 1824 hp=5 flags=32
+13487 SANTUARIO at 868 900 hp=5 flags=32
+17874 PONTE at 5520 1184 hp=4 flags=40
+1419 ATRIO at 240 1664 hp=5 flags=0
+2925 ARQUIVO at 1104 2784 hp=5 flags=0
+4822 JARDIM at 240 1664 hp=5 flags=16
+6203 JARDIM at 3056 688 hp=6 flags=20
+7254 JARDIM at 2784 2784 hp=6 flags=22
+7491 PONTE at 4320 448 hp=6 flags=22
+8981 PONTE at 384 1184 hp=5 flags=23
+9206 ATRIO at 3120 1184 hp=5 flags=23
+1308 CANAL at 1920 448 hp=6 flags=23
+2444 CANAL at 480 2336 hp=6 flags=23
+6024 ABISMO at 240 3104 hp=4 flags=23
+8489 VIGILIA at 240 1184 hp=4 flags=23
+9558 VIGILIA at 2928 1152 hp=6 flags=23
+1416 NASCENTE at 3488 672 hp=6 flags=76
+1840 NASCENTE at 2576 480 hp=7 flags=4172
+2305 NASCENTE at 3344 1664 hp=7 flags=4172
+2365 NASCENTE at 3488 672 hp=7 flags=4172
+1416 NASCENTE at 3488 672 hp=5 flags=40
+1840 NASCENTE at 2576 480 hp=6 flags=4136
+2305 NASCENTE at 3344 1664 hp=6 flags=4136
+2552 ATRIO at 240 1664 hp=6 flags=4136
+4058 ARQUIVO at 1104 2784 hp=6 flags=4136
+5955 JARDIM at 240 1664 hp=6 flags=4152
+7336 JARDIM at 3056 688 hp=7 flags=4156
+1274 NASCENTE at 3344 1664 hp=5 flags=0
+2242 NASCENTE at 1024 1408 hp=5 flags=0
+3497 ATRIO at 240 1664 hp=5 flags=0
+3698 ATRIO at 736 1664 hp=5 flags=0
+5620 ATRIO at 736 1664 hp=5 flags=0
+bell 1 tick 6331 time 1209 note 1
+bell 2 tick 6873 time 667 note 2
+bell 3 tick 7204 time 0 note 3
+7966 ATRIO at 528 1664 hp=5 flags=256
+9230 ABISMO at 688 960 hp=5 flags=256
+9834 ABISMO at 1696 1184 hp=5 flags=256
+10559 ABISMO at 1696 1184 hp=5 flags=256
+flight 10694 at 2487 1184 flags 768
+10917 VIGILIA at 240 1184 hp=5 flags=768
+11407 VIGILIA at 1616 928 hp=5 flags=896
+11467 NASCENTE at 1024 1408 hp=5 flags=896
+11527 VIGILIA at 1616 928 hp=5 flags=896
+11587 NASCENTE at 1024 1408 hp=5 flags=896
+12648 CANAL at 1920 448 hp=5 flags=896
+secret 13911 at 280 2336 flags 1920
+14052 CANAL at 480 2336 hp=5 flags=1920
+17690 ABISMO at 240 3104 hp=2 flags=1920
+21129 PONTE at 1104 1824 hp=5 flags=1920
+secret 23251 at 4306 1808 flags 3968
+25070 PONTE at 384 1184 hp=3 flags=3969
+25295 ATRIO at 3120 1184 hp=3 flags=3969
+27685 ARQUIVO at 1104 2784 hp=3 flags=3969
+29816 ARQUIVO at 2624 752 hp=3 flags=4033
+30918 JARDIM at 240 1664 hp=3 flags=4049
+32299 JARDIM at 3056 688 hp=6 flags=4053
+33350 JARDIM at 2784 2784 hp=6 flags=4055
+33587 PONTE at 4320 448 hp=6 flags=4055
+34199 SANTUARIO at 240 1184 hp=6 flags=4055
+34635 SANTUARIO at 868 900 hp=6 flags=4055
+39393 VIGILIA at 3600 448 hp=5 flags=4063
+40386 NASCENTE at 1024 1408 hp=5 flags=4063
+41555 NASCENTE at 3488 672 hp=5 flags=4063
+41979 NASCENTE at 2576 480 hp=7 flags=8159
+42444 NASCENTE at 3344 1664 hp=7 flags=8159
+127 ATRIO at 528 1664 hp=7 flags=8159
+1391 ABISMO at 688 960 hp=7 flags=8159
+2898 CORO at 240 2144 hp=7 flags=8159
+7713 VIGILIA at 3984 1824 hp=5 flags=8191
+9099 VIGILIA at 2928 1152 hp=7 flags=8191
+721 NASCENTE at 1024 1408 hp=7 flags=8191
+1976 ATRIO at 240 1664 hp=7 flags=8191
+3286 PONTE at 240 1184 hp=7 flags=8191
+5598 JARDIM at 2064 2784 hp=6 flags=8191
+7358 ARQUIVO at 5040 1664 hp=6 flags=8191
+295 NASCENTE at 624 1456 hp=5 flags=0
+1767 ATRIO at 240 1664 hp=5 flags=0
+2022 ATRIO at 528 1664 hp=5 flags=0
+3286 ABISMO at 688 960 hp=5 flags=0
+upper OK
+lower OK
+Detour, hidden path, shortcut persistence, spring, sixth feather and alternate ascent OK
+Stone plume before Garden feather OK
+01.12 migration, unique Plume, one/two air dashes, recharge, 60-tick heal and no phantom Echo OK
+Post-victory Coro, all 13 flags saved, return via all three shortcuts OK
+Both trials failed, retried and won. Ferry both ways, glass, echo, Garden, victory, lift, 7 HP and reload OK
+29 directed portal transfers, 9 locked or one-way checks OK
+dash landing 2519 1184
+Ground dash, air dash, wall slide and kick OK
+Three rests, two records, fallback, invalid saves, unavailable storage and death return OK
+278 surfaces verified
+Scene textures and wall runs: 49669228 bytes
+Nascente: 12 solid tops, 9 platforms, 22 variants, 9 rounding offsets, 50784 contact samples. Alpha and edges OK.
+V2: 5642 projected deck columns covered, max gap 5 px.
+Wall mask 2560 x 1920 exact. 25 camera positions covered, including shake.
+385 NASCENTE at 624 1456 hp=5 flags=0
+801 NASCENTE at 1024 1408 hp=5 flags=0
+frame 587: feet 1407.9 1248.0
+frame 802: feet 1967.9 1344.0
+frame 1019: feet 2543.9 1504.0
+frame 1317: feet 2672.1 1920.0
+frame 1524: feet 1920.1 2064.0
+frame 1807: feet 1839.9 2288.0
+frame 2005: feet 2112.1 2512.0
+frame 2192: feet 1919.9 2784.0
+1416 NASCENTE at 3488 672 hp=5 flags=136
+1840 NASCENTE at 2576 480 hp=6 flags=4232
+2305 NASCENTE at 3344 1664 hp=6 flags=4232
+NAS2 layers selected. Seat, locked ferry, active lift, crest, return and reloaded flags OK.
+1920x1080 CPU render: 3369 frames, p50 8.13 ms, p95 11.11 ms

@@ -6,6 +6,7 @@
 #include "guardian_art.h"
 #include "scenery.h"
 #include "gallery.h"
+#include "npc_art.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -14,6 +15,7 @@ struct Room {
     Calcario stone;
     Nascente spring;
     Gallery gallery;
+    NpcArt npcs;
     MothArt moth;
     Hud hud;
     NacarArt jelly;
@@ -25,7 +27,7 @@ struct Room {
         free(dusk);
     }
     bool init(const char *path) {
-        if (!gallery.load() || !stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
+        if (!npcs.load() || !gallery.load() || !stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
         return true;
     }
@@ -107,15 +109,17 @@ struct Room {
     void explore(unsigned *dst, const Motion &m, const Combat &c, const Journey &j) {
         if (j.leaving) gallery.preload(j.destination);
         if (m.site >= 0 && j.fade >= Journey::span - 6) {
+            npcs.select(j.leaving ? j.destination : m.site);
 
             for (int k = 0; k < width * height; ++k)
                 dst[k] = 0xff080814;
             return;
         }
-        draw(dst, m, &c, j.wait);
-        Scenery::overlay(dst, m, c, j);
+        draw(dst, m, &c, j.wait, true, &j);
+        if (!j.book.open()) Scenery::overlay(dst, m, c, j);
+        npcs.overlay({dst,0,0,1},j,m,c);
     }
-    void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr, int rest = 0, bool showHud = true) {
+    void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr, int rest = 0, bool showHud = true, const Journey *journey=nullptr) {
         Motion m = source;
         // Widen the view while retaining the original damped follow and room boundaries.
         if (m.site < 0) {
@@ -286,6 +290,7 @@ struct Room {
                     }
                 }
             }
+        npcs.world({dst,cx,cy,zoom},m,journey);
         if (!fight) {
             actor.draw(dst, m, {}, zoom);
             return;

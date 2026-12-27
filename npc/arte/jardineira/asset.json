@@ -1,0 +1,186 @@
+{
+  "id": "jardineira",
+  "atlas": {
+    "arquivo": "arte/jardineira/atlas.png",
+    "largura_px": 1344,
+    "altura_px": 896,
+    "sha256": "9facbb0e9dd4f7fe68839943fb677db470890f5ea6aaba68969c559f822280cd",
+    "formato": "PNG RGBA8"
+  },
+  "cell_px": [
+    448,
+    448
+  ],
+  "anchor_px": [
+    224,
+    430
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "rect_px": [
+        0,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/jardineira/frames/00.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "a3784e375f40d05230191cd2da423a4f2528f1af352d5af4201fdf02cf87e633",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 1,
+      "rect_px": [
+        448,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/jardineira/frames/01.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "083b5b89dc0e5786736cf473d220a9a2617353e92bae059ad45ac2498e1bc488",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 2,
+      "rect_px": [
+        896,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/jardineira/frames/02.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "8e5094316720921ef590dc02c7c311300f8344c0161cf6e324cc94c820dc03d7",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 3,
+      "rect_px": [
+        0,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/jardineira/frames/03.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "6ef734303e729680fd84cc87cdbfe24fb9819d68c89f87882ecda26628f266b2",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 4,
+      "rect_px": [
+        448,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/jardineira/frames/04.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "13317a20819008396b62e98648ab77c21327f914a6283e72bb36f6b911ab3241",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 5,
+      "rect_px": [
+        896,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/jardineira/frames/05.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "d4397d06f58868142fabedd09107db6e6525b5cbbb514e356441086bbdac7906",
+      "formato": "PNG RGBA8"
+    }
+  ],
+  "retratos": {
+    "neutral": {
+      "arquivo": "arte/jardineira/retratos/neutral.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "0545730796e55da255713aa7a1e673a01d3a35631b74f8e632db9b3eee5973b8",
+      "formato": "PNG RGBA8"
+    },
+    "attentive": {
+      "arquivo": "arte/jardineira/retratos/attentive.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "565c7e4f8462b46ebb7a536e475f8f416af1941e6abf525d18654a6cf6e9cdfb",
+      "formato": "PNG RGBA8"
+    },
+    "solemn": {
+      "arquivo": "arte/jardineira/retratos/solemn.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "231043678917815df502cf26577dffafed90e74f0a64927f581bde98ee8bad3b",
+      "formato": "PNG RGBA8"
+    }
+  },
+  "animacoes": {
+    "idle": {
+      "loop": true,
+      "frames": [
+        {
+          "index": 0,
+          "ms": 2400
+        },
+        {
+          "index": 1,
+          "ms": 1600
+        }
+      ],
+      "respiracao_procedural": 0.003
+    },
+    "talk": {
+      "loop": true,
+      "frames": [
+        {
+          "index": 2,
+          "ms": 900
+        },
+        {
+          "index": 3,
+          "ms": 600
+        }
+      ]
+    },
+    "interact": {
+      "loop": false,
+      "frames": [
+        {
+          "index": 0,
+          "ms": 200
+        },
+        {
+          "index": 4,
+          "ms": 350
+        },
+        {
+          "index": 5,
+          "ms": 350
+        },
+        {
+          "index": 0,
+          "ms": 150
+        }
+      ],
+      "next": "idle"
+    }
+  },
+  "fonte": "Arte original gerada a partir das fichas conceituais fornecidas. Seis poses independentes; não rig esquelético.",
+  "display_name": "Jardineira do Silêncio",
+  "sala": "G",
+  "site_cpp": "Garden",
+  "altura_visual_referencia_px": 391,
+  "altura_relativa_protagonista": 0.88,
+  "dialogos": "narrativa/dialogos_pt_BR.json",
+  "quest_id": "sementes_esquecidas"
+}

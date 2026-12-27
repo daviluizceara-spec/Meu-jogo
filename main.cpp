@@ -317,10 +317,19 @@ struct Game {
             }
             unsigned steps = tick - next >= 5 ? 12 : 2 * unsigned(tick - next + 1);
             next = tick + 1;
+            controls.modal=journey.book.open();
             auto input = controls.poll(show, done, &combat.lab);
+            if(controls.modal && (done || controls.menu)) controls.talk.cancel=true;
+            bool reading=journey.interact(combat,m,controls.talk,
+                controls.use && controls.request==Cut::None && !controls.reset && !controls.swap,steps);
+            if(reading){
+                controls.reset=controls.swap=false;
+                muteJump=true;
+                steps=0;
+            }
             bool menu = controls.menu && !menuDown;
             menuDown = controls.menu;
-            if (menu) {
+            if (menu && !reading) {
                 if (pauseMenu(controls, done)) {
                     movie(sound, controls, done);
                     dissolve(controls, done, m, combat, journey, false);
@@ -329,7 +338,7 @@ struct Game {
                 next = frames = 0;
                 continue;
             }
-            if (muteJump) {
+            if (muteJump && !reading) {
                 muteJump = input.jump;
                 input.tap = input.jump = false;
             }

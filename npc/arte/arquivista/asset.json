@@ -1,0 +1,186 @@
+{
+  "id": "arquivista",
+  "atlas": {
+    "arquivo": "arte/arquivista/atlas.png",
+    "largura_px": 1344,
+    "altura_px": 896,
+    "sha256": "d6da74640da45861bd83e80386ad5a4299a30df9f5817b4084429cba676fb2f6",
+    "formato": "PNG RGBA8"
+  },
+  "cell_px": [
+    448,
+    448
+  ],
+  "anchor_px": [
+    224,
+    430
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "rect_px": [
+        0,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/arquivista/frames/00.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "b0a818337a21f087a1beb1aa86b38131838e7d2c45c73a3575511103a128a886",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 1,
+      "rect_px": [
+        448,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/arquivista/frames/01.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "eac3661262ec5a549b963fbf2691e833d1861aba701828c857686e3d17425f88",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 2,
+      "rect_px": [
+        896,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/arquivista/frames/02.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "dc28b7eb67416edc19541ff2f19ec3e0c103a47338cd00ac006044af303ae4e7",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 3,
+      "rect_px": [
+        0,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/arquivista/frames/03.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "b95f32c308e596389553b12d8cb54ed3f17c7387fe9e6050a0ae9ffdf7a307bd",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 4,
+      "rect_px": [
+        448,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/arquivista/frames/04.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "1803099c8aaf700696b22476d549989746ad9bc885d3345461b00eec3de3af85",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 5,
+      "rect_px": [
+        896,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/arquivista/frames/05.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "07b766def4f1b89fb2703030efd8c54124b676dfd9e24830885cd14a66608334",
+      "formato": "PNG RGBA8"
+    }
+  ],
+  "retratos": {
+    "neutral": {
+      "arquivo": "arte/arquivista/retratos/neutral.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "2b754e30334a662c05112f3134e429603148d2a6cc204fbb1cbe63daf0214157",
+      "formato": "PNG RGBA8"
+    },
+    "attentive": {
+      "arquivo": "arte/arquivista/retratos/attentive.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "de67d79faf2fed859cdf5fdfeedf9769d698e2305a34632d874c8f1589723a97",
+      "formato": "PNG RGBA8"
+    },
+    "solemn": {
+      "arquivo": "arte/arquivista/retratos/solemn.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "be0e4953716fe8cbad125238628eac36ae8e6cd104a22f416736ad340c188775",
+      "formato": "PNG RGBA8"
+    }
+  },
+  "animacoes": {
+    "idle": {
+      "loop": true,
+      "frames": [
+        {
+          "index": 0,
+          "ms": 2400
+        },
+        {
+          "index": 1,
+          "ms": 1600
+        }
+      ],
+      "respiracao_procedural": 0.003
+    },
+    "talk": {
+      "loop": true,
+      "frames": [
+        {
+          "index": 2,
+          "ms": 900
+        },
+        {
+          "index": 3,
+          "ms": 600
+        }
+      ]
+    },
+    "interact": {
+      "loop": false,
+      "frames": [
+        {
+          "index": 0,
+          "ms": 200
+        },
+        {
+          "index": 4,
+          "ms": 350
+        },
+        {
+          "index": 5,
+          "ms": 350
+        },
+        {
+          "index": 0,
+          "ms": 150
+        }
+      ],
+      "next": "idle"
+    }
+  },
+  "fonte": "Arte original gerada a partir das fichas conceituais fornecidas. Seis poses independentes; não rig esquelético.",
+  "display_name": "O Arquivista",
+  "sala": "E",
+  "site_cpp": "Archive",
+  "altura_visual_referencia_px": 391,
+  "altura_relativa_protagonista": 1.02,
+  "dialogos": "narrativa/dialogos_pt_BR.json",
+  "quest_id": "registros_perdidos"
+}

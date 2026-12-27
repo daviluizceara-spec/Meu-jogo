@@ -1,0 +1,1 @@
+Validação de 176 combinações de flags, referências de nós, estados de missão e regras de recompensa. Não é teste no jogo.

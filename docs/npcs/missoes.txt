@@ -1,0 +1,14 @@
+Scene init 122.3 ms
+SDL virtual controller: conversation, hold, choice, journal, cancel, disconnect OK
+Priority: dock, nearby threat OK
+All anchors with no unlocks and with all regional unlocks OK
+Bank load 3.21 ms, art 4640197 bytes, CPU draw world 7.99 ms, conversation 9.84 ms
+Peregrino Velado: branches, cancellation, retry, idempotence and reload OK, bank 1790304 bytes
+Bank load 3.49 ms, art 4795645 bytes, CPU draw world 6.76 ms, conversation 7.38 ms
+O Arquivista: branches, cancellation, retry, idempotence and reload OK, bank 1945752 bytes
+Bank load 2.90 ms, art 4547005 bytes, CPU draw world 7.44 ms, conversation 7.78 ms
+Jardineira do Silêncio: branches, cancellation, retry, idempotence and reload OK, bank 1697112 bytes
+Bank load 6.32 ms, art 4844005 bytes, CPU draw world 5.91 ms, conversation 6.32 ms
+Barqueiro Sem Nome: branches, cancellation, retry, idempotence and reload OK, bank 1994112 bytes
+176 runtime rule combinations OK
+44 nodes, 75 pages; 13 anchors; legacy save, all 17 bits, victory OK

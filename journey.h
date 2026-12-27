@@ -1,10 +1,12 @@
 #pragma once
 #include "actor.h"
 #include "journal.h"
+#include "story.h"
 #include <initializer_list>
 
 struct Journey {
     Journal journal;
+    Tale::Book book;
     int checkpoint = Ruins::Spring, flags = 0, visits = 0;
     unsigned defeated = 0;
     int timer = 0, note = 0, toast = 0;
@@ -85,7 +87,7 @@ struct Journey {
     void begin(Combat &c, Motion &m, const char *folder) {
         using namespace Ruins;
         journal.open(folder);
-        flags = journal.current.flags;
+        flags = journal.current.region();
         checkpoint = journal.current.rest;
         auto p = level(checkpoint).find(journal.current.revision ? Seat : Start);
         enter(c, m, checkpoint, p->x, p->y, true);
@@ -112,6 +114,7 @@ struct Journey {
     }
     void enter(Combat &c, Motion &m, int id, int x, int y, bool refill, bool battle = false) {
         using namespace Ruins;
+        book.resetRoom();
         auto life = c.life;
         auto &l = level(id);
         auto v = l.find(Moth), n = l.find(Jelly);
@@ -252,6 +255,35 @@ struct Journey {
             }
         }
         return best;
+    }
+    int encounter(const Combat &c, const Motion &m) const {
+        if (fade || wait || timer || m.site<0 || m.sanctum || !m.grounded || m.stun || m.burst ||
+            c.lab.open || c.freeze || !c.life.alive() || c.life.channel || c.action.kind!=Cut::None || near(m))
+            return -1;
+        if ((c.foe.phase!=Vespera::Gone && hypotf(c.foe.x-m.x,c.foe.y-m.y+132)<750) ||
+            (c.pair && c.nacar.phase!=Nacar::Gone && hypotf(c.nacar.x-m.x,c.nacar.y-m.y+132)<750))
+            return -1;
+        return book.closest(m,journal.current.story());
+    }
+    // Called once per input poll, not once per physics substep.
+    bool interact(const Combat &c,const Motion &m,Tale::Command cmd,bool use,int steps) {
+        book.tick(steps);
+        if (book.open()) {
+            if(m.site<0 || fade || (book.npc>=0 && Tale::people[book.npc].site!=m.site))
+                cmd.cancel=true;
+            book.input(cmd,journal,checkpoint,flags);
+            return true;
+        }
+        if(cmd.cancel) return false;
+        if(cmd.log && !fade && !wait && !timer && !c.lab.open && m.site>=0 && !m.sanctum && c.life.alive()) {
+            book.input(cmd,journal,checkpoint,flags);
+            return true;
+        }
+        if(!use) return false;
+        int k=encounter(c,m);
+        if(k<0) return false;
+        book.start(k,journal,checkpoint,flags);
+        return true;
     }
     void step(Combat &c, Motion &m, Input in, Cut cut, bool use) {
         using namespace Ruins;

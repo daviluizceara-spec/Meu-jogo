@@ -1,0 +1,186 @@
+{
+  "id": "barqueiro",
+  "atlas": {
+    "arquivo": "arte/barqueiro/atlas.png",
+    "largura_px": 1344,
+    "altura_px": 896,
+    "sha256": "6f86fc7da33393218376f6ac8862244d3458c9cd494e01324753fad0753ec607",
+    "formato": "PNG RGBA8"
+  },
+  "cell_px": [
+    448,
+    448
+  ],
+  "anchor_px": [
+    224,
+    430
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "rect_px": [
+        0,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/barqueiro/frames/00.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "2119552223f2bf225c5317fb8a52d030a32dab49cacc525488297b91e822c912",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 1,
+      "rect_px": [
+        448,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/barqueiro/frames/01.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "89e0458ffde2a82ae41107fbe6fc5f4087b164b845610664a748246d5fcd10ea",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 2,
+      "rect_px": [
+        896,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/barqueiro/frames/02.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "184542f08c6f8b9df29ae0ec98c299ddc8c3b64f69ff7d835613de71b6974fc5",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 3,
+      "rect_px": [
+        0,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/barqueiro/frames/03.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "cf3e27d1f5e0fcba51403a2e615181ec8a2511bf6f4834d48d9f42fe0ec4da3d",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 4,
+      "rect_px": [
+        448,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/barqueiro/frames/04.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "d6e8c1323be3d4a5ed79638fa3b10188f1c572d4d12a006692726a2bf3ec1125",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 5,
+      "rect_px": [
+        896,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/barqueiro/frames/05.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "9ad4c6746b3635a54423a898dccd0e2277eba80cb6931d8812934a85c0e6f074",
+      "formato": "PNG RGBA8"
+    }
+  ],
+  "retratos": {
+    "neutral": {
+      "arquivo": "arte/barqueiro/retratos/neutral.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "21f410c0871ee3d7f6959aa7e929199519d116f1920453a5341670639f3808f1",
+      "formato": "PNG RGBA8"
+    },
+    "attentive": {
+      "arquivo": "arte/barqueiro/retratos/attentive.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "8448415db4f646754960e32c4ce542bbe32e931bdb7f853c9f94c79ac1ecb5a2",
+      "formato": "PNG RGBA8"
+    },
+    "solemn": {
+      "arquivo": "arte/barqueiro/retratos/solemn.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "fc238536681638451a983b0eb42ba0b6ccf5ddd961ef2fa2d568c8445f8e4b87",
+      "formato": "PNG RGBA8"
+    }
+  },
+  "animacoes": {
+    "idle": {
+      "loop": true,
+      "frames": [
+        {
+          "index": 0,
+          "ms": 2400
+        },
+        {
+          "index": 1,
+          "ms": 1600
+        }
+      ],
+      "respiracao_procedural": 0.003
+    },
+    "talk": {
+      "loop": true,
+      "frames": [
+        {
+          "index": 2,
+          "ms": 900
+        },
+        {
+          "index": 3,
+          "ms": 600
+        }
+      ]
+    },
+    "interact": {
+      "loop": false,
+      "frames": [
+        {
+          "index": 0,
+          "ms": 200
+        },
+        {
+          "index": 4,
+          "ms": 350
+        },
+        {
+          "index": 5,
+          "ms": 350
+        },
+        {
+          "index": 0,
+          "ms": 150
+        }
+      ],
+      "next": "idle"
+    }
+  },
+  "fonte": "Arte original gerada a partir das fichas conceituais fornecidas. Seis poses independentes; não rig esquelético.",
+  "display_name": "Barqueiro Sem Nome",
+  "sala": "I",
+  "site_cpp": "Vigil",
+  "altura_visual_referencia_px": 395,
+  "altura_relativa_protagonista": 1.06,
+  "dialogos": "narrativa/dialogos_pt_BR.json",
+  "quest_id": "a_travessia"
+}

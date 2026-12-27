@@ -1,0 +1,186 @@
+{
+  "id": "peregrino",
+  "atlas": {
+    "arquivo": "arte/peregrino/atlas.png",
+    "largura_px": 1344,
+    "altura_px": 896,
+    "sha256": "a2b7dd95f41c1922700f84055b31a9ae4138f428518a81e1700942635846c796",
+    "formato": "PNG RGBA8"
+  },
+  "cell_px": [
+    448,
+    448
+  ],
+  "anchor_px": [
+    224,
+    430
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "rect_px": [
+        0,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/peregrino/frames/00.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "5e818280a55938e74ad2611173bd6f3bd5628e42997f74e1f0e0a655d64212ff",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 1,
+      "rect_px": [
+        448,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/peregrino/frames/01.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "962490a45c271fda949d765779ff2e88429867702235c0680ae06049d7bdd648",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 2,
+      "rect_px": [
+        896,
+        0,
+        448,
+        448
+      ],
+      "arquivo": "arte/peregrino/frames/02.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "948f8dba9709a3aa5bb36029f4745de9a4afd345c3aa7144d8d00a2e632b0b1f",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 3,
+      "rect_px": [
+        0,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/peregrino/frames/03.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "616ffbd8ab51a933e4c110a8d2372d65bb277c4249efa35034dd34ac402e9b8d",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 4,
+      "rect_px": [
+        448,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/peregrino/frames/04.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "fe651651e0b1009be35c2e3e7fc67a687c55a2e2674edea7006e85078aaedd9c",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "index": 5,
+      "rect_px": [
+        896,
+        448,
+        448,
+        448
+      ],
+      "arquivo": "arte/peregrino/frames/05.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "31938000afe012e3593964c523d820448b061b740d0250aa31ec73d951f5a5f8",
+      "formato": "PNG RGBA8"
+    }
+  ],
+  "retratos": {
+    "neutral": {
+      "arquivo": "arte/peregrino/retratos/neutral.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "5600ac7d6c077dc66db84c3ad3191bc4eacb72671b24c906f81ad461aecbe955",
+      "formato": "PNG RGBA8"
+    },
+    "attentive": {
+      "arquivo": "arte/peregrino/retratos/attentive.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "e7dfb781375e88d2b03df499302874689a7e9af8ca2589a75be1dcccfb0f781c",
+      "formato": "PNG RGBA8"
+    },
+    "solemn": {
+      "arquivo": "arte/peregrino/retratos/solemn.png",
+      "largura_px": 448,
+      "altura_px": 448,
+      "sha256": "38240f7ac2649edd320fcec0b1628ef20c4373edcc17821bcc1d92a59f1a240f",
+      "formato": "PNG RGBA8"
+    }
+  },
+  "animacoes": {
+    "idle": {
+      "loop": true,
+      "frames": [
+        {
+          "index": 0,
+          "ms": 2400
+        },
+        {
+          "index": 1,
+          "ms": 1600
+        }
+      ],
+      "respiracao_procedural": 0.003
+    },
+    "talk": {
+      "loop": true,
+      "frames": [
+        {
+          "index": 2,
+          "ms": 900
+        },
+        {
+          "index": 3,
+          "ms": 600
+        }
+      ]
+    },
+    "interact": {
+      "loop": false,
+      "frames": [
+        {
+          "index": 0,
+          "ms": 200
+        },
+        {
+          "index": 4,
+          "ms": 350
+        },
+        {
+          "index": 5,
+          "ms": 350
+        },
+        {
+          "index": 0,
+          "ms": 150
+        }
+      ],
+      "next": "idle"
+    }
+  },
+  "fonte": "Arte original gerada a partir das fichas conceituais fornecidas. Seis poses independentes; não rig esquelético.",
+  "display_name": "Peregrino Velado",
+  "sala": "A",
+  "site_cpp": "Spring",
+  "altura_visual_referencia_px": 384,
+  "altura_relativa_protagonista": 0.92,
+  "dialogos": "narrativa/dialogos_pt_BR.json",
+  "quest_id": "ecos_do_passado"
+}

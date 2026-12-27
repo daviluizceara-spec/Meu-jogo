@@ -1,10 +1,14 @@
 #pragma once
 #include "combat.h"
+#include "story.h"
 struct LabButtons {
     Cut request = Cut::None;
     bool reset = false, swap = false, use = false;
     bool menu = false, captions = false;
     unsigned prev = 0;
+    Tale::Command talk;
+    bool modal=false, jumpDown=false, escape=false, lost=false, tab=false;
+
     enum {
         Attack = 1,
         Debug = 2,
@@ -18,13 +22,18 @@ struct LabButtons {
         Reset = 512,
         Swap = 1024,
         Heal = 2048,
-        Use = 4096
+        Use = 4096, Diary = 8192
     };
     Input route(Input in, unsigned buttons, Settings *lab, bool quick = false) {
         reset = swap = use = false;
         request = Cut::None;
         unsigned pressed = buttons & ~prev;
         prev = buttons;
+        talk={bool((pressed&Use) || (in.jump && !jumpDown) || in.tap),
+              bool(escape || (pressed&Hurt) || in.hurt),bool(pressed&Up),bool(pressed&Down),
+              bool(tab || (pressed&Diary) || (modal && (pressed&Panel))),lost};
+        jumpDown=in.jump;
+        if(modal) return {};
         reset = pressed & Reset;
         swap = pressed & Swap;
         if (!lab)
@@ -75,6 +84,14 @@ struct Controls : LabButtons {
         reset = swap = use = false;
         request = Cut::None;
         menu = captions = false;
+        lost=false;
+        SDL_Event event;
+        while(SDL_PollEvent(&event)){
+            if(event.type==SDL_APP_WILLENTERBACKGROUND ||
+               (event.type==SDL_WINDOWEVENT && event.window.event==SDL_WINDOWEVENT_FOCUS_LOST)) lost=true;
+            if(event.type==SDL_QUIT) done=true;
+        }
+        talk={}; talk.cancel=true;
         if (handle < 0) {
             if (retry++ % 30)
                 return {};
@@ -99,7 +116,7 @@ struct Controls : LabButtons {
             show = !show;
         options = opt;
         int dir = !!(b & ORBIS_PAD_BUTTON_RIGHT) - !!(b & ORBIS_PAD_BUTTON_LEFT);
-        unsigned buttons = (b & ORBIS_PAD_BUTTON_L3 ? Reset : 0) | (b & ORBIS_PAD_BUTTON_R3 ? Swap : 0) |
+        unsigned buttons = (b & ORBIS_PAD_BUTTON_R2 ? Diary : 0) | (b & ORBIS_PAD_BUTTON_L3 ? Reset : 0) | (b & ORBIS_PAD_BUTTON_R3 ? Swap : 0) |
                            (b & ORBIS_PAD_BUTTON_R1 ? Dash : 0) | (b & ORBIS_PAD_BUTTON_CIRCLE ? Hurt : 0) |
                            (b & ORBIS_PAD_BUTTON_L2 ? Heal : 0) | (b & ORBIS_PAD_BUTTON_SQUARE ? Attack : 0) |
                            (b & ORBIS_PAD_BUTTON_L1 ? Debug : 0) |
@@ -125,18 +142,24 @@ struct Controls : LabButtons {
     Input poll(bool &show, bool &done, Settings *lab = nullptr) {
         reset = swap = use = false;
         request = Cut::None;
+        escape=lost=tab=false;
         SDL_Event e;
         bool tap = false, useTap = false;
         bool quick = false, dashTap = false, hurtTap = false;
         while (SDL_PollEvent(&e)) {
+            if ((e.type==SDL_WINDOWEVENT && e.window.event==SDL_WINDOWEVENT_FOCUS_LOST) ||
+                e.type==SDL_APP_WILLENTERBACKGROUND || e.type==SDL_CONTROLLERDEVICEREMOVED) lost=true;
             if (e.type == SDL_QUIT)
                 done = true;
             if (e.type == SDL_KEYDOWN && !e.key.repeat) {
                 useTap |= e.key.keysym.sym == SDLK_e;
                 dashTap |= e.key.keysym.sym == SDLK_k;
                 hurtTap |= e.key.keysym.sym == SDLK_h;
-                if (e.key.keysym.sym == SDLK_ESCAPE)
-                    done = true;
+                if (e.key.keysym.sym==SDLK_TAB) tab=true;
+                if (e.key.keysym.sym==SDLK_ESCAPE) {
+                    if(modal) escape=true;
+                    else done=true;
+                }
                 if (e.key.keysym.sym == SDLK_F3)
                     show = !show;
                 if (e.key.keysym.sym == SDLK_j)
@@ -183,6 +206,7 @@ struct Controls : LabButtons {
         captions = key[SDL_SCANCODE_L] || pressed(SDL_CONTROLLER_BUTTON_Y);
         int vertical = pad ? SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) : 0;
         unsigned buttons =
+            (pad && SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 15000 ? Diary : 0) |
             (useTap || key[SDL_SCANCODE_E] ? Use : 0) |
             (key[SDL_SCANCODE_Q] ||
                      (pad && SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 15000)

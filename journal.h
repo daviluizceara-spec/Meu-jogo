@@ -15,12 +15,15 @@
 // Alternate two complete records. A short write cannot destroy the last valid rest.
 struct Journal {
     struct Record {
-        uint32_t format = 0x13555254, revision = 0, rest = Ruins::Spring, flags = 0, check = 0;
+        uint32_t format = 0x14555254, revision = 0, rest = Ruins::Spring, flags = 0, check = 0;
         uint32_t sum() const { return format ^ (revision * 16777619u) ^ (rest * 8191u) ^ (flags * 719u); }
+        // v14 keeps the two 20-byte slots. Never expose the upper bits to gameplay.
+        unsigned story() const { return flags >> 13; }
+        int region() const { return flags & (Ruins::Limit - 1); }
         bool valid() const {
-            return (format == 0x11555254 || format == 0x12555254 || format == 0x13555254) &&
+            return (format == 0x11555254 || format == 0x12555254 || format == 0x13555254 || format == 0x14555254) &&
                    rest < Ruins::Count && Ruins::canRest(rest) &&
-                   flags < (format == 0x11555254   ? 64u
+                   flags < (format == 0x14555254 ? (1u << 30) : format == 0x11555254   ? 64u
                             : format == 0x12555254 ? 128u
                                                    : uint32_t(Ruins::Limit)) &&
                    revision && check == sum();
@@ -44,10 +47,13 @@ struct Journal {
             current.flags |= Ruins::Gate | Ruins::Passage;
         return true;
     }
-    bool commit(int rest, int flags) {
+    bool commit(int rest, int flags) { return commit(rest, flags, current.story()); }
+    bool commit(int rest, int flags, unsigned story) {
+        static_assert(Ruins::Limit == 8192 && sizeof(Record)==20, "Migrate the save before extending flags");
+        if (unsigned(flags)>=Ruins::Limit || story >= (1u<<17)) return false;
         Record r;
         r.rest = rest;
-        r.flags = flags;
+        r.flags = unsigned(flags) | (story << 13);
         r.revision = current.revision + 1;
         r.check = r.sum();
         if (!available || !r.valid() || !transfer(r, r.revision & 1, true))

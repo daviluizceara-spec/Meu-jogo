@@ -1,0 +1,8 @@
+Validação local — pacote Ruínas do Silêncio / NPCs
+- 48 arquivos PNG RGBA8: 4 atlas, 24 poses individuais, 12 retratos, 8 itens. CRCs, dimensões e SHA-256 conferidos.
+- 24 células do atlas comparadas bit a bit com frames individuais; bordas externas transparentes.
+- Recortes e retratos revisados visualmente em fundo azul escuro; pés alinhados por âncora de base.
+- 176 combinações das flags, referências, condições de entradas e saídas de diálogo aprovadas.
+- Helper C++11 compilado com g++ local e testado em 45.003 amostras.
+- Revisar_NPCs.html: sintaxe JavaScript e simulação DOM dos 4 fluxos de missão testadas. Renderização em navegador real não verificada neste ambiente; navegador local não estava instalado por completo.
+- Teste de desempenho, escala no mundo, integração SDL2, save, Windows e hardware PS4 pendentes.

@@ -1,0 +1,3 @@
+OK: 48 PNGs — hashes, dimensões, RGBA8, CRCs, atlas, retratos e itens.
+OK: 176 conjuntos de flags, referências, retratos e saídas de diálogo.
+OK — 45003 amostras; ciclo, limites e termino da interacao.

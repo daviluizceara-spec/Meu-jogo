@@ -1,0 +1,848 @@
+{
+  "schema_version": 1,
+  "project": "Metroidvania C++/SDL2 — Ruínas do Silêncio",
+  "stage": "11 — NPCs e narrativa",
+  "runtime": "PNG RGBA8, dados JSON UTF-8; helper C++11 portátil",
+  "mapping_note": "Salas/enum de referência da versão 01.20; confirmar contra a versão atual. Posicionamento e efeitos de recompensa dependem da engine e não foram aplicados.",
+  "asset_counts": {
+    "npcs": 4,
+    "atlases": 4,
+    "poses": 24,
+    "retratos": 12,
+    "icones": 8,
+    "animacoes": 12,
+    "nos_dialogo": 44,
+    "paginas_dialogo": 75,
+    "missoes": 4
+  },
+  "npcs": [
+    {
+      "id": "peregrino",
+      "atlas": {
+        "arquivo": "arte/peregrino/atlas.png",
+        "largura_px": 1344,
+        "altura_px": 896,
+        "sha256": "a2b7dd95f41c1922700f84055b31a9ae4138f428518a81e1700942635846c796",
+        "formato": "PNG RGBA8"
+      },
+      "cell_px": [
+        448,
+        448
+      ],
+      "anchor_px": [
+        224,
+        430
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_px": [
+            0,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/peregrino/frames/00.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "5e818280a55938e74ad2611173bd6f3bd5628e42997f74e1f0e0a655d64212ff",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 1,
+          "rect_px": [
+            448,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/peregrino/frames/01.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "962490a45c271fda949d765779ff2e88429867702235c0680ae06049d7bdd648",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 2,
+          "rect_px": [
+            896,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/peregrino/frames/02.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "948f8dba9709a3aa5bb36029f4745de9a4afd345c3aa7144d8d00a2e632b0b1f",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 3,
+          "rect_px": [
+            0,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/peregrino/frames/03.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "616ffbd8ab51a933e4c110a8d2372d65bb277c4249efa35034dd34ac402e9b8d",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 4,
+          "rect_px": [
+            448,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/peregrino/frames/04.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "fe651651e0b1009be35c2e3e7fc67a687c55a2e2674edea7006e85078aaedd9c",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 5,
+          "rect_px": [
+            896,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/peregrino/frames/05.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "31938000afe012e3593964c523d820448b061b740d0250aa31ec73d951f5a5f8",
+          "formato": "PNG RGBA8"
+        }
+      ],
+      "retratos": {
+        "neutral": {
+          "arquivo": "arte/peregrino/retratos/neutral.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "5600ac7d6c077dc66db84c3ad3191bc4eacb72671b24c906f81ad461aecbe955",
+          "formato": "PNG RGBA8"
+        },
+        "attentive": {
+          "arquivo": "arte/peregrino/retratos/attentive.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "e7dfb781375e88d2b03df499302874689a7e9af8ca2589a75be1dcccfb0f781c",
+          "formato": "PNG RGBA8"
+        },
+        "solemn": {
+          "arquivo": "arte/peregrino/retratos/solemn.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "38240f7ac2649edd320fcec0b1628ef20c4373edcc17821bcc1d92a59f1a240f",
+          "formato": "PNG RGBA8"
+        }
+      },
+      "animacoes": {
+        "idle": {
+          "loop": true,
+          "frames": [
+            {
+              "index": 0,
+              "ms": 2400
+            },
+            {
+              "index": 1,
+              "ms": 1600
+            }
+          ],
+          "respiracao_procedural": 0.003
+        },
+        "talk": {
+          "loop": true,
+          "frames": [
+            {
+              "index": 2,
+              "ms": 900
+            },
+            {
+              "index": 3,
+              "ms": 600
+            }
+          ]
+        },
+        "interact": {
+          "loop": false,
+          "frames": [
+            {
+              "index": 0,
+              "ms": 200
+            },
+            {
+              "index": 4,
+              "ms": 350
+            },
+            {
+              "index": 5,
+              "ms": 350
+            },
+            {
+              "index": 0,
+              "ms": 150
+            }
+          ],
+          "next": "idle"
+        }
+      },
+      "fonte": "Arte original gerada a partir das fichas conceituais fornecidas. Seis poses independentes; não rig esquelético.",
+      "display_name": "Peregrino Velado",
+      "sala": "A",
+      "site_cpp": "Spring",
+      "altura_visual_referencia_px": 384,
+      "altura_relativa_protagonista": 0.92,
+      "dialogos": "narrativa/dialogos_pt_BR.json",
+      "quest_id": "ecos_do_passado"
+    },
+    {
+      "id": "arquivista",
+      "atlas": {
+        "arquivo": "arte/arquivista/atlas.png",
+        "largura_px": 1344,
+        "altura_px": 896,
+        "sha256": "d6da74640da45861bd83e80386ad5a4299a30df9f5817b4084429cba676fb2f6",
+        "formato": "PNG RGBA8"
+      },
+      "cell_px": [
+        448,
+        448
+      ],
+      "anchor_px": [
+        224,
+        430
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_px": [
+            0,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/arquivista/frames/00.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "b0a818337a21f087a1beb1aa86b38131838e7d2c45c73a3575511103a128a886",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 1,
+          "rect_px": [
+            448,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/arquivista/frames/01.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "eac3661262ec5a549b963fbf2691e833d1861aba701828c857686e3d17425f88",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 2,
+          "rect_px": [
+            896,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/arquivista/frames/02.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "dc28b7eb67416edc19541ff2f19ec3e0c103a47338cd00ac006044af303ae4e7",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 3,
+          "rect_px": [
+            0,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/arquivista/frames/03.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "b95f32c308e596389553b12d8cb54ed3f17c7387fe9e6050a0ae9ffdf7a307bd",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 4,
+          "rect_px": [
+            448,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/arquivista/frames/04.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "1803099c8aaf700696b22476d549989746ad9bc885d3345461b00eec3de3af85",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 5,
+          "rect_px": [
+            896,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/arquivista/frames/05.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "07b766def4f1b89fb2703030efd8c54124b676dfd9e24830885cd14a66608334",
+          "formato": "PNG RGBA8"
+        }
+      ],
+      "retratos": {
+        "neutral": {
+          "arquivo": "arte/arquivista/retratos/neutral.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "2b754e30334a662c05112f3134e429603148d2a6cc204fbb1cbe63daf0214157",
+          "formato": "PNG RGBA8"
+        },
+        "attentive": {
+          "arquivo": "arte/arquivista/retratos/attentive.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "de67d79faf2fed859cdf5fdfeedf9769d698e2305a34632d874c8f1589723a97",
+          "formato": "PNG RGBA8"
+        },
+        "solemn": {
+          "arquivo": "arte/arquivista/retratos/solemn.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "be0e4953716fe8cbad125238628eac36ae8e6cd104a22f416736ad340c188775",
+          "formato": "PNG RGBA8"
+        }
+      },
+      "animacoes": {
+        "idle": {
+          "loop": true,
+          "frames": [
+            {
+              "index": 0,
+              "ms": 2400
+            },
+            {
+              "index": 1,
+              "ms": 1600
+            }
+          ],
+          "respiracao_procedural": 0.003
+        },
+        "talk": {
+          "loop": true,
+          "frames": [
+            {
+              "index": 2,
+              "ms": 900
+            },
+            {
+              "index": 3,
+              "ms": 600
+            }
+          ]
+        },
+        "interact": {
+          "loop": false,
+          "frames": [
+            {
+              "index": 0,
+              "ms": 200
+            },
+            {
+              "index": 4,
+              "ms": 350
+            },
+            {
+              "index": 5,
+              "ms": 350
+            },
+            {
+              "index": 0,
+              "ms": 150
+            }
+          ],
+          "next": "idle"
+        }
+      },
+      "fonte": "Arte original gerada a partir das fichas conceituais fornecidas. Seis poses independentes; não rig esquelético.",
+      "display_name": "O Arquivista",
+      "sala": "E",
+      "site_cpp": "Archive",
+      "altura_visual_referencia_px": 391,
+      "altura_relativa_protagonista": 1.02,
+      "dialogos": "narrativa/dialogos_pt_BR.json",
+      "quest_id": "registros_perdidos"
+    },
+    {
+      "id": "jardineira",
+      "atlas": {
+        "arquivo": "arte/jardineira/atlas.png",
+        "largura_px": 1344,
+        "altura_px": 896,
+        "sha256": "9facbb0e9dd4f7fe68839943fb677db470890f5ea6aaba68969c559f822280cd",
+        "formato": "PNG RGBA8"
+      },
+      "cell_px": [
+        448,
+        448
+      ],
+      "anchor_px": [
+        224,
+        430
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_px": [
+            0,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/jardineira/frames/00.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "a3784e375f40d05230191cd2da423a4f2528f1af352d5af4201fdf02cf87e633",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 1,
+          "rect_px": [
+            448,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/jardineira/frames/01.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "083b5b89dc0e5786736cf473d220a9a2617353e92bae059ad45ac2498e1bc488",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 2,
+          "rect_px": [
+            896,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/jardineira/frames/02.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "8e5094316720921ef590dc02c7c311300f8344c0161cf6e324cc94c820dc03d7",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 3,
+          "rect_px": [
+            0,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/jardineira/frames/03.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "6ef734303e729680fd84cc87cdbfe24fb9819d68c89f87882ecda26628f266b2",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 4,
+          "rect_px": [
+            448,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/jardineira/frames/04.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "13317a20819008396b62e98648ab77c21327f914a6283e72bb36f6b911ab3241",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 5,
+          "rect_px": [
+            896,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/jardineira/frames/05.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "d4397d06f58868142fabedd09107db6e6525b5cbbb514e356441086bbdac7906",
+          "formato": "PNG RGBA8"
+        }
+      ],
+      "retratos": {
+        "neutral": {
+          "arquivo": "arte/jardineira/retratos/neutral.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "0545730796e55da255713aa7a1e673a01d3a35631b74f8e632db9b3eee5973b8",
+          "formato": "PNG RGBA8"
+        },
+        "attentive": {
+          "arquivo": "arte/jardineira/retratos/attentive.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "565c7e4f8462b46ebb7a536e475f8f416af1941e6abf525d18654a6cf6e9cdfb",
+          "formato": "PNG RGBA8"
+        },
+        "solemn": {
+          "arquivo": "arte/jardineira/retratos/solemn.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "231043678917815df502cf26577dffafed90e74f0a64927f581bde98ee8bad3b",
+          "formato": "PNG RGBA8"
+        }
+      },
+      "animacoes": {
+        "idle": {
+          "loop": true,
+          "frames": [
+            {
+              "index": 0,
+              "ms": 2400
+            },
+            {
+              "index": 1,
+              "ms": 1600
+            }
+          ],
+          "respiracao_procedural": 0.003
+        },
+        "talk": {
+          "loop": true,
+          "frames": [
+            {
+              "index": 2,
+              "ms": 900
+            },
+            {
+              "index": 3,
+              "ms": 600
+            }
+          ]
+        },
+        "interact": {
+          "loop": false,
+          "frames": [
+            {
+              "index": 0,
+              "ms": 200
+            },
+            {
+              "index": 4,
+              "ms": 350
+            },
+            {
+              "index": 5,
+              "ms": 350
+            },
+            {
+              "index": 0,
+              "ms": 150
+            }
+          ],
+          "next": "idle"
+        }
+      },
+      "fonte": "Arte original gerada a partir das fichas conceituais fornecidas. Seis poses independentes; não rig esquelético.",
+      "display_name": "Jardineira do Silêncio",
+      "sala": "G",
+      "site_cpp": "Garden",
+      "altura_visual_referencia_px": 391,
+      "altura_relativa_protagonista": 0.88,
+      "dialogos": "narrativa/dialogos_pt_BR.json",
+      "quest_id": "sementes_esquecidas"
+    },
+    {
+      "id": "barqueiro",
+      "atlas": {
+        "arquivo": "arte/barqueiro/atlas.png",
+        "largura_px": 1344,
+        "altura_px": 896,
+        "sha256": "6f86fc7da33393218376f6ac8862244d3458c9cd494e01324753fad0753ec607",
+        "formato": "PNG RGBA8"
+      },
+      "cell_px": [
+        448,
+        448
+      ],
+      "anchor_px": [
+        224,
+        430
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_px": [
+            0,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/barqueiro/frames/00.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "2119552223f2bf225c5317fb8a52d030a32dab49cacc525488297b91e822c912",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 1,
+          "rect_px": [
+            448,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/barqueiro/frames/01.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "89e0458ffde2a82ae41107fbe6fc5f4087b164b845610664a748246d5fcd10ea",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 2,
+          "rect_px": [
+            896,
+            0,
+            448,
+            448
+          ],
+          "arquivo": "arte/barqueiro/frames/02.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "184542f08c6f8b9df29ae0ec98c299ddc8c3b64f69ff7d835613de71b6974fc5",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 3,
+          "rect_px": [
+            0,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/barqueiro/frames/03.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "cf3e27d1f5e0fcba51403a2e615181ec8a2511bf6f4834d48d9f42fe0ec4da3d",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 4,
+          "rect_px": [
+            448,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/barqueiro/frames/04.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "d6e8c1323be3d4a5ed79638fa3b10188f1c572d4d12a006692726a2bf3ec1125",
+          "formato": "PNG RGBA8"
+        },
+        {
+          "index": 5,
+          "rect_px": [
+            896,
+            448,
+            448,
+            448
+          ],
+          "arquivo": "arte/barqueiro/frames/05.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "9ad4c6746b3635a54423a898dccd0e2277eba80cb6931d8812934a85c0e6f074",
+          "formato": "PNG RGBA8"
+        }
+      ],
+      "retratos": {
+        "neutral": {
+          "arquivo": "arte/barqueiro/retratos/neutral.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "21f410c0871ee3d7f6959aa7e929199519d116f1920453a5341670639f3808f1",
+          "formato": "PNG RGBA8"
+        },
+        "attentive": {
+          "arquivo": "arte/barqueiro/retratos/attentive.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "8448415db4f646754960e32c4ce542bbe32e931bdb7f853c9f94c79ac1ecb5a2",
+          "formato": "PNG RGBA8"
+        },
+        "solemn": {
+          "arquivo": "arte/barqueiro/retratos/solemn.png",
+          "largura_px": 448,
+          "altura_px": 448,
+          "sha256": "fc238536681638451a983b0eb42ba0b6ccf5ddd961ef2fa2d568c8445f8e4b87",
+          "formato": "PNG RGBA8"
+        }
+      },
+      "animacoes": {
+        "idle": {
+          "loop": true,
+          "frames": [
+            {
+              "index": 0,
+              "ms": 2400
+            },
+            {
+              "index": 1,
+              "ms": 1600
+            }
+          ],
+          "respiracao_procedural": 0.003
+        },
+        "talk": {
+          "loop": true,
+          "frames": [
+            {
+              "index": 2,
+              "ms": 900
+            },
+            {
+              "index": 3,
+              "ms": 600
+            }
+          ]
+        },
+        "interact": {
+          "loop": false,
+          "frames": [
+            {
+              "index": 0,
+              "ms": 200
+            },
+            {
+              "index": 4,
+              "ms": 350
+            },
+            {
+              "index": 5,
+              "ms": 350
+            },
+            {
+              "index": 0,
+              "ms": 150
+            }
+          ],
+          "next": "idle"
+        }
+      },
+      "fonte": "Arte original gerada a partir das fichas conceituais fornecidas. Seis poses independentes; não rig esquelético.",
+      "display_name": "Barqueiro Sem Nome",
+      "sala": "I",
+      "site_cpp": "Vigil",
+      "altura_visual_referencia_px": 395,
+      "altura_relativa_protagonista": 1.06,
+      "dialogos": "narrativa/dialogos_pt_BR.json",
+      "quest_id": "a_travessia"
+    }
+  ],
+  "itens": [
+    {
+      "id": "fragmento_memoria",
+      "arquivo": "arte/itens/fragmento_memoria.png",
+      "largura_px": 256,
+      "altura_px": 256,
+      "sha256": "dcb05637d602ffc5f2d0254b627c46b09ca0f3c8580dcefd200b3f6a63a3381a",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "id": "amuleto_memoria",
+      "arquivo": "arte/itens/amuleto_memoria.png",
+      "largura_px": 256,
+      "altura_px": 256,
+      "sha256": "0284707f660ec9c12eb9c34d95c378355f9784e45524cf6e007ac0a58bbff921",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "id": "frasco_florido",
+      "arquivo": "arte/itens/frasco_florido.png",
+      "largura_px": 256,
+      "altura_px": 256,
+      "sha256": "8b2719348a5cd408af9b08e4fb0b912fc842862ef8f7d661cb96f77e9e0cd6f4",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "id": "mapa_correntes",
+      "arquivo": "arte/itens/mapa_correntes.png",
+      "largura_px": 256,
+      "altura_px": 256,
+      "sha256": "3c507facb5c0b8a8c623500a3adfb70e4aa153cd027c6bf6c4a1ec433696fc49",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "id": "registro_perdido",
+      "arquivo": "arte/itens/registro_perdido.png",
+      "largura_px": 256,
+      "altura_px": 256,
+      "sha256": "d92d8c77045642b14f27810054e6b281109b08e9e1677f2c16814dc6139c71ac",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "id": "semente_antiga",
+      "arquivo": "arte/itens/semente_antiga.png",
+      "largura_px": 256,
+      "altura_px": 256,
+      "sha256": "52969906149e6102e9e0453077a6dacb02ac62c105c3270ac45b5d9676e3869e",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "id": "marca_corrente",
+      "arquivo": "arte/itens/marca_corrente.png",
+      "largura_px": 256,
+      "altura_px": 256,
+      "sha256": "1e3dafbc1237620f238a7cbd88bf29f382a2bc55cc9376a26a581b9685912301",
+      "formato": "PNG RGBA8"
+    },
+    {
+      "id": "livro_registros",
+      "arquivo": "arte/itens/livro_registros.png",
+      "largura_px": 256,
+      "altura_px": 256,
+      "sha256": "145cfdfcb00aa0e76e23def9ca03fed469b1166ed5a3d5d23be2bed8badae18e",
+      "formato": "PNG RGBA8"
+    }
+  ],
+  "mapa_objetivos": {
+    "archive_seen": "livro_registros",
+    "record_b": "registro_perdido",
+    "record_c": "registro_perdido",
+    "record_h": "registro_perdido",
+    "seed_a": "semente_antiga",
+    "seed_f": "semente_antiga",
+    "seed_g": "semente_antiga",
+    "current_c": "marca_corrente",
+    "current_f": "marca_corrente"
+  },
+  "documentos": {
+    "dialogos": "narrativa/dialogos_pt_BR.json",
+    "twine_editorial": "narrativa/revisao_dialogos.twee",
+    "integration": "integracao/LEIA_ME.md",
+    "helper_animacao": "integracao/npc_animacao.h",
+    "preview": "Revisar_NPCs.html"
+  }
+}

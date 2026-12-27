@@ -1,0 +1,1170 @@
+{
+  "schema_version": 1,
+  "locale": "pt-BR",
+  "region": "Ruínas do Silêncio",
+  "conditions": "all = todas as flags presentes; none = nenhuma presente; primeiro entry válido",
+  "global_events": {
+    "guardian_defeated": "Adaptar exclusivamente à flag real do chefe da região.",
+    "archive_seen": "Setar ao examinar o registro narrativo no Arquivo; independe de falar primeiro com o peregrino."
+  },
+  "npcs": [
+    {
+      "id": "peregrino",
+      "display_name": "Peregrino Velado",
+      "room": "A",
+      "site_cpp": "Spring",
+      "placement": "Adicionar ponto narrativo em superfície já existente, segura e acessível; não alterar IntGrid nem bloquear passagem. Conferir marcador real/âncora no projeto.",
+      "height_relative_to_player": 0.92,
+      "quest": {
+        "id": "ecos_do_passado",
+        "title": "Ecos do Passado",
+        "accepted_flag": "ecos_do_passado.accepted",
+        "completed_flag": "ecos_do_passado.rewarded",
+        "objectives": [
+          {
+            "id": "archive_seen",
+            "description": "Visite o Arquivo (E) e examine os registros disponíveis.",
+            "event_flag": "archive_seen"
+          }
+        ],
+        "reward": {
+          "id": "fragmento_memoria",
+          "name": "Fragmento de memória",
+          "integration_rule": "Registro narrativo no diário, sem bônus de combate."
+        }
+      },
+      "entries": [
+        {
+          "node": "post",
+          "all": [
+            "ecos_do_passado.rewarded",
+            "guardian_defeated"
+          ],
+          "none": []
+        },
+        {
+          "node": "done",
+          "all": [
+            "ecos_do_passado.rewarded"
+          ],
+          "none": []
+        },
+        {
+          "node": "ready",
+          "all": [
+            "ecos_do_passado.accepted",
+            "archive_seen"
+          ],
+          "none": [
+            "ecos_do_passado.rewarded"
+          ]
+        },
+        {
+          "node": "active_late",
+          "all": [
+            "ecos_do_passado.accepted",
+            "guardian_defeated"
+          ],
+          "none": [
+            "ecos_do_passado.rewarded"
+          ]
+        },
+        {
+          "node": "active",
+          "all": [
+            "ecos_do_passado.accepted"
+          ],
+          "none": [
+            "ecos_do_passado.rewarded"
+          ]
+        },
+        {
+          "node": "first_late",
+          "all": [
+            "guardian_defeated"
+          ],
+          "none": [
+            "ecos_do_passado.accepted"
+          ]
+        },
+        {
+          "node": "first",
+          "all": [],
+          "none": [
+            "ecos_do_passado.accepted"
+          ]
+        }
+      ],
+      "nodes": {
+        "first": {
+          "portrait": "neutral",
+          "lines": [
+            "…Você voltou.",
+            "Não como eu esperava, mas voltou. Há ecos em você que estas pedras reconhecem."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Perguntar sobre as ruínas",
+              "next": "question"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "first_late": {
+          "portrait": "solemn",
+          "lines": [
+            "O Santuário se calou. Mesmo assim, seu passo ainda me é familiar.",
+            "Não é tarde para procurar o que foi esquecido."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Perguntar sobre as ruínas",
+              "next": "question"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "offer": {
+          "portrait": "attentive",
+          "lines": [
+            "No Arquivo, procure o que restou dos registros. Não a palavra mais antiga: a que alguém tentou apagar.",
+            "Traga consigo a lembrança do que leu. Eu aguardarei aqui."
+          ],
+          "choices": [
+            {
+              "text": "Vou procurar",
+              "next": "accept"
+            },
+            {
+              "text": "Talvez depois",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "question": {
+          "portrait": "attentive",
+          "lines": [
+            "Eu conheci alguém que carregava a mesma promessa. Não sei se você é essa pessoa.",
+            "A água leva os nomes; as pedras guardam o peso de cada escolha."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "accept": {
+          "portrait": "neutral",
+          "lines": [
+            "Então leve estas palavras consigo."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": [
+            {
+              "type": "set_flag",
+              "flag": "ecos_do_passado.accepted"
+            }
+          ]
+        },
+        "defer": {
+          "portrait": "neutral",
+          "lines": [
+            "Não faça uma promessa por minha causa. Vá quando puder."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "active": {
+          "portrait": "attentive",
+          "lines": [
+            "O caminho do Arquivo guarda mais perguntas do que respostas.",
+            "Procure os registros antes de voltar."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "active_late": {
+          "portrait": "solemn",
+          "lines": [
+            "O Guardião caiu, mas os registros ainda podem falar.",
+            "Uma vitória não devolve tudo que foi perdido."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "ready": {
+          "portrait": "attentive",
+          "lines": [
+            "Então você viu os registros. Alguém apagou a promessa, mas conservou a cerimônia.",
+            "Guarde este fragmento. Não é uma resposta; é a primeira lembrança que você escolheu manter."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": [
+            {
+              "type": "complete_quest_once",
+              "quest": "ecos_do_passado",
+              "require_all": [
+                "ecos_do_passado.accepted",
+                "archive_seen"
+              ],
+              "set_flag": "ecos_do_passado.rewarded",
+              "reward_id": "fragmento_memoria"
+            }
+          ]
+        },
+        "done": {
+          "portrait": "neutral",
+          "lines": [
+            "Você voltou a escolher o próprio caminho. É o suficiente, por agora."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "post": {
+          "portrait": "solemn",
+          "lines": [
+            "Ele caiu. O ciclo mudou, não acabou.",
+            "O que espera além destas ruínas talvez não conheça seu nome. Vá assim mesmo."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        }
+      }
+    },
+    {
+      "id": "arquivista",
+      "display_name": "O Arquivista",
+      "room": "E",
+      "site_cpp": "Archive",
+      "placement": "Adicionar ponto narrativo em superfície já existente, segura e acessível; não alterar IntGrid nem bloquear passagem. Conferir marcador real/âncora no projeto.",
+      "height_relative_to_player": 1.02,
+      "quest": {
+        "id": "registros_perdidos",
+        "title": "Registros Perdidos",
+        "accepted_flag": "registros_perdidos.accepted",
+        "completed_flag": "registros_perdidos.rewarded",
+        "objectives": [
+          {
+            "id": "record_b",
+            "description": "Recupere o registro do Átrio do Sino (B).",
+            "event_flag": "record_b"
+          },
+          {
+            "id": "record_c",
+            "description": "Recupere o registro da Ponte (C).",
+            "event_flag": "record_c"
+          },
+          {
+            "id": "record_h",
+            "description": "Recupere o registro do Coro (H).",
+            "event_flag": "record_h"
+          }
+        ],
+        "reward": {
+          "id": "amuleto_memoria",
+          "name": "Amuleto da Memória",
+          "integration_rule": "Entrada de coleção com pistas sobre os registros; não alterar atributos sem aprovação."
+        }
+      },
+      "entries": [
+        {
+          "node": "post",
+          "all": [
+            "registros_perdidos.rewarded",
+            "guardian_defeated"
+          ],
+          "none": []
+        },
+        {
+          "node": "done",
+          "all": [
+            "registros_perdidos.rewarded"
+          ],
+          "none": []
+        },
+        {
+          "node": "ready",
+          "all": [
+            "registros_perdidos.accepted",
+            "record_b",
+            "record_c",
+            "record_h"
+          ],
+          "none": [
+            "registros_perdidos.rewarded"
+          ]
+        },
+        {
+          "node": "active_late",
+          "all": [
+            "registros_perdidos.accepted",
+            "guardian_defeated"
+          ],
+          "none": [
+            "registros_perdidos.rewarded"
+          ]
+        },
+        {
+          "node": "active",
+          "all": [
+            "registros_perdidos.accepted"
+          ],
+          "none": [
+            "registros_perdidos.rewarded"
+          ]
+        },
+        {
+          "node": "first_late",
+          "all": [
+            "guardian_defeated"
+          ],
+          "none": [
+            "registros_perdidos.accepted"
+          ]
+        },
+        {
+          "node": "first",
+          "all": [],
+          "none": [
+            "registros_perdidos.accepted"
+          ]
+        }
+      ],
+      "nodes": {
+        "first": {
+          "portrait": "neutral",
+          "lines": [
+            "Livros não mentem. Mas as pessoas que os escrevem, sim.",
+            "O que procura nestas ruínas já foi apagado uma vez. Talvez ainda reste algo entre as lacunas."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Perguntar sobre as ruínas",
+              "next": "question"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "first_late": {
+          "portrait": "solemn",
+          "lines": [
+            "O Guardião não responde mais. Agora ninguém pode ordenar que eu feche estes livros.",
+            "Ainda faltam páginas."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Perguntar sobre as ruínas",
+              "next": "question"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "offer": {
+          "portrait": "attentive",
+          "lines": [
+            "Três registros sobreviveram: um perto do sino, outro junto à ponte, o último no Coro.",
+            "Se os encontrar, traga as marcas até mim."
+          ],
+          "choices": [
+            {
+              "text": "Vou procurar",
+              "next": "accept"
+            },
+            {
+              "text": "Talvez depois",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "question": {
+          "portrait": "attentive",
+          "lines": [
+            "Houve um ritual para manter o silêncio. Não para nos proteger; para impedir que certas coisas fossem lembradas.",
+            "Os registros contradizem uns aos outros. Isso os torna preciosos."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "accept": {
+          "portrait": "neutral",
+          "lines": [
+            "Então leve estas palavras consigo."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": [
+            {
+              "type": "set_flag",
+              "flag": "registros_perdidos.accepted"
+            }
+          ]
+        },
+        "defer": {
+          "portrait": "neutral",
+          "lines": [
+            "O papel pode esperar. As pessoas, quase nunca."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "active": {
+          "portrait": "attentive",
+          "lines": [
+            "Quando reunir as três marcas, poderemos comparar as versões.",
+            "Nenhuma página isolada conta a história inteira."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "active_late": {
+          "portrait": "solemn",
+          "lines": [
+            "O Guardião já não nos observa. Ainda precisamos das três marcas para entender o que aconteceu."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "ready": {
+          "portrait": "attentive",
+          "lines": [
+            "Três versões, uma ausência: o nome de quem devia lembrar.",
+            "Tome o Amuleto da Memória. Ele guarda as pistas que encontrei; o sentido delas será sua escolha."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": [
+            {
+              "type": "complete_quest_once",
+              "quest": "registros_perdidos",
+              "require_all": [
+                "registros_perdidos.accepted",
+                "record_b",
+                "record_c",
+                "record_h"
+              ],
+              "set_flag": "registros_perdidos.rewarded",
+              "reward_id": "amuleto_memoria"
+            }
+          ]
+        },
+        "done": {
+          "portrait": "neutral",
+          "lines": [
+            "Os registros ficarão abertos. Volte se precisar consultar o que descobrimos."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "post": {
+          "portrait": "solemn",
+          "lines": [
+            "Antes, a história terminava sempre na mesma sentença.",
+            "Pela primeira vez, posso deixar uma página em branco."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        }
+      }
+    },
+    {
+      "id": "jardineira",
+      "display_name": "Jardineira do Silêncio",
+      "room": "G",
+      "site_cpp": "Garden",
+      "placement": "Adicionar ponto narrativo em superfície já existente, segura e acessível; não alterar IntGrid nem bloquear passagem. Conferir marcador real/âncora no projeto.",
+      "height_relative_to_player": 0.88,
+      "quest": {
+        "id": "sementes_esquecidas",
+        "title": "Sementes Esquecidas",
+        "accepted_flag": "sementes_esquecidas.accepted",
+        "completed_flag": "sementes_esquecidas.rewarded",
+        "objectives": [
+          {
+            "id": "seed_a",
+            "description": "Recolha a semente da Nascente (A).",
+            "event_flag": "seed_a"
+          },
+          {
+            "id": "seed_f",
+            "description": "Recolha a semente da margem do Canal (F).",
+            "event_flag": "seed_f"
+          },
+          {
+            "id": "seed_g",
+            "description": "Recolha a semente do Jardim (G).",
+            "event_flag": "seed_g"
+          }
+        ],
+        "reward": {
+          "id": "frasco_florido",
+          "name": "Frasco Florido",
+          "integration_rule": "Recompensa de cura somente se existir upgrade compatível; senão item de coleção, sem efeito novo."
+        }
+      },
+      "entries": [
+        {
+          "node": "post",
+          "all": [
+            "sementes_esquecidas.rewarded",
+            "guardian_defeated"
+          ],
+          "none": []
+        },
+        {
+          "node": "done",
+          "all": [
+            "sementes_esquecidas.rewarded"
+          ],
+          "none": []
+        },
+        {
+          "node": "ready",
+          "all": [
+            "sementes_esquecidas.accepted",
+            "seed_a",
+            "seed_f",
+            "seed_g"
+          ],
+          "none": [
+            "sementes_esquecidas.rewarded"
+          ]
+        },
+        {
+          "node": "active_late",
+          "all": [
+            "sementes_esquecidas.accepted",
+            "guardian_defeated"
+          ],
+          "none": [
+            "sementes_esquecidas.rewarded"
+          ]
+        },
+        {
+          "node": "active",
+          "all": [
+            "sementes_esquecidas.accepted"
+          ],
+          "none": [
+            "sementes_esquecidas.rewarded"
+          ]
+        },
+        {
+          "node": "first_late",
+          "all": [
+            "guardian_defeated"
+          ],
+          "none": [
+            "sementes_esquecidas.accepted"
+          ]
+        },
+        {
+          "node": "first",
+          "all": [],
+          "none": [
+            "sementes_esquecidas.accepted"
+          ]
+        }
+      ],
+      "nodes": {
+        "first": {
+          "portrait": "neutral",
+          "lines": [
+            "Ainda existem flores. Poucas, mas suficientes para lembrar que isto já foi um jardim.",
+            "O silêncio não é o mesmo que a ausência de vida."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Perguntar sobre as ruínas",
+              "next": "question"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "first_late": {
+          "portrait": "solemn",
+          "lines": [
+            "Ouvi o último eco do Guardião. As raízes estremeceram, mas não se partiram.",
+            "Ainda podemos cultivar alguma coisa aqui."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Perguntar sobre as ruínas",
+              "next": "question"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "offer": {
+          "portrait": "attentive",
+          "lines": [
+            "Três sementes repousam perto da água, no Canal e entre estas plantas.",
+            "Se encontrar alguma, traga-a. Não arranque o que ainda cresce."
+          ],
+          "choices": [
+            {
+              "text": "Vou procurar",
+              "next": "accept"
+            },
+            {
+              "text": "Talvez depois",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "question": {
+          "portrait": "attentive",
+          "lines": [
+            "Estas flores só abrem quando a pedra esfria. Antes havia alguém que cuidava delas comigo.",
+            "Hoje não sei seu nome. Sei apenas que sempre deixava espaço para a primeira flor."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "accept": {
+          "portrait": "neutral",
+          "lines": [
+            "Então leve estas palavras consigo."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": [
+            {
+              "type": "set_flag",
+              "flag": "sementes_esquecidas.accepted"
+            }
+          ]
+        },
+        "defer": {
+          "portrait": "neutral",
+          "lines": [
+            "Não há pressa. Sementes conhecem a arte de esperar."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "active": {
+          "portrait": "attentive",
+          "lines": [
+            "Procure nas margens seguras. As sementes caídas brilham como gotas claras.",
+            "Não precisam ser colhidas todas de uma vez."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "active_late": {
+          "portrait": "solemn",
+          "lines": [
+            "A água parece mais tranquila desde a queda do Guardião.",
+            "Traga as sementes que ainda faltam."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "ready": {
+          "portrait": "attentive",
+          "lines": [
+            "Três sementes. Três lugares que ainda guardam vida.",
+            "Leve este Frasco Florido. Que ele seja lembrança de um cuidado que não terminou."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": [
+            {
+              "type": "complete_quest_once",
+              "quest": "sementes_esquecidas",
+              "require_all": [
+                "sementes_esquecidas.accepted",
+                "seed_a",
+                "seed_f",
+                "seed_g"
+              ],
+              "set_flag": "sementes_esquecidas.rewarded",
+              "reward_id": "frasco_florido"
+            }
+          ]
+        },
+        "done": {
+          "portrait": "neutral",
+          "lines": [
+            "Escute: até o jardim mais quieto tem pequenos movimentos. Volte quando quiser descansar."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "post": {
+          "portrait": "solemn",
+          "lines": [
+            "Agora as flores podem crescer sem o antigo chamado.",
+            "Talvez um dia estas ruínas tenham outro nome."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        }
+      }
+    },
+    {
+      "id": "barqueiro",
+      "display_name": "Barqueiro Sem Nome",
+      "room": "I",
+      "site_cpp": "Vigil",
+      "placement": "Adicionar ponto narrativo em superfície já existente, segura e acessível; não alterar IntGrid nem bloquear passagem. Conferir marcador real/âncora no projeto.",
+      "height_relative_to_player": 1.06,
+      "quest": {
+        "id": "a_travessia",
+        "title": "A Travessia",
+        "accepted_flag": "a_travessia.accepted",
+        "completed_flag": "a_travessia.rewarded",
+        "objectives": [
+          {
+            "id": "current_c",
+            "description": "Examine a marca de corrente próxima à Ponte (C).",
+            "event_flag": "current_c"
+          },
+          {
+            "id": "current_f",
+            "description": "Examine a marca de corrente junto ao Canal (F).",
+            "event_flag": "current_f"
+          }
+        ],
+        "reward": {
+          "id": "mapa_correntes",
+          "name": "Mapa das Correntes",
+          "integration_rule": "Revela a pista de um caminho opcional já existente; não cria nem desbloqueia geometria."
+        }
+      },
+      "entries": [
+        {
+          "node": "post",
+          "all": [
+            "a_travessia.rewarded",
+            "guardian_defeated"
+          ],
+          "none": []
+        },
+        {
+          "node": "done",
+          "all": [
+            "a_travessia.rewarded"
+          ],
+          "none": []
+        },
+        {
+          "node": "ready",
+          "all": [
+            "a_travessia.accepted",
+            "current_c",
+            "current_f"
+          ],
+          "none": [
+            "a_travessia.rewarded"
+          ]
+        },
+        {
+          "node": "active_late",
+          "all": [
+            "a_travessia.accepted",
+            "guardian_defeated"
+          ],
+          "none": [
+            "a_travessia.rewarded"
+          ]
+        },
+        {
+          "node": "active",
+          "all": [
+            "a_travessia.accepted"
+          ],
+          "none": [
+            "a_travessia.rewarded"
+          ]
+        },
+        {
+          "node": "first_late",
+          "all": [
+            "guardian_defeated"
+          ],
+          "none": [
+            "a_travessia.accepted"
+          ]
+        },
+        {
+          "node": "first",
+          "all": [],
+          "none": [
+            "a_travessia.accepted"
+          ]
+        }
+      ],
+      "nodes": {
+        "first": {
+          "portrait": "neutral",
+          "lines": [
+            "A água sempre encontra um caminho… assim como você.",
+            "Mas conhecer o rumo não é o mesmo que poder atravessar."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Perguntar sobre as ruínas",
+              "next": "question"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "first_late": {
+          "portrait": "solemn",
+          "lines": [
+            "O som do Santuário cessou. A corrente continua.",
+            "Há mais rotas do que as que o Guardião vigiava."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Perguntar sobre as ruínas",
+              "next": "question"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "offer": {
+          "portrait": "attentive",
+          "lines": [
+            "Há duas marcas nas pedras: uma junto à ponte e outra perto do canal.",
+            "Traga a direção das duas. Vou mostrar qual passagem os antigos deixaram fora dos mapas."
+          ],
+          "choices": [
+            {
+              "text": "Vou procurar",
+              "next": "accept"
+            },
+            {
+              "text": "Talvez depois",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "question": {
+          "portrait": "attentive",
+          "lines": [
+            "Por que não tenho nome? Um nome pertence a um lugar. Eu pertenço à margem entre dois lugares.",
+            "Não confunda minha rota com sua obrigação. A travessia é sua."
+          ],
+          "choices": [
+            {
+              "text": "Ouvir o pedido",
+              "next": "offer"
+            },
+            {
+              "text": "Partir",
+              "next": "defer"
+            }
+          ],
+          "on_finish": []
+        },
+        "accept": {
+          "portrait": "neutral",
+          "lines": [
+            "Então leve estas palavras consigo."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": [
+            {
+              "type": "set_flag",
+              "flag": "a_travessia.accepted"
+            }
+          ]
+        },
+        "defer": {
+          "portrait": "neutral",
+          "lines": [
+            "A corrente não exige resposta. Estarei na margem."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "active": {
+          "portrait": "attentive",
+          "lines": [
+            "Uma marca não basta para distinguir a saída do retorno.",
+            "Procure as duas, na Ponte e no Canal."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "active_late": {
+          "portrait": "solemn",
+          "lines": [
+            "O Guardião se foi, mas as marcas ainda indicam o rumo.",
+            "Não confie apenas no silêncio da água."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "ready": {
+          "portrait": "attentive",
+          "lines": [
+            "Agora vejo: a corrente muda ao encontrar a segunda marca.",
+            "Guarde o Mapa das Correntes. Ele aponta uma passagem que já existe, além da rota mais óbvia."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": [
+            {
+              "type": "complete_quest_once",
+              "quest": "a_travessia",
+              "require_all": [
+                "a_travessia.accepted",
+                "current_c",
+                "current_f"
+              ],
+              "set_flag": "a_travessia.rewarded",
+              "reward_id": "mapa_correntes"
+            }
+          ]
+        },
+        "done": {
+          "portrait": "neutral",
+          "lines": [
+            "O mapa não escolhe por você. Se a rota parecer impossível, procure o retorno que já conhece."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        },
+        "post": {
+          "portrait": "solemn",
+          "lines": [
+            "As águas mudam, os remos permanecem.",
+            "Não espere que as próximas margens tenham todas a mesma forma."
+          ],
+          "choices": [
+            {
+              "text": "Encerrar",
+              "next": null
+            }
+          ],
+          "on_finish": []
+        }
+      }
+    }
+  ]
+}

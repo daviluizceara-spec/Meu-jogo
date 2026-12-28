@@ -37,3 +37,7 @@ Santuário | 9 | 6.52 → 6.58 | 7.91 → 7.74 | ![Antes](J-off.jpg) | ![Depois]
 - [Varredura](region_views.log) de 1.015 quadros e [29 travessias](region_transitions.log) pelas 15 conexões. As verificações geométricas não substituem a avaliação artística de cada enquadramento.
 - [EXE x64](windows.txt) com 28 recursos conferidos, filme e legendas. Partida carregada no Wine e F8 testado na Nascente com [decoração ativa](wine-on.jpg) e [composição anterior](wine-off.jpg). Os contadores instantâneos de 60 e 52 FPS dessas capturas não constituem um benchmark.
 - [PKG OpenOrbis](ps4.txt) com 28 verificações estruturais. Após extração, vídeo, região e NPCs coincidiram com os originais. Sem validação em Windows nativo ou PS4 físico. O CE-34878 relatado no console continua sem confirmação de correção.
+
+### Variação nos enquadramentos da região
+
+A varredura troca de posição e estado de progressão e inclui o encontro do Guardião. O P95 da Nascente foi 46,43 ms com compilação paralela, 19,30 ms [durante a publicação](upload.log) e 14,60 ms [sem essas tarefas](isolated.log). Na última passagem o Santuário atingiu 18,28 ms no P95 em 34 quadros. São amostras pequenas em máquina compartilhada. Os resultados não garantem 60 FPS constantes e não isolam a causa dos picos.

@@ -397,7 +397,7 @@ struct Menus {
             u.wrap(Body,known?1045:898,571,known?655:818,
                    known?item.detail:"Uma relíquia encontrada nas Ruínas será registrada aqui.",known?ivory:muted);
             if(known)u.text(Small,898,699,"EFEITO ATIVO",aqua);
-            u.text(Small,159,939,std::to_string(found)+" relíquias registradas",muted);
+            u.text(Small,159,939,std::to_string(found)+(found==1?" relíquia registrada":" relíquias registradas"),muted);
             u.text(Small,1761,939,back,muted,1);
         }else if(page==SettingsPage){
             frame(384,80,1152,918,"JORNADA  /  AJUSTES","Configurações");
@@ -436,7 +436,7 @@ struct Menus {
             u.text(Heading,424,518,roomName(record.rest),ivory);
             int explored=0;
             for(unsigned i=record.rooms();i;i>>=1)explored+=i&1;
-            u.text(Body,427,602,std::to_string(explored)+" salas registradas",muted);
+            u.text(Body,427,602,std::to_string(explored)+(explored==1?" sala registrada":" salas registradas"),muted);
             option(427,748,1066,"Carregar este registro",0,record.valid());
             u.text(Small,427,836,help,muted);
             u.text(Small,1492,836,back,muted,1);

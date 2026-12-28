@@ -1,5 +1,6 @@
 # Meu jogo · Travessia
 
+**Travessia 01.38 · Interface das Ruínas** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.38/docs/ui138/Travessia-138.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.38/docs/ui138/Travessia-138.pkg) · [Figma, capturas e testes](docs/ui138/)
 **Travessia 01.37 · PS4** · [PKG para teste de desempenho](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.37/docs/ps437/Travessia-137.pkg) · [Medições e controles](docs/ps437/)
 
 **Travessia 01.34 · Efeitos ambientais e combate** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.34/docs/vfx/Travessia-134.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.34/docs/vfx/Travessia-134.pkg) · [Prévia e medições](docs/vfx/)

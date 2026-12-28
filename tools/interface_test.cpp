@@ -45,6 +45,7 @@ static void checkInput() {
     auto down = SDL_CONTROLLER_BUTTON_DPAD_DOWN, ok = SDL_CONTROLLER_BUTTON_A, back = SDL_CONTROLLER_BUTTON_B;
     assert(press(ok) == Menus::New);
     press(down);
+    assert(nav.row==3); // Without a save, skip both unavailable entries.
     press(ok);
     assert(nav.page == Menus::SettingsPage);
     press(SDL_CONTROLLER_BUTTON_DPAD_LEFT);
@@ -55,21 +56,45 @@ static void checkInput() {
     press(ok);
     assert(!prefs.captions);
     press(down);
+    assert(nav.row==Menus::motionRow);
+    press(ok);
+    assert(prefs.reduceMotion);
+    press(down);
+    assert(nav.row==Menus::effectsRow);
+    press(SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+    assert(prefs.effectMode==1);
+    press(SDL_CONTROLLER_BUTTON_DPAD_LEFT);
+    assert(prefs.effectMode==0);
+    press(down);
     press(ok);
     assert(nav.page == Menus::Guide);
     press(back);
     press(back);
     assert(nav.page == Menus::Home);
     Preferences check;
-    assert(check.store(j.journal, false) && !check.captions && check.gain[0] == 95);
+    assert(check.store(j.journal, false) && !check.captions && check.gain[0] == 95 && check.reduceMotion);
     press(down);
     press(ok);
     assert(nav.page == Menus::Credits);
     press(back);
+    nav = Menus(true,true);
+    press(down);
+    press(down);
+    press(ok);
+    assert(nav.page==Menus::Load);
+    assert(press(ok)==Menus::LoadSaved);
+    assert(j.journal.current.valid() && j.journal.current.region()==Ruins::Ferry);
+    press(back);
+    assert(nav.page==Menus::Home && nav.row==2);
     nav = Menus(false, true);
     press(down);
     press(ok);
     assert(nav.page == Menus::Map);
+    press(ok);
+    press(SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+    assert(nav.zoom==1 && nav.panX==1);
+    press(ok);
+    assert(nav.zoom==2 && nav.panX==0);
     press(back);
     press(down);
     press(ok);
@@ -80,7 +105,13 @@ static void checkInput() {
     press(down);
     press(down);
     assert(press(ok) == Menus::Replay);
+    press(down);press(down);press(ok);
+    assert(nav.page==Menus::Relics);
     press(down);
+    assert(nav.row==1);
+    press(back);
+    assert(nav.page==Menus::Pause && nav.row==6);
+    press(SDL_CONTROLLER_BUTTON_DPAD_UP);
     press(ok);
     assert(nav.page == Menus::Home);
     press(down);
@@ -165,6 +196,21 @@ int main() {
                 screen.hud.draw({pixels, 0, 0, 1}, c.life);
             }
     }
+    auto elapsedMs=[](std::chrono::steady_clock::time_point start){
+        return std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+    };
+    screen.explore(pixels,m,c,j);
+    start=std::chrono::steady_clock::now();
+    for(int i=0;i<120;i++)screen.hud.draw({pixels,0,0,1},c.life,true,&m,true);
+    printf("HUD draw avg %.3f ms (headless)\n",elapsedMs(start)/120);
+    Menus perf(true,true);
+    start=std::chrono::steady_clock::now();
+    for(int i=0;i<60;i++){
+        Interface::kit().paintTitle(pixels);
+        perf.draw(pixels,j,m,screen.npcs,prefs,true);
+    }
+    printf("Title composition avg %.3f ms; resident title backdrop %zu bytes\n",elapsedMs(start)/60,
+           Interface::kit().background.size()*sizeof(unsigned));
     c.life.reset(8);
     c.life.hp = 0;
     c.life.fallen = 99;

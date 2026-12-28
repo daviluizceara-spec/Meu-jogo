@@ -1,0 +1,6 @@
+SDL virtual pad: hold, settings, control guide, credits, pause, map, journal, replay, return, cancel, failed restart, backup and reset OK
+Music, effects, master and cinematic master gain OK
+UI load 22.31 ms
+HUD draw avg 0.027 ms (headless)
+Title composition avg 0.677 ms; resident title backdrop 2073600 bytes
+HUD 5/6/8 HP, 0..6 Lume, map, defeat and both phases rendered

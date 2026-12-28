@@ -30,6 +30,11 @@ struct Game {
         u.text(Interface::Small,170,224,line,Interface::ivory,2);
     }
     Preferences prefs;
+    int platformEffects=-1;
+    void applyEffects(){
+        if(platformEffects<0)return;
+        room.vfx.cfg.quality=prefs.effectMode==2?0:prefs.effectMode==1?std::min(1,platformEffects):platformEffects;
+    }
     bool menuDown=false,muteJump=false;
     static constexpr int bytes = width * height * 4;
     unsigned *pixels() { return (unsigned *)buffer->pixels; }
@@ -128,9 +133,10 @@ struct Game {
         checkpoint(label);
         SDL_FillRect(buffer,nullptr,0xff101522);
         Interface::Canvas ui{pixels()};
-        ui.text(Interface::Title,152,275,"Travessia");
-        ui.icon(Interface::Divider,148,294);
-        ui.text(Interface::Menu,160,420,label);
+        ui.text(Interface::Small,Interface::safeX,207,"RUÍNAS DO SILÊNCIO",Interface::bronze);
+        ui.text(Interface::Title,Interface::safeX,326,"Travessia");
+        ui.rule(Interface::safeX,363,723);
+        ui.text(Interface::Body,Interface::safeX,480,label);
         present();
     }
 #endif
@@ -298,7 +304,7 @@ struct Game {
     Menus::Action navigate(Controls &keys, Journey &j, const Motion &m, bool &done, bool title, bool direct=false) {
         Menus nav(title,j.journal.current.revision!=0,direct);
         std::vector<unsigned> still;
-        if(!title)still.assign(pixels(),pixels()+width*height);
+        if(!title)Interface::Kit::captureHalf(pixels(),still);
         keys.modal=true;
         bool dirty=true,unused=false;
         Menus::Action action=Menus::Stay;
@@ -310,7 +316,7 @@ struct Game {
 #else
         constexpr bool animate=true;
 #endif
-        bool transitioning=animate;
+        bool transitioning=animate&&!prefs.reduceMotion;
         while(!done){
             auto state=SDL_GetWindowFlags(window);
             poll(keys,unused,done);
@@ -329,6 +335,7 @@ struct Game {
                 nav.pad!=keys.padMode||state!=SDL_GetWindowFlags(window);
             nav.pad=room.npcs.gamepad=keys.padMode;
             auto last=nav.page;
+            int lastRow=nav.row, effectMode=prefs.effectMode;
             action=nav.input(cmd,dx,pause,keys.mapKey,prefs,j.journal,sound);
 #ifdef _WIN32
             if(action==Menus::Display){
@@ -336,15 +343,22 @@ struct Game {
                 action=Menus::Stay;
             }
 #endif
-            if(action!=Menus::Stay)break;
-            if(nav.page!=last){onset=now;transitioning=animate;}
+            if(prefs.effectMode!=effectMode)applyEffects();
+            if(action!=Menus::Stay){
+                sound.interfaceCue(true,nav.root==Menus::Home);
+                break;
+            }
+            if(nav.page!=last||nav.row!=lastRow){
+                onset=now;
+                transitioning=animate&&!prefs.reduceMotion;
+                sound.interfaceCue(nav.page!=last,nav.root==Menus::Home);
+            }else if(cmd.back||cmd.confirm) sound.interfaceCue(cmd.confirm,nav.root==Menus::Home);
             if(dirty||transitioning||keys.redraw){
                 if(nav.root==Menus::Home) Interface::kit().paintTitle(pixels());
-                else memcpy(pixels(),still.data(),bytes);
+                else Interface::Kit::paintHalf(pixels(),still);
+                nav.selectionBlend=transitioning?Motion::ease(float((now-onset)/.14)):1;
                 nav.draw(pixels(),j,m,room.npcs,prefs,SDL_GetWindowFlags(window)&SDL_WINDOW_FULLSCREEN);
-                float t=Motion::ease(float((now-onset)/.18));
-                if(animate&&t<1)Interface::Canvas{pixels()}.rect(0,0,width,height,0x050913,int((1-t)*78));
-                else transitioning=false;
+                if(nav.selectionBlend>=1)transitioning=false;
                 if(!present())done=true;
                 dirty=false;
             }
@@ -354,7 +368,7 @@ struct Game {
             SDL_Delay(8);
 #endif
         }
-        if(!title)memcpy(pixels(),still.data(),bytes);
+        if(!title)Interface::Kit::paintHalf(pixels(),still);
         keys.modal=false;
         muteJump=true;
         return action;
@@ -480,6 +494,8 @@ struct Game {
         if(done||choice==Menus::Quit)return true;
         if(!loaded)return false;
 #endif
+        platformEffects=room.vfx.cfg.quality;
+        applyEffects();
         if(choice==Menus::New)newAdventure(journey,combat,m,controls,done);
         auto freq = SDL_GetPerformanceFrequency();
         if (!freq)
@@ -525,6 +541,12 @@ struct Game {
                 auto result=navigate(controls,journey,m,done,false,map);
                 if(result==Menus::Quit)done=true;
                 if(!done && result==Menus::New)newAdventure(journey,combat,m,controls,done);
+                if(!done && result==Menus::LoadSaved){
+                    auto saved=journey.journal;
+                    journey=Journey{};
+                    journey.journal=saved;
+                    journey.enterSaved(combat,m);
+                }
                 if(!done && result==Menus::Replay) {
                     opening(controls,done,journey);
                     dissolve(controls, done, m, combat, journey, false);

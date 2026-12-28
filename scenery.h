@@ -255,8 +255,7 @@ struct Scenery {
             if(j.banner>0 && !j.toast && !j.timer && j.book.notice<=0){
                 int a=std::min(255,std::min(j.banner*5,(216-j.banner)*6));
                 Interface::Canvas u{dst};
-                u.center(Interface::Label,102,l.name,0x101623,a);
-                u.center(Interface::Label,100,l.name,Interface::ivory,a);
+                u.banner(103,l.name,a);
             }
             if (j.timer) {
                 bool bells = l.find(Chimes);
@@ -274,9 +273,7 @@ struct Scenery {
                 } else
                     ui.text(852, 69, "DASH NO AR", 0xffe8c1);
             } else if (j.toast && j.message) {
-                int half = Interface::kit().font[Interface::Small].measure(j.message)/2;
-                rect(dst, 936 - half, 47, 48 + half * 2, 56, 0x122030);
-                ui.text(960 - half, 63, j.message, 0xffdb9f);
+                Interface::Canvas{dst}.banner(104,j.message,std::max(0,std::min(255,std::min(j.toast*8,(300-j.toast)*10))));
             }
             const char *hint = nullptr;
             auto p = j.near(m);
@@ -285,75 +282,65 @@ struct Scenery {
             if (!c.life.alive())
                 hint = nullptr;
             else if (j.notice && j.failed)
-                hint = "FALHA AO SALVAR";
+                hint = "Falha ao salvar";
             else if (j.wait)
-                hint = "DESCANSANDO";
+                hint = "Descansando";
             else if (p) {
                 key = true;
                 switch (p->kind) {
                 case Dock:
                     if (m.flags & Ferry)
-                        hint = m.site == Spring ? "BALSA PARA VIGILIA" : "BALSA PARA NASCENTE";
+                        hint = m.site == Spring ? "Balsa para a Vigília" : "Balsa para a Nascente";
                     else if (m.site == Vigil)
-                        hint = "LIGAR BALSA DA NASCENTE";
+                        hint = "Ligar balsa da Nascente";
                     else {
-                        hint = "BALSA PARADA NA VIGILIA";
+                        hint = "Balsa parada na Vigília";
                         key = false;
                     }
                     break;
                 case Lift:
                     key = m.flags & Victory;
-                    hint = key ? "SUBIR AO RESERVATORIO" : "SELO DO GUARDIAO";
+                    hint = key ? "Subir ao reservatório" : "Selo do Guardião";
                     break;
                 case Balcony:
-                    hint = "DESCER A NASCENTE";
+                    hint = "Descer à Nascente";
                     break;
                 case Crest:
-                    hint = "PLUMA DE PEDRA";
+                    hint = "Pluma de Pedra";
                     break;
                 case Chimes:
-                    hint = j.timer ? nullptr : "ATIVAR TRES SINOS";
+                    hint = j.timer ? nullptr : "Ativar três sinos";
                     break;
                 case Launch:
-                    hint = j.timer ? nullptr : "VOO SOBRE A FENDA";
+                    hint = j.timer ? nullptr : "Voo sobre a fenda";
                     break;
                 case Seat:
-                    hint = "DESCANSAR";
+                    hint = "Descansar";
                     break;
                 case Relic:
-                    hint = "PENA DO JARDIM";
+                    hint = "Pena do Jardim";
                     break;
                 case Font:
-                    hint = "REPOR LUME";
+                    hint = "Repor Lume";
                     break;
                 case Lever:
-                    hint = "ABRIR ATALHO";
+                    hint = "Abrir atalho";
                     break;
                 case Objective:
-                    hint = "SOLTAR PRESILHA";
+                    hint = "Soltar presilha";
                     break;
                 case Throne:
-                    hint = "ENFRENTAR O GUARDIAO";
+                    hint = "Enfrentar o Guardião";
                     break;
                 default:
                     break;
                 }
             }
             if (j.notice && !j.failed)
-                ui.text(width - 157, 106, "SALVO", 0x8de9d6, 2);
+                Interface::Canvas{dst}.hint(width-200,102,nullptr,"Salvo");
             if (hint) {
-                char row[80];
-#ifdef PS4
-                const char *prefix = "CIMA   ";
-#else
-                const char *prefix = gamepad?"Cima   ":"E   ";
-#endif
-                snprintf(row, sizeof row, "%s%s", key ? prefix : "", hint);
-                int half = Interface::kit().font[Interface::Small].measure(row)/2;
-                int y = m.y - m.camY > 1260 ? 171 : 972;
-                rect(dst, 960 - half - 30, y - 18, 2 * half + 60, 57, 0x101d2b);
-                rect(dst, 960 - half - 30, y - 18, 6, 57, key ? 0x77f3d4 : 0xffc783);
-                ui.text(960 - half, y, row, 0xffefd5);
+                const int y=m.y-m.camY>1260?196:960;
+                Interface::Canvas{dst}.hint(960,y,key?(gamepad?"Cima":"E"):nullptr,hint);
             }
         }
         if (j.fade && !j.crossing) {

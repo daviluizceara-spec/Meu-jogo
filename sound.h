@@ -96,6 +96,14 @@ struct Sound {
         return spring.load();
     }
     // Update listener and animation edges together, between SDL audio callbacks.
+    void interfaceCue(bool confirm,bool title) {
+        if(!device)return;
+        SDL_LockAudioDevice(device);
+        if(title)spring.desired=1;
+        spring.play(confirm?SpringAudio::Pickup:SpringAudio::Wood,confirm?.14f:.11f,
+                    spring.x,spring.y,confirm?128:54,confirm?.64f:.50f);
+        SDL_UnlockAudioDevice(device);
+    }
     void update(const Motion &m, const Combat &c, const Journey &j) {
         if (device)
             SDL_LockAudioDevice(device);

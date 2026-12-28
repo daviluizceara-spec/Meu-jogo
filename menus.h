@@ -5,7 +5,8 @@
 
 struct Preferences {
     int gain[3] = {100, 100, 100};
-    bool captions = true;
+    bool captions = true, reduceMotion = false;
+    int effectMode = 0;
     void apply(Sound &sound) const { sound.volumes(gain[0], gain[1], gain[2]); }
     bool store(Journal &j, bool write) {
         if (!j.available)
@@ -13,31 +14,59 @@ struct Preferences {
         Journal::Record r;
         r.format = 0x55493130;
         r.revision = 1;
-        r.flags = gain[0] | (gain[1] << 8) | (gain[2] << 16) | (int(captions) << 24);
+        r.flags = gain[0] | (gain[1] << 8) | (gain[2] << 16) | (int(captions) << 24) | (int(reduceMotion) << 25) | (effectMode << 26);
         r.check = r.sum();
-        if (!j.transfer(r, 2, write) || r.format != 0x55493130 || r.check != r.sum() || r.flags >> 24 > 1)
+        if (!j.transfer(r, 2, write) || r.format != 0x55493130 || r.check != r.sum() || r.flags >> 26 > 2)
             return false;
         for (int i = 0; i < 3; i++)
             if (((r.flags >> (8 * i)) & 255) > 100)
                 return false;
         for (int i = 0; i < 3; i++)
             gain[i] = (r.flags >> (8 * i)) & 255;
-        captions = r.flags >> 24;
+        captions = (r.flags >> 24) & 1;
+        reduceMotion = (r.flags >> 25) & 1;
+        effectMode = r.flags >> 26;
         return true;
     }
 };
 
 struct Menus {
-    enum Page { Home, Pause, SettingsPage, Guide, Credits, Confirm, Map, Diary };
-    enum Action { Stay, Resume, New, Replay, Quit, Display };
+    enum Page { Home, Pause, SettingsPage, Guide, Credits, Confirm, Map, Diary, Relics, Load };
+    enum Action { Stay, Resume, LoadSaved, New, Replay, Quit, Display };
     Page page, root;
     int row = 0, previous = 0;
+    int zoom = 0, panX = 0, panY = 0;
+    float selectionBlend = 1;
     bool resumeAllowed, pad = false, failed = false, direct = false, edited = false;
-#ifdef _WIN32
-    static constexpr int homeRows = 5, guideRow = 5;
+#ifdef PS4
+    static constexpr int homeRows=5;
 #else
-    static constexpr int homeRows = 4, guideRow = 4;
+    static constexpr int homeRows=6;
 #endif
+#ifdef _WIN32
+    static constexpr int motionRow=5;
+#else
+    static constexpr int motionRow=4;
+#endif
+    static constexpr int effectsRow=motionRow+1, guideRow=effectsRow+1, pauseSettings=3;
+    static const char *roomName(int site){
+        static const char *names[]={"Nascente","Átrio do Sino","Ponte","Abismo","Arquivo",
+                                    "Canal","Jardim","Coro","Vigília","Santuário"};
+        return unsigned(site)<Ruins::Count?names[site]:"Ruínas do Silêncio";
+    }
+    struct Relic {int flag,icon;const char *title,*type,*detail;};
+    static const Relic *relics(){
+        static const Relic items[]={
+            {Ruins::Feather,Interface::Feather,"Pena do Jardim","VITALIDADE","Aumenta a vida máxima em uma unidade."},
+            {Ruins::Plume,Interface::Feather,"Pluma de Pedra","VITALIDADE","Aumenta a vida máxima em uma unidade."},
+            {Ruins::Chime,Interface::Crest,"Carrilhão","LUME","Restaura toda a reserva de Lume ao descansar."},
+            {Ruins::Wind,Interface::Filigree,"Vento da Fenda","MOVIMENTO","Encurta o intervalo entre impulsos."},
+            {Ruins::Glass,Interface::Drop,"Vidro ressonante","CURA","Reduz o tempo necessário para usar Lume."},
+            {Ruins::Victory,Interface::Seal,"Selo do Guardião","MOVIMENTO","Permite um segundo impulso no ar e abre o elevador."}
+        };
+        return items;
+    }
+    static constexpr int relicCount=6;
     Menus(bool title, bool saved, bool map = false)
         : page(title ? Home
                : map ? Map
@@ -50,13 +79,15 @@ struct Menus {
         case Home:
             return homeRows;
         case Pause:
-            return 6;
+            return 7;
         case SettingsPage:
             return guideRow + 2;
         case Confirm:
             return 2;
         case Diary:
             return 4;
+        case Relics:
+            return relicCount;
         default:
             return 1;
         }
@@ -88,16 +119,28 @@ struct Menus {
                     return Stay;
                 }
                 edited = false;
-                open(root, root == Home ? 2 : 3);
+                open(root, root == Home ? 3 : pauseSettings);
             } else
                 open(root, previous);
             return Stay;
         }
         int dy = int(cmd.down) - int(cmd.up);
+        if(page==Map){
+            if(dx||dy){
+                if(!zoom)zoom=1;
+                panX=std::max(-3,std::min(3,panX+dx));
+                panY=std::max(-3,std::min(3,panY+dy));
+            }
+            if(cmd.confirm){
+                zoom=(zoom+1)%3;
+                panX=panY=0;
+            }
+            return Stay;
+        }
         if (dy) {
             do {
                 row = (row + count() + dy) % count();
-            } while (page == Home && !row && !resumeAllowed);
+            } while (page == Home && (row==0 || row==2) && !resumeAllowed);
             return Stay;
         }
         if (page == SettingsPage && row < 3 && dx) {
@@ -117,12 +160,18 @@ struct Menus {
                 if (!resumeAllowed)
                     return New;
                 open(Confirm);
-            } else if (row == 2)
+            } else if (row == 2){
+                if(resumeAllowed)open(Load);
+            }else if (row == 3)
                 open(SettingsPage);
-            else if (row == 3)
+            else if (row == 4)
                 open(Credits);
             else
                 return Quit;
+            break;
+        case Load:
+            if(resumeAllowed&&journal.current.valid())
+                return LoadSaved;
             break;
         case Confirm:
             if (!row)
@@ -145,29 +194,42 @@ struct Menus {
                 return Replay;
             if (row == 5) {
                 root = Home;
-                resumeAllowed = true;
-                open(Home);
+                resumeAllowed = journal.current.valid();
+                open(Home,resumeAllowed?0:1);
             }
+            if(row==6 && page==Pause)open(Relics);
             break;
         case SettingsPage:
             if (row == 3) {
                 prefs.captions = !prefs.captions;
                 edited = true;
                 failed = false;
+            } else if (row == motionRow) {
+                prefs.reduceMotion=!prefs.reduceMotion;
+                edited=true;
+                failed=false;
+            } else if (row == effectsRow) {
+                prefs.effectMode=(prefs.effectMode+3+(dx?dx:1))%3;
+                edited=true;
+                failed=false;
             } else if (row == guideRow)
                 open(Guide);
             else if (row == guideRow + 1) {
                 Tale::Command back{};
                 back.back = true;
                 return input(back, 0, false, false, prefs, journal, sound);
+#ifdef _WIN32
             } else if (row == 4)
                 return Display;
+#else
+            }
+#endif
             break;
         case Guide:
             open(SettingsPage, guideRow);
             break;
         case Credits:
-            open(Home, 3);
+            open(Home, 4);
             break;
         default:
             break;
@@ -175,231 +237,243 @@ struct Menus {
         return Stay;
     }
 
-    static void atlas(Interface::Canvas u, const Journey &j, const Motion &m) {
+    void atlas(Interface::Canvas u, const Journey &j, const Motion &m,const char *back) const {
         using namespace Interface;
         using namespace Ruins;
-        u.panel(140, 100, 1640, 880);
-        u.header(201, "Ruínas do Silêncio");
-        u.icon(Chart, 554, 155);
-        int x0 = 1000001, x1 = -1000001, y0 = x0, y1 = x1;
-        for (int i = 0; i < Count; i++)
-            if (j.visits & (1 << i)) {
-                auto &l = level(i);
-                x0 = std::min(x0, l.mapX);
-                x1 = std::max(x1, l.mapX + l.w);
-                y0 = std::min(y0, l.mapY);
-                y1 = std::max(y1, l.mapY + l.h);
-            }
-        if (x1 <= x0 || y1 <= y0)
-            return;
-        float scale = std::min(1080.f / (x1 - x0), 552.f / (y1 - y0));
-        int ox = 760 - int((x1 - x0) * scale / 2), oy = 554 - int((y1 - y0) * scale / 2);
-        auto pos = [&](int i) {
-            auto &l = level(i);
-            return SDL_Rect{ox + int((l.mapX - x0) * scale), oy + int((l.mapY - y0) * scale),
-                            int(l.w * scale), int(l.h * scale)};
-        };
-        static const char *names[] = {"Nascente", "Átrio do Sino", "Ponte", "Abismo",  "Arquivo",
-                                      "Canal",    "Jardim",        "Coro",  "Vigília", "Santuário"};
-        Ink ink{u.dst, 0, 0, 1};
-        for (int i = 0; i < Count; i++)
-            if (j.visits & (1 << i)) {
-                auto a = pos(i);
-                unsigned tone = i == m.site ? aqua : gold;
-                u.rect(a.x + 3, a.y + 3, a.w - 6, a.h - 6, tone);
-                u.rect(a.x + 5, a.y + 5, a.w - 10, a.h - 10, i == m.site ? 0x1d4752 : 0x263142);
-                auto &l = level(i);
-                // The silhouette uses the same solid and one-way spans as gameplay.
-                // Hide internal details for a room with an undiscovered hidden exit.
-                bool privatePath = false;
-                for (int k = 0; k < l.n; k++)
-                    if (l.points[k].hidden && !(j.flags & Discovered))
-                        privatePath = true;
-                int span = a.w - 10, rise = a.h - 10;
-                if (span < 1 || rise < 1)
-                    continue;
-                if (!privatePath)
-                    for (int k = 0; k < l.count; k++) {
-                        const auto &b = l.blocks[k];
-                        int x = std::max(0, b.x), y = std::max(0, b.y);
-                        int right = std::min(l.w, b.x + b.w), floor = std::min(l.h, b.y + b.h);
-                        if (x >= right || y >= floor)
-                            continue;
-                        int x1 = x * span / l.w, y1 = y * rise / l.h;
-                        u.rect(a.x + 5 + x1, a.y + 5 + y1, std::max(1, right * span / l.w - x1),
-                               std::max(1, floor * rise / l.h - y1), b.ledge ? 0x94ada8 : 0x111a28);
+        u.panel(96,76,1728,928);
+        u.text(Small,152,145,"ATLAS  /  REGIÃO I",bronze);
+        u.text(Heading,152,218,"Ruínas do Silêncio");
+        u.rule(151,244,1617);
+        constexpr int left=154,top=289,right=1325,bottom=882;
+        u.rect(left,top,right-left,bottom-top,0x111924);
+        for(int x=left+24;x<right;x+=40)
+            for(int y=top+24;y<bottom;y+=40)u.rect(x,y,2,2,0x26313a);
+        int x0=1000001,x1=-1000001,y0=x0,y1=x1,discovered=0;
+        for(int i=0;i<Count;i++)if(j.visits&(1<<i)){
+            auto &l=level(i);
+            x0=std::min(x0,l.mapX); x1=std::max(x1,l.mapX+l.w);
+            y0=std::min(y0,l.mapY); y1=std::max(y1,l.mapY+l.h);
+            discovered++;
+        }
+        if(discovered){
+            float fit=std::min((right-left-128.f)/(x1-x0),(bottom-top-118.f)/(y1-y0));
+            float scale=fit*(zoom==2?1.82f:zoom==1?1.32f:1);
+            int ox=(left+right-int((x1-x0)*scale))/2-panX*(zoom?90:0);
+            int oy=(top+bottom-int((y1-y0)*scale))/2-panY*(zoom?69:0);
+            auto pos=[&](int i){
+                auto &l=level(i);
+                return SDL_Rect{ox+int((l.mapX-x0)*scale),oy+int((l.mapY-y0)*scale),
+                                std::max(2,int(l.w*scale)),std::max(2,int(l.h*scale))};
+            };
+            auto paint=[&](int x,int y,int w,int h,unsigned color){
+                int a=std::max(left,x),b=std::max(top,y);
+                u.rect(a,b,std::min(right,x+w)-a,std::min(bottom,y+h)-b,color);
+            };
+            for(int i=0;i<Count;i++)if(j.visits&(1<<i)){
+                auto a=pos(i);auto &l=level(i);
+                unsigned tone=i==m.site?aqua:bronze;
+                paint(a.x,a.y,a.w,a.h,tone);
+                paint(a.x+2,a.y+2,a.w-4,a.h-4,i==m.site?0x25474c:slate);
+                bool hidden=false;
+                for(int k=0;k<l.n;k++)if(l.points[k].hidden&&!(j.flags&Discovered))hidden=true;
+                if(!hidden)
+                    for(int k=0;k<l.count;k++){
+                        auto &b=l.blocks[k];
+                        if(b.x<0||b.y<0||b.x>=l.w||b.y>=l.h)continue;
+                        paint(a.x+int(b.x*scale),a.y+int(b.y*scale),
+                              std::max(1,int(std::min(b.w,l.w-b.x)*scale)),
+                              std::max(1,int(std::min(b.h,l.h-b.y)*scale)),b.ledge?0x648984:night);
                     }
-                u.text(Label, a.x + 20, a.y + 32, std::string(1, char('A' + i)), tone, 2);
-                u.text(Label, 1350, 316 + i * 54, std::string(1, char('A' + i)) + "   " + names[i], tone);
-                if (i == j.checkpoint) {
-                    auto seat = l.find(Seat);
-                    if (seat)
-                        u.icon(Pointer, a.x + 5 + seat->x * span / l.w - 18,
-                               a.y + 5 + seat->y * rise / l.h - 13);
-                }
-                if (i == m.site) {
-                    int x = a.x + 5 + int(span * m.x / l.w), y = a.y + 5 + int(rise * (m.y - 110) / l.h);
-                    ink.diamond(x, y, 9, 13, 0x101321);
-                    ink.diamond(x, y, 6, 9, 0xe5fffb);
-                }
-            }
-        for (int i = 0; i < Count; i++)
-            if (j.visits & (1 << i)) {
-                auto &l = level(i);
-                auto a = pos(i);
-                for (int k = 0; k < l.n; k++) {
-                    auto &p = l.points[k];
-                    if (p.kind != Exit || p.target < 0 || !(j.visits & (1 << p.target)) || !p.open(j.flags) ||
-                        (p.hidden && !(j.flags & Discovered)))
-                        continue;
-
-                    auto to = level(p.target).find(Exit, p.id);
-                    if (to && to->hidden && !(j.flags & Discovered))
-                        continue;
-                    int x = a.x + int(p.x * scale), y = a.y + int(p.y * scale);
-                    // Mark the facing edge of each room, never draw a route through unknown rooms.
-                    if (p.side == Left || p.side == Right) {
-                        x = p.side == Left ? a.x : a.x + a.w;
-                        u.rect(x - 11, y - 4, 22, 8, bright);
-                    } else if (p.side == Bottom || p.side == Top) {
-                        y = p.side == Top ? a.y : a.y + a.h;
-                        u.rect(x - 4, y - 11, 8, 22, bright);
+                if(a.w>=30 && a.h>=28 && a.x+24<right && a.x>=left && a.y>=top && a.y+29<bottom)
+                    u.text(Small,a.x+7,a.y+26,std::string(1,char('A'+i)),tone);
+                if(i==j.checkpoint){
+                    auto rest=l.find(Seat);
+                    if(rest){
+                        int x=a.x+int(rest->x*scale),y=a.y+int(rest->y*scale);
+                        if(x>=left+9&&x<right-9&&y>=top+9&&y<bottom-9)u.jewel(x,y,7,bronze);
                     }
                 }
+                if(i==m.site){
+                    int x=a.x+int(limit(m.x,0,l.w)*scale),y=a.y+int(limit(m.y-110,0,l.h)*scale);
+                    if(x>=left+10&&x<right-10&&y>=top+10&&y<bottom-10){u.jewel(x,y,9,night);u.jewel(x,y,6,aqua);}
+                }
             }
-        u.center(Small, 910, promptMap(), muted);
-    }
-    static const char *promptMap() {
-        return "Turquesa   ·   Sala atual           Estrela   ·   Descanso           Traços   ·   Passagens "
-               "abertas";
+            for(int i=0;i<Count;i++)if(j.visits&(1<<i)){
+                auto &l=level(i);auto a=pos(i);
+                for(int k=0;k<l.n;k++){
+                    auto &p=l.points[k];
+                    if(p.kind!=Exit || !p.open(j.flags) || !(j.visits&(1<<p.target)) ||
+                       (p.hidden&&!(j.flags&Discovered)))continue;
+                    auto to=level(p.target).find(Exit,p.id);
+                    if(to&&to->hidden&&!(j.flags&Discovered))continue;
+                    int x=a.x+int(p.x*scale),y=a.y+int(p.y*scale);
+                    if(p.side==Left||p.side==Right)paint((p.side==Left?a.x:a.x+a.w)-9,y-3,18,6,bright);
+                    if(p.side==Top||p.side==Bottom)paint(x-3,(p.side==Top?a.y:a.y+a.h)-9,6,18,bright);
+                }
+            }
+        }else u.text(Body,207,568,"As primeiras salas surgirão durante a jornada.",muted);
+        u.text(Small,1376,318,"SALAS DESCOBERTAS",bronze);
+        int line=367;
+        for(int i=0;i<Ruins::Count;i++)if(j.visits&(1<<i)){
+            u.text(Small,1376,line,std::string(1,char('A'+i))+"   "+roomName(i),i==m.site?aqua:ivory);
+            line+=42;
+        }
+        u.rule(1376,806,350);
+        u.jewel(1383,836,6,aqua);u.text(Small,1402,844,"Localização atual",muted);
+        u.jewel(1383,875,6,bronze);u.text(Small,1402,883,"Último descanso",muted);
+        u.rect(1376,907,14,3,bright);u.text(Small,1402,915,"Passagem aberta",muted);
+        const char *view=zoom==2?"Zoom 180%":zoom==1?"Zoom 130%":"Visão geral";
+        u.text(Small,154,926,view,aqua);
+        u.text(Small,154,968,pad?"Direcional · Mover     Cruz · Zoom":"Setas · Mover     Enter · Zoom",muted);
+        u.text(Small,1760,968,back,muted,1);
     }
     void draw(unsigned *dst, const Journey &j, const Motion &m, const NpcArt &npc, const Preferences &prefs,
               bool full) const {
         using namespace Interface;
         Canvas u{dst};
-        const char *back = pad ? "Círculo   ·   Voltar" : "Esc   ·   Voltar";
-        const char *help = pad ? "Direcional   ·   Selecionar       Cruz   ·   Confirmar"
-                               : "Setas   ·   Selecionar       Enter   ·   Confirmar";
+        const char *back = pad ? "Círculo · Voltar" : "Esc · Voltar";
+        const char *help = pad ? "Direcional · Selecionar     Cruz · Confirmar"
+                               : "Setas · Selecionar     Enter · Confirmar";
+        auto frame=[&](int x,int y,int w,int h,const char *section,const char *title){
+            u.panel(x,y,w,h);
+            u.text(Small,x+48,y+65,section,bronze);
+            u.text(Heading,x+46,y+132,title);
+            u.rule(x+48,y+160,w-96);
+        };
+        auto option=[&](int x,int baseline,int w,const char *label,int k,bool enabled=true){
+            bool selected=row==k&&enabled;
+            if(selected)u.selection(x,baseline-40,w,52,int(selectionBlend*255));
+            u.text(Body,x+47,baseline,label,selected?bright:enabled?ivory:0x83939e);
+        };
         if (page == Home) {
-            u.text(Title, 152, 275, "Travessia");
-            u.icon(Divider, 148, 294);
-            const char *items[] = {"Continuar", "Novo jogo", "Opções", "Créditos", "Sair"};
-            for (int k = 0; k < homeRows; k++) {
-                int y = 418 + k * 82;
-                if (row == k)
-                    u.icon(Focus, 157, y - 49);
-                u.text(Menu, 205, y, items[k],
-                       k == row                   ? bright
-                       : k == 0 && !resumeAllowed ? 0x777e87
-                                                  : ivory);
+            // Limit the title veil to the text column. Let the original art
+            // keep the character, windows and light shafts visible on the TV.
+            u.rect(0,0,823,height,night,120);
+            for(int i=0;i<16;i++)u.rect(823+i*12,0,12,height,night,112-i*7);
+            u.text(Small,115,171,"RUÍNAS DO SILÊNCIO",bronze);
+            u.icon(Crest,112,214);
+            u.text(Title,200,297,"Travessia",ivory);
+            u.rule(112,342,624);
+            const char *items[]={"Continuar","Novo jogo","Carregar jogo","Configurações","Créditos","Sair"};
+            for(int k=0;k<homeRows;k++)
+                option(112,447+73*k,624,items[k],k,((k!=0&&k!=2)||resumeAllowed));
+            u.rule(112,923,624);
+            u.text(Small,112,974,help,ivory);
+            return;
+        }
+        u.rect(0,0,width,height,night,156);
+        if(page==Map){
+            atlas(u,j,m,back);
+            return;
+        }
+        if(page==Diary){
+            npc.diary(dst,j.journal.current.story(),row);
+            return;
+        }
+        if(page==Pause){
+            frame(480,92,960,892,roomName(m.site),"Jornada em pausa");
+            const char *items[]={"Continuar","Mapa","Diário","Configurações","Rever abertura","Voltar ao título","Relíquias"};
+            for(int k=0;k<count();k++)option(530,321+84*k,860,items[k],k);
+            u.rule(530,884,860);
+            u.text(Small,530,946,help,muted);
+            u.text(Small,1391,946,back,muted,1);
+        }else if(page==Relics){
+            frame(110,90,1700,902,"JORNADA  /  RELÍQUIAS","Relíquias e bênçãos");
+            const auto *list=relics();
+            int found=0;
+            for(int i=0;i<relicCount;i++){
+                bool known=j.flags&list[i].flag;
+                found+=known;
+                option(159,329+i*84,647,known?list[i].title:"Por descobrir",i);
+                if(known)u.jewel(770,315+i*84,5,aqua);
             }
-            u.text(Small, 158, 1004, help, muted);
-            return;
-        }
-        u.rect(0, 0, width, height, 0x07101d, 198);
-        if (page == Map) {
-            atlas(u, j, m);
-            u.text(Small, 227, 213, back, muted);
-            return;
-        }
-        if (page == Diary) {
-            npc.diary(dst, j.journal.current.story(), row);
-            return;
-        }
-        if (page == Pause) {
-            u.panel(582, 142, 756, 800);
-            u.header(251, "Pausa");
-            const char *items[] = {"Continuar", "Mapa",           "Diário",
-                                   "Opções",    "Rever abertura", "Voltar ao título"};
-            for (int k = 0; k < 6; k++) {
-                int y = 348 + 77 * k;
-                if (row == k)
-                    u.icon(Focus, 715, y - 49);
-                u.center(Body, y, items[k], k == row ? bright : muted);
-            }
-            u.center(Small, 876, help, muted);
-        } else if (page == SettingsPage) {
-            u.panel(420, 130, 1080, 820);
-            u.header(230, "Opções");
-            u.icon(Key, 782, 180);
-            const char *items[] = {"Volume geral", "Música", "Efeitos sonoros", "Legendas",
+            u.rect(846,280,1,580,seam);
+            auto &item=list[row];
+            bool known=j.flags&item.flag;
+            u.text(Small,898,331,known?item.type:"REGISTRO INCOMPLETO",bronze);
+            u.text(Heading,892,445,known?item.title:"Por descobrir");
+            u.rule(898,480,820);
+            if(known)u.icon(item.icon,898,521);
+            u.wrap(Body,known?1045:898,571,known?655:818,
+                   known?item.detail:"Uma relíquia encontrada nas Ruínas será registrada aqui.",known?ivory:muted);
+            if(known)u.text(Small,898,699,"EFEITO ATIVO",aqua);
+            u.text(Small,159,939,std::to_string(found)+" relíquias registradas",muted);
+            u.text(Small,1761,939,back,muted,1);
+        }else if(page==SettingsPage){
+            frame(384,80,1152,918,"JORNADA  /  AJUSTES","Configurações");
+            const char *items[]={"Volume geral","Música","Efeitos sonoros","Legendas",
 #ifdef _WIN32
-                                   "Tela cheia",
+                 "Tela cheia",
 #endif
-                                   "Controles",    "Voltar"};
-            for (int k = 0; k < count(); k++) {
-                int y = 335 + k * 79;
-                unsigned color = k == row ? bright : ivory;
-                if (k == row) {
-                    u.rect(484, y - 46, 952, 70, 0x243443);
-                    u.icon(Pointer, 494, y - 23);
+                 "Animações de menu reduzidas","Partículas","Controles","Voltar"};
+            for(int k=0;k<count();k++){
+                int y=300+k*66;
+                option(434,y,1052,items[k],k);
+                unsigned color=k==row?bright:muted;
+                if(k<3){
+                    int start=1082, length=237;
+                    int value=start+prefs.gain[k]*length/100;
+                    u.rect(start,y-12,length,5,iron);
+                    u.rect(start,y-12,value-start,5,aqua);
+                    u.jewel(value,y-10,8,bronze);
+                    u.text(Small,1445,y,std::to_string(prefs.gain[k])+"%",color,1);
+                }else if(k==effectsRow){
+                    const char *modes[]={"Padrão da plataforma","Reduzidas","Clássicas"};
+                    u.text(Small,1445,y,modes[prefs.effectMode],color,1);
+                }else if(k<=motionRow){
+                    bool active=k==3?prefs.captions:k==motionRow?prefs.reduceMotion:full;
+                    u.text(Small,1445,y,active?"Ativo":"Inativo",active?aqua:color,1);
                 }
-                u.text(Body, 550, y, items[k], color);
-                if (k < 3) {
-                    int end = 996 + prefs.gain[k] * 235 / 100;
-                    u.rect(996, y - 14, 235, 9, 0x3b424c);
-                    u.rect(996, y - 14, end - 996, 9, gold);
-                    Ink{dst, 0, 0, 1}.diamond(end, y - 10, 10, 12, bright);
-                    char pct[12];
-                    snprintf(pct, sizeof pct, "%d%%", prefs.gain[k]);
-                    u.text(Small, 1370, y, pct, color, 1);
-                } else if (k < guideRow)
-                    u.text(Small, 1370, y,
-                           k == 3 ? (prefs.captions ? "Ativadas" : "Desativadas")
-                                  : (full ? "Ativada" : "Desativada"),
-                           color, 1);
             }
-            u.center(Small, 897,
-                     failed    ? "Falha ao salvar ajustes. Volte para sair sem gravar."
-                     : row < 3 ? (pad ? "Esquerda e direita   ·   Ajustar       Círculo   ·   Voltar"
-                                      : "Esquerda e direita   ·   Ajustar       Esc   ·   Voltar")
-                               : help,
-                     muted);
-        } else if (page == Confirm) {
-            u.panel(390, 258, 1140, 564);
-            u.header(365, "Novo jogo");
-            u.center(Body, 470, "Iniciar outra jornada e substituir o progresso atual?");
-            u.center(Small, 525,
-                     failed ? "Falha ao salvar. A jornada foi mantida."
-                            : "O último salvamento válido será copiado antes do reinício.",
-                     muted);
-            u.icon(Focus, 715, 588 + row * 83);
-            u.center(Body, 637, "Cancelar", !row ? bright : muted);
-            u.center(Body, 720, "Iniciar novo jogo", row ? bright : muted);
-        } else if (page == Guide) {
-            u.panel(360, 104, 1200, 872);
-            u.header(202, "Controles");
-            const char *actions[] = {"Mover",     "Saltar", "Dash",  "Atacar",    "Curar",
-                                     "Interagir", "Diário", "Pausa", "Confirmar", "Voltar"};
-            const char *kb[] = {"A / D", "Espaço", "K", "J", "Q", "E", "Tab", "P / Esc", "Enter", "Esc"};
-            const char *ds[] = {"Direcional / analógico",
-                                "Cruz",
-                                "R1",
-                                "Quadrado",
-                                "L2",
-                                "Cima",
-                                "R2",
-                                "Touchpad",
-                                "Cruz",
-                                "Círculo"};
-            for (int k = 0; k < 10; k++) {
-                int y = 307 + k * 55;
-                u.text(Label, 448, y, actions[k], ivory);
+            u.rule(434,885,1052);
+            u.text(Small,434,937,failed?"Falha ao salvar ajustes. Volte para sair sem gravar.":
+                            (row<3||row==effectsRow)?"Esquerda e direita · Ajustar":help,muted);
+            if(!failed)u.text(Small,1485,937,back,muted,1);
+        }else if(page==Load){
+            frame(375,188,1170,704,"SALVAMENTOS","Carregar jogo");
+            auto &record=j.journal.current;
+            u.text(Small,427,435,"REGISTRO ATUAL",bronze);
+            u.text(Heading,424,518,roomName(record.rest),ivory);
+            int explored=0;
+            for(unsigned i=record.rooms();i;i>>=1)explored+=i&1;
+            u.text(Body,427,602,std::to_string(explored)+" salas registradas",muted);
+            option(427,748,1066,"Carregar este registro",0,record.valid());
+            u.text(Small,427,836,help,muted);
+            u.text(Small,1492,836,back,muted,1);
+        }else if(page==Confirm){
+            frame(390,229,1140,622,"SALVAMENTOS","Iniciar nova jornada");
+            u.wrap(Body,440,481,1035,"O progresso atual será substituído. O jogo guarda uma cópia do último salvamento válido.");
+            option(440,644,1040,"Cancelar",0);
+            option(440,723,1040,"Iniciar novo jogo",1);
+            if(failed)u.text(Small,440,798,"Falha ao salvar. A jornada foi mantida.",bright);
+        }else if(page==Guide){
+            frame(287,76,1346,928,"AJUSTES  /  ENTRADA","Controles");
+            const char *actions[]={"Mover","Saltar","Dash","Atacar","Curar","Interagir","Diário","Pausa","Confirmar","Voltar"};
+            const char *kb[]={"A / D","Espaço","K","J","Q","E","Tab","P / Esc","Enter","Esc"};
+            const char *ds[]={"Direcional / analógico","Cruz","R1","Quadrado","L2","Cima","R2","Touchpad","Cruz","Círculo"};
+            u.text(Small,340,283,"AÇÃO",bronze);
 #ifndef PS4
-                u.text(Small, 807, y, kb[k], muted);
+            u.text(Small,875,283,"TECLADO",bronze);
 #endif
-                u.text(Small, 1460, y, ds[k], bright, 1);
+            u.text(Small,1566,283,"DUALSHOCK 4",bronze,1);
+            for(int k=0;k<10;k++){
+                int y=330+k*57;
+                if(k%2==0)u.rect(335,y-30,1250,43,slate);
+                u.text(Label,353,y,actions[k]);
+#ifndef PS4
+                u.text(Small,875,y,kb[k],muted);
+#endif
+                u.text(Small,1566,y,ds[k],ivory,1);
             }
-            u.center(Small, 916, back, muted);
-        } else {
-            u.panel(470, 130, 980, 830);
-            u.header(255, "Créditos");
-            u.icon(Emblem, 928, 340);
-            u.center(Heading, 522, "Travessia");
-            u.center(Body, 610, "Cormorant Garamond e Lora", ivory);
-            u.center(Small, 663, "SIL Open Font License 1.1", muted);
-            u.center(Small, 755, "SDL2   ·   FFmpeg   ·   stb_image   ·   LDtk", muted);
-            u.center(Small, 876, back, muted);
+            u.text(Small,1566,944,back,muted,1);
+        }else if(page==Credits){
+            frame(474,166,972,748,"TRAVESSIA","Créditos");
+            u.icon(Emblem,526,376);
+            u.text(Menu,640,433,"Travessia");
+            u.text(Body,526,562,"Cormorant Garamond e Lora");
+            u.text(Small,526,610,"SIL Open Font License 1.1",muted);
+            u.text(Small,526,713,"SDL2   ·   FFmpeg   ·   stb_image   ·   LDtk",muted);
+            u.text(Small,1393,846,back,muted,1);
         }
     }
 };

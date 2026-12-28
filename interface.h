@@ -39,12 +39,20 @@ struct Kit {
             std::fill_n(dst,width*height,0xff0b1119);
             return;
         }
+        paintHalf(dst,background);
+    }
+    static void paintHalf(unsigned *dst,const std::vector<unsigned> &source) {
         for(int y=0;y<height;y+=2){
-            const auto *src=background.data()+y*width/4;
+            const auto *src=source.data()+y*width/4;
             auto *line=dst+y*width;
             for(int x=0;x<width;x+=2)line[x]=line[x+1]=src[x/2];
             memcpy(line+width,line,width*sizeof(unsigned));
         }
+    }
+    static void captureHalf(const unsigned *src,std::vector<unsigned> &target){
+        target.resize(width*height/4);
+        for(int y=0;y<height;y+=2)
+            for(int x=0;x<width;x+=2)target[y*width/4+x/2]=src[y*width+x];
     }
     bool ready = false;
     bool load() {

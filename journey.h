@@ -91,8 +91,11 @@ struct Journey {
     int blendTime()const {return crossing?0:fade;}
     Block arena[Ruins::Level::maxBlocks + 1];
     void begin(Combat &c, Motion &m, const char *folder) {
-        using namespace Ruins;
         journal.open(folder);
+        enterSaved(c,m);
+    }
+    void enterSaved(Combat &c, Motion &m) {
+        using namespace Ruins;
         visits=journal.current.rooms();
         flags = journal.current.region();
         checkpoint = journal.current.rest;

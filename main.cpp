@@ -7,6 +7,10 @@
 #include <new>
 #include "cinema.h"
 #include "menus.h"
+#ifdef PS4
+#include <orbis/libkernel.h>
+#define TRAV_SERIAL_BOOT
+#endif
 struct Game {
     Sound sound;
     Room room;
@@ -91,6 +95,30 @@ struct Game {
 #endif
         return !blit && !SDL_UpdateWindowSurface(window);
     }
+#ifdef TRAV_SERIAL_BOOT
+    // Only the main thread writes these checkpoints. Close each one before
+    // entering native code so the last completed step survives an abrupt exit.
+    static void checkpoint(const char *step, bool reset=false) {
+#ifdef PS4
+        const char *path="/data/Travessia-127.log";
+#else
+        const char *path="Travessia-127.log";
+#endif
+        if (auto f=fopen(path,reset?"w":"a")) {
+            fprintf(f,"%s\n",step);
+            fclose(f);
+        }
+    }
+    void loading(const char *label) {
+        checkpoint(label);
+        memcpy(pixels(),Interface::kit().background.data(),bytes);
+        Interface::Canvas ui{pixels()};
+        ui.text(Interface::Title,152,275,"Travessia");
+        ui.icon(Interface::Divider,148,294);
+        ui.text(Interface::Menu,160,420,label);
+        present();
+    }
+#endif
     static int SDLCALL prepare(void *user) {
         auto &scene = ((Game *)user)->room;
 #ifdef PS4
@@ -299,7 +327,11 @@ struct Game {
                 if(!present())done=true;
                 dirty=false;
             }
+#ifdef PS4
+            sceKernelUsleep(8000);
+#else
             SDL_Delay(8);
+#endif
         }
         if(!title)memcpy(pixels(),still.data(),bytes);
         keys.modal=false;
@@ -375,23 +407,50 @@ struct Game {
         journey.begin(combat, m, folder);
         SDL_free(folder);
 #endif
+#ifdef TRAV_SERIAL_BOOT
+        checkpoint("Interface",true);
+#endif
         if(!Interface::kit().load())return false;
         prefs.store(journey.journal,false);
         prefs.apply(sound);
+        bool show=false,done=false;
+#ifdef TRAV_SERIAL_BOOT
+        // The title needs only the UI. Avoid simultaneous decoder, mixer and
+        // menu startup on OpenOrbis. Keep the existing PC prefetch path.
+        checkpoint("Menu");
+        auto choice=navigate(controls,journey,m,done,true);
+        if(done||choice==Menus::Quit){checkpoint("Exit");return true;}
+        loading("01   Preparando a Nascente");
+        if(!prepare(this)) {
+            loading("Falha 01   Recursos da região");
+            while (!done) {
+                poll(controls,show,done);
+                if (controls.talk.back) break;
+                SDL_Delay(20);
+            }
+            return true;
+        }
+        loading("02   Preparando o áudio");
+        checkpoint(sound.start()?"Audio OK":"Audio unavailable");
+        checkpoint(choice==Menus::New?"Opening":"Continue");
+#else
         SDL_Thread *loader=SDL_CreateThread(prepare,"Nascente",this);
         int loaded=loader?0:prepare(this);
         if(!sound.start())SDL_Log("Audio: %s",SDL_GetError());
-        bool show=false,done=false;
         auto choice=navigate(controls,journey,m,done,true);
         if(loader)SDL_WaitThread(loader,&loaded);
         if(done||choice==Menus::Quit)return true;
         if(!loaded)return false;
+#endif
         if(choice==Menus::New)newAdventure(journey,combat,m,controls,done);
         auto freq = SDL_GetPerformanceFrequency();
         if (!freq)
             return false;
         Uint64 start = SDL_GetPerformanceCounter(), mark = start, next = 0;
         int rate = 0, frames = 0;
+#ifdef TRAV_SERIAL_BOOT
+        bool firstDisplayed=false;
+#endif
         while (!done) {
             auto now = SDL_GetPerformanceCounter();
             auto tick = (now - start) * 60 / freq;
@@ -461,6 +520,9 @@ struct Game {
                 fps(rate);
             if (!present())
                 return false;
+#ifdef TRAV_SERIAL_BOOT
+            if (!firstDisplayed) { checkpoint("Gameplay"); firstDisplayed=true; }
+#endif
             ++frames;
         }
         return true;

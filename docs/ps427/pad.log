@@ -1,0 +1,5 @@
+SDL virtual pad: heal trigger, dash, damage, stick, up strike, hold, jump, release, D-pad, FPS toggle, disconnect OK
+10 s title idle, no audio device, confirming Continue
+Region and audio ready after Continue
+332 updates incl. quit; 15.481 s between first and last updates; 21.38 FPS (SDL dummy)
+Gameplay after 30 warm-up frames: 60.01 FPS (SDL dummy)

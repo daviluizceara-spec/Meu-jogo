@@ -15,7 +15,11 @@ static int countPresent(SDL_Window *window) {
     if (presented == 31)
         warmed = lastFrame;
     SDL_JoystickSetVirtualAxis(active, 0, presented < 130 ? 32767 : -32767);
-    SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_A, presented==1 || (presented >= 55 && presented < 96));
+    bool confirm = presented==1;
+#ifdef TRAV_SERIAL_BOOT
+    confirm = false; // The idle test confirms only after polling the title for ten seconds.
+#endif
+    SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_A, confirm || (presented >= 55 && presented < 96));
     SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_X, presented % 35 == 1);
     SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER,
                                  presented == 29 || presented == 77);
@@ -27,6 +31,19 @@ static int countPresent(SDL_Window *window) {
     }
     return status;
 }
+#ifdef TRAV_SERIAL_BOOT
+static bool idlePassed;
+static void testDelay(Uint32 ms) {
+    SDL_Delay(ms);
+    if (firstFrame && !idlePassed && SDL_GetPerformanceCounter()-firstFrame >= 10*SDL_GetPerformanceFrequency()) {
+        assert(!SDL_WasInit(SDL_INIT_AUDIO));
+        idlePassed = true;
+        SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_A, 1);
+        puts("10 s title idle, no audio device, confirming Continue");
+    }
+}
+#define SDL_Delay testDelay
+#endif
 #define SDL_UpdateWindowSurface countPresent
 #include "../main.cpp"
 #undef SDL_UpdateWindowSurface
@@ -96,6 +113,10 @@ int main() {
         assert(journal.open(dir)&&journal.commit(Ruins::Spring,0,0));
         SDL_free(dir);
         assert(game.play());
+#ifdef TRAV_SERIAL_BOOT
+        assert(idlePassed && game.room.gallery.active>=0 && game.sound.device);
+        puts("Region and audio ready after Continue");
+#endif
         double seconds = double(lastFrame - firstFrame) / SDL_GetPerformanceFrequency();
         printf("%d updates incl. quit; %.3f s between first and last updates; %.2f FPS (SDL %s)\n", presented,
                seconds, (presented - 1) / seconds, SDL_GetCurrentVideoDriver());

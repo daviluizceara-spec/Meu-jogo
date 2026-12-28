@@ -339,8 +339,8 @@ struct Game {
             if(action!=Menus::Stay)break;
             if(nav.page!=last){onset=now;transitioning=animate;}
             if(dirty||transitioning||keys.redraw){
-                const auto &bg=nav.root==Menus::Home?Interface::kit().background:still;
-                memcpy(pixels(),bg.data(),bytes);
+                if(nav.root==Menus::Home) Interface::kit().paintTitle(pixels());
+                else memcpy(pixels(),still.data(),bytes);
                 nav.draw(pixels(),j,m,room.npcs,prefs,SDL_GetWindowFlags(window)&SDL_WINDOW_FULLSCREEN);
                 float t=Motion::ease(float((now-onset)/.18));
                 if(animate&&t<1)Interface::Canvas{pixels()}.rect(0,0,width,height,0x050913,int((1-t)*78));
@@ -449,7 +449,6 @@ struct Game {
         auto choice=navigate(controls,journey,m,done,true);
         if(done||choice==Menus::Quit){checkpoint("Exit");return true;}
         const bool silent=(controls.prev & LabButtons::Debug)!=0;
-        std::vector<unsigned>().swap(Interface::kit().background);
         auto progress=[&](const char *name){loading(name);};
 #ifdef PS4
         const char *motionPath="/app0/assets/motion.bin";

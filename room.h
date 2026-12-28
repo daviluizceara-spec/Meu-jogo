@@ -402,7 +402,7 @@ struct Room {
 #endif
         }
         if (showHud && (!m.sanctum || !fight->boss.locked()))
-            hud.draw(ink, fight->life, inRegion);
+            hud.draw(ink, fight->life, inRegion, &m, npcs.gamepad);
         ink.panel(fight->lab, fight->life);
         // Common health values are confined to the open debug panel.
         if (m.arena && !m.sanctum && fight->lab.open && fight->lab.foeHud) {

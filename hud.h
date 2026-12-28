@@ -3,28 +3,54 @@
 
 struct Hud {
     bool load(){return Interface::kit().load();}
-    void draw(Ink ink,const Vitality &v,bool=false) {
+    void draw(Ink ink,const Vitality &v,bool=false,const Motion *motion=nullptr,bool gamepad=false) {
         using namespace Interface;
         Canvas ui{ink.buf};
-        ui.icon(Crest,96,60);
-        for(int i=0;i<trav_ui::hpCount(v.maximum);i++){
-            auto r=trav_ui::hpSlot(i);
-            float hurt=i==v.hp?v.wound/46.f:0, heal=i==v.hp-1?v.bloom/54.f:0;
-            int offset=int(3*(sinf(pi*hurt)-sinf(pi*heal)));
-            ui.icon(Feather,r.x,r.y+offset,false,false,256,int(256*trav_ui::slotFill(v.shownHP,i)));
+        const int slots=trav_ui::hpCount(v.maximum);
+        constexpr int x=safeX,y=safeY,w=406;
+        ui.rect(x,y,w,123,night,231);
+        ui.rect(x,y,w,2,bronze);
+        ui.rect(x,y+122,w,1,seam);
+        ui.icon(Crest,x+12,y+26);
+        ui.text(Small,x+104,y+37,"Vida",ivory);
+        for(int i=0;i<slots;i++){
+            int u=x+183+26*i,cy=y+29;
+            float fill=trav_ui::slotFill(v.shownHP,i);
+            ui.jewel(u,cy,11,i<v.hp?bronze:seam);
+            ui.jewel(u,cy,8,iron);
+            if(fill>0)
+                ui.jewel(u,cy,std::max(1,int(fill*8)),
+                    (i==v.hp&&v.wound)?bright:(i==v.hp-1&&v.bloom)?aqua:0xc96876);
         }
+        ui.text(Small,x+104,y+77,"Lume",v.energy>=v.cost?aqua:muted);
         for(int i=0;i<v.capacity;i++){
-            auto r=trav_ui::lumeSlot(i);
-            int dy=v.channel && i>=v.energy-v.cost && i<v.energy ? int(3*sinf(v.channel*.18f)):0;
-            ui.icon(Drop,r.x,r.y+dy,false,false,256,int(256*trav_ui::slotFill(v.shownEnergy,i)));
+            int u=x+171+i*33;
+            ui.rect(u,y+66,25,6,iron);
+            float fill=trav_ui::slotFill(v.shownEnergy,i);
+            ui.rect(u,y+66,int(fill*25),6,i<v.energy?aqua:bronze);
         }
-        if(v.channel) ui.rect(188,176,166*v.channel/v.healTicks(),3,aqua);
+        const char *status=motion&&motion->wall?"Parede":nullptr;
+        if(v.channel){
+            ui.text(Small,x+104,y+106,"Curando",aqua);
+            ui.rect(x+221,y+95,160,4,iron);
+            ui.rect(x+221,y+95,160*v.channel/v.healTicks(),4,aqua);
+        }else if(motion){
+            bool airLocked=!motion->grounded&&motion->airUsed&&(!motion->twinDash||motion->secondUsed);
+            ui.text(Small,x+104,y+106,status?status:"Dash",motion->cooldown||airLocked?muted:ivory);
+            if(!status){
+                const int delay=motion->swift?29:39;
+                ui.rect(x+221,y+95,160,4,iron);
+                if(!airLocked)ui.rect(x+221,y+95,160*(delay-std::min(delay,motion->cooldown))/delay,4,aqua);
+                else ui.text(Small,x+370,y+106,"No chão",muted,1);
+            }
+        }
         if(!v.alive() && v.fallen>24){
             int a=int(255*Motion::ease((v.fallen-24)/50.f));
-            ui.rect(0,0,width,height,0x101320,a*188/255);
-            ui.center(Heading,474,"O silêncio permanece",ivory,a);
-            ui.icon(Divider,717,497,false,false,a);
-            if(v.fallen>62)ui.center(Small,598,"Retornar ao descanso",muted);
+            ui.rect(0,0,width,height,night,a*188/255);
+            ui.center(Small,430,"JORNADA INTERROMPIDA",bronze,a);
+            ui.center(Heading,517,"O silêncio permanece",ivory,a);
+            ui.rule(696,550,528,a);
+            if(v.fallen>62)ui.hint(960,642,gamepad?"Cruz":"Enter","Retornar ao descanso");
         }
     }
     // Two spirals of petals converge at the brooch, then lift as the mask rises.

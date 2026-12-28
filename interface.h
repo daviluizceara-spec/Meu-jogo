@@ -22,7 +22,9 @@ enum Image {
     Emblem,
     Filigree
 };
-constexpr unsigned ivory = 0xefdfc0, muted = 0xbac4cf, gold = 0xb89960, bright = 0xf9e3ad, aqua = 0x62d8cb;
+constexpr unsigned night=0x0b1119, slate=0x151f2b, iron=0x27353d, bronze=0xb99b65, seam=0x79684d;
+constexpr unsigned ivory=0xf5e6ca, muted=0xc0cbd0, gold=bronze, bright=0xffedc1, aqua=0x79dcce, garnet=0x9c4354;
+constexpr int safeX=96,safeY=56;
 struct Kit {
     struct Sprite {
         int w = 0, h = 0;
@@ -30,7 +32,20 @@ struct Kit {
     };
     Sprite art[14];
     trav_ui::Font font[6];
+    // A half-resolution RGB copy fits beside the live region on the console.
     std::vector<unsigned> background;
+    void paintTitle(unsigned *dst) const {
+        if(background.empty()){
+            std::fill_n(dst,width*height,0xff0b1119);
+            return;
+        }
+        for(int y=0;y<height;y+=2){
+            const auto *src=background.data()+y*width/4;
+            auto *line=dst+y*width;
+            for(int x=0;x<width;x+=2)line[x]=line[x+1]=src[x/2];
+            memcpy(line+width,line,width*sizeof(unsigned));
+        }
+    }
     bool ready = false;
     bool load() {
         if (ready)
@@ -61,9 +76,12 @@ struct Kit {
             stbi_image_free(p);
             return false;
         }
-        background.resize(width * height);
-        for (int i = 0; i < width * height; i++)
-            background[i] = 0xff000000 | (p[4 * i] << 16) | (p[4 * i + 1] << 8) | p[4 * i + 2];
+        background.resize(width * height / 4);
+        for (int y=0;y<height;y+=2)
+            for(int x=0;x<width;x+=2){
+                auto i=p+4*(y*width+x);
+                background[y*width/4+x/2]=0xff000000|(i[0]<<16)|(i[1]<<8)|i[2];
+            }
         stbi_image_free(p);
         for (auto &face : font)
             if (!face.read(f))
@@ -88,9 +106,15 @@ struct Canvas {
         text(face, 960, y, s, color, 2, opacity);
     }
     void rect(int x, int y, int w, int h, unsigned color, int opacity = 256) const {
-        auto end = std::min(width, x + w);
+        const int start=std::max(0,x),end=std::min(width,x+w);
+        if(start>=end||opacity<=0) return;
+        if(opacity>=256){
+            for(int j=std::max(0,y);j<std::min(height,y+h);j++)
+                std::fill_n(dst+j*width+start,end-start,color|0xff000000);
+            return;
+        }
         for (int j = std::max(0, y); j < std::min(height, y + h); j++)
-            for (int i = std::max(0, x); i < end; i++) {
+            for (int i = start; i < end; i++) {
                 auto &d = dst[j * width + i];
                 d = blend2(d, color | 0xff000000, opacity);
             }
@@ -118,18 +142,58 @@ struct Canvas {
             }
         }
     }
+    void jewel(int x,int y,int r,unsigned color,int opacity=256) const {
+        for(int i=-r;i<=r;i++){
+            int span=r-abs(i);
+            rect(x-span,y+i,span*2+1,1,color,opacity);
+        }
+    }
+    void rule(int x,int y,int w,int opacity=256) const {
+        rect(x,y,w,1,seam,opacity);
+        if(w>40){
+            jewel(x+w/2,y,4,bronze,opacity);
+            jewel(x+w/2,y,1,ivory,opacity);
+        }
+    }
+    void selection(int x,int y,int w,int h,int intensity=255) const {
+        rect(x,y,w,h,iron,180+intensity/6);
+        rect(x,y,3,h,aqua);
+        rect(x+9,y+h-1,w-9,1,seam);
+        jewel(x+17,y+h/2,5,bright);
+    }
+    void banner(int baseline,const std::string &s,int opacity=255) const {
+        int span=std::min(width-2*safeX,measure(Label,s)+104);
+        int x=(width-span)/2;
+        rect(x,baseline-39,span,57,night,opacity);
+        rule(x,baseline+18,span,opacity);
+        center(Label,baseline,s,bright,opacity);
+    }
+    void hint(int centerX,int baseline,const char *key,const char *message) const {
+        int keyW=key?measure(Small,key)+30:0;
+        int messageW=measure(Label,message);
+        int left=centerX-(keyW+messageW+44)/2;
+        rect(left,baseline-37,keyW+messageW+44,55,night,242);
+        rect(left,baseline+17,keyW+messageW+44,1,seam);
+        if(key){
+            rect(left+9,baseline-29,keyW-6,37,iron);
+            text(Small,left+5+keyW/2,baseline-3,key,aqua,2);
+        }
+        text(Label,left+22+keyW,baseline,message,ivory);
+    }
     void panel(int x, int y, int w, int h) const {
-        rect(x, y, w, h, 0x121b27, 247);
+        rect(x-4,y+5,w+8,h+3,night,178);
+        rect(x,y,w,h,night,249);
+        rect(x+6,y+6,w-12,2,bronze,149);
         for (int side : {0, 1}) {
-            rect(x + 5, y + 5 + side * (h - 11), w - 10, 1, 0x766447);
-            rect(x + 5 + side * (w - 11), y + 5, 1, h - 10, 0x766447);
+            rect(x + 5, y + 5 + side * (h - 11), w - 10, 1, seam);
+            rect(x + 5 + side * (w - 11), y + 5, 1, h - 10, seam);
             for (int bottom : {0, 1})
                 icon(Corner, x + 6 + side * (w - 66), y + 6 + bottom * (h - 66), side, bottom);
         }
     }
     void header(int baseline, const char *s) const {
         center(Heading, baseline, s);
-        icon(Divider, 717, baseline + 3);
+        rule(717,baseline+19,486);
     }
     int wrap(int face, int x, int y, int limit, const std::string &s, unsigned color = ivory) const {
         int rows = 0;

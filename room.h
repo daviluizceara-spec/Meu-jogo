@@ -15,6 +15,7 @@ struct Room {
     Calcario stone;
     Nascente spring;
     Gallery gallery;
+    Light::System lighting;
     NpcArt npcs;
     MothArt moth;
     Hud hud;
@@ -27,6 +28,7 @@ struct Room {
         free(dusk);
     }
     bool init(const char *path) {
+        lighting.init();
         if (!npcs.load() || !gallery.load() || !stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
         return true;
@@ -137,6 +139,7 @@ struct Room {
             m.camY += amount * .63f * cosf(1.2f * t);
         }
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
+        bool lit=false;
         if (m.site >= 0) {
             if (sky) {
                 free(sky);
@@ -154,8 +157,11 @@ struct Room {
                     g.view.cx+=(l.w-2760)/2;
                     g.view.cy+=l.find(Ruins::Floor)->y-900;
                 }
-                g.background();
+                lit=lighting.cfg.quality>0;
+                if(lit)lighting.begin(g.view,m.site,m.time,journey?1-Light::smooth(float(journey->fade)/(Journey::span-6)):1);
+                g.background(lit?lighting.pal.far:0xffffff);
                 g.compose(m);
+                if(lit&&!m.sanctum)Light::Reflection::draw(lighting.cfg,g.view,m.site,m.time);
                 g.view=world;
                 if (m.site==Ruins::Spring) {
                     spring.draw(world,m,stone,rest,true);
@@ -290,6 +296,7 @@ struct Room {
                     }
                 }
             }
+        if(lit) lighting.apply(m);
         npcs.world({dst,cx,cy,zoom},m,journey);
         if (!fight) {
             actor.draw(dst, m, {}, zoom);
@@ -319,8 +326,10 @@ struct Room {
         Hud::petals(ink, m, fight->life);
         ink.recoil(m);
         ink.effects(*fight);
-        if(m.site==Ruins::Spring&&!m.sanctum) spring.foreground(ink);
+        gallery.tint=lit?lighting.pal.near:0xffffff;
+        if(m.site==Ruins::Spring&&!m.sanctum) spring.foreground(ink,gallery.tint);
         if(inRegion && gallery.active==Gallery::skyId(m.site)) gallery.foreground(m);
+        gallery.tint=0xffffff;
         ink.debug(m, *fight);
         ink.zoom = 1;
         if (m.sanctum)

@@ -1,0 +1,6 @@
+view 0 camera 0 468 median 6.914 p95 11.041 max 14.975 ms over-budget 0/120
+view 1 camera 630 1260 median 8.350 p95 8.715 max 9.943 ms over-budget 0/120
+view 2 camera 960 1260 median 8.239 p95 8.704 max 12.724 ms over-budget 0/120
+view 3 camera 550 1124 median 4.224 p95 4.428 max 4.571 ms over-budget 0/120
+view 4 camera 1104 1260 median 6.276 p95 6.572 max 7.935 ms over-budget 0/120
+view 5 camera 1472 196 median 6.769 p95 8.307 max 10.981 ms over-budget 0/120

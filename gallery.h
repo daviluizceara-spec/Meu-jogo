@@ -103,11 +103,12 @@ struct Gallery {
     static int clamp(int x,int l,int r){return x<l?l:x>r?r:x;}
     int sx(int x,float speed=1) const { return view.project(x)-view.project(int(view.cx*speed)); }
     int sy(int y,float speed=1) const { return view.project(y)-view.project(int(view.cy*speed)); }
-    void background(){
+    unsigned tint=0xffffff;
+    void background(unsigned color=0xffffff){
         auto &t=art[active];
         int x=clamp((t.w-width)/2+int((view.cx-(Ruins::level(site).w-2880)/2)*.12f),0,t.w-width);
         int y=clamp((t.h-height)/2+int((view.cy-(Ruins::level(site).h-1620)/2)*.12f),0,t.h-height);
-        for(int j=0;j<height;j++) memcpy(view.buf+j*width,t.pixels+(y+j)*t.w+x,width*4);
+        for(int j=0;j<height;j++) Light::backdrop(view.buf+j*width,t.pixels+(y+j)*t.w+x,color);
 #ifdef REGION_AUDIT
         visible[active]=true;
 #endif
@@ -153,6 +154,16 @@ struct Gallery {
             if(id==94 || id==95) row=clamp(row+int(2*sinf(row*.16f-seconds*8)),0,t.h-1);
             auto src=t.pixels+row*t.w;
             auto dst=view.buf+(j+base)*width+off+l;
+            if(tint!=0xffffff){
+                for(int i=l;i<r;i++,dst++){
+                    auto p=Light::tint(src[u[i]],tint);
+#ifdef REGION_AUDIT
+                    covered|=p>>24;
+#endif
+                    *dst=Nascente::over(*dst,opacity==256?p:blend2(0,p,opacity));
+                }
+                continue;
+            }
             int i=l;
 #if defined(__SSE2__) && !defined(TRAV_SCALAR)
             // Four independent nearest samples, still in the original painter's order.

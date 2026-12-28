@@ -1,6 +1,7 @@
 #pragma once
 #include "calcario.h"
 #include "journey.h"
+#include "lighting.h"
 #ifdef PS4
 #include "spring_stream.h"
 #endif
@@ -89,7 +90,7 @@ struct Nascente {
     }
     static int px(int v) { return (2 * v + 1) / 3; }
     static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
-    static void drawAt(unsigned *buf, const Art &t, int x, int y, int frame = 0, float flow = 0, float wind = 0) {
+    static void drawAt(unsigned *buf, const Art &t, int x, int y, int frame = 0, float flow = 0, float wind = 0, unsigned tint = 0xffffff) {
         int l = x < 0 ? -x : 0, r = x + t.w > width ? width - x : t.w;
         if (l >= r || y >= height || y + t.h <= 0)
             return;
@@ -109,6 +110,8 @@ struct Nascente {
             auto in = src + clamp(sample, 0, t.h - 1) * t.w + start;
             if (t.layer == 0)
                 memcpy(out, in, (end - start) * 4);
+            else if (tint!=0xffffff)
+                for (int i=0;i<end-start;i++) out[i]=over(out[i],Light::tint(in[i],tint));
             else
                 for (int i = 0; i < end - start; i++)
                     out[i] = over(out[i], in[i]);
@@ -126,7 +129,7 @@ struct Nascente {
         drawAt(ink.buf, get("ruinas_distantes"), -clamp(ink.project(ink.cx) / 7, 0, 100),
                783 - ink.project(ink.cy) / 2);
     }
-    void planes(Ink ink, int first, int last, float time, bool regional=false) const {
+    void planes(Ink ink, int first, int last, float time, bool regional=false,unsigned tint=0xffffff) const {
         for (int i = 0; i < n; ++i) {
             auto &t = sheets[i];
 
@@ -156,7 +159,7 @@ struct Nascente {
                 wind = t.h * .037f * (sinf(1.65f*time + .009f*t.x) + .28f*sinf(3.1f*time + i));
             if (t.layer == 40)
                 lightPool(ink,x+t.w/2,y+t.h/2,t.w*2/3,t.h*3/4,0xff060c19,153);
-            drawAt(ink.buf, t, x, y, 0, flow, wind);
+            drawAt(ink.buf, t, x, y, 0, flow, wind,tint);
         }
     }
 
@@ -364,8 +367,8 @@ struct Nascente {
         if (!(m.flags & Plume))
             point(Crest, "pluma", tick);
     }
-    void foreground(Ink ink) const {
+    void foreground(Ink ink,unsigned tint=0xffffff) const {
         if (originalGrid)
-            planes(ink, 70, 70, 0);
+            planes(ink, 70, 70, 0,false,tint);
     }
 };

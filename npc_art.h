@@ -52,18 +52,19 @@ struct NpcArt {
         active=id;
         return true;
     }
-    static void blit(Ink ui,const unsigned *src,int x,int y,int w,int h){
+    static void blit(Ink ui,const unsigned *src,int x,int y,int w,int h,unsigned color=0xffffff){
         for(int j=y<0?-y:0;j<h && y+j<height;j++){
             for(int i=x<0?-x:0;i<w && x+i<width;i++){
                 unsigned &d=ui.buf[(y+j)*width+x+i];
-                d=Nascente::over(d,src[j*w+i]);
+                unsigned p=src[j*w+i];
+                d=Nascente::over(d,color==0xffffff?p:Grading::modulate(p,color));
             }
         }
     }
     void icon(Ink ui,int id,int x,int y) const {
         blit(ui,(unsigned*)banks[4].data+id*88*88,x-44,y-44,88,88);
     }
-    void world(Ink ink,const Motion &m,const Journey *j) {
+    void world(Ink ink,const Motion &m,const Journey *j,unsigned color=0xffffff) {
         if(!select(m.site) || m.site<0 || m.sanctum) return;
         Tale::Book idle;
         const auto &b=j?j->book:idle;
@@ -76,7 +77,7 @@ struct NpcArt {
                                          uint64_t(b.clock)*1000/120);
             Nascente::lightPool(ink,x,y,w/3,11,0xff050811,197);
             auto src=(unsigned*)banks[active].data+pose.frame*w*w;
-            blit(ink,src,x-w/2,y-(w*430+224)/448,w,w);
+            blit(ink,src,x-w/2,y-(w*430+224)/448,w,w,color);
         }
         if(!j) return;
         for(auto &a:Tale::anchors){

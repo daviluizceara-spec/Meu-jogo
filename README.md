@@ -1,5 +1,7 @@
 # Meu jogo · Travessia
 
+**Travessia 01.29 · Gradação de cor** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.29/docs/grading/Travessia-129.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.29/docs/grading/Travessia-129.pkg) · [Comparação dos biomas e testes](docs/grading/)
+
 **Travessia 01.28 · Iluminação 2D** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.28/docs/light/Travessia-128.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.28/docs/light/Travessia-128.pkg) · [Comparação visual, ajustes e testes](docs/light/)
 
 **Travessia 01.27 · PS4** · [PKG de teste para o fechamento no menu](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.27/docs/ps427/Travessia-127.pkg) · [Diagnóstico](docs/ps427/) · Windows mantido na 01.26.

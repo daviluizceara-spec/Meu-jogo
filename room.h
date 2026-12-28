@@ -16,6 +16,7 @@ struct Room {
     Nascente spring;
     Gallery gallery;
     Light::System lighting;
+    Grading::State grading;
     NpcArt npcs;
     MothArt moth;
     Hud hud;
@@ -29,6 +30,7 @@ struct Room {
     }
     bool init(const char *path) {
         lighting.init();
+        grading.init();
         if (!npcs.load() || !gallery.load() || !stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
         return true;
@@ -140,6 +142,7 @@ struct Room {
         }
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
         bool lit=false;
+        const auto *curve=grading.select(m.site,journey?journey->fade:0,Journey::span-6,journey&&journey->leaving);
         if (m.site >= 0) {
             if (sky) {
                 free(sky);
@@ -159,7 +162,9 @@ struct Room {
                 }
                 lit=lighting.cfg.quality>0;
                 if(lit)lighting.begin(g.view,m.site,m.time,journey?1-Light::smooth(float(journey->fade)/(Journey::span-6)):1);
-                g.background(lit?lighting.pal.far:0xffffff);
+                unsigned distant=lit?lighting.pal.far:0xffffff;
+                if(curve)distant=Grading::modulate(distant,curve->distant);
+                g.background(distant,curve?curve->lift:0);
                 g.compose(m);
                 if(lit&&!m.sanctum)Light::Reflection::draw(lighting.cfg,g.view,m.site,m.time);
                 g.view=world;
@@ -170,7 +175,7 @@ struct Room {
                             g.put(35,p->x,p->y,226);
                 }
                 else {
-                    g.terrain(m);
+                    g.terrain(m,curve?grading.rooms[m.site].soften:0);
                     auto &l=Ruins::level(m.site);
                     if (auto p=l.find(Ruins::Seat)) {
                         spring.glow(world,p->x,p->y,rest?155:73);
@@ -296,18 +301,22 @@ struct Room {
                     }
                 }
             }
-        if(lit) lighting.apply(m);
-        npcs.world({dst,cx,cy,zoom},m,journey);
+        if(lit) lighting.apply(m,curve);
+        else if(curve) Light::System::gradeOnly(dst,*curve);
+        unsigned ambient=curve?curve->character:0xffffff;
+        npcs.world({dst,cx,cy,zoom},m,journey,ambient);
         if (!fight) {
-            actor.draw(dst, m, {}, zoom);
+            actor.draw(dst, m, {}, zoom,1,ambient);
             return;
         }
         Ink ink{dst, cx, cy, zoom};
-        if (m.sanctum)
+        if (m.sanctum) {
+            for(auto &part:guardian.p) part.ambient=ambient;
             guardian.draw(ink, fight->boss, fight->lab.boxes);
+        }
         else if (m.arena) {
-            for (auto &part:moth.parts) part.cool=m.site>=0;
-            for (auto &part:jelly.parts) part.cool=m.site>=0;
+            for (auto &part:moth.parts) {part.cool=m.site>=0;part.ambient=ambient;}
+            for (auto &part:jelly.parts) {part.cool=m.site>=0;part.ambient=ambient;}
             moth.draw(ink, fight->foe, fight->lab.boxes);
             if (fight->pair)
                 jelly.draw(ink, fight->nacar, fight->lab.boxes);
@@ -322,11 +331,12 @@ struct Room {
         ink.trail(m, fight->action, actorScale);
         if (inRegion && m.grounded)
             spring.lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
-        actor.draw(dst, m, fight->action, zoom, actorScale);
+        actor.draw(dst, m, fight->action, zoom, actorScale,ambient);
         Hud::petals(ink, m, fight->life);
         ink.recoil(m);
         ink.effects(*fight);
         gallery.tint=lit?lighting.pal.near:0xffffff;
+        if(curve)gallery.tint=Grading::modulate(gallery.tint,curve->foreground);
         if(m.site==Ruins::Spring&&!m.sanctum) spring.foreground(ink,gallery.tint);
         if(inRegion && gallery.active==Gallery::skyId(m.site)) gallery.foreground(m);
         gallery.tint=0xffffff;

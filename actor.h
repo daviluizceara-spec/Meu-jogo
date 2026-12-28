@@ -44,6 +44,7 @@ struct Piece {
     }
     float zoom = 1;
     bool cool = false;
+    unsigned ambient = 0xffffff;
     // Project the wing span about its hinge, keeping the head and body rigid.
     float span = 1, dissolve = 0;
     int opacity = 256, light = 0;
@@ -111,6 +112,12 @@ struct Piece {
                 unsigned a = color >> 24;
                 if (cool)
                     color = blend2(color, blend2(0, 0xff6697bd, a), 19);
+                if (ambient!=0xffffff) {
+                    unsigned b=(color&255)*((ambient&255)+1)>>8;
+                    unsigned g=((color>>8&255)*((ambient>>8&255)+1))&0xff00;
+                    unsigned r=(((color>>16&255)*((ambient>>16&255)+1))&0xff00)<<8;
+                    color=(color&0xff000000u)|r|g|b;
+                }
                 if (light)
                     color = blend2(color, a * 0x01010101u, light);
                 if (shade != 256)
@@ -285,8 +292,9 @@ struct Actor {
 
         return ok;
     }
-    void draw(unsigned *fb, const Motion &m, const Action &cut = {}, float zoom = 1, float scale = 1) {
+    void draw(unsigned *fb, const Motion &m, const Action &cut = {}, float zoom = 1, float scale = 1,unsigned ambient=0xffffff) {
         for (auto &part : piece) {
+            part.ambient=ambient;
             part.zoom = zoom * scale;
             part.cool = scale < 1;
             part.light = m.immunity > 0 && !m.collapse

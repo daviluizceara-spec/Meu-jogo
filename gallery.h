@@ -104,11 +104,11 @@ struct Gallery {
     int sx(int x,float speed=1) const { return view.project(x)-view.project(int(view.cx*speed)); }
     int sy(int y,float speed=1) const { return view.project(y)-view.project(int(view.cy*speed)); }
     unsigned tint=0xffffff;
-    void background(unsigned color=0xffffff){
+    void background(unsigned color=0xffffff,int lift=0){
         auto &t=art[active];
         int x=clamp((t.w-width)/2+int((view.cx-(Ruins::level(site).w-2880)/2)*.12f),0,t.w-width);
         int y=clamp((t.h-height)/2+int((view.cy-(Ruins::level(site).h-1620)/2)*.12f),0,t.h-height);
-        for(int j=0;j<height;j++) Light::backdrop(view.buf+j*width,t.pixels+(y+j)*t.w+x,color);
+        for(int j=0;j<height;j++) Light::backdrop(view.buf+j*width,t.pixels+(y+j)*t.w+x,color,lift);
 #ifdef REGION_AUDIT
         visible[active]=true;
 #endif
@@ -211,7 +211,26 @@ struct Gallery {
         Nascente::lightPool(view,sx(x),sy(y),radius,radius,color,52+int(6*sinf(seconds*3+x)));
     }
     void structures(const Motion &m);
-    void terrain(const Motion &m);
+    void terrain(const Motion &m,int softening=0);
+    std::vector<unsigned> softenedMaterial;
+    int softSource=-1,softAmount=0;
+    const unsigned *material(int id,int amount){
+        const auto &tile=art[id];
+        if(amount<=0)return tile.pixels;
+        if(id!=softSource||amount!=softAmount){
+            softSource=id; softAmount=amount;
+            softenedMaterial.resize(tile.w*tile.h);
+            for(int y=0;y<tile.h;y++)for(int x=0;x<tile.w;x++){
+                auto a=tile.pixels[y*tile.w+(x+tile.w-1)%tile.w];
+                auto b=tile.pixels[y*tile.w+(x+1)%tile.w];
+                auto c=tile.pixels[((y+tile.h-1)%tile.h)*tile.w+x];
+                auto d=tile.pixels[((y+1)%tile.h)*tile.w+x];
+                int k=y*tile.w+x;
+                softenedMaterial[k]=blend2(tile.pixels[k],blend2(blend2(a,b,128),blend2(c,d,128),128),amount);
+            }
+        }
+        return softenedMaterial.data();
+    }
     void compose(const Motion &m);
     void foreground(const Motion &m);
 };

@@ -1,0 +1,19 @@
+7 sources in view, 161x91 grid
+parallax: 1163810 changed pixels
+gameplay: 2027666 changed pixels
+foreground: 34714 changed pixels
+practicals: 394140 changed pixels
+moving light: 35668 changed pixels
+fog: 1846608 changed pixels
+shafts: 617654 changed pixels
+shadows: 990033 changed pixels
+penumbra: 541433 changed pixels
+prop occlusion: 200175 changed pixels
+ambient occlusion: 960754 changed pixels
+bloom: 47323 changed pixels
+noise: 192832 changed pixels
+reflections: 1897 changed pixels
+low: 1154448 changed pixels
+high: 1034178 changed pixels
+off: 2053886 changed pixels
+Repeatability, culling, ripple motion, dry room and transition OK

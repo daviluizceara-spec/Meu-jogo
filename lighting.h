@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <string>
 #include "light_config.h"
+#include "grading.h"
 namespace Light {
 inline float smooth(float v){ v=limit(v,0,1); return v*v*(3-2*v); }
 inline float hash(unsigned seed){
@@ -138,16 +139,21 @@ inline __m128i grade(__m128i p,__m128i gain,__m128i bias){
     return _mm_packus_epi16(_mm_add_epi16(lo,bias),_mm_add_epi16(hi,bias));
 }
 #endif
-inline void backdrop(unsigned *out,const unsigned *src,unsigned color){
-    if(color==0xffffff){memcpy(out,src,width*4);return;}
+inline void backdrop(unsigned *out,const unsigned *src,unsigned color,int lift=0){
+    if(color==0xffffff&&!lift){memcpy(out,src,width*4);return;}
 #if defined(__SSE2__) && !defined(TRAV_SCALAR)
     auto scale=gains(color);
+    auto bias=_mm_set_epi16(0,lift,lift,lift,0,lift,lift,lift);
     for(int i=0;i<width;i+=4){
         auto v=_mm_loadu_si128((const __m128i*)(src+i));
-        _mm_storeu_si128((__m128i*)(out+i),grade(v,scale,_mm_setzero_si128()));
+        _mm_storeu_si128((__m128i*)(out+i),grade(v,scale,bias));
     }
 #else
-    for(int i=0;i<width;i++)out[i]=tint(src[i],color);
+    for(int i=0;i<width;i++){
+        auto c=tint(src[i],color);
+        auto channel=[&](int shift){return unsigned(std::min(255,int(c>>shift&255)+lift))<<shift;};
+        out[i]=(c&0xff000000u)|channel(0)|channel(8)|channel(16);
+    }
 #endif
 }
 struct System {
@@ -238,10 +244,24 @@ struct System {
         hero.y=int(m.y)-104+view.cy-int(floorf(m.camY+.5f));
         point(hero);
     }
+    static void gradeOnly(unsigned *pixels,const Grading::Curve &curve){
+#if defined(__SSE2__) && !defined(TRAV_SCALAR)
+        const auto factor=curve.factor();
+        for(int i=0;i<width*height;i+=4){
+            auto p=reinterpret_cast<__m128i*>(pixels+i);
+            _mm_storeu_si128(p,curve.four(_mm_loadu_si128(p),factor));
+        }
+#else
+        for(int i=0;i<width*height;i++)pixels[i]=curve.pixel(pixels[i]);
+#endif
+    }
     // Interpolate samples before expanding to the opaque world. One bias per
     // four display pixels, full-resolution original artwork and alpha.
-    void apply(const Motion &m){
+    void apply(const Motion &m,const Grading::Curve *curve=nullptr){
         field(m);
+#if defined(__SSE2__) && !defined(TRAV_SCALAR)
+        const auto factor=curve?curve->factor():_mm_setzero_si128();
+#endif
         constexpr int pitch=width/4;
         int span=cell/4;
         for(int j=0;j<rows;j++)for(int i=0;i<cols-1;i++){
@@ -265,8 +285,14 @@ struct System {
                 auto delta=_mm_mulhi_epi16(_mm_sub_epi16(h,l),weight);
                 auto bias=_mm_srai_epi16(_mm_add_epi16(l,_mm_add_epi16(delta,delta)),4);
                 auto out=(__m128i*)(dst+i*4);
-                _mm_storeu_si128(out,grade(_mm_loadu_si128(out),scale,_mm_unpacklo_epi64(bias,bias)));
-                _mm_storeu_si128(out+1,grade(_mm_loadu_si128(out+1),scale,_mm_unpackhi_epi64(bias,bias)));
+                auto low=grade(_mm_loadu_si128(out),scale,_mm_unpacklo_epi64(bias,bias));
+                auto high=grade(_mm_loadu_si128(out+1),scale,_mm_unpackhi_epi64(bias,bias));
+                if(curve){
+                    low=curve->four(low,factor);
+                    high=curve->four(high,factor);
+                }
+                _mm_storeu_si128(out,low);
+                _mm_storeu_si128(out+1,high);
             }
 #else
             for(int i=0;i<width;i++){
@@ -276,7 +302,8 @@ struct System {
                     return unsigned(limit(((p>>shift)&255)+float(bias),0,255))<<shift;
                 };
                 auto &l=a[i/4],&h=b[i/4];
-                dst[i]=0xff000000|c(0,l.b,h.b)|c(8,l.g,h.g)|c(16,l.r,h.r);
+                auto pLit=0xff000000|c(0,l.b,h.b)|c(8,l.g,h.g)|c(16,l.r,h.r);
+                dst[i]=curve?curve->pixel(pLit):pLit;
             }
 #endif
         }

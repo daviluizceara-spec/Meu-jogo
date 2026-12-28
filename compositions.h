@@ -97,10 +97,12 @@ inline void Gallery::structures(const Motion &m) {
 
 // Indices follow arte/regiao/manifesto.json. region_art.py checks their order.
 // Resolve the visible runs of each block, suppressing internal horizontal edges.
-inline void Gallery::terrain(const Motion &m) {
+inline void Gallery::terrain(const Motion &m,int softening) {
     using namespace Ruins;
     bool wild=site==Garden || site==Steps || site==Canal;
-    auto &tile=art[wild?22:21];
+    int materialId=wild?22:21;
+    auto &tile=art[materialId];
+    auto pixels=material(materialId,softening);
     for(auto b:m.layout()) {
         if(b.ledge) continue;
         int l=sx(b.x),r=clamp(sx(b.x+b.w),0,width);
@@ -111,7 +113,7 @@ inline void Gallery::terrain(const Motion &m) {
 #endif
         // Sample the same material across adjoining blocks, with no per-block reset.
         for(int y=top;y<end;y++) {
-            auto row=tile.pixels+((y+view.project(view.cy)+4096)%tile.h)*tile.w;
+            auto row=pixels+((y+view.project(view.cy)+4096)%tile.h)*tile.w;
             for(int x=l<0?0:l;x<r;){
                 int u=(x+view.project(view.cx)+4096)%tile.w;
                 int n=clamp(r-x,0,tile.w-u);

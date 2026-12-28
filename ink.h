@@ -1,5 +1,5 @@
 #pragma once
-#include "actor.h"
+#include "interface.h"
 struct Ink {
     unsigned *buf;
     int cx, cy;
@@ -224,58 +224,8 @@ struct Ink {
                     pixel(i - cx, j - cy, 0xff4465, d >= rr - 1 ? 256 : 106);
             }
     }
-    // Five-bit rows for a tiny panel with no font runtime.
-    void text(int x, int y, const char *s, int col, int size = 3) {
-        static const char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -";
-        static const unsigned char font[][7] = {{14, 17, 17, 31, 17, 17, 17},
-                                                {30, 17, 17, 30, 17, 17, 30},
-                                                {15, 16, 16, 16, 16, 16, 15},
-                                                {30, 17, 17, 17, 17, 17, 30},
-                                                {31, 16, 16, 30, 16, 16, 31},
-                                                {31, 16, 16, 30, 16, 16, 16},
-                                                {15, 16, 16, 23, 17, 17, 15},
-                                                {17, 17, 17, 31, 17, 17, 17},
-                                                {14, 4, 4, 4, 4, 4, 14},
-                                                {7, 2, 2, 2, 2, 18, 12},
-                                                {17, 18, 20, 24, 20, 18, 17},
-                                                {16, 16, 16, 16, 16, 16, 31},
-                                                {17, 27, 21, 21, 17, 17, 17},
-                                                {17, 25, 25, 21, 19, 19, 17},
-                                                {14, 17, 17, 17, 17, 17, 14},
-                                                {30, 17, 17, 30, 16, 16, 16},
-                                                {14, 17, 17, 17, 21, 18, 13},
-                                                {30, 17, 17, 30, 20, 18, 17},
-                                                {15, 16, 16, 14, 1, 1, 30},
-                                                {31, 4, 4, 4, 4, 4, 4},
-                                                {17, 17, 17, 17, 17, 17, 14},
-                                                {17, 17, 17, 17, 17, 10, 4},
-                                                {17, 17, 17, 21, 21, 21, 10},
-                                                {17, 17, 10, 4, 10, 17, 17},
-                                                {17, 17, 10, 4, 4, 4, 4},
-                                                {31, 1, 2, 4, 8, 16, 31},
-                                                {14, 17, 19, 21, 25, 17, 14},
-                                                {4, 12, 4, 4, 4, 4, 14},
-                                                {14, 17, 1, 2, 4, 8, 31},
-                                                {30, 1, 1, 14, 1, 1, 30},
-                                                {2, 6, 10, 18, 31, 2, 2},
-                                                {31, 16, 16, 30, 1, 1, 30},
-                                                {14, 16, 16, 30, 17, 17, 14},
-                                                {31, 1, 2, 4, 8, 8, 8},
-                                                {14, 17, 17, 14, 17, 17, 14},
-                                                {14, 17, 17, 15, 1, 1, 14},
-                                                {},
-                                                {0, 0, 0, 31}};
-        for (; *s; s++, x += 6 * size) {
-            int k = 0;
-            while (alphabet[k] && alphabet[k] != *s)
-                ++k;
-            if (!alphabet[k])
-                continue;
-            for (int i = 0; i < 7 * size; i++)
-                for (int j = 0; j < 5 * size; j++)
-                    if (font[k][i / size] & (16 >> (j / size)))
-                        pixel(x + j, y + i, col);
-        }
+    void text(int x,int y,const char *s,int col,int size=3){
+        Interface::Canvas{buf}.text(Interface::Small,x,y+(size==2?17:21),s,col);
     }
     void panel(const Settings &lab, const Vitality &life) {
         if (!lab.open)

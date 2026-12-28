@@ -1,6 +1,6 @@
 #pragma once
 #include <SDL2/SDL.h>
-#include "actor.h"
+#include "interface.h"
 #include <emmintrin.h>
 extern "C" {
 #include <libavformat/avformat.h>
@@ -271,8 +271,11 @@ struct FilmText {
             if (t >= in[i] && t < out[i]) {
                 float a = Motion::ease(float((t - in[i]) / .17)) * Motion::ease(float((out[i] - t) / .29));
                 shade(dst, 795, 1065, .70f * a);
-                line(dst, i * 2, 897, a, 0xffead3af);
-                line(dst, i * 2 + 1, 963, a);
+                const char *dialog[]={"Aethor, evar sela.","Entidade primordial, permaneça em silêncio.",
+                "Lumea, oren vara.","Alma, preserve a memória.","Ne narei.","Não desperte!"};
+                Interface::Canvas ui{dst};
+                ui.center(Interface::Body,910,dialog[i*2],Interface::bright,int(255*a));
+                ui.center(Interface::Menu,978,dialog[i*2+1],0xfff6e5,int(255*a));
             }
     }
 };

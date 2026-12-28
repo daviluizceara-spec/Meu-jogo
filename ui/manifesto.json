@@ -1,0 +1,437 @@
+{
+  "schema_version": 1,
+  "projeto": "Travessia",
+  "arte": [
+    {
+      "id": "pena",
+      "arquivo": "arte/icones/pena.png",
+      "largura_px": 87,
+      "altura_px": 262,
+      "transparente": true,
+      "sha256": "3c32c1c6ebe30eea8fab5b3c51b633528372b42cdb06b557798a25ddf837f29c",
+      "uso": "Unidade de vida; vazio por tint/luminância reduzida, sem alterar alfa."
+    },
+    {
+      "id": "lume",
+      "arquivo": "arte/icones/lume.png",
+      "largura_px": 141,
+      "altura_px": 262,
+      "transparente": true,
+      "sha256": "d73d3ba831ebb9cc6225324a55f894a9136c2baf45249150e711a0b280ba4b78",
+      "uso": "Unidade de Lume; agrupar pares existentes, estado vazio por tint."
+    },
+    {
+      "id": "broche",
+      "arquivo": "arte/icones/broche.png",
+      "largura_px": 236,
+      "altura_px": 262,
+      "transparente": true,
+      "sha256": "b1581710e124426c3c08b7b983f6a9acdca5e96f0ed4519cd2a3489ddee8f82b",
+      "uso": "Emblema de HUD; opcional e compacto."
+    },
+    {
+      "id": "seletor",
+      "arquivo": "arte/icones/seletor.png",
+      "largura_px": 262,
+      "altura_px": 189,
+      "transparente": true,
+      "sha256": "f8582e0c0ccdbd74a3ab7eaf781ccc040779a96c68f8f9fba825d39ee081dcbe",
+      "uso": "Indicador de foco nas opções."
+    },
+    {
+      "id": "selo_guardiao",
+      "arquivo": "arte/icones/selo_guardiao.png",
+      "largura_px": 255,
+      "altura_px": 262,
+      "transparente": true,
+      "sha256": "ce08a7018e0cd5e6d268eb144df01a185d73592d66cbd6a534a17265b8366977",
+      "uso": "Emblema opcional de chefes; não aparecer em inimigo comum."
+    },
+    {
+      "id": "mapa",
+      "arquivo": "arte/icones/mapa.png",
+      "largura_px": 262,
+      "altura_px": 198,
+      "transparente": true,
+      "sha256": "0109ad27128e76a8e20725fcfbe3fef38f44019ae9f4ccb27158b7e0d7b2f590",
+      "uso": "Aba do mapa (se já disponível ou mapeado ao estado real)."
+    },
+    {
+      "id": "diario",
+      "arquivo": "arte/icones/diario.png",
+      "largura_px": 221,
+      "altura_px": 262,
+      "transparente": true,
+      "sha256": "f066de6b3283ce2d0b78d340c5dc7f0d20219ed65807ec6e9c670ad6c3c23cbc",
+      "uso": "Aba de missões e registros."
+    },
+    {
+      "id": "opcoes",
+      "arquivo": "arte/icones/opcoes.png",
+      "largura_px": 120,
+      "altura_px": 262,
+      "transparente": true,
+      "sha256": "21eb50e972a0bcebba8db783a1c1cb62284d0ad65c9ab6a8a2971a39c87b9b0b",
+      "uso": "Aba de configuração."
+    },
+    {
+      "id": "divisor",
+      "arquivo": "arte/ornamentos/divisor.png",
+      "largura_px": 673,
+      "altura_px": 66,
+      "transparente": true,
+      "sha256": "a765ca170ac3741a2fa09f4529641f5fe206726020c270b8e42ad662e02ff369",
+      "uso": "Separador abaixo de título."
+    },
+    {
+      "id": "canto",
+      "arquivo": "arte/ornamentos/canto.png",
+      "largura_px": 326,
+      "altura_px": 321,
+      "transparente": true,
+      "sha256": "6eef0acdc5eb4430900ee74e89f33eefa1dc52c2fe9e8de9e1cd6002e90e3768",
+      "uso": "Ornamento de canto do painel; espelhar se necessário."
+    },
+    {
+      "id": "terminal_boss",
+      "arquivo": "arte/ornamentos/terminal_boss.png",
+      "largura_px": 644,
+      "altura_px": 203,
+      "transparente": true,
+      "sha256": "cc4086fb085b11da819f6ed86be99141e420eb05da928d7733a7a1fbf2bc9a6b",
+      "uso": "Terminal esquerdo da barra; espelhar à direita. Não esticar."
+    },
+    {
+      "id": "foco_menu",
+      "arquivo": "arte/ornamentos/foco_menu.png",
+      "largura_px": 770,
+      "altura_px": 124,
+      "transparente": true,
+      "sha256": "38a7e577dba7e64b9525eeb1d3df0ff749d43ebbb5a61267ef80bddad206a0e4",
+      "uso": "Moldura da opção selecionada, usar proporção natural ou 3-slice."
+    },
+    {
+      "id": "emblema",
+      "arquivo": "arte/ornamentos/emblema.png",
+      "largura_px": 255,
+      "altura_px": 319,
+      "transparente": true,
+      "sha256": "1b07d29daf26e87a1826220c6869565ef759753b9e5b4887088ab678c62fc1cd",
+      "uso": "Pequeno símbolo original para título/diálogo."
+    },
+    {
+      "id": "divisor_boss",
+      "arquivo": "arte/ornamentos/divisor_boss.png",
+      "largura_px": 706,
+      "altura_px": 166,
+      "transparente": true,
+      "sha256": "425a90317b9d250829255f2d029ae3bff56e8f7daec538592126fa71f3742442",
+      "uso": "Separador de vitória ou nome do chefe."
+    },
+    {
+      "id": "menu_principal",
+      "arquivo": "arte/fundos/menu_principal.png",
+      "largura_px": 1672,
+      "altura_px": 941,
+      "transparente": false,
+      "sha256": "8b91ffab89fe5299b3afca82e27915ac91be611214203d19282dc5cc680bf051",
+      "uso": "Fundo da tela inicial; ajustar cobertura 16:9 sem recorte do protagonista."
+    }
+  ],
+  "fontes": [
+    {
+      "id": "titulo",
+      "arquivo": "fontes/titulo.trf",
+      "font_file": "CormorantGaramond_700Bold.ttf",
+      "size_1080p_px": 110,
+      "glyphs": 205,
+      "ascent": 102,
+      "descent": 32,
+      "sha256": "902152f38299c017dbb5dcf7b32c3dd0323989c72f8edf2daf4aefd96f1bac99",
+      "bytes": 765709
+    },
+    {
+      "id": "cabecalho",
+      "arquivo": "fontes/cabecalho.trf",
+      "font_file": "CormorantGaramond_700Bold.ttf",
+      "size_1080p_px": 66,
+      "glyphs": 205,
+      "ascent": 61,
+      "descent": 19,
+      "sha256": "8cfccb24c0ab616b1ce540e00e268fc8ecc3173450ee514cb4fb9d92434a16bf",
+      "bytes": 279245
+    },
+    {
+      "id": "menu",
+      "arquivo": "fontes/menu.trf",
+      "font_file": "Lora_400Regular.ttf",
+      "size_1080p_px": 40,
+      "glyphs": 205,
+      "ascent": 41,
+      "descent": 11,
+      "sha256": "48cbc1b05b1e2aa8f77f7edc9a9281e6a57d4a6809ca105f1528321c7daa18aa",
+      "bytes": 138120
+    },
+    {
+      "id": "dialogo",
+      "arquivo": "fontes/dialogo.trf",
+      "font_file": "Lora_400Regular.ttf",
+      "size_1080p_px": 34,
+      "glyphs": 205,
+      "ascent": 35,
+      "descent": 10,
+      "sha256": "6d188a2bfaffe10d87aa1be042c7f3212cf5b1d8f35a920e242cea44f5af592f",
+      "bytes": 102827
+    },
+    {
+      "id": "pequeno",
+      "arquivo": "fontes/pequeno.trf",
+      "font_file": "Lora_400Regular.ttf",
+      "size_1080p_px": 26,
+      "glyphs": 205,
+      "ascent": 27,
+      "descent": 8,
+      "sha256": "0ead2d5f3734d1d3a06f6032e1cf3ec7aa128e54cc77211d87b986ec0a130801",
+      "bytes": 62467
+    },
+    {
+      "id": "rotulo",
+      "arquivo": "fontes/rotulo.trf",
+      "font_file": "Lora_700Bold.ttf",
+      "size_1080p_px": 28,
+      "glyphs": 205,
+      "ascent": 29,
+      "descent": 8,
+      "sha256": "b5b90c3fcfdf4b1c3b4ebe62b238817f4d6527e2d5c88772fad8c42fadd8ed16",
+      "bytes": 73462
+    }
+  ],
+  "layout": "integracao/layout.json",
+  "arquivos": [
+    {
+      "arquivo": "LEIA_PRIMEIRO.md",
+      "bytes": 754,
+      "sha256": "60e1999eae7564caf24b06d4def195fb88a873d7d9c22e43afcaff357d7d7a6c"
+    },
+    {
+      "arquivo": "arte/fundos/menu_principal.png",
+      "bytes": 2078509,
+      "sha256": "8b91ffab89fe5299b3afca82e27915ac91be611214203d19282dc5cc680bf051"
+    },
+    {
+      "arquivo": "arte/icones/broche.png",
+      "bytes": 77126,
+      "sha256": "b1581710e124426c3c08b7b983f6a9acdca5e96f0ed4519cd2a3489ddee8f82b"
+    },
+    {
+      "arquivo": "arte/icones/diario.png",
+      "bytes": 112171,
+      "sha256": "f066de6b3283ce2d0b78d340c5dc7f0d20219ed65807ec6e9c670ad6c3c23cbc"
+    },
+    {
+      "arquivo": "arte/icones/lume.png",
+      "bytes": 55354,
+      "sha256": "d73d3ba831ebb9cc6225324a55f894a9136c2baf45249150e711a0b280ba4b78"
+    },
+    {
+      "arquivo": "arte/icones/mapa.png",
+      "bytes": 107201,
+      "sha256": "0109ad27128e76a8e20725fcfbe3fef38f44019ae9f4ccb27158b7e0d7b2f590"
+    },
+    {
+      "arquivo": "arte/icones/opcoes.png",
+      "bytes": 35390,
+      "sha256": "21eb50e972a0bcebba8db783a1c1cb62284d0ad65c9ab6a8a2971a39c87b9b0b"
+    },
+    {
+      "arquivo": "arte/icones/pena.png",
+      "bytes": 32919,
+      "sha256": "3c32c1c6ebe30eea8fab5b3c51b633528372b42cdb06b557798a25ddf837f29c"
+    },
+    {
+      "arquivo": "arte/icones/seletor.png",
+      "bytes": 18404,
+      "sha256": "f8582e0c0ccdbd74a3ab7eaf781ccc040779a96c68f8f9fba825d39ee081dcbe"
+    },
+    {
+      "arquivo": "arte/icones/selo_guardiao.png",
+      "bytes": 82233,
+      "sha256": "ce08a7018e0cd5e6d268eb144df01a185d73592d66cbd6a534a17265b8366977"
+    },
+    {
+      "arquivo": "arte/manifesto_arte.json",
+      "bytes": 4379,
+      "sha256": "4b86008c644525bcb40ee987258bc302228b01d86cf29d65d12b4e7e46637c7a"
+    },
+    {
+      "arquivo": "arte/ornamentos/canto.png",
+      "bytes": 43806,
+      "sha256": "6eef0acdc5eb4430900ee74e89f33eefa1dc52c2fe9e8de9e1cd6002e90e3768"
+    },
+    {
+      "arquivo": "arte/ornamentos/divisor.png",
+      "bytes": 32042,
+      "sha256": "a765ca170ac3741a2fa09f4529641f5fe206726020c270b8e42ad662e02ff369"
+    },
+    {
+      "arquivo": "arte/ornamentos/divisor_boss.png",
+      "bytes": 52188,
+      "sha256": "425a90317b9d250829255f2d029ae3bff56e8f7daec538592126fa71f3742442"
+    },
+    {
+      "arquivo": "arte/ornamentos/emblema.png",
+      "bytes": 71255,
+      "sha256": "1b07d29daf26e87a1826220c6869565ef759753b9e5b4887088ab678c62fc1cd"
+    },
+    {
+      "arquivo": "arte/ornamentos/foco_menu.png",
+      "bytes": 107219,
+      "sha256": "38a7e577dba7e64b9525eeb1d3df0ff749d43ebbb5a61267ef80bddad206a0e4"
+    },
+    {
+      "arquivo": "arte/ornamentos/terminal_boss.png",
+      "bytes": 67487,
+      "sha256": "cc4086fb085b11da819f6ed86be99141e420eb05da928d7733a7a1fbf2bc9a6b"
+    },
+    {
+      "arquivo": "fontes/CormorantGaramond_700Bold.ttf",
+      "bytes": 665952,
+      "sha256": "8a41a6f966a0d60daa5065609150ad666347c789432369bb3d7951020a022131"
+    },
+    {
+      "arquivo": "fontes/Lora_400Regular.ttf",
+      "bytes": 133888,
+      "sha256": "7ed00e7c9cdf16ab7e2fd2361fe45d4f0b61263cd60aae398b27b7ee08108827"
+    },
+    {
+      "arquivo": "fontes/Lora_700Bold.ttf",
+      "bytes": 133828,
+      "sha256": "7d74015e950c2fb66519c7295b8155621d22200ae2ca2a4c6b43ce3c490cac87"
+    },
+    {
+      "arquivo": "fontes/OFL-Cormorant.txt",
+      "bytes": 4387,
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956"
+    },
+    {
+      "arquivo": "fontes/OFL-Lora.txt",
+      "bytes": 4423,
+      "sha256": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716"
+    },
+    {
+      "arquivo": "fontes/cabecalho.trf",
+      "bytes": 279245,
+      "sha256": "8cfccb24c0ab616b1ce540e00e268fc8ecc3173450ee514cb4fb9d92434a16bf"
+    },
+    {
+      "arquivo": "fontes/dialogo.trf",
+      "bytes": 102827,
+      "sha256": "6d188a2bfaffe10d87aa1be042c7f3212cf5b1d8f35a920e242cea44f5af592f"
+    },
+    {
+      "arquivo": "fontes/manifesto_fontes.json",
+      "bytes": 1751,
+      "sha256": "d53483032bdd8e2e2d1f92be1f08a92dc04831d84f55be32c1a4f71fdbb5fe96"
+    },
+    {
+      "arquivo": "fontes/menu.trf",
+      "bytes": 138120,
+      "sha256": "48cbc1b05b1e2aa8f77f7edc9a9281e6a57d4a6809ca105f1528321c7daa18aa"
+    },
+    {
+      "arquivo": "fontes/pequeno.trf",
+      "bytes": 62467,
+      "sha256": "0ead2d5f3734d1d3a06f6032e1cf3ec7aa128e54cc77211d87b986ec0a130801"
+    },
+    {
+      "arquivo": "fontes/rotulo.trf",
+      "bytes": 73462,
+      "sha256": "b5b90c3fcfdf4b1c3b4ebe62b238817f4d6527e2d5c88772fad8c42fadd8ed16"
+    },
+    {
+      "arquivo": "fontes/titulo.trf",
+      "bytes": 765709,
+      "sha256": "902152f38299c017dbb5dcf7b32c3dd0323989c72f8edf2daf4aefd96f1bac99"
+    },
+    {
+      "arquivo": "integracao/LEIA_ME.md",
+      "bytes": 6960,
+      "sha256": "41ce32298537323ee9e3590a4f0f63f5714e875d56037521fb91b655d996d1fa"
+    },
+    {
+      "arquivo": "integracao/gerar_fontes.py",
+      "bytes": 1742,
+      "sha256": "08d58d53a1e64fc072d52df0939ba03bbff9fe7694dfe6f2de7738cd4d3aaf09"
+    },
+    {
+      "arquivo": "integracao/hud_layout.h",
+      "bytes": 797,
+      "sha256": "5f62d5b1911a0455aa96b5c5fe31e65a7fca043809f4d1979851a4501a6a5fb4"
+    },
+    {
+      "arquivo": "integracao/layout.json",
+      "bytes": 4270,
+      "sha256": "89edfdf13a5cf10b3d16619e17038b40c3d81856d526d9ee714cd1d3a40b357d"
+    },
+    {
+      "arquivo": "integracao/teste_font.cpp",
+      "bytes": 1161,
+      "sha256": "d85d9b2545b2962fde551a0230139afe294b1d43eeeb97fc7e87e80f366080d4"
+    },
+    {
+      "arquivo": "integracao/teste_hud.cpp",
+      "bytes": 510,
+      "sha256": "6ed6bbd9bbea4645ac13886ec53b9c0325ccd944b5c0a8265e516b645ba08ff3"
+    },
+    {
+      "arquivo": "integracao/ui_font.h",
+      "bytes": 4394,
+      "sha256": "870bed6d56b493e734d1525e1ab4b5268f08f0760b882321c046f1f8f3e942bb"
+    },
+    {
+      "arquivo": "revisao/barra_chefe.jpg",
+      "bytes": 343695,
+      "sha256": "5b88555926c600d6cf3d91fcdc483d6d9f221e3ebb3bbc6faaaaacd4fb4ab01e"
+    },
+    {
+      "arquivo": "revisao/dialogo.jpg",
+      "bytes": 343360,
+      "sha256": "3da0215a12a805df8af37074532402797c5f3f3723e19a94509791294c8b93df"
+    },
+    {
+      "arquivo": "revisao/hud.jpg",
+      "bytes": 271157,
+      "sha256": "2ee207e3273ef930911ff80847c61846193e2e9f226fc793112e76418559ed6d"
+    },
+    {
+      "arquivo": "revisao/menu_principal.jpg",
+      "bytes": 345081,
+      "sha256": "e518d9fbd1e9b0d8c421e54acc8d85b7dde3e9bb833e5513c05dc5b2ea442be6"
+    },
+    {
+      "arquivo": "revisao/opcoes.jpg",
+      "bytes": 143421,
+      "sha256": "96473c0c6309bf24100e66ebfbd6c82ce98250aee460dc0d3c148bb8b51e2c2a"
+    },
+    {
+      "arquivo": "revisao/pausa.jpg",
+      "bytes": 154838,
+      "sha256": "e7e0c53628c5b838e545597d6debcf730785f1e3fea47f516237b71d57eb5cfe"
+    },
+    {
+      "arquivo": "revisao/teste_fontes.txt",
+      "bytes": 291,
+      "sha256": "dcf5613474df631432bac5a9ba4775ba8b2bdfc229710201443ec8a8ae3b1168"
+    },
+    {
+      "arquivo": "revisao/teste_hud.txt",
+      "bytes": 50,
+      "sha256": "aeda9d277a9a0b9128ac412ecd08ebe5e0041ba6f87db73af57bc03049df40c9"
+    },
+    {
+      "arquivo": "revisao/validacao.txt",
+      "bytes": 1118,
+      "sha256": "771a57b403179e3da29436d65ffa17dc0aba590d77dddd85230f118cfb120b9b"
+    }
+  ]
+}

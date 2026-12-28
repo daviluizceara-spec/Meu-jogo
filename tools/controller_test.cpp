@@ -5,20 +5,22 @@ static int presented = 0;
 #define SDL_MAIN_HANDLED
 #include <SDL2/SDL.h>
 static SDL_Joystick *active;
-static Uint64 firstFrame, lastFrame;
+static Uint64 firstFrame, lastFrame, warmed;
 static int countPresent(SDL_Window *window) {
     int status = SDL_UpdateWindowSurface(window);
     ++presented;
     lastFrame = SDL_GetPerformanceCounter();
     if (presented == 1)
         firstFrame = lastFrame;
+    if (presented == 31)
+        warmed = lastFrame;
     SDL_JoystickSetVirtualAxis(active, 0, presented < 130 ? 32767 : -32767);
-    SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_A, presented >= 55 && presented < 96);
+    SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_A, presented==1 || (presented >= 55 && presented < 96));
     SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_X, presented % 35 == 1);
     SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER,
                                  presented == 29 || presented == 77);
     SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_B, presented == 121);
-    if (presented == 181) {
+    if (presented == 331) {
         SDL_Event event{};
         event.type = SDL_QUIT;
         SDL_PushEvent(&event);
@@ -84,10 +86,23 @@ int main() {
         int index = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER, 6, 16, 1);
         active = SDL_JoystickOpen(index);
         assert(active);
+        // Continue a private fixture instead of waiting on the title or the opening.
+        char sandbox[]="/tmp/ui-pad-fixture-XXXXXX";
+        assert(mkdtemp(sandbox) && !SDL_setenv("XDG_DATA_HOME",sandbox,1));
+        auto dir=SDL_GetPrefPath("Travessia","Greybox");
+        assert(dir && strstr(dir,sandbox));
+        Journal journal;
+        assert(Ruins::world().load(nullptr));
+        assert(journal.open(dir)&&journal.commit(Ruins::Spring,0,0));
+        SDL_free(dir);
         assert(game.play());
         double seconds = double(lastFrame - firstFrame) / SDL_GetPerformanceFrequency();
         printf("%d updates incl. quit; %.3f s between first and last updates; %.2f FPS (SDL %s)\n", presented,
                seconds, (presented - 1) / seconds, SDL_GetCurrentVideoDriver());
+        assert(presented > 330 && warmed > firstFrame);
+        printf("Gameplay after 30 warm-up frames: %.2f FPS (SDL %s)\n",
+               double(presented - 31) * SDL_GetPerformanceFrequency() / (lastFrame - warmed),
+               SDL_GetCurrentVideoDriver());
         SDL_JoystickClose(active);
         SDL_JoystickDetachVirtual(index);
     }

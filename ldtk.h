@@ -164,6 +164,9 @@ inline bool populate(World &map, V root) {
             char c = name.text()[i];
             l.name[i - 2] = c >= 'a' && c <= 'z' ? c - 32 : c == '_' ? ' ' : c;
         }
+        l.mapX = ldt["worldX"].num();
+        l.mapY = ldt["worldY"].num();
+        if(l.mapX < -1000000 || l.mapX > 1000000 || l.mapY < -1000000 || l.mapY > 1000000)return false;
         l.w = ldt["pxWid"].num();
         l.h = ldt["pxHei"].num();
         if (l.w < 960 || l.h < 640 || l.w > 32768 || l.h > 32768 || l.w % 16 || l.h % 16)

@@ -31,3 +31,14 @@ with temp.open("wb") as out:
         out.write(packed)
 temp.replace(target)
 print("NAS2",len(keep),"active layers,",len(stream),"decoded bytes")
+
+# Same bounded reader for the console interface and Guardian.
+for name in ('guardian','interface'):
+    source=Path('assets')/(name+'.bin')
+    with source.open('rb') as rawfile, source.with_suffix('.zbin').open('wb') as out:
+        while True:
+            raw=rawfile.read(256*1024)
+            if not raw: break
+            packed=zlib.compress(raw,9)
+            out.write(struct.pack('<III',len(raw),len(packed),zlib.adler32(raw)))
+            out.write(packed)

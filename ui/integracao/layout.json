@@ -1,0 +1,27 @@
+{
+ "schema_version":1,
+ "base_logica":[1920,1080],
+ "safe_area":[96,54,1728,972],
+ "palette":{"ivory":"#EFDFC0","text_secondary":"#BAC4CF","gold":"#B89960","selected":"#F9E3AD","panel":"#121B27","red":"#B9424F","lume":"#62D8CB","boss_phase1":"#4DADB5","boss_phase2":"#BD6351","boss_loss":"#E3BA71","empty":"#463E48","stroke":"#766447"},
+ "fonts":{"title":"titulo","heading":"cabecalho","menu":"menu","body":"dialogo","small":"pequeno","label":"rotulo"},
+ "hud":{
+  "logical_origin":[96,62],"crest":{"rect":[96,60,68,76],"asset":"broche","optional":true},
+  "hp":{"start_x":184,"top_y":56,"size_box":[32,64],"step":39,"capacity":8,"initial":5,"asset":"pena","empty":"same silhouette with muted gray tint and full readable outline","use_actual":"Vitality::hp, maximum, shownHP, wound, bloom"},
+  "lume":{"start_x":188,"top_y":136,"size_box":[19,34],"step":25,"pair_gap":11,"capacity":6,"cost":2,"asset":"lume","use_actual":"Vitality::energy, shownEnergy, channel, healTicks"},
+  "damage_motion":{"duration_ms":150,"max_y_px":3},"heal_motion":{"duration_ms":180,"max_y_px":3},
+  "boss":{"rail":[420,970,1080,18],"name_baseline":946,"endcap_size":[115,36],"name":"apenas nome do chefe atual","phase_colors":["#4DADB5","#BD6351"],"loss_color":"#E3BA71","existing_loss_hold_ms":450,"visible_only":"chefe ativo; preservar regras de início e fim da batalha"},
+  "location_banner":{"anchor":"center_top","baseline":100,"duration_ms":1800,"show":"somente ao entrar; evitar sobreposição com HUD"}
+ },
+ "screens":{
+  "title":{"background":"menu_principal","title_baseline":[152,275],"title":"Travessia","font":"titulo","menu_x":175,"menu_y":418,"row_step":82,"focus_size":[490,72],"items":[{"id":"continue","text":"Continuar","enabled":"save válido"},{"id":"new","text":"Novo jogo","enabled":"sem save ou reset explicitamente confirmado e suportado"},{"id":"settings","text":"Opções"},{"id":"credits","text":"Créditos"},{"id":"quit","text":"Sair","platform":"Windows; no PS4 usar saída suportada ou ocultar"}]},
+  "pause":{"overlay_alpha":198,"panel":[582,142,756,800],"header":"Pausa","header_baseline":251,"row_first_baseline":348,"row_step":77,"items":["Continuar","Mapa","Diário","Opções","Rever abertura","Voltar ao título"]},
+  "options":{"panel":[420,130,1080,820],"items":[{"id":"master","label":"Volume geral","type":"slider","range":[0,100]},{"id":"music","label":"Música","type":"slider","range":[0,100]},{"id":"sfx","label":"Efeitos sonoros","type":"slider","range":[0,100]},{"id":"captions","label":"Legendas","type":"toggle","existing":true},{"id":"display","label":"Tela cheia","platform":"Windows","existing":true},{"id":"controls","label":"Controles","type":"screen"},{"id":"back","label":"Voltar","type":"back"}]},
+  "controls":{"keyboard":"A/D movimento, Espaço salto, K dash, J ataque, Q cura, E interação; confirmar mapeamento atual","controller":"Analógico/direcional, Cruz salto, R1 dash, Quadrado ataque, L2 cura, Cima interação; confirmar mapeamento atual"},
+  "map":{"source":"LDtk e flags de descoberta existentes","unrevealed":"Ocultar caminhos/segredos não descobertos. Não usar mapa inventado."},
+  "journal":{"source":"story.h / dados de NPCs / Journal existentes","sections":["Missões em andamento","Concluídas","Registros"],"rule":"somente dados efetivamente registrados; sem criar inventário fictício"},
+  "dialogue":{"panel":[100,760,1720,260],"portrait_rect":[122,776,218,218],"name_baseline":[370,812],"text_rect":[370,835,1390,126],"font":"dialogo","line_spacing":43,"choices":"área inferior adaptativa sem sobrepor texto; paginar quando necessário"},
+  "death":{"overlay_alpha":188,"heading":"O silêncio permanece","heading_baseline":474,"action":"Retornar ao descanso","use":"retry existente"},
+  "boss_victory":{"heading":"Guardião vencido","use":"estado de vitória existente; texto e animação apenas"}
+ },
+ "navigation":{"confirm":"Enter / Cruz","back":"Esc / Círculo; na pausa manter atalho existente","move":"setas/analógico/direcional","modal":"consumir input antes da simulação, exigir soltura na entrada e saída, repetir navegação com atraso controlado","focus":"apenas opção ativa tem brilho e seletor","transition_ms":180,"reduced_motion":"opcional: sem movimento, preservar legibilidade"}
+}

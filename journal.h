@@ -20,22 +20,27 @@ struct Journal {
         // v14 keeps the two 20-byte slots. Never expose the upper bits to gameplay.
         unsigned story() const { return flags >> 13; }
         int region() const { return flags & (Ruins::Limit - 1); }
+        // v15 uses ten low bits of the format word for the explored rooms.
+        bool mapped() const {return (format & ~1023u)==0x15555000u;}
+        unsigned rooms() const {return mapped()?format&1023u:1u<<rest;}
         bool valid() const {
-            return (format == 0x11555254 || format == 0x12555254 || format == 0x13555254 || format == 0x14555254) &&
+            return (mapped() || format == 0x11555254 || format == 0x12555254 || format == 0x13555254 || format == 0x14555254) &&
                    rest < Ruins::Count && Ruins::canRest(rest) &&
-                   flags < (format == 0x14555254 ? (1u << 30) : format == 0x11555254   ? 64u
+                   flags < (mapped() || format == 0x14555254 ? (1u << 30) : format == 0x11555254   ? 64u
                             : format == 0x12555254 ? 128u
                                                    : uint32_t(Ruins::Limit)) &&
                    revision && check == sum();
         }
     };
     Record current;
+    unsigned visited=0;
     char folder[1024]{};
     bool available = false;
     // Use the platform's per-user container. Tests can supply a temporary directory.
     bool open(const char *base) {
         if (!base || !*base || strlen(base) >= sizeof(folder) - 32)
             return false;
+        current=Record{};
         strcpy(folder, base);
         available = true;
         for (int i = 0; i < 2; i++) {
@@ -45,13 +50,24 @@ struct Journal {
         }
         if (current.format == 0x11555254 && (current.flags & (Ruins::Gate | Ruins::Passage)))
             current.flags |= Ruins::Gate | Ruins::Passage;
+        current.check=current.sum();
+        visited=current.rooms();
         return true;
+    }
+    bool restart(){
+        if(!available || (current.revision && !transfer(current,3,true)))return false;
+        unsigned prior=visited;
+        visited=1;
+        if(commit(Ruins::Spring,0,0))return true;
+        visited=prior;
+        return false;
     }
     bool commit(int rest, int flags) { return commit(rest, flags, current.story()); }
     bool commit(int rest, int flags, unsigned story) {
         static_assert(Ruins::Limit == 8192 && sizeof(Record)==20, "Migrate the save before extending flags");
         if (unsigned(flags)>=Ruins::Limit || story >= (1u<<17)) return false;
         Record r;
+        r.format=0x15555000u|(visited&1023u);
         r.rest = rest;
         r.flags = unsigned(flags) | (story << 13);
         r.revision = current.revision + 1;
@@ -81,7 +97,9 @@ struct Journal {
         base = result.mountPathName;
 #endif
         char path[1080];
-        snprintf(path, sizeof path, "%s/ruinas-%d.sav", base, slot);
+        if(slot==2)snprintf(path,sizeof path,"%s/interface.cfg",base);
+        else if(slot==3)snprintf(path,sizeof path,"%s/antes-do-reinicio.sav",base);
+        else snprintf(path, sizeof path, "%s/ruinas-%d.sav", base, slot);
         bool ok = false;
 #ifdef _WIN32
         // SDL uses a wide path internally, including non-ASCII Windows profile names.

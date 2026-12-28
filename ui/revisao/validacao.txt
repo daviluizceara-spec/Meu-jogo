@@ -1,0 +1,28 @@
+OK arte/icones/pena.png: (87, 262) RGBA
+OK arte/icones/lume.png: (141, 262) RGBA
+OK arte/icones/broche.png: (236, 262) RGBA
+OK arte/icones/seletor.png: (262, 189) RGBA
+OK arte/icones/selo_guardiao.png: (255, 262) RGBA
+OK arte/icones/mapa.png: (262, 198) RGBA
+OK arte/icones/diario.png: (221, 262) RGBA
+OK arte/icones/opcoes.png: (120, 262) RGBA
+OK arte/ornamentos/divisor.png: (673, 66) RGBA
+OK arte/ornamentos/canto.png: (326, 321) RGBA
+OK arte/ornamentos/terminal_boss.png: (644, 203) RGBA
+OK arte/ornamentos/foco_menu.png: (770, 124) RGBA
+OK arte/ornamentos/emblema.png: (255, 319) RGBA
+OK arte/ornamentos/divisor_boss.png: (706, 166) RGBA
+OK arte/fundos/menu_principal.png: (1672, 941) RGB
+OK fontes/titulo.trf
+OK fontes/cabecalho.trf
+OK fontes/menu.trf
+OK fontes/dialogo.trf
+OK fontes/pequeno.trf
+OK fontes/rotulo.trf
+OK mockup revisao/hud.jpg
+OK mockup revisao/opcoes.jpg
+OK mockup revisao/menu_principal.jpg
+OK mockup revisao/pausa.jpg
+OK mockup revisao/dialogo.jpg
+OK mockup revisao/barra_chefe.jpg
+PNG e TRF conferidos. Prévia visual revisada. Não houve compilação do jogo completo nem execução em PS4.

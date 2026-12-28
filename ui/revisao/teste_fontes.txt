@@ -1,0 +1,6 @@
+titulo: UTF-8, desenho, medição e clipping OK
+cabecalho: UTF-8, desenho, medição e clipping OK
+menu: UTF-8, desenho, medição e clipping OK
+dialogo: UTF-8, desenho, medição e clipping OK
+pequeno: UTF-8, desenho, medição e clipping OK
+rotulo: UTF-8, desenho, medição e clipping OK

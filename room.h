@@ -115,8 +115,8 @@ struct Room {
                 dst[k] = 0xff080814;
             return;
         }
-        draw(dst, m, &c, j.wait, true, &j);
-        if (!j.book.open()) Scenery::overlay(dst, m, c, j);
+        draw(dst, m, &c, j.wait, j.book.record<0, &j);
+        if (!j.book.open()) Scenery::overlay(dst, m, c, j,npcs.gamepad);
         npcs.overlay({dst,0,0,1},j,m,c);
     }
     void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr, int rest = 0, bool showHud = true, const Journey *journey=nullptr) {

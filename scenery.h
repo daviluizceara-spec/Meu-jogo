@@ -297,13 +297,19 @@ struct Scenery {
             }
         }
     }
-    static void overlay(unsigned *dst, const Motion &m, const Combat &c, const Journey &j) {
+    static void overlay(unsigned *dst, const Motion &m, const Combat &c, const Journey &j, bool gamepad=false) {
         using namespace Ruins;
         if (m.site < 0)
             return;
         Ink ui{dst, 0, 0, 1};
         if (!m.sanctum && !c.lab.open && !j.fade) {
             auto &l = level(m.site);
+            if(j.banner>0 && !j.toast && !j.timer && j.book.notice<=0){
+                int a=std::min(255,std::min(j.banner*5,(216-j.banner)*6));
+                Interface::Canvas u{dst};
+                u.center(Interface::Label,102,l.name,0x101623,a);
+                u.center(Interface::Label,100,l.name,Interface::ivory,a);
+            }
             if (j.timer) {
                 bool bells = l.find(Chimes);
                 int total = bells ? j.bellTime : j.flightTime;
@@ -320,7 +326,7 @@ struct Scenery {
                 } else
                     ui.text(852, 69, "DASH NO AR", 0xffe8c1);
             } else if (j.toast && j.message) {
-                int half = int(strlen(j.message)) * 9;
+                int half = Interface::kit().font[Interface::Small].measure(j.message)/2;
                 rect(dst, 936 - half, 47, 48 + half * 2, 56, 0x122030);
                 ui.text(960 - half, 63, j.message, 0xffdb9f);
             }
@@ -407,10 +413,10 @@ struct Scenery {
 #ifdef PS4
                 const char *prefix = "CIMA   ";
 #else
-                const char *prefix = "E   ";
+                const char *prefix = gamepad?"Cima   ":"E   ";
 #endif
                 snprintf(row, sizeof row, "%s%s", key ? prefix : "", hint);
-                int half = int(strlen(row)) * 9;
+                int half = Interface::kit().font[Interface::Small].measure(row)/2;
                 int y = m.y - m.camY > 1260 ? 171 : 972;
                 rect(dst, 960 - half - 30, y - 18, 2 * half + 60, 57, 0x101d2b);
                 rect(dst, 960 - half - 30, y - 18, 6, 57, key ? 0x77f3d4 : 0xffc783);

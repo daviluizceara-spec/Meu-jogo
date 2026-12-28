@@ -160,9 +160,16 @@ struct Sound {
     void *film = nullptr;
     void (*readFilm)(void *,int16_t *,int) = nullptr;
     float regionGain = 1;
+    float general=1,music=1,effects=1;
+    void volumes(int all,int score,int sfx){
+        if(device)SDL_LockAudioDevice(device);
+        general=all*.01f;music=score*.01f;effects=sfx*.01f;
+        if(device)SDL_UnlockAudioDevice(device);
+    }
     void mixFrames(int16_t *out, int count) {
         if (film) {
             readFilm(film,out,count);
+            if(general!=1)for(int i=0;i<count*2;i++)out[i]=int16_t(out[i]*general);
             return;
         }
         for (int i = 0; i < count; i++) {
@@ -186,14 +193,15 @@ struct Sound {
                         v.gain = 0;
                 }
             float l = 0, r = 0;
-            spring.mix(l, r);
-            if (l == 0 && r == 0 && regionGain == 1)
+            spring.mix(l, r,music,effects);
+            value=int(value*effects);
+            if (l == 0 && r == 0 && regionGain == 1 && general==1)
                 out[i * 2] = out[i * 2 + 1] = int16_t(value > 32767    ? 32767
                                                       : value < -32768 ? -32768
                                                                        : value);
             else {
-                out[2 * i] = protect((value + l)*regionGain);
-                out[2 * i + 1] = protect((value + r)*regionGain);
+                out[2 * i] = protect((value + l)*regionGain*general);
+                out[2 * i + 1] = protect((value + r)*regionGain*general);
             }
         }
     }

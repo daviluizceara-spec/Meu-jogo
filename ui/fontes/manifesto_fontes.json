@@ -1,0 +1,68 @@
+[
+  {
+    "id": "titulo",
+    "arquivo": "fontes/titulo.trf",
+    "font_file": "CormorantGaramond_700Bold.ttf",
+    "size_1080p_px": 110,
+    "glyphs": 205,
+    "ascent": 102,
+    "descent": 32,
+    "sha256": "902152f38299c017dbb5dcf7b32c3dd0323989c72f8edf2daf4aefd96f1bac99",
+    "bytes": 765709
+  },
+  {
+    "id": "cabecalho",
+    "arquivo": "fontes/cabecalho.trf",
+    "font_file": "CormorantGaramond_700Bold.ttf",
+    "size_1080p_px": 66,
+    "glyphs": 205,
+    "ascent": 61,
+    "descent": 19,
+    "sha256": "8cfccb24c0ab616b1ce540e00e268fc8ecc3173450ee514cb4fb9d92434a16bf",
+    "bytes": 279245
+  },
+  {
+    "id": "menu",
+    "arquivo": "fontes/menu.trf",
+    "font_file": "Lora_400Regular.ttf",
+    "size_1080p_px": 40,
+    "glyphs": 205,
+    "ascent": 41,
+    "descent": 11,
+    "sha256": "48cbc1b05b1e2aa8f77f7edc9a9281e6a57d4a6809ca105f1528321c7daa18aa",
+    "bytes": 138120
+  },
+  {
+    "id": "dialogo",
+    "arquivo": "fontes/dialogo.trf",
+    "font_file": "Lora_400Regular.ttf",
+    "size_1080p_px": 34,
+    "glyphs": 205,
+    "ascent": 35,
+    "descent": 10,
+    "sha256": "6d188a2bfaffe10d87aa1be042c7f3212cf5b1d8f35a920e242cea44f5af592f",
+    "bytes": 102827
+  },
+  {
+    "id": "pequeno",
+    "arquivo": "fontes/pequeno.trf",
+    "font_file": "Lora_400Regular.ttf",
+    "size_1080p_px": 26,
+    "glyphs": 205,
+    "ascent": 27,
+    "descent": 8,
+    "sha256": "0ead2d5f3734d1d3a06f6032e1cf3ec7aa128e54cc77211d87b986ec0a130801",
+    "bytes": 62467
+  },
+  {
+    "id": "rotulo",
+    "arquivo": "fontes/rotulo.trf",
+    "font_file": "Lora_700Bold.ttf",
+    "size_1080p_px": 28,
+    "glyphs": 205,
+    "ascent": 29,
+    "descent": 8,
+    "sha256": "b5b90c3fcfdf4b1c3b4ebe62b238817f4d6527e2d5c88772fad8c42fadd8ed16",
+    "bytes": 73462
+  }
+]

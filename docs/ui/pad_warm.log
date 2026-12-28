@@ -1,0 +1,3 @@
+SDL virtual pad: heal trigger, dash, damage, stick, up strike, hold, jump, release, D-pad, FPS toggle, disconnect OK
+332 updates incl. quit; 5.642 s between first and last updates; 58.66 FPS (SDL dummy)
+Gameplay after 30 warm-up frames: 59.99 FPS (SDL dummy)

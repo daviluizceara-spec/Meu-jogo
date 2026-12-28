@@ -1,0 +1,137 @@
+[
+  {
+    "id": "pena",
+    "arquivo": "arte/icones/pena.png",
+    "largura_px": 87,
+    "altura_px": 262,
+    "transparente": true,
+    "sha256": "3c32c1c6ebe30eea8fab5b3c51b633528372b42cdb06b557798a25ddf837f29c",
+    "uso": "Unidade de vida; vazio por tint/luminância reduzida, sem alterar alfa."
+  },
+  {
+    "id": "lume",
+    "arquivo": "arte/icones/lume.png",
+    "largura_px": 141,
+    "altura_px": 262,
+    "transparente": true,
+    "sha256": "d73d3ba831ebb9cc6225324a55f894a9136c2baf45249150e711a0b280ba4b78",
+    "uso": "Unidade de Lume; agrupar pares existentes, estado vazio por tint."
+  },
+  {
+    "id": "broche",
+    "arquivo": "arte/icones/broche.png",
+    "largura_px": 236,
+    "altura_px": 262,
+    "transparente": true,
+    "sha256": "b1581710e124426c3c08b7b983f6a9acdca5e96f0ed4519cd2a3489ddee8f82b",
+    "uso": "Emblema de HUD; opcional e compacto."
+  },
+  {
+    "id": "seletor",
+    "arquivo": "arte/icones/seletor.png",
+    "largura_px": 262,
+    "altura_px": 189,
+    "transparente": true,
+    "sha256": "f8582e0c0ccdbd74a3ab7eaf781ccc040779a96c68f8f9fba825d39ee081dcbe",
+    "uso": "Indicador de foco nas opções."
+  },
+  {
+    "id": "selo_guardiao",
+    "arquivo": "arte/icones/selo_guardiao.png",
+    "largura_px": 255,
+    "altura_px": 262,
+    "transparente": true,
+    "sha256": "ce08a7018e0cd5e6d268eb144df01a185d73592d66cbd6a534a17265b8366977",
+    "uso": "Emblema opcional de chefes; não aparecer em inimigo comum."
+  },
+  {
+    "id": "mapa",
+    "arquivo": "arte/icones/mapa.png",
+    "largura_px": 262,
+    "altura_px": 198,
+    "transparente": true,
+    "sha256": "0109ad27128e76a8e20725fcfbe3fef38f44019ae9f4ccb27158b7e0d7b2f590",
+    "uso": "Aba do mapa (se já disponível ou mapeado ao estado real)."
+  },
+  {
+    "id": "diario",
+    "arquivo": "arte/icones/diario.png",
+    "largura_px": 221,
+    "altura_px": 262,
+    "transparente": true,
+    "sha256": "f066de6b3283ce2d0b78d340c5dc7f0d20219ed65807ec6e9c670ad6c3c23cbc",
+    "uso": "Aba de missões e registros."
+  },
+  {
+    "id": "opcoes",
+    "arquivo": "arte/icones/opcoes.png",
+    "largura_px": 120,
+    "altura_px": 262,
+    "transparente": true,
+    "sha256": "21eb50e972a0bcebba8db783a1c1cb62284d0ad65c9ab6a8a2971a39c87b9b0b",
+    "uso": "Aba de configuração."
+  },
+  {
+    "id": "divisor",
+    "arquivo": "arte/ornamentos/divisor.png",
+    "largura_px": 673,
+    "altura_px": 66,
+    "transparente": true,
+    "sha256": "a765ca170ac3741a2fa09f4529641f5fe206726020c270b8e42ad662e02ff369",
+    "uso": "Separador abaixo de título."
+  },
+  {
+    "id": "canto",
+    "arquivo": "arte/ornamentos/canto.png",
+    "largura_px": 326,
+    "altura_px": 321,
+    "transparente": true,
+    "sha256": "6eef0acdc5eb4430900ee74e89f33eefa1dc52c2fe9e8de9e1cd6002e90e3768",
+    "uso": "Ornamento de canto do painel; espelhar se necessário."
+  },
+  {
+    "id": "terminal_boss",
+    "arquivo": "arte/ornamentos/terminal_boss.png",
+    "largura_px": 644,
+    "altura_px": 203,
+    "transparente": true,
+    "sha256": "cc4086fb085b11da819f6ed86be99141e420eb05da928d7733a7a1fbf2bc9a6b",
+    "uso": "Terminal esquerdo da barra; espelhar à direita. Não esticar."
+  },
+  {
+    "id": "foco_menu",
+    "arquivo": "arte/ornamentos/foco_menu.png",
+    "largura_px": 770,
+    "altura_px": 124,
+    "transparente": true,
+    "sha256": "38a7e577dba7e64b9525eeb1d3df0ff749d43ebbb5a61267ef80bddad206a0e4",
+    "uso": "Moldura da opção selecionada, usar proporção natural ou 3-slice."
+  },
+  {
+    "id": "emblema",
+    "arquivo": "arte/ornamentos/emblema.png",
+    "largura_px": 255,
+    "altura_px": 319,
+    "transparente": true,
+    "sha256": "1b07d29daf26e87a1826220c6869565ef759753b9e5b4887088ab678c62fc1cd",
+    "uso": "Pequeno símbolo original para título/diálogo."
+  },
+  {
+    "id": "divisor_boss",
+    "arquivo": "arte/ornamentos/divisor_boss.png",
+    "largura_px": 706,
+    "altura_px": 166,
+    "transparente": true,
+    "sha256": "425a90317b9d250829255f2d029ae3bff56e8f7daec538592126fa71f3742442",
+    "uso": "Separador de vitória ou nome do chefe."
+  },
+  {
+    "id": "menu_principal",
+    "arquivo": "arte/fundos/menu_principal.png",
+    "largura_px": 1672,
+    "altura_px": 941,
+    "transparente": false,
+    "sha256": "8b91ffab89fe5299b3afca82e27915ac91be611214203d19282dc5cc680bf051",
+    "uso": "Fundo da tela inicial; ajustar cobertura 16:9 sem recorte do protagonista."
+  }
+]

@@ -1,0 +1,10 @@
+Idle: 0 footfalls; attack audio fired at animation tick 4 for all three cuts.
+Ground contact: limestone, wood, wet shale; no retrigger while planted, no air steps or double landing.
+Rest, ferry lock and departure, lift lock and departure, plume pickup OK.
+Synthetic cue test, stone left and flyer right, impact and concurrent tails: peak 9318/32768.
+Water moves right to left across the shell and reaches full level at drain.
+86 s: 2 cave wraps, 4 water wraps, 18.00 s score break, 2.50 s silence away from water, peak 3074/32768.
+Seam 1: maximum channel difference 124/32768.
+Seam 2: maximum channel difference 305/32768.
+Seam 0: maximum channel difference 69/32768.
+Master mute and transition OK.

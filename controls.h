@@ -7,6 +7,8 @@ struct LabButtons {
     bool menu = false, captions = false;
     unsigned prev = 0;
     Tale::Command talk;
+    bool redraw=false,enter=false,mapKey=false,padMode=false;
+    int horizontal=0;
     bool modal=false, jumpDown=false, escape=false, lost=false, tab=false;
 
     enum {
@@ -29,7 +31,8 @@ struct LabButtons {
         request = Cut::None;
         unsigned pressed = buttons & ~prev;
         prev = buttons;
-        talk={bool((pressed&Use) || (in.jump && !jumpDown) || in.tap),
+        horizontal=int(bool(pressed&Right))-int(bool(pressed&Left));
+        talk={bool(enter || (pressed&Use) || (in.jump && !jumpDown) || in.tap),
               bool(escape || (pressed&Hurt) || in.hurt),bool(pressed&Up),bool(pressed&Down),
               bool(tab || (pressed&Diary) || (modal && (pressed&Panel))),lost};
         jumpDown=in.jump;
@@ -81,10 +84,11 @@ struct Controls : LabButtons {
             scePadClose(handle);
     }
     Input poll(bool &show, bool &done, Settings *lab = nullptr) {
+        redraw=false;
         reset = swap = use = false;
         request = Cut::None;
         menu = captions = false;
-        lost=false;
+        lost=false;padMode=true;horizontal=0;
         SDL_Event event;
         while(SDL_PollEvent(&event)){
             if(event.type==SDL_APP_WILLENTERBACKGROUND ||
@@ -126,6 +130,7 @@ struct Controls : LabButtons {
                                       : 0) |
                            ((b & ORBIS_PAD_BUTTON_UP) || d.leftStick.y < 64 ? Up : 0) |
                            ((b & ORBIS_PAD_BUTTON_DOWN) || d.leftStick.y > 192 ? Down : 0);
+        if(modal && !dir)buttons|=d.leftStick.x>192?Right:d.leftStick.x<64?Left:0;
         return route({dir ? float(dir) : stickAxis((d.leftStick.x - 128) / 127.f),
                       bool(b & ORBIS_PAD_BUTTON_CROSS), false},
                      buttons, lab);
@@ -143,16 +148,23 @@ struct Controls : LabButtons {
     Input poll(bool &show, bool &done, Settings *lab = nullptr) {
         reset = swap = use = false;
         request = Cut::None;
-        escape=lost=tab=false;
+        redraw=false;
+        enter=mapKey=escape=lost=tab=false;
         SDL_Event e;
         bool tap = false, useTap = false;
         bool quick = false, dashTap = false, hurtTap = false;
         while (SDL_PollEvent(&e)) {
+            if(e.type==SDL_WINDOWEVENT)redraw=true;
             if ((e.type==SDL_WINDOWEVENT && e.window.event==SDL_WINDOWEVENT_FOCUS_LOST) ||
                 e.type==SDL_APP_WILLENTERBACKGROUND || e.type==SDL_CONTROLLERDEVICEREMOVED) lost=true;
             if (e.type == SDL_QUIT)
                 done = true;
+            if(e.type==SDL_CONTROLLERBUTTONDOWN || (e.type==SDL_CONTROLLERAXISMOTION && abs(e.caxis.value)>16000))padMode=true;
             if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+                padMode=false;
+                auto sym=e.key.keysym.sym;
+                enter|=(sym==SDLK_RETURN || sym==SDLK_KP_ENTER) && !(e.key.keysym.mod&KMOD_ALT);
+                mapKey|=sym==SDLK_m;
 #ifdef _WIN32
                 const auto keycode = e.key.keysym.sym;
                 if (keycode == SDLK_F11 || ((e.key.keysym.mod & KMOD_ALT) &&
@@ -164,8 +176,7 @@ struct Controls : LabButtons {
                 hurtTap |= e.key.keysym.sym == SDLK_h;
                 if (e.key.keysym.sym==SDLK_TAB) tab=true;
                 if (e.key.keysym.sym==SDLK_ESCAPE) {
-                    if(modal) escape=true;
-                    else done=true;
+                    escape=true;
                 }
                 if (e.key.keysym.sym == SDLK_F3)
                     show = !show;
@@ -206,7 +217,7 @@ struct Controls : LabButtons {
             jump |= SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_A);
         }
         auto pressed = [&](SDL_GameControllerButton k) { return pad && SDL_GameControllerGetButton(pad, k); };
-        menu = key[SDL_SCANCODE_P] || pressed(SDL_CONTROLLER_BUTTON_BACK);
+        menu = (!modal && escape) || key[SDL_SCANCODE_P] || pressed(SDL_CONTROLLER_BUTTON_BACK);
 #if SDL_VERSION_ATLEAST(2,0,14)
         menu |= pressed(SDL_CONTROLLER_BUTTON_TOUCHPAD);
 #endif

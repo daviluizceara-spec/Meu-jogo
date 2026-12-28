@@ -29,7 +29,7 @@ struct Piece {
     int l, t, w, h;
     unsigned *pixels = nullptr;
     ~Piece() { free(pixels); }
-    bool read(Data &f) {
+    template<class Reader> bool read(Reader &f) {
         int v[4];
         if (!f.read(v, sizeof v))
             return false;

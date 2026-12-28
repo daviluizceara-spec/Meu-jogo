@@ -2,14 +2,14 @@
 #include "ink.h"
 struct GuardianArt {
     Piece p[12];
-    unsigned *scene = nullptr, *frame = nullptr;
+    unsigned *scene = nullptr;
     ~GuardianArt() {
         free(scene);
-        free(frame);
+
     }
     bool load() {
 #ifdef PS4
-        Data data("/app0/assets/guardian.bin");
+        SpringStream data("/app0/assets/guardian.zbin");
 #else
         Data data("assets/guardian.bin");
 #endif
@@ -17,8 +17,7 @@ struct GuardianArt {
             if (!part.read(data))
                 return false;
         scene = (unsigned *)malloc(width * height * 4);
-        frame = (unsigned *)malloc(1440 * 220 * 4);
-        return scene && frame && data.read(scene, width * height * 4) && data.read(frame, 1440 * 220 * 4);
+        return scene && data.read(scene,width*height*4);
     }
     void background(Ink &i, const Guardian &b) {
         memcpy(i.buf, scene, width * height * 4);
@@ -190,43 +189,29 @@ struct GuardianArt {
         }
     }
     void overlay(Ink &i, const Guardian &b) {
-        auto stamp = [&](int y0, int y1, int Y, float opacity) {
-            if (opacity <= 0)
-                return;
-            for (int row = y0; row < y1; ++row) {
-                int yy = Y + row - y0;
-                if (yy < 0 || yy >= height)
-                    continue;
-                for (int j = 0; j < 1440; ++j) {
-                    unsigned src = frame[row * 1440 + j];
-                    if (!src)
-                        continue;
-                    unsigned &dst = i.buf[yy * width + 240 + j];
-                    unsigned pix = blend2(0, src, int(opacity * 256));
-                    dst = 0xff000000 | ((pix & 0xffffff) + (blend2(dst, 0, pix >> 24) & 0xffffff));
-                }
-            }
-        };
+        using namespace Interface;
+        Canvas ui{i.buf};
         float enter = b.state == Guardian::Arrival ? Motion::ease((b.age - 282) / 88.f) : 1;
         float leave = b.state == Guardian::Fall   ? Motion::ease((b.age - 101) / 112.f)
                       : b.state == Guardian::Gone ? 1
                                                   : 0;
         float visibility = enter * (1 - leave);
         if (visibility > 0) {
-            int Y = 884 + int(194 * (1 - visibility));
-            stamp(0, 138, Y, visibility);
-            int n = int(1050 * b.shown / Guardian::maximum), back = int(1050 * b.loss / Guardian::maximum);
-            for (int r = -9; r <= 9; r++) {
-                int left = 435 + abs(r), right = 1485 - abs(r);
-                if (back > abs(r))
-                    i.line(left, Y + 86 + r, int(fminf(right, 435 + back)), Y + 86 + r, 0xffdaa0,
-                           int(228 * visibility));
-                unsigned tone =
-                    b.opening() > .5f ? (r < 0 ? 0xff8333 : 0xd73c21) : (r < 0 ? 0x61e2cc : 0x219895);
-                if (n > abs(r))
-                    i.line(left, Y + 86 + r, int(fminf(right, 435 + n)), Y + 86 + r,
-                           r == -7 ? 0xffefbf : tone, int(256 * visibility));
-            }
+            int a=int(visibility*255), y=970+int(128*(1-visibility));
+            auto bar=trav_ui::bossWidths(true,b.shown,b.loss,Guardian::maximum);
+            ui.rect(418,y-2,1084,22,gold,a);
+            ui.rect(419,y-1,1082,20,0x09101a,a);
+            ui.rect(420,y,bar.loss,18,0xe3ba71,a);
+            ui.rect(420,y,bar.fill,18,b.opening()>.5f?0xbd6351:0x4dadb5,a);
+            ui.icon(Terminal,306,y-9,false,false,a);
+            ui.icon(Terminal,1499,y-9,true,false,a);
+            ui.center(Label,y-22,"Guardião Ancestral",0x111321,a);
+            ui.center(Label,y-24,"Guardião Ancestral",ivory,a);
+        }
+        if(b.state==Guardian::Fall && b.age>170){
+            int a=int(255*Motion::ease((b.age-170)/55.f));
+            ui.icon(Seal,920,273,false,false,a);
+            ui.center(Heading,437,"Guardião vencido",bright,a);
         }
         if (b.state == Guardian::Arrival) {
             int band = int(86 * (1 - enter));
@@ -240,7 +225,8 @@ struct GuardianArt {
                 for (int r = -74; r <= 74; r++)
                     i.line(320, Y + r, 1600, Y + r, 0x0d0b1c,
                            int(202 * title * (1 - Motion::ease((abs(r) - 31) / 43.f))));
-                stamp(138, 220, Y - 44, title);
+                ui.center(Heading,Y+16,"Guardião Ancestral",bright,int(title*255));
+                ui.icon(Filigree,884,Y+33,false,false,int(255*title));
                 int length = int(473 * title);
                 i.line(960 - length, Y + 48, 960 + length, Y + 48, 0xf6c687, int(238 * title));
                 i.diamond(960, Y + 48, 8, 15, 0xffecba, int(255 * title));

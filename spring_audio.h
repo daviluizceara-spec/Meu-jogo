@@ -239,7 +239,7 @@ struct SpringAudio {
         previousFlags = m.flags;
     }
     static float smooth(float a, float b, float k) { return fabsf(a - b) < .00001f ? b : a + (b - a) * k; }
-    void mix(float &left, float &right) {
+    void mix(float &left, float &right,float scoreLevel=1,float fx=1) {
         if (!ready)
             return;
         master = smooth(master, desired, .003f);
@@ -250,8 +250,8 @@ struct SpringAudio {
             // A breath of silence in the interlude only away from running water.
             bool hush = pause > rate * 6 && pause < rate * 10 && targetL + targetR < .18f;
             quiet = smooth(quiet, hush ? 0.f : 1.f, .00009f);
-            float base = levels.cave * quiet;
-            float wet = levels.water * quiet;
+            float base = levels.cave * quiet * fx;
+            float wet = levels.water * quiet * fx;
             // Let the delivered theme ring through its own seam, then leave
             // an interval for water and cave alone. No pitch or tempo change.
             if (pause) {
@@ -267,7 +267,7 @@ struct SpringAudio {
                 if (accent)
                     envelope *= .22f;
                 score = smooth(score, envelope, .00012f);
-                float gain = levels.music * score;
+                float gain = levels.music * score * scoreLevel;
                 left += bank[Theme].pcm[k * 2] * gain;
                 right += bank[Theme].pcm[k * 2 + 1] * gain;
                 if (++theme == bank[Theme].frames + tail) {
@@ -299,8 +299,8 @@ struct SpringAudio {
             // Round off hard transients, with a brighter tread on stronger contacts.
             v.lastL += (p[0] - v.lastL) * v.tone;
             v.lastR += (p[1] - v.lastR) * v.tone;
-            left += v.lastL * v.l * fade;
-            right += v.lastR * v.r * fade;
+            left += v.lastL * v.l * fade * fx;
+            right += v.lastR * v.r * fade * fx;
             ++v.cursor;
         }
         left *= master;

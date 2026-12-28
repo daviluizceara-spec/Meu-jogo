@@ -184,8 +184,8 @@ int main(){
             auto &node=p.nodes[n];
             for(int l=0;l<node.pages;l++){
                 book.page=l;pages++;
-                assert(scene.npcs.text({pixels,0,0,1},570,200,node.line[l],0xffffffff,1,1120)<=2);
-                for(int k=0;k<node.count;k++) assert(scene.npcs.measure(node.choices[k].text)<1050);
+                assert(Interface::Canvas{pixels}.wrap(Interface::Body,370,200,1380,node.line[l])<=2);
+                for(int k=0;k<node.count;k++) assert(Interface::kit().font[Interface::Label].measure(node.choices[k].text)<1050);
                 scene.explore(pixels,m,c,j);
             }
         }

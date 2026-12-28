@@ -24,9 +24,7 @@ struct NpcArt {
         }
     } banks[5];
     int active=-1;
-    struct Glyph { int x,y,w,h,step; const unsigned char *mask; };
-    Glyph glyph[3][197];
-    static constexpr unsigned gold=0xffebc98d, white=0xfff9f2df, mist=0xffb3d8d7;
+    bool gamepad=false;
     bool load(){
 #ifdef PS4
         Data f("/app0/assets/npc.bin");
@@ -34,23 +32,16 @@ struct NpcArt {
         Data f("assets/npc.bin");
 #endif
         char tag[4];
-        if(!f.read(tag,4) || memcmp(tag,"NPC1",4)) return false;
+        if(!f.read(tag,4) || memcmp(tag,"NPC2",4)) return false;
         for(auto &b:banks) if(!b.read(f)) return false;
         for(int i=0;i<4;i++){
             int w=Tale::people[i].size;
-            if(banks[i].size!=4*(w*w*6+288*288*3)) return false;
+            if(banks[i].size!=4*(w*w*6+218*218*3)) return false;
         }
         auto &shared=banks[4];
         if(!shared.expand()) return false;
         free(shared.source);shared.source=nullptr;
-        int pos=88*88*4*8;
-        for(auto &font:glyph) for(auto &g:font){
-            if(pos+5>shared.size) return false;
-            auto p=shared.data+pos;
-            g={int(int8_t(p[0])),int(int8_t(p[1])),p[2],p[3],p[4],p+5};
-            pos+=5+g.w*g.h;
-        }
-        return pos==shared.size && select(Ruins::Spring);
+        return shared.size==88*88*4*8 && select(Ruins::Spring);
     }
     bool select(int site){
         int id=Tale::resident(site);
@@ -60,40 +51,6 @@ struct NpcArt {
         if(id>=0 && !banks[id].expand()) return false;
         active=id;
         return true;
-    }
-    const Glyph &next(const char *&s,int font) const {
-        unsigned c=(unsigned char)*s++;
-        if(c>=192){
-            int n=c>=224?2:1;
-            c&=n==2?15:31;
-            while(n-- && *s) c=c*64+(*s++&63);
-        }
-        int index=c>=32 && c<=126?int(c)-32:c>=160 && c<=255?int(c)-65:31;
-        const unsigned extra[]={8230,8212,8211,8217,8220,8221};
-        for(int i=0;i<6;i++) if(extra[i]==c) index=191+i;
-        return glyph[font][index];
-    }
-    int measure(const char *s,int font=0) const {
-        int w=0;
-        while(*s) w+=next(s,font).step;
-        return w;
-    }
-    // Runtime UTF-8 typesetting using the same serif family as the opening.
-    int text(Ink ui,int x,int y,const char *s,unsigned color,int font=0,int wrap=0) const {
-        int start=x,rows=1;
-        while(*s){
-            if(wrap && *s==' '){
-                const char *word=s;
-                int length=next(word,font).step;
-                while(*word && *word!=' ') length+=next(word,font).step;
-                if(x+length>start+wrap){x=start;y+=47;++s;++rows;continue;}
-            }
-            auto &g=next(s,font);
-            for(int v=0;v<g.h;v++) for(int u=0;u<g.w;u++)
-                ui.screenPixel(x+g.x+u,y+g.y+v,color,g.mask[v*g.w+u]);
-            x+=g.step;
-        }
-        return rows;
     }
     static void blit(Ink ui,const unsigned *src,int x,int y,int w,int h){
         for(int j=y<0?-y:0;j<h && y+j<height;j++){
@@ -131,112 +88,93 @@ struct NpcArt {
             icon(ink,goal.icon,x,y);
         }
     }
-    static void panel(Ink ui,int x,int y,int w,int h) {
-        for(int j=0;j<h;j++){
-            unsigned shade=blend2(0xff172333,0xff0b0d19,j*255/h);
-            auto row=ui.buf+(y+j)*width+x;
-            for(int i=0;i<w;i++) row[i]=blend2(row[i],shade,239);
+    void diary(unsigned *dst,unsigned bits,int record)const{
+        using namespace Interface;
+        Canvas u{dst};
+        Ink ink{dst,0,0,1};
+        u.panel(204,118,1512,844);
+        u.header(220,"Diário de viagem");
+        u.icon(Book,612,171);
+        u.rect(736,309,1,513,0x766447);
+        for(int k=0;k<4;k++){
+            auto &p=Tale::people[k];
+            int y=366+k*112;
+            bool known=bits&p.accepted;
+            if(record==k){u.rect(265,y-46,438,92,0x273440);u.icon(Pointer,278,y-12);}
+            u.text(Label,321,y,known?p.title:"—",k==record?bright:ivory);
+            u.text(Small,321,y+32,bits&p.completed?"Concluída":known?"Em andamento":"Sem pedido",muted);
         }
-        for(int v:{y+4,y+h-5}) {
-            ui.line(x+8,v,x+w-9,v,0xc49660,182);
-            for(int d:{1,-1}){
-                int u=d>0?x+12:x+w-13;
-                ui.diamond(u,v,6,6,gold);
-                ui.line(u+d*12,v+(v==y+4?5:-5),u+d*67,v+(v==y+4?5:-5),gold,177);
-            }
+        auto &p=Tale::people[record];
+        bool accepted=bits&p.accepted;
+        u.text(Menu,786,360,accepted?p.name:"Registros",bright);
+        int count=0;
+        for(int k=0;k<p.count;k++){
+            auto &g=p.goals[k];
+            bool found=bits&g.bit;
+            if(!accepted&&!found)continue;
+            int y=454+count++*83;
+            if(found)icon(ink,g.icon,820,y-9);
+            else u.icon(Pointer,800,y-18,false,false,112);
+            u.wrap(Small,879,y,764,g.text,found?aqua:ivory);
         }
+        if(!count) u.text(Body,785,491,"Nenhum registro nesta página.",muted);
+        if(bits&p.completed){
+            u.rect(788,687,840,1,0x766447);
+            icon(ink,p.icon,833,750);
+            u.text(Body,896,761,p.reward,bright);
+            if(record==3)u.text(Small,788,826,"No alto do Abismo, a saída à direita leva direto à Vigília.",muted);
+        }
+        u.center(Small,898,gamepad?"Cima e baixo   ·   Folhear        Círculo   ·   Voltar":"Setas   ·   Folhear        Esc   ·   Voltar",muted);
     }
-    void overlay(Ink ui,const Journey &j,const Motion &m,const Combat &c) const {
+    void overlay(Ink ui,const Journey &j,const Motion &m,const Combat &c)const{
+        using namespace Interface;
+        Canvas u{ui.buf};
         auto &b=j.book;
-        if(m.site<0 || m.sanctum || j.fade || c.lab.open) return;
-        int y=(m.y-m.camY)*2/3>710?132:668;
+        if(m.site<0||m.sanctum||j.fade||c.lab.open)return;
         unsigned bits=j.journal.current.story();
-        if(b.record>=0){
-            auto &p=Tale::people[b.record];
-            panel(ui,320,204,1280,672);
-            text(ui,400,275,"Diário de viagem",gold,2);
-            char num[24];snprintf(num,sizeof num,"%d   /   4",b.record+1);
-            text(ui,1410,272,num,mist);
-            ui.line(400,304,1510,304,gold,117);
-            text(ui,400,365,p.title,white,1);
-            text(ui,400,409,p.name,mist);
-            bool complete=bits&p.completed;
-            if(!(bits&p.accepted))
-                text(ui,400,520,"Pedido ainda não aceito.",mist,1);
-            else for(int i=0;i<p.count;i++){
-                auto &g=p.goals[i];
-                bool found=bits&g.bit;
-                ui.diamond(415,475+58*i,9,12,found?gold:0x596880);
-                text(ui,451,484+58*i,g.text,found?gold:white);
-            }
-            if(complete){
-                icon(ui,p.icon,443,670);
-                text(ui,510,684,p.reward,gold,1);
-                if(b.record==3)
-                    text(ui,400,755,"No alto do Abismo, a saída à direita leva direto à Vigília.",mist);
-            }
-#ifdef PS4
-            text(ui,400,830,"Cima / baixo   ·   Folhear                    R2   ·   Voltar",mist);
-#else
-            text(ui,400,830,"Cima / baixo   ·   Folhear                    Tab / R2   ·   Voltar",mist);
-#endif
-            return;
-        }
+        if(b.record>=0){diary(ui.buf,bits,b.record);return;}
         if(b.npc>=0 && b.npc==active){
             auto &p=Tale::people[active];
             auto &n=b.line();
-            panel(ui,156,y,1608,376);
-            Nascente::lightPool(ui,350,y+189,188,176,0xff9ba5ba,39);
-            auto portrait=(unsigned*)banks[active].data+6*p.size*p.size+288*288*n.portrait;
-            blit(ui,portrait,205,y+43,288,288);
-            ui.line(516,y+46,516,y+323,gold,110);
-            ui.diamond(516,y+185,6,12,gold);
-            text(ui,570,y+66,p.name,gold,2);
-            char num[24];snprintf(num,sizeof num,"%d   /   %d",b.page+1,n.pages);
-            text(ui,1601,y+59,num,mist);
-            text(ui,570,y+125,n.line[b.page],white,1,1120);
-            if(b.last()){
-                for(int i=0;i<n.count;i++){
-                    int v=y+220+41*i;
-                    bool selected=i==b.cursor;
-                    if(selected){
-                        ui.diamond(583,v-9,8,10,gold);
-                        ui.line(597,v-9,608,v-9,gold,200);
-                    }
-                    text(ui,623,v,n.choices[i].text,selected?gold:mist);
-                }
-            } else text(ui,570,y+287,"Continuar…",gold);
-            ui.line(569,y+318,1690,y+318,gold,75);
-            text(ui,570,y+352,b.failure?"Falha ao salvar. Confirme para tentar novamente.":
-#ifdef PS4
-                 "Cruz   ·   Confirmar          Círculo   ·   Sair          R2   ·   Diário",mist);
-#else
-                 "E / Cruz   ·   Confirmar      Esc / Círculo   ·   Sair      Tab / R2   ·   Diário",mist);
-#endif
+            int rows=b.last()?n.count:0;
+            int y=760-rows*43;
+            u.panel(100,y,1720,1020-y);
+            auto portrait=(unsigned*)banks[active].data+6*p.size*p.size+218*218*n.portrait;
+            blit(ui,portrait,122,y+16,218,218);
+            u.text(Label,370,y+52,p.name,bright);
+            char num[24];snprintf(num,sizeof num,"%d  /  %d",b.page+1,n.pages);
+            u.text(Small,1746,y+52,num,muted,1);
+            u.wrap(Body,370,y+111,1380,n.line[b.page]);
+            for(int i=0;i<rows;i++){
+                int base=y+208+43*i;
+                if(i==b.cursor)u.icon(Pointer,370,base-21);
+                u.text(Label,421,base,n.choices[i].text,i==b.cursor?bright:muted);
+            }
+            u.text(Small,1746,984,b.failure?"Falha ao salvar. Confirme para tentar novamente.":
+             gamepad?"Cruz   ·   Continuar       Círculo   ·   Sair       R2   ·   Diário":
+             "Enter   ·   Continuar       Esc   ·   Sair       Tab   ·   Diário",muted,1);
             return;
         }
         int k=j.encounter(c,m);
         if(k>=0){
-            auto &a=Tale::anchors[k];
-#ifdef PS4
-            const char *label=a.goal<0?"Cima   ·   Conversar":"Cima   ·   Examinar";
-#else
-            const char *label=a.goal<0?"E / Cima   ·   Conversar":"E / Cima   ·   Examinar";
-#endif
-            int w=measure(label);
-            panel(ui,930-w/2,913,w+60,64);
-            text(ui,960-w/2,954,label,gold);
+            bool person=Tale::anchors[k].goal<0;
+            const char* label=gamepad?(person?"Cima   ·   Conversar":"Cima   ·   Examinar"):
+                (person?"E   ·   Conversar":"E   ·   Examinar");
+            int w=u.measure(Label,label);
+            u.rect(928-w/2,913,w+64,64,0x121b27,225);
+            u.center(Label,954,label,bright);
         }
         if(b.notice>0 && !j.toast){
             const char *label=b.failure?"Falha ao salvar. Tente novamente.":"Missão aceita";
-            if(!b.failure && b.item>=0){
+            bool pic=!b.failure&&b.item>=0;
+            if(pic){
                 static const char *names[]={"Registro perdido","Semente antiga","Marca de corrente","Registro do Arquivo"};
                 label=b.item<4?Tale::people[b.item].reward:names[b.item-4];
             }
-            int w=measure(label);
-            panel(ui,890-w/2,42,w+140,102);
-            if(b.item>=0 && !b.failure) icon(ui,b.item,943-w/2,93);
-            text(ui,(b.item>=0 && !b.failure?987:960)-w/2,102,label,gold);
+            int w=u.measure(Label,label);
+            u.rect(890-w/2,54,w+140,99,0x121b27,236);
+            if(pic)icon(ui,b.item,943-w/2,103);
+            u.text(Label,(pic?987:960)-w/2,113,label,bright);
         }
     }
 };

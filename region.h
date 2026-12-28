@@ -61,6 +61,7 @@ struct Level {
     Block blocks[maxBlocks];
     Point points[maxPoints];
     int w, h, count, n;
+    int mapX, mapY;
     char name[32];
     const Point *find(Feature kind, int number = 0) const {
         for (int i = 0; i < n; ++i)

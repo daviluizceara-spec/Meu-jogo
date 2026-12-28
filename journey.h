@@ -9,6 +9,7 @@ struct Journey {
     Tale::Book book;
     int checkpoint = Ruins::Spring, flags = 0, visits = 0;
     unsigned defeated = 0;
+    int banner=0;
     int timer = 0, note = 0, toast = 0;
     bool airborne = false, dashed = false;
     const char *message = nullptr;
@@ -87,6 +88,7 @@ struct Journey {
     void begin(Combat &c, Motion &m, const char *folder) {
         using namespace Ruins;
         journal.open(folder);
+        visits=journal.current.rooms();
         flags = journal.current.region();
         checkpoint = journal.current.rest;
         auto p = level(checkpoint).find(journal.current.revision ? Seat : Start);
@@ -114,6 +116,7 @@ struct Journey {
     }
     void enter(Combat &c, Motion &m, int id, int x, int y, bool refill, bool battle = false) {
         using namespace Ruins;
+        banner=216;
         book.resetRoom();
         auto life = c.life;
         auto &l = level(id);
@@ -182,6 +185,7 @@ struct Journey {
         abilities(c, m);
         timer = note = wait = 0;
         visits |= 1 << id;
+        journal.visited=visits;
     }
     void store(Motion &m) {
         m.flags = flags;
@@ -301,6 +305,7 @@ struct Journey {
                 --fade;
             return;
         }
+        if(banner>0)--banner;
         if (toast)
             --toast;
         if (notice)

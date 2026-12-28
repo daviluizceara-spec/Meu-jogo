@@ -6,6 +6,7 @@
 #include "sound.h"
 #include <new>
 #include "cinema.h"
+#include "menus.h"
 struct Game {
     Sound sound;
     Room room;
@@ -17,18 +18,14 @@ struct Game {
             SDL_DestroyWindow(window);
     }
     void rect(SDL_Rect box, Uint8 c) { SDL_FillRect(buffer, &box, SDL_MapRGB(buffer->format, c, c, c)); }
-    void fps(int value) {
-        // 3 by 5 bitmap digits followed by FPS.
-        const unsigned glyph[] = {31599, 11415, 29671, 29647, 23497, 31183, 31215,
-                                  29257, 31727, 31695, 31204, 31716, 31183};
-        int digits[] = {value / 100 % 10, value / 10 % 10, value % 10, 10, 11, 12};
-        rect({48, 208, 120, 36}, 16);
-        for (int i = 0; i < 6; i++)
-            for (int j = 0; j < 15; j++)
-                if ((i || digits[i]) && (glyph[digits[i]] & (1u << (14 - j))))
-                    rect({56 + 16 * i + 4 * (j % 3) + (i > 2 ? 10 : 0), 216 + 4 * (j / 3), 4, 4}, 245);
+    void fps(int value){
+        char line[32];snprintf(line,sizeof line,"%d FPS",value);
+        Interface::Canvas u{pixels()};
+        u.rect(96,194,148,43,0x0e1520,233);
+        u.text(Interface::Small,170,224,line,Interface::ivory,2);
     }
-    bool subtitles = true, menuDown = false, muteJump = false;
+    Preferences prefs;
+    bool menuDown=false,muteJump=false;
     static constexpr int bytes = width * height * 4;
     unsigned *pixels() { return (unsigned *)buffer->pixels; }
 #ifdef _WIN32
@@ -145,7 +142,7 @@ struct Game {
                 break;
             }
             if (keys.captions && !toggle) {
-                subtitles = !subtitles;
+                prefs.captions = !prefs.captions;
                 notice = now + 1;
             }
             toggle = keys.captions;
@@ -176,15 +173,15 @@ struct Game {
                 }
                 pending = picture.next();
             }
-            if (changed || hold >= 0 || notice > now) {
+            if (changed || keys.redraw || hold >= 0 || notice > now) {
                 if (changed)
                     ++shown;
                 memcpy(pixels(), image, bytes);
-                if (subtitles)
+                if (prefs.captions)
                     FilmText::caption(pixels(), t);
                 if (hold >= 0 || notice > now) {
                     FilmText::shade(pixels(), 0, 185, .68f);
-                    FilmText::line(pixels(), hold >= 0 ? 11 : subtitles ? 9 : 10, 88, 1);
+                    Interface::Canvas{pixels()}.center(Interface::Body,100,hold>=0?"Segure para pular":prefs.captions?"Legendas ativadas":"Legendas desativadas");
                     if (hold >= 0)
                         rect({735, 128, int(450 * (now - hold) / .8), 3}, 228);
                 }
@@ -206,7 +203,7 @@ struct Game {
             FILE *trace = fopen("abertura.log", "a");
             if (trace) {
                 fprintf(trace, "time=%.3f wall=%.3f decoded=%d shown=%d audio=%d underruns=%d subtitles=%d\n",
-                        t, seconds() - start, decoded, shown, audio, ring ? ring->underruns : -1, subtitles);
+                        t, seconds() - start, decoded, shown, audio, ring ? ring->underruns : -1, prefs.captions);
                 fclose(trace);
             }
         }
@@ -250,40 +247,74 @@ struct Game {
         SDL_free(from);
         SDL_free(to);
     }
-    bool pauseMenu(Controls &keys, bool &done) {
-        auto *still = (unsigned *)SDL_malloc(bytes);
-        if (!still)
-            return false;
-        memcpy(still, pixels(), bytes);
-        bool toggle = keys.captions, armed = false, unused = false, replay = false;
-        while (!done) {
-            auto in = poll(keys, unused, done);
-            bool resume = keys.menu && !menuDown;
-            menuDown = keys.menu;
-            if (resume)
-                break;
-            if (!in.jump)
-                armed = true;
-            else if (armed) {
-                replay = true;
-                break;
+    Menus::Action navigate(Controls &keys, Journey &j, const Motion &m, bool &done, bool title, bool direct=false) {
+        Menus nav(title,j.journal.current.revision!=0,direct);
+        std::vector<unsigned> still;
+        if(!title)still.assign(pixels(),pixels()+width*height);
+        keys.modal=true;
+        bool dirty=true,unused=false;
+        Menus::Action action=Menus::Stay;
+        int repeat=0;
+        double onset=seconds(),next=0;
+        bool transitioning=true;
+        while(!done){
+            auto state=SDL_GetWindowFlags(window);
+            poll(keys,unused,done);
+            bool pause=keys.menu&&!menuDown;
+            menuDown=keys.menu;
+            auto cmd=keys.talk;
+            int held=!!(keys.prev&LabButtons::Right)-!!(keys.prev&LabButtons::Left);
+            int dx=keys.horizontal;
+            auto now=seconds();
+            if(!held||cmd.cancel||nav.page!=Menus::SettingsPage||nav.row>=3)repeat=0;
+            else if(dx){repeat=held;next=now+.38;}
+            else if(held==repeat&&now>=next){dx=held;next=now+.085;}
+            if(cmd.cancel){cmd={};pause=false;dx=0;keys.mapKey=false;}
+            if(done)break;
+            dirty|=cmd.confirm||cmd.back||cmd.log||cmd.up||cmd.down||dx||pause||keys.mapKey||
+                nav.pad!=keys.padMode||state!=SDL_GetWindowFlags(window);
+            nav.pad=room.npcs.gamepad=keys.padMode;
+            auto last=nav.page;
+            action=nav.input(cmd,dx,pause,keys.mapKey,prefs,j.journal,sound);
+#ifdef _WIN32
+            if(action==Menus::Display){
+                setDisplay(!(SDL_GetWindowFlags(window)&SDL_WINDOW_FULLSCREEN),true);
+                action=Menus::Stay;
             }
-            if (keys.captions && !toggle)
-                subtitles = !subtitles;
-            toggle = keys.captions;
-            memcpy(pixels(), still, bytes);
-            FilmText::shade(pixels(), 0, height, .82f);
-            FilmText::line(pixels(), 6, 371, 1, 0xffead3af);
-            FilmText::line(pixels(), 7, 505, 1);
-            FilmText::line(pixels(), 8, 586, 1);
-            FilmText::line(pixels(), subtitles ? 9 : 10, 667, 1);
-            if (!present())
-                done = true;
-            SDL_Delay(25);
+#endif
+            if(action!=Menus::Stay)break;
+            if(nav.page!=last){onset=now;transitioning=true;}
+            if(dirty||transitioning||keys.redraw){
+                const auto &bg=nav.root==Menus::Home?Interface::kit().background:still;
+                memcpy(pixels(),bg.data(),bytes);
+                nav.draw(pixels(),j,m,room.npcs,prefs,SDL_GetWindowFlags(window)&SDL_WINDOW_FULLSCREEN);
+                float t=Motion::ease(float((now-onset)/.18));
+                if(t<1)Interface::Canvas{pixels()}.rect(0,0,width,height,0x050913,int((1-t)*78));
+                else transitioning=false;
+                if(!present())done=true;
+                dirty=false;
+            }
+            SDL_Delay(8);
         }
-        memcpy(pixels(), still, bytes);
-        SDL_free(still);
-        return replay;
+        if(!title)memcpy(pixels(),still.data(),bytes);
+        keys.modal=false;
+        muteJump=true;
+        return action;
+    }
+    void opening(Controls &keys,bool &done,Journey &j){
+        bool before=prefs.captions;
+        movie(sound,keys,done);
+        if(prefs.captions!=before)prefs.store(j.journal,true);
+    }
+    void newAdventure(Journey &j,Combat &c,Motion &m,Controls &keys,bool &done){
+        Journal saved=j.journal;
+        j=Journey{};j.journal=saved;c=Combat{};m=Motion{};
+        auto p=Ruins::level(Ruins::Spring).find(Ruins::Start);
+        j.enter(c,m,Ruins::Spring,p->x,p->y,true);
+        SDL_FillRect(buffer,nullptr,0);
+        opening(keys,done,j);
+        sound.update(m,c,j);
+        dissolve(keys,done,m,c,j,true);
     }
     bool play() {
         int viewWidth = width, viewHeight = height;
@@ -339,25 +370,18 @@ struct Game {
         journey.begin(combat, m, folder);
         SDL_free(folder);
 #endif
-        bool fresh = !journey.journal.current.revision;
-        SDL_Thread *loader = fresh ? SDL_CreateThread(prepare, "Nascente", this) : nullptr;
-        int loaded = loader ? 0 : prepare(this);
-        if (!sound.start())
-            fprintf(stderr, "Audio: %s\n", SDL_GetError());
-        bool show = false, done = false;
-        if (fresh) {
-            SDL_FillRect(buffer, nullptr, 0);
-            movie(sound, controls, done);
-        }
-        if (loader)
-            SDL_WaitThread(loader, &loaded);
-        if (!loaded || done)
-            return done;
-        if (fresh) {
-            journey.fade = 0;
-            sound.update(m, combat, journey);
-            dissolve(controls, done, m, combat, journey, true);
-        }
+        if(!Interface::kit().load())return false;
+        prefs.store(journey.journal,false);
+        prefs.apply(sound);
+        SDL_Thread *loader=SDL_CreateThread(prepare,"Nascente",this);
+        int loaded=loader?0:prepare(this);
+        if(!sound.start())SDL_Log("Audio: %s",SDL_GetError());
+        bool show=false,done=false;
+        auto choice=navigate(controls,journey,m,done,true);
+        if(loader)SDL_WaitThread(loader,&loaded);
+        if(done||choice==Menus::Quit)return true;
+        if(!loaded)return false;
+        if(choice==Menus::New)newAdventure(journey,combat,m,controls,done);
         auto freq = SDL_GetPerformanceFrequency();
         if (!freq)
             return false;
@@ -374,6 +398,7 @@ struct Game {
             next = tick + 1;
             controls.modal=journey.book.open();
             auto input = poll(controls, show, done, &combat.lab);
+            room.npcs.gamepad=controls.padMode;
             if(controls.modal && (done || controls.menu)) controls.talk.cancel=true;
             bool reading=journey.interact(combat,m,controls.talk,
                 controls.use && controls.request==Cut::None && !controls.reset && !controls.swap,steps);
@@ -384,9 +409,15 @@ struct Game {
             }
             bool menu = controls.menu && !menuDown;
             menuDown = controls.menu;
-            if (menu && !reading) {
-                if (pauseMenu(controls, done)) {
-                    movie(sound, controls, done);
+            bool map=controls.mapKey && m.site>=0 && !m.sanctum;
+            if ((menu || map) && !reading && !done) {
+                // Freeze the world without displaying stale interaction prompts.
+                room.draw(pixels(),m,&combat,journey.wait,true,&journey);
+                auto result=navigate(controls,journey,m,done,false,map);
+                if(result==Menus::Quit)done=true;
+                if(!done && result==Menus::New)newAdventure(journey,combat,m,controls,done);
+                if(!done && result==Menus::Replay) {
+                    opening(controls,done,journey);
                     dissolve(controls, done, m, combat, journey, false);
                 }
                 start = mark = SDL_GetPerformanceCounter();
@@ -397,6 +428,8 @@ struct Game {
                 muteJump = input.jump;
                 input.tap = input.jump = false;
             }
+            if(!combat.life.alive() && controls.talk.confirm && !reading && combat.life.fallen>62)
+                controls.reset=true;
             if (controls.reset || controls.swap) {
                 if (controls.swap)
                     journey.training(combat, m);

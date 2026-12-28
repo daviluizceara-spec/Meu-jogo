@@ -134,6 +134,7 @@ struct Controls : LabButtons {
 #else
 struct Controls : LabButtons {
     SDL_GameController *pad = nullptr;
+    bool toggleDisplay = false;
     Controls() { SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER); }
     ~Controls() {
         if (pad)
@@ -152,6 +153,12 @@ struct Controls : LabButtons {
             if (e.type == SDL_QUIT)
                 done = true;
             if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+#ifdef _WIN32
+                const auto keycode = e.key.keysym.sym;
+                if (keycode == SDLK_F11 || ((e.key.keysym.mod & KMOD_ALT) &&
+                    (keycode == SDLK_RETURN || keycode == SDLK_KP_ENTER)))
+                    toggleDisplay = true;
+#endif
                 useTap |= e.key.keysym.sym == SDLK_e;
                 dashTap |= e.key.keysym.sym == SDLK_k;
                 hurtTap |= e.key.keysym.sym == SDLK_h;

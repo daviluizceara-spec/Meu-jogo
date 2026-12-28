@@ -1,5 +1,7 @@
 # Meu jogo · Travessia
 
+**Travessia 01.23 · [Baixar para Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.23/docs/windows/Travessia-123.exe)** · Tela cheia sem bordas por padrão. F11 ou Alt + Enter alterna o modo e salva a escolha. A imagem mantém a proporção 16:9. A versão de PS4 continua na 01.22.
+
 **Travessia 01.22 · Quatro encontros** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.22/docs/npcs/Travessia-122.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.22/docs/npcs/Travessia-122.pkg) · [Missões, controles e testes](docs/npcs/)
 
 **Travessia 01.21 · Ruínas do Silêncio** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.21/docs/ruinas/01.21/Travessia-121.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.21/docs/ruinas/01.21/Travessia-121.pkg) · [Dez salas e testes](docs/ruinas/01.21/)

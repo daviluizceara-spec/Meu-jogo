@@ -31,10 +31,62 @@ struct Game {
     bool subtitles = true, menuDown = false, muteJump = false;
     static constexpr int bytes = width * height * 4;
     unsigned *pixels() { return (unsigned *)buffer->pixels; }
+#ifdef _WIN32
+    bool preference(int mode = -1) {
+        bool full = true;
+        char *folder = SDL_GetPrefPath("Travessia", "Greybox");
+        if (!folder) return full;
+        char path[4096];
+        int n = SDL_snprintf(path, sizeof path, "%sfullscreen.txt", folder);
+        SDL_free(folder);
+        if (n > 0 && n < int(sizeof path)) {
+            if (auto file = SDL_RWFromFile(path, mode < 0 ? "rb" : "wb")) {
+                char value;
+                if (mode < 0)
+                    full = SDL_RWread(file, &value, 1, 1) != 1 || value != '0';
+                else
+                    SDL_RWwrite(file, mode ? "1" : "0", 1, 1);
+                SDL_RWclose(file);
+            }
+        }
+        return full;
+    }
+    void setDisplay(bool full, bool save) {
+        if (SDL_SetWindowFullscreen(window, full ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) == 0) {
+            SDL_ShowCursor(full ? SDL_DISABLE : SDL_ENABLE);
+            if (save) preference(full);
+        }
+    }
+#endif
+    Input poll(Controls &keys, bool &show, bool &done, Settings *lab = nullptr) {
+        auto in = keys.poll(show, done, lab);
+#ifdef _WIN32
+        if (keys.toggleDisplay) {
+            keys.toggleDisplay = false;
+            setDisplay(!(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN), true);
+        }
+#endif
+        return in;
+    }
     bool present() {
+#ifdef _WIN32
+        // The window surface can be invalidated by a display change.
+        screen = SDL_GetWindowSurface(window);
+        if (!screen) return false;
+        int w = screen->w, h = screen->h;
+        if (w * 9 > h * 16) w = h * 16 / 9;
+        else h = w * 9 / 16;
+        if (!w || !h) return true;
+        SDL_Rect view{(screen->w-w)/2, (screen->h-h)/2, w, h};
+        if (w != screen->w || h != screen->h) SDL_FillRect(screen, nullptr, 0);
+        int blit = w == width && h == height
+                       ? SDL_BlitSurface(buffer, nullptr, screen, &view)
+                       : SDL_BlitScaled(buffer, nullptr, screen, &view);
+#else
         int blit = screen->w == width && screen->h == height
                        ? SDL_BlitSurface(buffer, nullptr, screen, nullptr)
                        : SDL_BlitScaled(buffer, nullptr, screen, nullptr);
+#endif
         return !blit && !SDL_UpdateWindowSurface(window);
     }
     static int SDLCALL prepare(void *user) {
@@ -76,7 +128,7 @@ struct Game {
                     picture.frame->format, SDL_GetError());
         int previous = -1, shown = 0, decoded = 1;
         while (ready && !done) {
-            auto input = keys.poll(unused, done);
+            auto input = poll(keys, unused, done);
             auto now = seconds();
             if (!input.jump) {
                 armed = true;
@@ -179,7 +231,7 @@ struct Game {
                 double start = seconds();
                 for (;;) {
                     bool unused = false;
-                    muteJump = keys.poll(unused, done).jump;
+                    muteJump = poll(keys, unused, done).jump;
                     menuDown = keys.menu;
                     if (done)
                         break;
@@ -205,7 +257,7 @@ struct Game {
         memcpy(still, pixels(), bytes);
         bool toggle = keys.captions, armed = false, unused = false, replay = false;
         while (!done) {
-            auto in = keys.poll(unused, done);
+            auto in = poll(keys, unused, done);
             bool resume = keys.menu && !menuDown;
             menuDown = keys.menu;
             if (resume)
@@ -249,6 +301,9 @@ struct Game {
                                   viewHeight, 0);
         if (!window)
             return false;
+#ifdef _WIN32
+        if (preference()) setDisplay(true, false);
+#endif
         screen = SDL_GetWindowSurface(window);
         buffer = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
         if (!screen || !buffer || buffer->pitch != width * 4)
@@ -318,7 +373,7 @@ struct Game {
             unsigned steps = tick - next >= 5 ? 12 : 2 * unsigned(tick - next + 1);
             next = tick + 1;
             controls.modal=journey.book.open();
-            auto input = controls.poll(show, done, &combat.lab);
+            auto input = poll(controls, show, done, &combat.lab);
             if(controls.modal && (done || controls.menu)) controls.talk.cancel=true;
             bool reading=journey.interact(combat,m,controls.talk,
                 controls.use && controls.request==Cut::None && !controls.reset && !controls.swap,steps);

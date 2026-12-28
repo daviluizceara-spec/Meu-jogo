@@ -1,4 +1,100 @@
 #pragma once
+// Structural profiles follow the walkable spans of the approved IntGrid.
+// Place the recessed masonry behind the deck, retaining its original contact line.
+inline void Gallery::structures(const Motion &m) {
+    using namespace Ruins;
+    static constexpr int kit[]={0,3,1,1,3,0,2,3,4,4};
+    int first=106+4*kit[site], widthRoom=level(site).w;
+    // Rear supports end inside the lower course. They never become solid.
+    auto support=[&](int id,int x,int top,int bottom,int w,int alpha=155){
+        put(id,x,bottom+24,w,alpha,1,bottom-top+34);
+    };
+    auto vault=[&](int x,int feet,int span,int alpha=126){
+        // Parallax about the local vanishing point, not the world origin.
+        put(first+3,x-x/10,feet-(feet-720)/10,span,alpha,.90f);
+    };
+    auto wing=[&](int side,int top,int extent){
+        int w=extent+72;
+        put(first+side,side?widthRoom+72-w/2:w/2-72,top+13,w,216);
+    };
+    auto base=[&](int a,int b,int y){
+        put(first+2,(a+b)/2,y+12,b-a+24,204);
+    };
+    switch(site){
+    case Spring:
+        vault(1320,1465,1350,98);
+        wing(1,672,995); wing(0,1456,764);
+        base(2816,3840,1664);
+        break;
+    case Bell:
+        vault(1540,2110,1740);
+        wing(0,1664,864); wing(1,1184,960);
+        support(9,1504,1280,2072,306);
+        support(29,1180,1472,2072,162);
+        base(1280,1728,1280);
+        break;
+    case Bridge:
+        vault(2920,1950,1080,193);
+        wing(0,1184,926); wing(1,1184,1110);
+
+        break;
+    case Steps:
+        wing(0,704,544); wing(1,1184,544);
+        wing(1,1728,896); wing(0,3104,816);
+        wing(1,4064,736);
+        support(55,697,1360,1730,310);
+        support(54,2080,1728,2376,390);
+        support(55,858,2896,3520,-458);
+        support(54,1500,3520,4590,553,120);
+        break;
+    case Archive:
+        vault(1576,2810,1460,194);
+        wing(0,2096,576); wing(1,1664,928);
+        support(9,1130,1616,2080,229);
+        support(29,2520,752,1296,153);
+        support(9,3742,1360,1952,230,120);
+        base(848,2304,2080); base(2320,2896,752);
+        break;
+    case Canal:
+        vault(2600,2150,1270,176); vault(5540,2450,944,132);
+        wing(0,1712,1168); wing(1,2144,676);
+        support(9,2660,1152,1940,264);
+        support(30,4060,1680,2320,209);
+        base(2272,3024,1152); base(5152,5936,2032);
+        break;
+    case Garden:
+        vault(2040,2820,1670,176);
+        wing(0,1664,736); wing(1,688,1120);
+        wing(1,1488,1184);
+        support(55,1300,1024,2340,611,122);
+        support(30,2280,2128,2790,290);
+        put(16,1396,1045,183,213,1,362,true);
+        put(72,2224,2140,-148,198,1,260,true);
+        base(1088,1584,1024); base(2064,2448,2128);
+        break;
+    case Choir:
+        vault(2420,2640,2150,145);
+        vault(4410,2100,1180,118);
+        wing(0,2144,704); wing(1,2032,832);
+        support(9,4540,1280,2260,327);
+        support(29,5190,1136,2048,204,135);
+        support(9,1160,2160,2500,164);
+        base(4896,5328,1136);
+        break;
+    case Vigil:
+        vault(1650,1690,1600,162);
+        wing(0,1184,880); wing(1,1456,576);
+        support(29,1320,928,1616,173);
+        support(29,1904,928,1696,181);
+        base(1216,2032,928);
+        break;
+    case Shrine:
+        vault(1440,1210,1680,134);
+        if(!m.sanctum) base(736,1376,1184);
+        break;
+    }
+}
+
 // Indices follow arte/regiao/manifesto.json. region_art.py checks their order.
 // Resolve the visible runs of each block, suppressing internal horizontal edges.
 inline void Gallery::terrain(const Motion &m) {
@@ -24,6 +120,11 @@ inline void Gallery::terrain(const Motion &m) {
             }
         }
     }
+    // The central pier is solid. Place its relief above the infill but
+    // below the collision-aligned coping and side trims.
+    if(site==Bridge) put(112,2912,1200,2020,190);
+    if(site==Choir) put(120,2656,2620,1520,160);
+    if(site==Shrine && !m.sanctum) put(124,2096,1194,1408,186);
     // Overlap the wall face only on sides adjoining open air. Clip each
     // interval to the neighbouring blocks so pillars never cross a doorway.
     for(auto b:m.layout()) {
@@ -133,6 +234,7 @@ inline void Gallery::terrain(const Motion &m) {
 inline void Gallery::compose(const Motion &m) {
     using namespace Ruins;
     auto &l=level(site);
+    structures(m);
     auto far=[&](int id,int x,int y,int w,int a=140){put(id,x,y,w,a,.65f);};
     auto hang=[&](int id,int x,int y,int w,int a=226){put(id,x,y,w,a,1,0,true);};
     auto light=[&](int x,int y,int w){far(99,x,y,w,90);};
@@ -213,11 +315,11 @@ inline void Gallery::compose(const Motion &m) {
     case Garden:
         far(75,1061,1965,749); light(2070,1673,1313);
         put(75,3081,701,525,179);
-        put(74,545,1671,219); put(73,1612,2342,303);
+        put(74,545,1671,219); put(73,1480,2342,260);
         put(70,1249,1034,253); put(71,2854,1497,-286);
         put(71,3279,695,167); put(72,367,1669,-220);
         put(18,2663,1497,128); put(17,180,1675,189);
-        put(73,2509,2792,-273); far(10,1845,2338,731,105);
+        put(73,2509,2792,-273); far(10,1845,2600,731,76);
         break;
     case Choir:
         far(80,2274,1544,827,145); light(2480,2336,1300);

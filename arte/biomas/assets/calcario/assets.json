@@ -1,0 +1,90 @@
+[
+  {
+    "id": "calcario_parede_esquerda",
+    "familia": "calcario",
+    "arquivo": "assets/calcario/parede_esquerda.png",
+    "tipo": "estrutura",
+    "papel": "Massa contínua ancorada à parede esquerda e base; saliência orientada à direita.",
+    "ancoragem": "parede_esquerda",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 555,
+    "altura_px": 568,
+    "formato": "PNG RGBA8",
+    "sha256": "7d85ad01ea2b6276891d32041e5d77be47189a217f898bbde8c301b75774a7a7",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        305,
+        500
+      ],
+      "y_mediana": 143,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "calcario_parede_direita",
+    "familia": "calcario",
+    "arquivo": "assets/calcario/parede_direita.png",
+    "tipo": "estrutura",
+    "papel": "Massa contínua ancorada à parede direita e base; saliência orientada à esquerda.",
+    "ancoragem": "parede_direita",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 561,
+    "altura_px": 551,
+    "formato": "PNG RGBA8",
+    "sha256": "584ff0807701ce029d641ab79a3ff4b0800cc5c511dc60977d98604d65f52b3d",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        56,
+        252
+      ],
+      "y_mediana": 126,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "calcario_fundacao",
+    "familia": "calcario",
+    "arquivo": "assets/calcario/fundacao.png",
+    "tipo": "estrutura",
+    "papel": "Piso estrutural espesso, conectar ao terreno inferior ou suporte de alvenaria.",
+    "ancoragem": "chao_base",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 603,
+    "altura_px": 286,
+    "formato": "PNG RGBA8",
+    "sha256": "a06d711f9cec0c5e1684a7c07640b115a4777a9d47b3792640032ea9e6cfc3d1",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        72,
+        531
+      ],
+      "y_mediana": 26,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "calcario_arco",
+    "familia": "calcario",
+    "arquivo": "assets/calcario/arco.png",
+    "tipo": "estrutura",
+    "papel": "Estrutura monumental vazada, usar como fundo por padrão ou apoio estrutural real.",
+    "ancoragem": "pilares_e_base",
+    "camada_sugerida": "intermediaria_sem_colisao",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 606,
+    "altura_px": 503,
+    "formato": "PNG RGBA8",
+    "sha256": "0a8fcb8da91814f40efc6c0fc72db4fbf71be368b0f16026a7b00101e043abcf",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        152,
+        454
+      ],
+      "y_mediana": 36,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  }
+]

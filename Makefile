@@ -13,7 +13,7 @@ eboot.bin: npc_data.h assets/npc.bin npc_art.h story.h npc/integracao/npc_animac
 assets/nascente.bin assets/xisto.bin assets/calcario.bin &: tools/spring_v2.py arte/nascente_v2/manifesto.json $(wildcard arte/nascente_v2/*/*.png arte/nascente_v2/*/*/*.png) tools/nascente.py tools/calcario.py tools/arte.py docs/10.6/catalogo.csv $(wildcard arte/ruinas/*/*.png)
 	python3 -B tools/nascente.py
 
-assets/region.bin: tools/region_art.py arte/regiao/manifesto.json arte/regiao/composicao.json $(wildcard arte/regiao/*/*.png arte/regiao/*/*/*.png)
+assets/region.bin: arte/biomas/manifesto.json arte/biomas/integracao/composicao_salas.json $(wildcard arte/biomas/assets/*/*.png) tools/region_art.py arte/regiao/manifesto.json arte/regiao/composicao.json $(wildcard arte/regiao/*/*.png arte/regiao/*/*/*.png)
 	python3 -B tools/region_art.py
 
 npc_data.h assets/npc.bin &: tools/npc.py npc/manifesto.json npc/narrativa/dialogos_pt_BR.json $(wildcard npc/arte/*/*.png npc/arte/*/retratos/*.png)

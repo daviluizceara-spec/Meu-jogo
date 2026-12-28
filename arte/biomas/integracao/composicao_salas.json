@@ -1,0 +1,16 @@
+{
+ "regiao":"Ruínas do Silêncio",
+ "regra":"Cinco sub-biomas dentro da região existente, sem mudança de conexões. Direção artística e estrutural; posições definitivas dependem de planta e teste de saltos.",
+ "salas":[
+ {"id":"A","nome":"Nascente","familia":"calcario","forma_dominante":"rocha calcária contínua com margens em níveis e água entre paredes; chegada calma","uso":"módulo de margem ancorado às paredes; fonte e vegetação branca do pacote anterior em pontos focais","evitar":"encher a abertura com degraus soltos"},
+ {"id":"B","nome":"Átrio do Sino","familia":"ruinas","forma_dominante":"colunas e embasamento de grande átrio; sino funcional visível","uso":"arcos no fundo e fundações no percurso; conservar mecanismo","evitar":"sinos e estruturas repetidos a cada plataforma"},
+ {"id":"C","nome":"Ponte","familia":"xisto","forma_dominante":"duas paredes minerais ligadas por ponte apoiada","uso":"paredões no início/fim, contrafortes e ponte existente apoiada em alvenaria","evitar":"várias cópias de ponte ou piso sem apoio"},
+ {"id":"D","nome":"Abismo","familia":"xisto","forma_dominante":"grande fenda vertical com saliências laterais conectadas à rocha","uso":"distribuir saltos em lados alternados; rocha contínua e raras passagens intermediárias necessárias","evitar":"escada de plataformas flutuantes em todas as direções; não remover degrau necessário sem testar"},
+ {"id":"E","nome":"Arquivo","familia":"ruinas","forma_dominante":"galerias percorríveis apoiadas em pilares, nichos de estante no fundo","uso":"fundação/paredão, acervo em alguns nichos, preservar Arquivista e registros","evitar":"estante em cada vazio; não atravancar a leitura"},
+ {"id":"F","nome":"Canal","familia":"calcario","forma_dominante":"margens contínuas, aqueduto e água com altura coerente","uso":"aterros, bica/aqueduto antigos, margens vegetadas; flores azuis pequenas opcionais","evitar":"objetos aquáticos flutuando sobre o trajeto"},
+ {"id":"G","nome":"Jardim","familia":"jardim","forma_dominante":"raízes gigantes ligando massa de rocha, clareiras e trepadeiras","uso":"espaços abertos, uma planta maior por ponto focal, folhas e flores discretas","evitar":"vegetação cobrindo as bordas jogáveis; conservar Jardineira/objetivos"},
+ {"id":"H","nome":"Coro","familia":"ruinas","forma_dominante":"nave vertical de arcos, sacadas apoiadas e altar afastado da faixa de combate","uso":"grandes contrafortes, rosácea e estandartes já existentes, poucas velas","evitar":"objetos altos sobre inimigos"},
+ {"id":"I","nome":"Vigília","familia":"santuario","forma_dominante":"cais e margem protegida por arcada monumental","uso":"fundação contínua junto à água, iluminação baixa, passagem do Barqueiro legível","evitar":"encobrir transporte, banco e NPC"},
+ {"id":"J","nome":"Santuário","familia":"santuario","forma_dominante":"arena ampla com piso contínuo e limites de pedra cerimonial","uso":"grandes pilares nos extremos, arco ou abóbada atrás, friso/vitral existente","evitar":"introduzir obstáculos em arena ou alterar padrão do chefe"}
+ ]
+}

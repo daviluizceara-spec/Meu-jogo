@@ -18,19 +18,30 @@ if len(rows) != 106 or hashlib.sha256('\n'.join(a['id'] for a in rows).encode())
 if [s['sala'] for s in plan['salas']] != list('ABCDEFGHIJ'):
     raise ValueError('Expected A-J composition')
 target = root/'assets/region.bin'
-assets = [src/r['arquivo'] for r in rows]
+kit=root/'arte/biomas'
+layout=kit/'integracao/composicao_salas.json'
+modules=json.loads((kit/'manifesto.json').read_text(encoding='utf8'))['assets']
+families=['calcario','xisto','jardim','ruinas','santuario']
+parts=['parede_esquerda','parede_direita','fundacao','arco']
+if [a['id'] for a in modules]!=[f+'_'+k for f in families for k in parts]:
+    raise ValueError('Unexpected structure order')
+rooms=json.loads(layout.read_text(encoding='utf8'))['salas']
+if [(r['id'],r['familia']) for r in rooms]!=list(zip('ABCDEFGHIJ',[families[i] for i in [0,3,1,1,3,0,2,3,4,4]])):
+    raise ValueError('Reconcile compositions.h with biome assignments')
+assets = [src/r['arquivo'] for r in rows]+[kit/r['arquivo'] for r in modules]
+rows=rows+modules
 if target.exists() and target.stat().st_mtime > max(p.stat().st_mtime for p in
-        assets+[src/'manifesto.json',src/'composicao.json',Path(__file__)]):
+        assets+[layout,kit/'manifesto.json',src/'manifesto.json',src/'composicao.json',Path(__file__)]):
     raise SystemExit
 target.parent.mkdir(exist_ok=True)
 temp = target.resolve().with_suffix('.tmp')
 with temp.open('wb') as out:
-    out.write(b'RUI1')
+    out.write(b'RUI2')
     for i,(r,path) in enumerate(zip(rows,assets)):
         if hashlib.sha256(path.read_bytes()).hexdigest()!=r['sha256']:
             raise ValueError(path)
         im=Image.open(path)
-        if im.size != (r['largura_px'],r['altura_px']) or ('A' in im.getbands()) != r['transparente']:
+        if im.size != (r['largura_px'],r['altura_px']) or ('A' in im.getbands()) != r.get('transparente',True):
             raise ValueError(path)
         if r['tipo']=='fundo':
             # Overscan covers camera travel at 0.18x, even in Canal and Abismo.
@@ -45,7 +56,12 @@ with temp.open('wb') as out:
             data=buf.getvalue()
             x=y=0
         else:
-            ax,ay=r['ancora_sugerida_px']
+            if i>=106:
+                if im.mode!='RGBA': raise ValueError(path)
+                ax=im.width//2
+                ay=im.height if (i-106)%4==3 else r['referencia_visual_topo_px']['y_mediana']
+            else:
+                ax,ay=r['ancora_sugerida_px']
             if i in (21,22):
                 # Feather both axes over shifted copies of the painted interiors.
                 # No reflected crystals or grid of identical keystones.
@@ -66,7 +82,7 @@ with temp.open('wb') as out:
                 im=Image.blend(tile,Image.new('RGB',tile.size,(9,14,30)),.68).convert('RGBA')
                 ax=ay=0
             ow,oh=im.size
-            limit=540 if i in (21,22) else 340 if i in (10,27,34,40,48,54,58,68,78,80,88,89,90) else 238
+            limit=384 if i>=106 else 540 if i in (21,22) else 340 if i in (10,27,34,40,48,54,58,68,78,80,88,89,90) else 238
             im=im.convert('RGBa')
             im.thumbnail((limit,limit),Image.Resampling.LANCZOS)
             x,y=round(ax*im.width/ow),round(ay*im.height/oh)
@@ -75,4 +91,4 @@ with temp.open('wb') as out:
         out.write(struct.pack('<5i',*im.size,x,y,len(data)))
         out.write(data)
 temp.replace(target.resolve())
-print('106 assets validated, packed bytes',target.stat().st_size)
+print('126 assets validated, packed bytes',target.stat().st_size)

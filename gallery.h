@@ -11,13 +11,13 @@ struct Gallery {
         unsigned *pixels = nullptr;
         unsigned char *jpeg = nullptr;
         ~Tile(){free(pixels); free(jpeg);}
-    } art[106];
+    } art[126];
     int active = -1, incoming = -1;
 #ifdef SDL_MAJOR_VERSION
     SDL_Thread *loader = nullptr;
 #endif
 #ifdef REGION_AUDIT
-    bool visible[106] = {};
+    bool visible[126] = {};
 #endif
     static int skyId(int site) { return site ? site-1 : 33; }
     static int decode(void *ptr) {
@@ -73,8 +73,8 @@ struct Gallery {
         Data f("assets/region.bin");
 #endif
         char tag[4];
-        if (!f.read(tag,4) || memcmp(tag,"RUI1",4)) return false;
-        for(int i=0;i<106;i++){
+        if (!f.read(tag,4) || memcmp(tag,"RUI2",4)) return false;
+        for(int i=0;i<126;i++){
             Tile &t=art[i];
             int v[5];
             if(!f.read(v,sizeof v)) return false;
@@ -118,7 +118,7 @@ struct Gallery {
         int X=sx(x,speed),Y=sy(y,speed);
         if(w<1 || h<1 || w>1920 || X+w<0 || X-w>width || Y+h<0 || Y-h>height) return;
         float bend=0;
-        if(id>=94 || id==14 || id==16 || id==45 || id==50 || id==62 || id==79 || id==91 ||
+        if((id>=94 && id<106) || id==14 || id==16 || id==45 || id==50 || id==62 || id==79 || id==91 ||
            id==17 || id==18 || id==67 || id==70 || id==72 || id==87) {
             using T=ambiente::Tipo;
             static const T types[]={T::Water,T::Water,T::Splash,T::Ripple,T::Mist,T::Light,T::Light,
@@ -166,6 +166,7 @@ struct Gallery {
     void lamp(int x,int y,int radius,unsigned color=0xffffb460) {
         Nascente::lightPool(view,sx(x),sy(y),radius,radius,color,52+int(6*sinf(seconds*3+x)));
     }
+    void structures(const Motion &m);
     void terrain(const Motion &m);
     void compose(const Motion &m);
     void foreground(const Motion &m);

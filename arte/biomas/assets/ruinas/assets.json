@@ -1,0 +1,90 @@
+[
+  {
+    "id": "ruinas_parede_esquerda",
+    "familia": "ruinas",
+    "arquivo": "assets/ruinas/parede_esquerda.png",
+    "tipo": "estrutura",
+    "papel": "Massa contínua ancorada à parede esquerda e base; saliência orientada à direita.",
+    "ancoragem": "parede_esquerda",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 559,
+    "altura_px": 596,
+    "formato": "PNG RGBA8",
+    "sha256": "68e0996b01fa44fef243cefd9ec07f1078e30621405533cc2728af0621aa363a",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        307,
+        503
+      ],
+      "y_mediana": 146,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "ruinas_parede_direita",
+    "familia": "ruinas",
+    "arquivo": "assets/ruinas/parede_direita.png",
+    "tipo": "estrutura",
+    "papel": "Massa contínua ancorada à parede direita e base; saliência orientada à esquerda.",
+    "ancoragem": "parede_direita",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 560,
+    "altura_px": 595,
+    "formato": "PNG RGBA8",
+    "sha256": "2ac01c8b99dcc67b5c1636afcbe574ca2252f03305e6a7a7445ea73e6a1deb3d",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        56,
+        252
+      ],
+      "y_mediana": 146,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "ruinas_fundacao",
+    "familia": "ruinas",
+    "arquivo": "assets/ruinas/fundacao.png",
+    "tipo": "estrutura",
+    "papel": "Piso estrutural espesso, conectar ao terreno inferior ou suporte de alvenaria.",
+    "ancoragem": "chao_base",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 606,
+    "altura_px": 261,
+    "formato": "PNG RGBA8",
+    "sha256": "01c8ff203b80b41d04d95cbbe57add0fdf18d3f803c1105998b76db82c7ffed2",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        73,
+        533
+      ],
+      "y_mediana": 8,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "ruinas_arco",
+    "familia": "ruinas",
+    "arquivo": "assets/ruinas/arco.png",
+    "tipo": "estrutura",
+    "papel": "Estrutura monumental vazada, usar como fundo por padrão ou apoio estrutural real.",
+    "ancoragem": "pilares_e_base",
+    "camada_sugerida": "intermediaria_sem_colisao",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 607,
+    "altura_px": 551,
+    "formato": "PNG RGBA8",
+    "sha256": "d32aed6446a72622f0a20f8d65235b2029c99d6516673cb22df8aac13aae8b19",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        152,
+        455
+      ],
+      "y_mediana": 12,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  }
+]

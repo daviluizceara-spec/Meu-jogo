@@ -1,0 +1,1 @@
+20 PNG RGBA8 verificados (hash, CRC, dimensões, bordas transparentes e amostras de aberturas dos arcos). Revisão visual em fundo escuro. 5 famílias associadas às 10 salas. As colisões e o desempenho não foram testados na engine.

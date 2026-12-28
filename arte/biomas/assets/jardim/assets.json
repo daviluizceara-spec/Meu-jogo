@@ -1,0 +1,90 @@
+[
+  {
+    "id": "jardim_parede_esquerda",
+    "familia": "jardim",
+    "arquivo": "assets/jardim/parede_esquerda.png",
+    "tipo": "estrutura",
+    "papel": "Massa contínua ancorada à parede esquerda e base; saliência orientada à direita.",
+    "ancoragem": "parede_esquerda",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 596,
+    "altura_px": 608,
+    "formato": "PNG RGBA8",
+    "sha256": "10b47a55c5141bd0347bd97206cee08b9e271810a3e937461f9eb4509e9ab166",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        328,
+        536
+      ],
+      "y_mediana": 144,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "jardim_parede_direita",
+    "familia": "jardim",
+    "arquivo": "assets/jardim/parede_direita.png",
+    "tipo": "estrutura",
+    "papel": "Massa contínua ancorada à parede direita e base; saliência orientada à esquerda.",
+    "ancoragem": "parede_direita",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 578,
+    "altura_px": 587,
+    "formato": "PNG RGBA8",
+    "sha256": "5bd8b1f4b2038d7ff63035f40a8e4838db8f11411a4f9aa9128c81d00f8f081a",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        58,
+        260
+      ],
+      "y_mediana": 169,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "jardim_fundacao",
+    "familia": "jardim",
+    "arquivo": "assets/jardim/fundacao.png",
+    "tipo": "estrutura",
+    "papel": "Piso estrutural espesso, conectar ao terreno inferior ou suporte de alvenaria.",
+    "ancoragem": "chao_base",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 622,
+    "altura_px": 190,
+    "formato": "PNG RGBA8",
+    "sha256": "5344e39e42c5aef19af0ca03b112cdf18685eb62ab98dd0645a84892b7fe68a1",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        75,
+        547
+      ],
+      "y_mediana": 21,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "jardim_arco",
+    "familia": "jardim",
+    "arquivo": "assets/jardim/arco.png",
+    "tipo": "estrutura",
+    "papel": "Estrutura monumental vazada, usar como fundo por padrão ou apoio estrutural real.",
+    "ancoragem": "pilares_e_base",
+    "camada_sugerida": "intermediaria_sem_colisao",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 622,
+    "altura_px": 567,
+    "formato": "PNG RGBA8",
+    "sha256": "060c4e7a73d5c226d99ad07c9571ad8a6829885e2344e1d75ffef118779b5f14",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        156,
+        466
+      ],
+      "y_mediana": 35,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  }
+]

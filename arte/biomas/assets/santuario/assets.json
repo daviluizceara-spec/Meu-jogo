@@ -1,0 +1,90 @@
+[
+  {
+    "id": "santuario_parede_esquerda",
+    "familia": "santuario",
+    "arquivo": "assets/santuario/parede_esquerda.png",
+    "tipo": "estrutura",
+    "papel": "Massa contínua ancorada à parede esquerda e base; saliência orientada à direita.",
+    "ancoragem": "parede_esquerda",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 560,
+    "altura_px": 586,
+    "formato": "PNG RGBA8",
+    "sha256": "97f8cec1c3876ba9c0628c85e912f3ccdb0741ee955786f1c3247e8c40fb3fed",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        308,
+        504
+      ],
+      "y_mediana": 158,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "santuario_parede_direita",
+    "familia": "santuario",
+    "arquivo": "assets/santuario/parede_direita.png",
+    "tipo": "estrutura",
+    "papel": "Massa contínua ancorada à parede direita e base; saliência orientada à esquerda.",
+    "ancoragem": "parede_direita",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 559,
+    "altura_px": 577,
+    "formato": "PNG RGBA8",
+    "sha256": "919e079fa74aee120b291b8f39242978aa04604ba7f1716fadbe2e79be015179",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        56,
+        252
+      ],
+      "y_mediana": 151,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "santuario_fundacao",
+    "familia": "santuario",
+    "arquivo": "assets/santuario/fundacao.png",
+    "tipo": "estrutura",
+    "papel": "Piso estrutural espesso, conectar ao terreno inferior ou suporte de alvenaria.",
+    "ancoragem": "chao_base",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 599,
+    "altura_px": 209,
+    "formato": "PNG RGBA8",
+    "sha256": "bd239f496a31f0fad28aa5ba189f81c66b5a5f0a64586a7da9c6eff805b0b8b9",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        72,
+        527
+      ],
+      "y_mediana": 8,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "santuario_arco",
+    "familia": "santuario",
+    "arquivo": "assets/santuario/arco.png",
+    "tipo": "estrutura",
+    "papel": "Estrutura monumental vazada, usar como fundo por padrão ou apoio estrutural real.",
+    "ancoragem": "pilares_e_base",
+    "camada_sugerida": "intermediaria_sem_colisao",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 603,
+    "altura_px": 505,
+    "formato": "PNG RGBA8",
+    "sha256": "75b6a03b127b7c954d63a39f8e425ba182ff34371bb9b3eb523b9249809312c9",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        151,
+        452
+      ],
+      "y_mediana": 17,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  }
+]

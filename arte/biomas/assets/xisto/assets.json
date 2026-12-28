@@ -1,0 +1,90 @@
+[
+  {
+    "id": "xisto_parede_esquerda",
+    "familia": "xisto",
+    "arquivo": "assets/xisto/parede_esquerda.png",
+    "tipo": "estrutura",
+    "papel": "Massa contínua ancorada à parede esquerda e base; saliência orientada à direita.",
+    "ancoragem": "parede_esquerda",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 572,
+    "altura_px": 610,
+    "formato": "PNG RGBA8",
+    "sha256": "796bac50b4ef4dc5fe1a05acfa0d671c2f4debea7186a07c3eb5462776cd76ff",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        315,
+        515
+      ],
+      "y_mediana": 174,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "xisto_parede_direita",
+    "familia": "xisto",
+    "arquivo": "assets/xisto/parede_direita.png",
+    "tipo": "estrutura",
+    "papel": "Massa contínua ancorada à parede direita e base; saliência orientada à esquerda.",
+    "ancoragem": "parede_direita",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 568,
+    "altura_px": 609,
+    "formato": "PNG RGBA8",
+    "sha256": "699ed1fa2dde87ef85ea87434f442bd506c3147b152a9630a42ed847e82eeec2",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        57,
+        256
+      ],
+      "y_mediana": 176,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "xisto_fundacao",
+    "familia": "xisto",
+    "arquivo": "assets/xisto/fundacao.png",
+    "tipo": "estrutura",
+    "papel": "Piso estrutural espesso, conectar ao terreno inferior ou suporte de alvenaria.",
+    "ancoragem": "chao_base",
+    "camada_sugerida": "estrutura_jogavel_maior",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 616,
+    "altura_px": 297,
+    "formato": "PNG RGBA8",
+    "sha256": "c3fb4e22be5fc3d2d4cb9a4cd881202a3dea9cfe9083ee9351602ee0fcb38540",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        74,
+        542
+      ],
+      "y_mediana": 9,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  },
+  {
+    "id": "xisto_arco",
+    "familia": "xisto",
+    "arquivo": "assets/xisto/arco.png",
+    "tipo": "estrutura",
+    "papel": "Estrutura monumental vazada, usar como fundo por padrão ou apoio estrutural real.",
+    "ancoragem": "pilares_e_base",
+    "camada_sugerida": "intermediaria_sem_colisao",
+    "colisao": "validar IntGrid e suporte geométrico existente; não gerar por alfa",
+    "largura_px": 621,
+    "altura_px": 499,
+    "formato": "PNG RGBA8",
+    "sha256": "d955540b13b074f4e84c7e232f9797fa0cec40a130e3b133091d68d848264bd5",
+    "referencia_visual_topo_px": {
+      "intervalo_x": [
+        155,
+        466
+      ],
+      "y_mediana": 38,
+      "aviso": "Estimativa do contorno superior; não é superfície de colisão."
+    }
+  }
+]

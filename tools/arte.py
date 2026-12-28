@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs/10.6"
 MAP = ROOT / "ldtk/Ruinas-do-Silencio.ldtk"
-APPROVED = "b49a22c8577b46f1cc48c8c5386419c7fa2f3c8b30c510a93adbab4a5c061b63"
+APPROVED = "a289f08ec3604ae0e438c8d414b7e5e4b8e114f16f1a927dae3ef2c91b6a6610"
 NAMES = dict(
     zip(
         "ABCDEFGHIJ",

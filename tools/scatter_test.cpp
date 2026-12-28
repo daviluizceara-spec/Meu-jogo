@@ -8,7 +8,7 @@
 static Room scene;
 static unsigned frame[width*height];
 static const int views[][3]={{0,288,1456},{1,1504,1280},{2,2912,1184},{3,2032,1728},{4,1576,2080},
-    {5,2648,1152},{6,2112,2128},{7,4576,1888},{8,1444,928},{9,1760,1184}};
+    {5,2648,1152},{6,2112,2128},{7,4400,1888},{8,1444,928},{9,1760,1184}};
 static unsigned check(){
     unsigned hash=0;
     for(int s=0;s<Ruins::Count;s++){

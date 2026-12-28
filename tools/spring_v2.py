@@ -262,9 +262,9 @@ def bake(out, layer):
     for key,x,y,w,h in [
         ("arco_meio_esq",1859,1354,208,361),("arco_meio_dir",2074,1354,217,398),
         ("uniao_arco_dir",2610,1532,258,310),("coluna_01",2670,1560,112,490),
-        ("uniao_arco_esq",1710,1882,299,234),("uniao_arco_dir",2712,1937,245,292),
-        ("coluna_02",1810,2081,84,255),("coluna_01",2019,2081,75,220),
-        ("arco_meio_esq",1773,2301,173,281),("arco_curto",2114,2534,312,266),
+        ("uniao_arco_esq",1725,1878,316,424),("uniao_arco_dir",2780,1929,310,340),
+        ("coluna_02",1996,2072,84,460),("coluna_01",2261,2072,75,472),
+        ("arco_meio_esq",1676,2296,197,320),("arco_curto",2114,2534,312,266),
         ("uniao_arco_dir",2732,579,112,136)]:
         place(key,x,y,w,34,top=True,h=h,tint=.36)
 
@@ -284,7 +284,7 @@ def bake(out, layer):
     place("nevoa",2510,2330,476,36)
     for x,y,w,key in [(1491,1510,98,"musgo_pendente_02"),(1467,1894,124,"musgo_pendente_01"),
                       (1841,1350,82,"flores_03"),(2570,1512,69,"grama_01"),
-                      (1900,2298,86,"folhas_verdes_02"),(1789,2301,61,"flores_04"),
+                      (1840,2298,86,"folhas_verdes_02"),(1702,2301,61,"flores_04"),
                       (2241,2522,83,"grama_02"),(2785,1932,103,"folhas_rubras_03"),
                       (1701,1880,62,"grama_03"),(2838,2372,89,"flores_01")]:
         place(key,x,y,w,41,tint=.17)

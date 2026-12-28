@@ -1,0 +1,116 @@
+Embedded and external collisions match, truncated map rejected
+32960 states: home, boss, sealed chamber and all rewards reachable from each state
+NASCENTE 18 surfaces, 0 missing paths
+ATRIO 21 surfaces, 0 missing paths
+PONTE 23 surfaces, 0 missing paths
+ABISMO 48 surfaces, 0 missing paths
+ARQUIVO 41 surfaces, 0 missing paths
+CANAL 38 surfaces, 0 missing paths
+JARDIM 29 surfaces, 0 missing paths
+CORO 22 surfaces, 0 missing paths
+VIGILIA 23 surfaces, 0 missing paths
+SANTUARIO 6 surfaces, 0 missing paths
+1434 ATRIO at 240 1664 hp=5 flags=0
+2935 ARQUIVO at 1104 2784 hp=5 flags=0
+5175 ARQUIVO at 2624 752 hp=5 flags=64
+6559 PONTE at 960 448 hp=5 flags=64
+8013 SANTUARIO at 240 1184 hp=4 flags=64
+8449 SANTUARIO at 868 900 hp=4 flags=64
+13269 VIGILIA at 3600 448 hp=3 flags=72
+upper OK
+1307 CANAL at 1920 448 hp=5 flags=0
+4017 ABISMO at 240 3104 hp=5 flags=0
+5000 CORO at 240 2144 hp=5 flags=0
+9628 VIGILIA at 3984 1824 hp=4 flags=32
+10907 VIGILIA at 2928 1152 hp=5 flags=32
+11919 SANTUARIO at 1056 1824 hp=5 flags=32
+12924 SANTUARIO at 868 900 hp=5 flags=32
+17311 PONTE at 5520 1184 hp=4 flags=40
+lower OK
+1434 ATRIO at 240 1664 hp=5 flags=0
+2935 ARQUIVO at 1104 2784 hp=5 flags=0
+4681 JARDIM at 240 1664 hp=5 flags=16
+6174 JARDIM at 3056 688 hp=6 flags=20
+7356 JARDIM at 2784 2784 hp=6 flags=22
+7593 PONTE at 4320 448 hp=6 flags=22
+8900 PONTE at 384 1184 hp=5 flags=23
+9125 ATRIO at 3120 1184 hp=5 flags=23
+1370 CANAL at 1920 448 hp=6 flags=23
+2529 CANAL at 480 2336 hp=6 flags=23
+6104 ABISMO at 240 3104 hp=4 flags=23
+8456 VIGILIA at 240 1184 hp=4 flags=23
+9539 VIGILIA at 2928 1152 hp=6 flags=23
+Detour, hidden path, shortcut persistence, spring, sixth feather and alternate ascent OK
+1411 NASCENTE at 3488 672 hp=6 flags=76
+1835 NASCENTE at 2576 480 hp=7 flags=4172
+2300 NASCENTE at 3344 1664 hp=7 flags=4172
+2360 NASCENTE at 3488 672 hp=7 flags=4172
+1411 NASCENTE at 3488 672 hp=5 flags=40
+1835 NASCENTE at 2576 480 hp=6 flags=4136
+2300 NASCENTE at 3344 1664 hp=6 flags=4136
+2547 ATRIO at 240 1664 hp=6 flags=4136
+4048 ARQUIVO at 1104 2784 hp=6 flags=4136
+5794 JARDIM at 240 1664 hp=6 flags=4152
+7287 JARDIM at 3056 688 hp=7 flags=4156
+Stone plume before Garden feather OK
+01.12 migration, unique Plume, one/two air dashes, recharge, 60-tick heal and no phantom Echo OK
+1289 NASCENTE at 3344 1664 hp=5 flags=0
+2257 NASCENTE at 1024 1408 hp=5 flags=0
+3429 ATRIO at 240 1664 hp=5 flags=0
+3630 ATRIO at 736 1664 hp=5 flags=0
+5552 ATRIO at 736 1664 hp=5 flags=0
+bell 1 tick 6258 time 1214 note 1
+bell 2 tick 6800 time 672 note 2
+bell 3 tick 7131 time 0 note 3
+7847 ATRIO at 528 1664 hp=5 flags=256
+9255 ABISMO at 688 960 hp=5 flags=256
+9859 ABISMO at 1696 1184 hp=5 flags=256
+10584 ABISMO at 1696 1184 hp=5 flags=256
+flight 10719 at 2487 1184 flags 768
+10942 VIGILIA at 240 1184 hp=5 flags=768
+11432 VIGILIA at 1616 928 hp=5 flags=896
+11492 NASCENTE at 1024 1408 hp=5 flags=896
+11552 VIGILIA at 1616 928 hp=5 flags=896
+11612 NASCENTE at 1024 1408 hp=5 flags=896
+12657 CANAL at 1920 448 hp=5 flags=896
+secret 13943 at 280 2336 flags 1920
+14084 CANAL at 480 2336 hp=5 flags=1920
+17415 ABISMO at 240 3104 hp=3 flags=1920
+20825 PONTE at 1104 1824 hp=5 flags=1920
+secret 23000 at 4306 1808 flags 3968
+24670 PONTE at 384 1184 hp=3 flags=3969
+24895 ATRIO at 3120 1184 hp=3 flags=3969
+27215 ARQUIVO at 1104 2784 hp=3 flags=3969
+29455 ARQUIVO at 2624 752 hp=3 flags=4033
+30614 JARDIM at 240 1664 hp=3 flags=4049
+32107 JARDIM at 3056 688 hp=6 flags=4053
+33289 JARDIM at 2784 2784 hp=6 flags=4055
+33526 PONTE at 4320 448 hp=6 flags=4055
+34138 SANTUARIO at 240 1184 hp=6 flags=4055
+34574 SANTUARIO at 868 900 hp=6 flags=4055
+39394 VIGILIA at 3600 448 hp=5 flags=4063
+40424 NASCENTE at 1024 1408 hp=5 flags=4063
+41510 NASCENTE at 3488 672 hp=5 flags=4063
+41934 NASCENTE at 2576 480 hp=7 flags=8159
+42399 NASCENTE at 3344 1664 hp=7 flags=8159
+127 ATRIO at 528 1664 hp=7 flags=8159
+1535 ABISMO at 688 960 hp=7 flags=8159
+3322 CORO at 240 2144 hp=7 flags=8159
+7950 VIGILIA at 3984 1824 hp=6 flags=8191
+9229 VIGILIA at 2928 1152 hp=7 flags=8191
+758 NASCENTE at 1024 1408 hp=7 flags=8191
+1930 ATRIO at 240 1664 hp=7 flags=8191
+3244 PONTE at 240 1184 hp=7 flags=8191
+5878 JARDIM at 2064 2784 hp=4 flags=8191
+7674 ARQUIVO at 5040 1664 hp=4 flags=8191
+Post-victory Coro, all 13 flags saved, return via all three shortcuts OK
+Both trials failed, retried and won. Ferry both ways, glass, echo, Garden, victory, lift, 7 HP and reload OK
+29 directed portal transfers, 9 locked or one-way checks OK
+dash landing 2519 1184
+Ground dash, air dash, wall slide and kick OK
+295 NASCENTE at 624 1456 hp=5 flags=0
+1762 ATRIO at 240 1664 hp=5 flags=0
+2017 ATRIO at 528 1664 hp=5 flags=0
+3425 ABISMO at 688 960 hp=5 flags=0
+Three rests, two records, fallback, invalid saves, unavailable storage and death return OK
+269 surfaces verified

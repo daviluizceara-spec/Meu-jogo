@@ -1,5 +1,7 @@
 # Meu jogo · Travessia
 
+**Travessia 01.31 · Direção de arte das Ruínas** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.31/docs/design/Travessia-131.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.31/docs/design/Travessia-131.pkg) · [Galeria das dez salas e testes](docs/design/)
+
 **Travessia 01.30 · Composição orgânica** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.30/docs/scatter/Travessia-130.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.30/docs/scatter/Travessia-130.pkg) · [Antes e depois das dez salas](docs/scatter/)
 
 **Travessia 01.29 · Gradação de cor** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.29/docs/grading/Travessia-129.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.29/docs/grading/Travessia-129.pkg) · [Comparação dos biomas e testes](docs/grading/)

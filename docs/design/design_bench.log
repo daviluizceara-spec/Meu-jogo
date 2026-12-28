@@ -1,0 +1,10 @@
+A NASCENTE median 11.15 ms p95 13.75 ms max 18.52 ms late 2/180
+B ATRIO median 10.71 ms p95 13.63 ms max 32.94 ms late 3/180
+C PONTE median 13.54 ms p95 18.59 ms max 31.96 ms late 22/180
+D ABISMO median 10.84 ms p95 14.63 ms max 32.67 ms late 4/180
+E ARQUIVO median 10.45 ms p95 13.22 ms max 35.49 ms late 2/180
+F CANAL median 9.42 ms p95 11.96 ms max 28.78 ms late 1/180
+G JARDIM median 13.41 ms p95 15.70 ms max 28.16 ms late 7/180
+H CORO median 13.39 ms p95 17.61 ms max 34.13 ms late 14/180
+I VIGILIA median 9.52 ms p95 11.80 ms max 15.32 ms late 0/180
+J SANTUARIO median 8.90 ms p95 12.92 ms max 16.91 ms late 1/180

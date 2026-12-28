@@ -122,9 +122,52 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
             }
         }
     }
+    // Local silhouette breaks. Ends are attached to the dark side of the
+    // channel, not extra foliage suspended above the walkable silhouette.
+    if(!m.sanctum && scatter) {
+        if(site==Archive){
+            put(9,1740,1869,154,163,1,526);
+            put(62,1713,1349,163,207,1,292,true);
+            put(48,3376,1166,-402,196,1,581,true);
+        }else if(site==Steps){
+            put(53,692,1364,-228,215,1,218,true);
+            put(19,2236,1735,245,218,1,293,true);
+            put(53,1480,2753,336,209,1,268,true);
+            put(53,822,3110,-312,197,1,226,true);
+            put(19,2080,4070,224,232,1,163,true);
+        }else if(site==Canal){
+            put(39,2446,1155,284,228,1,269,true);
+            put(39,3224,1553,-230,197,1,241,true);
+            put(39,4782,1890,332,208,1,264,true);
+            put(39,1739,952,214,216,1,192,true);
+        }else if(site==Garden){
+            put(72,710,1493,248,236,1,274,true);
+            put(39,1482,1025,-261,222,1,327,true);
+            put(16,2440,1280,-198,235);
+            put(56,1620,1923,391,238,1,352,true);
+            put(39,2411,2336,213,235,1,252,true);
+            put(72,3445,1699,-268,224,1,252,true);
+        }
+    }
+    // Embed the slate needles in the four otherwise rectangular solid cores.
+    // Their shoulders fall away below the surface, leaving the actual lip intact.
+    if(site==Steps && !m.sanctum){
+        put(110,1073,1345,312,232,1,333,true);
+        put(111,1792,1954,386,220,1,298,true);
+        put(110,1066,2657,354,221,1,220,true);
+        put(111,1980,3185,341,222,1,357,true);
+    }
     // The central pier is solid. Place its relief above the infill but
     // below the collision-aligned coping and side trims.
-    if(site==Bridge) put(112,2912,1200,2020,190);
+    if(site==Bridge) {
+        // Build the crossing in bays. Expose the rock only at the fractured middle pier.
+        put(112,2864,1196,944,192,1,510);
+        put(47,2184,1188,552,220,1,456,true);
+        put(47,3648,1188,-565,224,1,484,true);
+        put(48,2688,1186,544,200,1,443,true);
+        put(48,3190,1188,-500,207,1,545,true);
+        put(51,2718,1642,440,178);
+    }
     if(site==Choir) put(120,2656,2620,1520,160);
     if(site==Shrine && !m.sanctum) put(124,2096,1194,1408,186);
     // Overlap the wall face only on sides adjoining open air. Clip each
@@ -190,15 +233,39 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
         for(int i=0;i<n;i++){
             int a=from+length*i/n, b=from+length*(i+1)/n;
             int id=ledge?(wild?24:27):(wild?24:23);
+            if(ledge && scatter && b-a>=155) {
+                if(site==Garden) id=116;
+                if(site==Canal) id=108;
+                if(site==Steps) id=112;
+                if(site==Choir || site==Shrine) id=124;
+            }
             int w=b-a;
             if(w<94) id=24;
             int h=clamp(w*(id==27?22:29)/100,23,111);
-            if(ledge && w>164 && !wild && site!=Shrine && (key+i)%3!=2)
+            if(!scatter && ledge && w>164 && !wild && site!=Shrine && (key+i)%3!=2)
                 put((key+i)%2?25:26,(key+i)%2?a+72:b-72,y+12,156,135,1,211);
-            if(ledge && wild && w>210 && (key+i)%2)
+            if(!scatter && ledge && wild && w>210 && (key+i)%2)
                 put(30,(key+i)%4==1?a+75:b-75,y+137,(key+i)%4==1?142:-142,158,1,126);
             Nascente::lightPool(view,sx((a+b)/2),sy(y)+h/3,view.project(w)*2/3,h/2,0xff03071b,150);
-            put(id,(a+b)/2,y,(i%2?-1:1)*(w+(id==27?16:22)),256,1,h);
+            // The front fascia is always darker than the contact ridge.
+            if(ledge && wild && scatter){
+                unsigned saved=tint;
+                tint=site==Garden?0x838e74:site==Canal?0x728ba1:0x9592b8;
+                // Reveal the irregular underside instead of a second straight strip.
+                int side=(key+i)%2?1:-1;
+                int lip=(a+b)/2;
+                if(site==Steps){
+                    int fracture=(key+i)%3==1?19:53;
+                    put(fracture,lip,y+9,side*(w+13),252,1,clamp(h*2,92,fracture==19?140:210),true);
+                }else if(site==Garden){
+                    put(56,lip,y+14,side*w,246,1,clamp(h*2,98,197),true);
+                }else{
+                    put(side==1?25:26,lip,y+14,w,219,1,clamp(h*2,90,176),true);
+                }
+                tint=saved;
+                h=clamp(h*3/4,28,82);
+            }
+            put(id,(a+b)/2,y,(i%2?-1:1)*(w+(id==27?10:14)),256,1,h);
         }
         if(site==Shrine || length<145) return;
         if(!ledge && length>190 && key%4!=1) {
@@ -237,6 +304,12 @@ inline void Gallery::compose(const Motion &m) {
     using namespace Ruins;
     auto &l=level(site);
     structures(m);
+    if(!m.sanctum) {
+        unsigned saved=tint;
+        tint=site==Canal?0x9dcbda:site==Garden?0xbbc994:site==Steps?0xc2b7d7:0xd8c9ca;
+        relief(m);
+        tint=saved;
+    }
     auto far=[&](int id,int x,int y,int w,int a=140){put(id,x,y,w,a,.65f);};
     auto hang=[&](int id,int x,int y,int w,int a=226){put(id,x,y,w,a,1,0,true);};
     auto light=[&](int x,int y,int w){far(99,x,y,w,90);};
@@ -258,8 +331,10 @@ inline void Gallery::compose(const Motion &m) {
     case Bell:
         far(41,718,1550,595); far(41,2120,1525,-478);
         light(1420,1340,1230);
-        put(40,1578,1278,463,215);
-        put(44,1575,1288,205);
+        // Hoist the bell clear of the balcony and leave the cue rings unobstructed.
+        put(40,1768,992,409,224);
+        hang(42,1993,497,305,194);
+        put(44,1648,1288,169);
         hang(42,677,95,284); hang(11,2590,180,201,184);
         put(43,3074,1188,358,176);
         put(44,2563,2634,256);
@@ -279,6 +354,9 @@ inline void Gallery::compose(const Motion &m) {
         hang(50,4216,440,235); hang(50,1002,445,-177);
         put(51,5470,1192,280); put(51,1386,1827,-151);
         far(9,2758,1918,315,135);
+        hang(50,2088,1187,-181); hang(50,3712,1187,159);
+        put(49,818,1192,-123); put(48,1134,1618,664,144,1,447);
+        put(51,4203,1606,234,191);
         break;
     case Steps:
         far(54,742,2060,823); far(55,2042,2876,703);
@@ -286,19 +364,25 @@ inline void Gallery::compose(const Motion &m) {
         hang(53,680,0,579); hang(19,2360,0,561,165);
         hang(56,371,704,344); hang(56,2390,1727,-389);
         hang(53,632,3872,-278,190);
-        put(57,2449,1739,191); put(57,200,3112,-216);
+        put(57,2394,1739,234);
+        put(52,2186,1741,152);
+        put(57,1030,2345,-311); put(51,807,2340,224);
+        put(57,1581,3886,294); put(52,1376,3880,-167);
+        put(53,1606,3873,334,183,1,186,true); put(57,200,3112,-216);
         put(52,1432,1940,155); put(52,2610,4072,-274);
         put(31,2483,4552,602,154); put(32,398,4581,698,152);
         break;
     case Archive:
         far(13,876,2009,585); far(58,2328,2048,620,166);
         far(63,3321,1750,432); light(1898,2029,915);
-        put(58,1334,2087,428,233); put(58,4712,1673,-365,196);
+        put(58,1206,2087,358,218); put(58,4712,1673,-365,196);
         put(59,1128,1621,164); put(60,2164,2086,162);
         put(61,2418,759,162); put(63,438,2101,268,197);
         hang(62,2801,747,250); hang(62,1463,72,-310);
         hang(12,1830,958,122); flame(1829,1189,32);
         put(59,3988,1573,-185);
+        put(13,3254,1738,264,185); put(59,3460,1736,142);
+        hang(62,3298,1728,-157,194);
         break;
     case Canal:
         far(68,1187,1858,1192); far(68,3495,2106,-1300);
@@ -310,13 +394,18 @@ inline void Gallery::compose(const Motion &m) {
             put(96,x,y,251,211); put(97,x,y,455,217);
             put(66,x+178,y+12,227,207);
         }
+        put(65,2914,1160,-286,176);
+        put(64,4272,2106,244,193);
+        hang(39,2886,1154,211,198);
         put(67,749,2344,187); put(69,230,2340,123);
         put(69,6261,2151,-149); put(67,4328,2102,-217);
         far(98,2604,2282,1313); far(98,4570,2168,1253);
         break;
     case Garden:
         far(75,1061,1965,749); light(2070,1673,1313);
-        put(75,3081,701,525,179);
+        put(75,3081,701,525,205);
+        hang(72,2815,685,-289,201); hang(16,3218,690,228,218);
+        put(73,3467,1709,242,218);
         put(74,545,1671,219); put(73,1480,2342,260);
         put(70,1249,1034,253); put(71,2854,1497,-286);
         put(71,3279,695,167); put(72,367,1669,-220);
@@ -324,7 +413,9 @@ inline void Gallery::compose(const Motion &m) {
         put(73,2509,2792,-273); far(10,1845,2600,731,76);
         break;
     case Choir:
-        far(80,2274,1544,827,145); light(2480,2336,1300);
+        far(80,2274,1544,827,176);
+        hang(77,2026,682,228,184); hang(77,3045,549,-174,193);
+        put(78,5366,1608,-324,192); light(2480,2336,1300);
         far(78,1176,2256,554); far(78,3215,2246,-603);
         put(76,1710,2616,611,160); put(76,3698,2617,-581,167);
         hang(77,4035,759,133); hang(79,806,92,228); hang(79,4565,1261,159);
@@ -334,6 +425,8 @@ inline void Gallery::compose(const Motion &m) {
         break;
     case Vigil:
         far(86,2274,1219,554); far(10,3454,1532,739);
+        put(86,4494,1351,288,191);
+        put(85,4342,1350,130); put(87,4675,1356,-170);
         put(82,2802,1159,239); lamp(2846,953,150);
         put(83,2928,1154,246); put(84,1821,931,152);
         put(85,435,1191,189); put(85,5472,1461,-205);
@@ -342,7 +435,7 @@ inline void Gallery::compose(const Motion &m) {
         put(97,1546,948,411); far(98,3158,1701,1060);
         break;
     case Shrine:
-        far(89,1440,795,720,144); light(1278,1115,1040);
+        far(89,1440,795,780,183); light(1278,1115,1040);
         for(int side:{-1,1}) {
             put(88,1440+side*1252,1200,-side*471,204);
             put(90,1440+side*984,1197,-side*375,187);
@@ -356,10 +449,19 @@ inline void Gallery::compose(const Motion &m) {
     default: break;
     }
     // Match exit trim to the actual trigger. Secret doors stay unmarked.
-    if (!m.sanctum && site!=Spring) for(int i=0;i<l.n;i++) {
+    if (!m.sanctum) for(int i=0;i<l.n;i++) {
         auto &p=l.points[i];
         if(p.kind!=Exit || p.target<0 || (p.hidden && !(m.flags&Discovered))) continue;
-        if(p.side==Left || p.side==Right) {
+        if(p.side==Top || p.side==Bottom) {
+            // Frame the joint without drawing a false sill across the opening.
+            int dir=p.side==Top?1:-1;
+            int foot=p.y+(dir==1?9:101);
+            int stone=site==Garden?115:site==Canal||site==Spring?107:site==Steps?111:123;
+            for(int side:{-1,1}){
+                int x=p.x+side*(p.w/2+51);
+                put(stone,x,foot-(dir==1?426:209),side*297,158,1,dir==1?451:252,true);
+            }
+        } else if(site!=Spring && (p.side==Left || p.side==Right)) {
             put(10,p.x,p.y+8,p.side==Left?414:-414,205);
             hang(12,p.x,p.y-378,68);
             lamp(p.x,p.y-254,93,p.open(m.flags)?0xff7cead8:0xffeb8955);
@@ -387,6 +489,24 @@ inline void Gallery::foreground(const Motion &m) {
         bool left=p.side==Left;
         int id=site==Garden?70:site==Canal || site==Vigil?87:site==Archive?59:site==Steps?52:15;
         put(id,left?0:l.w,p.y+137,left?376:-377,182,1.08f);
+    }
+    // Near silhouettes use world-space attachment. Keep their centres
+    // outside the play lane, not attached to screen corners.
+    switch(site){
+    case Bell: put(42,2860,364,-268,177,1,452,true); break;
+    case Bridge: put(48,104,1390,-565,190); put(48,5690,1438,604,187); break;
+    case Steps:
+        put(52,198,1755,-398,223); put(51,92,3142,602,228);
+        put(52,2831,4113,508,216); put(53,176,0,673,242,1,523,true); break;
+    case Archive: put(13,4961,1713,-372,175); put(59,683,2316,327,208); break;
+    case Canal: put(67,586,2448,410,216); put(87,5358,2515,-461,215); break;
+    case Garden:
+        put(56,284,560,666,222,1,529,true); put(70,21,1858,685,240);
+        put(70,3748,2260,-691,236); put(72,3598,2218,-503,218); break;
+    case Choir: put(79,507,925,-314,212,1,490,true); break;
+    case Vigil: put(87,80,1316,400,214); break;
+    case Shrine: put(93,68,427,520,210); put(93,2812,427,-520,210); break;
+    default: break;
     }
     if(site==Garden || site==Bell) put(20,79,1780,326,199,1.08f);
 }

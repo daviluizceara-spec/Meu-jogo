@@ -202,6 +202,7 @@ struct Gallery {
     void lamp(int x,int y,int radius,unsigned color=0xffffb460) {
         Nascente::lightPool(view,sx(x),sy(y),radius,radius,color,52+int(6*sinf(seconds*3+x)));
     }
+    void relief(const Motion &m);
     void structures(const Motion &m);
     void terrain(const Motion &m,int softening=0,bool scatter=false);
     std::vector<unsigned> softenedMaterial;
@@ -226,4 +227,5 @@ struct Gallery {
     void compose(const Motion &m);
     void foreground(const Motion &m);
 };
+#include "relief.h"
 #include "compositions.h"

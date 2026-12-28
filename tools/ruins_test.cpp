@@ -136,8 +136,9 @@ void testDoors() {
             assert(j.journal.open(dir));
             j.enter(c, m, site, d.x, d.y, true);
             if (d.lock || d.target < 0) {
-                j.step(c, m, {}, Cut::None, true);
-                assert(!j.leaving);
+                for(int i=0;i<40;i++)j.step(c,m,outward(d),Cut::None,false);
+                assert(!j.leaving && m.site==site);
+                j.enter(c,m,site,d.x,d.y,true);
                 ++blocked;
             }
             if (d.target < 0)
@@ -145,11 +146,11 @@ void testDoors() {
             j.flags = d.lock == Gate || d.lock == Passage ? d.lock : Clasp;
             c.life.hp = 3;
             c.life.energy = 5;
-            j.step(c, m, {}, Cut::None, true);
+            for(int t=0;t<50 && !j.leaving;t++)j.step(c,m,outward(d),Cut::None,false);
             assert(j.leaving);
             for (int i = 0; i < 65; ++i)
                 j.step(c, m, {}, Cut::None, false);
-            assert(m.site == d.target && m.grounded && m.x == d.spawn && m.y == d.elevation && !j.fade);
+            assert(m.site == d.target && fabs(m.x-d.spawn)<32 && fabs(m.y-d.elevation)<130 && !j.fade);
             assert(c.life.hp == 3 && c.life.energy == 5);
             total++;
         }

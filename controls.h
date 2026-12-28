@@ -27,6 +27,7 @@ struct LabButtons {
         Use = 4096, Diary = 8192
     };
     Input route(Input in, unsigned buttons, Settings *lab, bool quick = false) {
+        in.down=(buttons & Down)!=0;
         reset = swap = use = false;
         request = Cut::None;
         unsigned pressed = buttons & ~prev;

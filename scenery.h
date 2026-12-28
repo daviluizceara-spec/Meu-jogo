@@ -217,59 +217,7 @@ struct Scenery {
                 ink.diamond(x, v, 22, 45, 0xf5cdff, 212 + int(41 * sin(m.time * 5)));
                 continue;
             }
-            if (p.kind == Exit) {
-                if (p.target < 0)
-                    continue;
-                if (p.hidden && !(m.flags & Discovered)) {
-                    for (int a = 0; a < 3; a++)
-                        ink.diamond(x - 44 + int(19 * sin(m.time * 3 + a)), y - 100 - 40 * a, 4, 9, 0xf8c6ff);
-                    continue;
-                }
-                if (!p.open(m.flags))
-                    col = 0xff9669;
-                int dir = p.side == Right ? 1 : p.side == Left ? -1 : 0;
-                int vert = p.side == Top ? -1 : p.side == Bottom ? 1 : 0;
-                if (markersOnly) {
-                    Nascente::lightPool(ink,ink.project(x),ink.project(y-180),72,92,col|0xff000000,51);
-                } else if (dir) {
-                    box(x - dir * 35 - 5, y - p.h, 10, p.h, col);
-                    for (int j = 0; j < 3; j++)
-                        box(x - dir * 35 - 13, y - p.h + 14 + j * 20, 26, 6, 0x152232);
-                } else {
-                    box(x - 135, y - 8, 270, 8, col);
-                    if (vert == -1)
-                        for (int a = 45; a < 430; a += 36) {
-                            box(x - 135, y - a, 3, 16, col);
-                            box(x + 132, y - a, 3, 16, col);
-                        }
-                }
-                int Y = y - 180 + int(8 * sinf(m.time * 3));
-                for (int a = -1; a <= 1; a += 2) {
-                    if (p.open(m.flags))
-                        ink.line(x + dir * 26, Y + vert * 26, x - dir * 9 + a * vert * 36,
-                                 Y - vert * 9 + a * dir * 36, col, 252, 4);
-                    else
-                        ink.line(x - 26, Y - a * 26, x + 26, Y + a * 26, col, 255, 4);
-                }
-                continue;
-            }
-            if ((p.kind == Lever || p.kind == Objective) && (m.flags & p.lock))
-                continue;
-            if ((p.kind == Throne && (m.flags & Victory)) || (p.kind == Relic && (m.flags & Feather)))
-                continue;
-            if (p.kind == Hint) {
-                // Survey marks identify landmarks without introducing story text.
-                if (m.site == Spring || m.site == Bell || m.site == Steps) {
-                    int side = m.site == Steps && p.x < 600 ? -1 : 1;
-                    int dir = m.site == Spring || (m.site == Steps && p.x < 600) ? 1 : -1;
-                    int u = x - side * 16, v = y - 160;
-                    for (int d = -1; d <= 1; d += 2) {
-                        ink.line(u + side * 44, v, u + side * 17, v + d * 22, 0xeac692, 213, 3);
-                        ink.line(u, v + dir * 44, u + d * 22, v + dir * 17, 0xa1eae3, 213, 3);
-                    }
-                }
-                continue;
-            }
+            if (p.kind == Exit || p.kind == Hint) continue;
             if (markersOnly && p.kind == Seat) continue;
             if (p.kind == Seat) {
                 box(x - 86, y - 73, 172, 16, col);
@@ -333,7 +281,7 @@ struct Scenery {
             const char *hint = nullptr;
             auto p = j.near(m);
             bool key = false;
-            char travel[55] = {};
+
             if (!c.life.alive())
                 hint = nullptr;
             else if (j.notice && j.failed)
@@ -387,21 +335,6 @@ struct Scenery {
                 case Throne:
                     hint = "ENFRENTAR O GUARDIAO";
                     break;
-                case Exit:
-                    if (!p->open(m.flags)) {
-                        key = false;
-                        hint = p->lock == Gate      ? "ABRIR PELA PONTE"
-                               : p->lock == Passage ? "ABRIR PELO JARDIM"
-                                                    : "LIBERE O ARQUIVO OU O CORO";
-                    } else if (p->hidden && !(m.flags & Discovered))
-                        hint = "INVESTIGAR";
-                    else {
-                        snprintf(travel, sizeof travel, "%s%s",
-                                 level(p->target).find(Exit, p->id)->target < 0 ? "QUEDA - " : "",
-                                 level(p->target).name);
-                        hint = travel;
-                    }
-                    break;
                 default:
                     break;
                 }
@@ -423,7 +356,7 @@ struct Scenery {
                 ui.text(960 - half, y, row, 0xffefd5);
             }
         }
-        if (j.fade) {
+        if (j.fade && !j.crossing) {
             int a = int(256 * Motion::ease(float(j.fade) / (j.span - 6)));
             for (int k = 0; k < width * height; k++)
                 dst[k] = blend2(dst[k], 0xff080814, a);

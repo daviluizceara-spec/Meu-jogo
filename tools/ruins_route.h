@@ -80,6 +80,9 @@ struct SurfaceGraph {
         return first;
     }
 };
+inline Input outward(const Point &p){
+    Input in{p.side==Left?-1.f:p.side==Right?1.f:0.f,p.side==Top,false}; in.down=p.side==Bottom; return in;
+}
 struct Expedition {
     Journey j;
     Combat c;
@@ -128,7 +131,7 @@ struct Expedition {
         tick(in, cut);
     }
     void walk(int x, int y) {
-        for (int i = 0; i < 1800; i++) {
+        for (int i = 0; i < 1800 && !j.leaving; i++) {
             float d = x - m.x;
             if (!m.grounded || m.y != y || m.stun)
                 return;
@@ -138,12 +141,14 @@ struct Expedition {
         }
     }
     void go(int x, int y) {
+        int source=m.site;
         auto &g = graphs[m.site];
         int end = g.find(x, y);
         assert(end >= 0);
         for (int n = 0; n < 65; n++) {
             for (int i = 0; i < 500 && (!m.grounded || m.stun || c.freeze); i++)
                 tick();
+            if(j.leaving || source!=m.site)return;
             int start = g.find(m.x, m.y);
             if (start < 0) {
                 float best = 1e5;
@@ -172,6 +177,7 @@ struct Expedition {
                 continue;
             for (int k = 0; k < 280; k++) {
                 command({k < edge.run ? float(edge.axis) : 0.f, k < edge.hold, false});
+                if(j.leaving || m.site!=source)return;
                 if (k >= edge.run && m.grounded && m.vx == 0)
                     break;
             }
@@ -184,9 +190,15 @@ struct Expedition {
         assert(p);
         go(p->x, p->y);
         settle();
-        assert(j.near(m) == p);
-        tick({}, Cut::None, true);
+        if(f==Exit){
+            for(int i=0;i<100 && !j.leaving && m.site!=p->target;i++)tick(outward(*p));
+        }else{
+            if(j.near(m)!=p)fprintf(stderr,"expected %d site%d at %.0f %.0f target %d %d\n",f,m.site,m.x,m.y,p->x,p->y);
+            assert(j.near(m) == p);
+            tick({}, Cut::None, true);
+        }
         settle();
+        if(f==Exit && m.site!=p->target)fprintf(stderr,"connection %d got %d at %.0f %.0f expected %d\n",id,m.site,m.x,m.y,p->target);
         if (f == Exit)
             assert(m.site == p->target);
         fprintf(stderr, "%d %s at %.0f %.0f hp=%d flags=%d\n", ticks, level(m.site).name, m.x, m.y, c.life.hp,

@@ -513,6 +513,8 @@ struct Game {
                 input = {};
             }
             while (steps--) {
+                if(journey.crossing && journey.leaving && journey.fade==4 &&
+                   !room.gallery.ready(journey.destination))break;
                 journey.step(combat, m, input, controls.request, controls.use);
                 controls.use = false;
                 controls.request = Cut::None;

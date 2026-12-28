@@ -26,7 +26,13 @@ struct Room {
     GuardianArt guardian;
 
     unsigned *dusk = nullptr;
+    // One bounded, HUD-free frame. The incoming world continues to simulate.
+    unsigned *outgoing=nullptr;
+    int savedLink=-1;
+    float leaveX=0,leaveY=0;
+    unsigned transitTint=0xffffff;
     ~Room() {
+        free(outgoing);
         free(sky);
         free(dusk);
     }
@@ -35,6 +41,7 @@ struct Room {
         grading.init();
         if (!npcs.load() || !gallery.load() || !stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
+        outgoing=(unsigned*)calloc(width*height,sizeof(unsigned));
         decor.build(gallery);
         return true;
     }
@@ -112,9 +119,63 @@ struct Room {
             for (int i = x; i < x1; i++)
                 dst[j * width + i] = col | 0xff000000;
     }
-    // Reuse each old layer once the fade covers the full view. Never reveal a partial room.
+    void reveal(unsigned *dst,const Journey &j){
+        using namespace Ruins;
+        bool horizontal=j.direction==Left||j.direction==Right;
+        bool reverse=j.direction==Left||j.direction==Top;
+        int extent=horizontal?width:height;
+        float u=Motion::ease(1.f-float(j.crossing)/Crossing::duration);
+        // Translate the two cameras together. A narrow overlap diffuses
+        // the join, keeping the HUD in screen space throughout.
+        int n=int(extent*u+.5f);
+        int remain=extent-n;
+        int band=std::min(72,std::min(n,remain));
+        if(horizontal){
+            for(int y=0;y<height;y++){
+                unsigned *row=dst+y*width,*old=outgoing+y*width;
+                if(n)memmove(row+(reverse?0:remain),row+(reverse?remain:0),n*4);
+                if(remain)memcpy(row+(reverse?n:0),old+(reverse?0:n),remain*4);
+                for(int i=0;i<band;i++){
+                    int x=reverse?n-1-i:remain+i;
+                    row[x]=blend2(row[x],old[reverse?0:width-1],(band-i)*168/band);
+                }
+            }
+        }else{
+            if(n)memmove(dst+(reverse?0:remain)*width,dst+(reverse?remain:0)*width,n*width*4);
+            if(remain)memcpy(dst+(reverse?n:0)*width,outgoing+(reverse?0:n)*width,remain*width*4);
+            for(int i=0;i<band;i++){
+                unsigned *row=dst+(reverse?n-1-i:remain+i)*width;
+                unsigned *edge=outgoing+(reverse?0:height-1)*width;
+                for(int x=0;x<width;x++)row[x]=blend2(row[x],edge[x],(band-i)*168/band);
+            }
+        }
+    }
     void explore(unsigned *dst, const Motion &m, const Combat &c, const Journey &j) {
         if (j.leaving) gallery.preload(j.destination);
+        else if(!j.fade && !j.crossing){
+            savedLink=-1;
+            if(auto p=Crossing::approach(m,j.flags)) gallery.preload(p->target);
+        }
+        if(j.crossing && outgoing){
+            if(j.leaving && savedLink==j.link){
+                memcpy(dst,outgoing,width*height*4);
+            }else draw(dst,m,&c,j.wait,false,&j);
+            Motion hero=m;
+            if(j.leaving){
+                if(savedLink!=j.link)memcpy(outgoing,dst,width*height*4);
+                savedLink=j.link;
+                leaveX=m.x-m.cam; leaveY=m.y-m.camY;
+            }else if(savedLink==j.link){
+                reveal(dst,j);
+                float t=Motion::ease(1.f-float(j.crossing)/Crossing::duration);
+                hero.cam=m.x-mix(leaveX,m.x-m.cam,t);
+                hero.camY=m.y-mix(leaveY,m.y-m.camY,t);
+            }
+            actor.draw(dst,hero,c.action,zoom,.85f,transitTint);
+            Ink ui{dst,0,0,1};
+            hud.draw(ui,c.life,true);
+            return;
+        }
         if (m.site >= 0 && j.fade >= Journey::span - 6) {
             npcs.select(j.leaving ? j.destination : m.site);
 
@@ -145,7 +206,7 @@ struct Room {
         }
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
         bool lit=false;
-        const auto *curve=grading.select(m.site,journey?journey->fade:0,Journey::span-6,journey&&journey->leaving);
+        const auto *curve=grading.select(m.site,journey?journey->blendTime():0,Journey::span-6,journey&&journey->leaving);
         if (m.site >= 0) {
             if (sky) {
                 free(sky);
@@ -164,7 +225,7 @@ struct Room {
                     g.view.cy+=l.find(Ruins::Floor)->y-900;
                 }
                 lit=lighting.cfg.quality>0;
-                if(lit)lighting.begin(g.view,m.site,m.time,journey?1-Light::smooth(float(journey->fade)/(Journey::span-6)):1);
+                if(lit)lighting.begin(g.view,m.site,m.time,journey?1-Light::smooth(float(journey->blendTime())/(Journey::span-6)):1);
                 unsigned distant=lit?lighting.pal.far:0xffffff;
                 if(curve)distant=Grading::modulate(distant,curve->distant);
                 g.background(distant,curve?curve->lift:0);
@@ -329,16 +390,20 @@ struct Room {
                 ink.gong(t);
         if (fight->action.kind != Cut::None)
             m.face = fight->action.direction;
-        ink.spectral(m);
         bool inRegion = m.site >= 0;
-        float actorScale = inRegion ? .85f : 1.f;
-        ink.trail(m, fight->action, actorScale);
-        if (inRegion && m.grounded)
-            spring.lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
-        actor.draw(dst, m, fight->action, zoom, actorScale,ambient);
-        Hud::petals(ink, m, fight->life);
-        ink.recoil(m);
-        ink.effects(*fight);
+        if(journey && journey->crossing && outgoing){
+            transitTint=ambient;
+        }else{
+            ink.spectral(m);
+            float actorScale = inRegion ? .85f : 1.f;
+            ink.trail(m, fight->action, actorScale);
+            if (inRegion && m.grounded)
+                spring.lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
+            actor.draw(dst, m, fight->action, zoom, actorScale,ambient);
+            Hud::petals(ink, m, fight->life);
+            ink.recoil(m);
+            ink.effects(*fight);
+        }
         gallery.tint=lit?lighting.pal.near:0xffffff;
         if(curve)gallery.tint=Grading::modulate(gallery.tint,curve->foreground);
         if(m.site==Ruins::Spring&&!m.sanctum) spring.foreground(ink,gallery.tint);

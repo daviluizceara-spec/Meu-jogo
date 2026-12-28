@@ -18,6 +18,13 @@ struct Gallery {
     int active = -1, incoming = -1;
 #ifdef SDL_MAJOR_VERSION
     SDL_Thread *loader = nullptr;
+    SDL_atomic_t decoding{};
+    static int SDLCALL loadNext(void *ptr){
+        Gallery &g=*static_cast<Gallery*>(ptr);
+        int result=decode(&g.art[g.incoming]);
+        SDL_AtomicSet(&g.decoding,0);
+        return result;
+    }
 #endif
 #ifdef REGION_AUDIT
     bool visible[126] = {};
@@ -49,23 +56,34 @@ struct Gallery {
         if (site<0 || site>=Ruins::Count) return;
         int id=skyId(site);
         if (id==active || id==incoming) return;
+#ifdef SDL_MAJOR_VERSION
+        if(SDL_AtomicGet(&decoding))return; // never wait on a speculative request
+#endif
         join();
         release(incoming);
         incoming=id;
 #ifdef SDL_MAJOR_VERSION
-        loader=SDL_CreateThread(decode,"Panorama",&art[id]);
+        SDL_AtomicSet(&decoding,1);
+        loader=SDL_CreateThread(loadNext,"Panorama",this);
         if (loader) return;
+        SDL_AtomicSet(&decoding,0);
 #endif
         decode(&art[id]);
+    }
+    bool ready(int site){
+        preload(site);
+#ifdef SDL_MAJOR_VERSION
+        if(SDL_AtomicGet(&decoding))return false;
+#endif
+        return active==skyId(site)||incoming==skyId(site);
     }
     bool select(int site) {
         int id=skyId(site);
         if (active==id) return true;
         if (id!=incoming) {join(); release(incoming); incoming=id; decode(&art[id]);}
         join();
-        incoming=-1;
-        if (!art[id].pixels) return false;
-        release(active);
+        incoming=active;
+        if (!art[id].pixels) {incoming=-1;return false;}
         active=id;
         return true;
     }

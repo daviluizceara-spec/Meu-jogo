@@ -19,7 +19,7 @@ struct Input {
     float axis;
     bool jump;
     bool tap;
-    bool dash = false, hurt = false, heal = false;
+    bool dash = false, hurt = false, heal = false, down = false;
 };
 struct Tuning {
     int rush = 1800, flight = 1650, slide = 185, kick = 1120, recoil = 650;
@@ -41,7 +41,7 @@ struct Motion {
     static constexpr int viewW = 2880, viewH = 1620;
     void followMap(bool snap) {
         float tx = limit(x - viewW * .5f + lookAhead, 0, fmaxf(0, mapW - viewW));
-        float ty = limit(y - viewH * .61f + limit(vy * .105f, -90, 178), 0, fmaxf(0, mapH - viewH));
+        float ty = limit(y - viewH * .61f + limit(vy * (vy>0?.185f:.105f), -90, 305), 0, fmaxf(0, mapH - viewH));
         followX = snap ? tx : mix(followX, tx, .095f);
         followY = snap ? ty : mix(followY, ty, .106f);
         cam = snap ? tx : mix(cam, followX, .088f);

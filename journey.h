@@ -1,6 +1,7 @@
 #pragma once
 #include "actor.h"
 #include "journal.h"
+#include "passage.h"
 #include "story.h"
 #include <initializer_list>
 
@@ -84,6 +85,10 @@ struct Journey {
     int fade = 0, destination = -1, entrance = 0, elevation = 0, wait = 0, notice = 0;
     bool failed = false, restoring = false, leaving = false, duel = false;
     static constexpr int span = 30;
+    float exitHeight=0;
+    int crossing=0, link=-1;
+    Ruins::Side direction=Ruins::Inside;
+    int blendTime()const {return crossing?(leaving?0:crossing):fade;}
     Block arena[Ruins::Level::maxBlocks + 1];
     void begin(Combat &c, Motion &m, const char *folder) {
         using namespace Ruins;
@@ -193,6 +198,7 @@ struct Journey {
         notice = failed ? 360 : 124;
     }
     void travel(int id, int x, int y, bool refill = false, bool battle = false) {
+        crossing=0; link=-1;
         destination = id;
         entrance = x;
         elevation = y;
@@ -216,6 +222,7 @@ struct Journey {
     }
     void training(Combat &c, Motion &m) {
         using namespace Ruins;
+        crossing=0; link=-1;
         fade = notice = wait = 0;
         leaving = false;
         if (m.site >= 0)
@@ -235,7 +242,7 @@ struct Journey {
         float dist = 10000;
         for (int i = 0; i < l.n; i++) {
             auto &p = l.points[i];
-            if (p.kind == Exit && p.target < 0)
+            if (p.kind == Exit)
                 continue;
             if (p.kind == Objective && (p.lock == Chorus || (flags & p.lock)))
                 continue;
@@ -249,11 +256,11 @@ struct Journey {
                 (p.kind == Crest && (flags & Plume)))
                 continue;
             if (p.kind != Chimes && p.kind != Launch && p.kind != Crest && p.kind != Dock && p.kind != Lift &&
-                p.kind != Balcony && p.kind != Exit && p.kind != Lever && p.kind != Seat && p.kind != Font &&
+                p.kind != Balcony && p.kind != Lever && p.kind != Seat && p.kind != Font &&
                 p.kind != Relic && p.kind != Objective && p.kind != Throne)
                 continue;
             float dx = fabsf(m.x - p.x);
-            if (dx < dist && dx <= (p.kind == Exit ? fmaxf(136, p.w * .5f) : 142) && fabsf(m.y - p.y) < 4) {
+            if (dx < dist && dx <= 142 && fabsf(m.y - p.y) < 4) {
                 best = &p;
                 dist = dx;
             }
@@ -295,6 +302,32 @@ struct Journey {
             c.step(m, in, cut);
             return;
         }
+        if(crossing && leaving){
+            if(++fade<5)return; // two display frames for the last panorama request
+            float vx=m.vx,vy=m.vy,clock=m.time;
+            int face=m.face,burst=m.burst,cool=m.cooldown,immune=m.immunity;
+            bool air=m.airDash,held=m.held;
+            enter(c,m,destination,entrance,elevation,false);
+            fade=0; leaving=false;
+            m.time=clock; m.face=face; m.held=held; m.immunity=immune;
+            m.vx=vx; m.cooldown=cool;
+            if(direction==Bottom){
+                m.y-=130; m.vy=limit(vy,320,1100); m.grounded=false;
+            }else if(direction==Top){
+                m.vy=limit(vy,-700,-350); m.grounded=false;
+            }else{
+                m.burst=burst; m.dashFace=face; m.airDash=air;
+                float lift=limit(exitHeight,0,160);
+                // Limit lift by actual ceiling clearance at the arrival.
+                for(auto b:m.layout())if(!b.ledge&&m.overlap(b)&&b.y+b.h<=m.y)
+                    lift=fminf(lift,m.y-Motion::tall-b.y-b.h);
+                if(lift>0){m.y-=lift;m.grounded=false;m.vy=vy;}
+            }
+            m.lookAhead=limit(vx*.15f,-125,125);
+            m.followMap(true);
+            return;
+        }
+        if(crossing)--crossing;
         if (fade) {
             if (leaving) {
                 if (++fade >= span) {
@@ -315,6 +348,7 @@ struct Journey {
             m.focus = sinf(pi * (wait--) / 96.f);
             return;
         }
+        float lastY=m.y;
         bool mothPresent = c.foe.phase != Vespera::Gone;
         bool jellyPresent = c.nacar.phase != Nacar::Gone;
         c.step(m, in, cut);
@@ -348,6 +382,24 @@ struct Journey {
         if (m.site == Choir && !(flags & Chorus) && c.cleared()) {
             reward(c, m, Chorus, "CORO   SANTUARIO ABERTO");
             c.sounds |= Guardian::Toll;
+        }
+        if(!m.stun && !c.freeze && !c.lab.open && !c.life.channel && !book.open()){
+            auto &l=level(m.site);
+            for(int i=0;i<l.n;i++){
+                auto &d=l.points[i];
+                if(d.kind!=Exit)continue;
+                if(link==d.id){
+                    if(!crossing && (fabsf(m.x-d.x)>d.w*.5f+55 || fabsf(m.y-d.y)>310 ||
+                        (d.side==Top && m.grounded && !in.down && !in.jump && fabsf(in.axis)<.1f)))link=-1;
+                    else continue;
+                }
+                if(crossing || !Crossing::available(d,flags) || !Crossing::crosses(d,m,lastY,in))continue;
+                if(d.hidden && !(flags&Discovered)){flags|=Discovered;store(m);}
+                travel(d.target,d.spawn,d.elevation);
+                direction=d.side; link=d.id; exitHeight=d.y-m.y;
+                crossing=Crossing::duration;
+                return;
+            }
         }
         if (!use || m.stun || c.freeze || c.lab.open || cut != Cut::None || c.action.kind != Cut::None ||
             c.life.channel)
@@ -418,15 +470,6 @@ struct Journey {
             break;
         case Throne:
             travel(Shrine, p->x, p->y, false, true);
-            break;
-        case Exit:
-            if (!p->open(flags))
-                return;
-            if (p->hidden && !(flags & Discovered)) {
-                flags |= Discovered;
-                store(m);
-            }
-            travel(p->target, p->spawn, p->elevation);
             break;
         default:
             break;

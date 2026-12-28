@@ -451,7 +451,29 @@ inline void Gallery::compose(const Motion &m) {
     // Match exit trim to the actual trigger. Secret doors stay unmarked.
     if (!m.sanctum) for(int i=0;i<l.n;i++) {
         auto &p=l.points[i];
-        if(p.kind!=Exit || p.target<0 || (p.hidden && !(m.flags&Discovered))) continue;
+        if(p.kind!=Exit || p.target<0)continue;
+        if(sx(p.x)<-400 || sx(p.x)>width+400 || sy(p.y)<-180 || sy(p.y)>height+500)continue;
+        int inside=p.side==Right?-1:1;
+        if(p.hidden && !(m.flags&Discovered)){
+            put(16,p.x+inside*57,p.y-431,inside*235,215);
+            put(103,p.x+inside*69,p.y-78,109,149);
+            continue;
+        }
+        // A material and a wash of colour from the destination at the threshold.
+        static constexpr int motif[]={37,20,51,52,59,87,70,85,87,38};
+        static constexpr unsigned haze[]={0x78daba,0xfbb265,0x9ca8ec,0xab88ed,0xe4a76c,
+                                           0x70cadd,0xbada76,0xcd8baf,0xe7bb81,0xffdf9f};
+        bool vertical=p.side==Top||p.side==Bottom;
+        int rim=vertical?p.w/2+38:109;
+        int lightY=p.y-(p.side==Bottom?42:212);
+        if(p.open(m.flags)){
+            lamp(p.x,lightY,239,0xff000000|haze[p.target]);
+            put(motif[p.target],p.x+inside*rim,p.y+9,inside*136,222);
+            put(103,p.x+inside*41,lightY+62,174,184);
+        }else{
+            if(vertical)put(56,p.x,p.y-94,p.w,248,1,146,true);
+            else put(65,p.x,p.y+9,inside*298,245,1,406);
+        }
         if(p.side==Top || p.side==Bottom) {
             // Frame the joint without drawing a false sill across the opening.
             int dir=p.side==Top?1:-1;

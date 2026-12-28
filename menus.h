@@ -361,7 +361,8 @@ struct Menus {
             u.text(Small,112,974,help,ivory);
             return;
         }
-        u.rect(0,0,width,height,night,156);
+        if(page==Pause)u.rect(0,0,width,height,0x07101d,198);
+        else u.rect(0,0,width,height,night,156);
         if(page==Map){
             atlas(u,j,m,back);
             return;
@@ -371,12 +372,24 @@ struct Menus {
             return;
         }
         if(page==Pause){
-            frame(480,92,960,892,roomName(m.site),"Jornada em pausa");
-            const char *items[]={"Continuar","Mapa","Diário","Configurações","Rever abertura","Voltar ao título","Relíquias"};
-            for(int k=0;k<count();k++)option(530,321+84*k,860,items[k],k);
-            u.rule(530,884,860);
-            u.text(Small,530,946,help,muted);
-            u.text(Small,1391,946,back,muted,1);
+            constexpr int x=582,y=142,w=756,h=800;
+            constexpr unsigned oldIvory=0xefdfc0,oldBright=0xf9e3ad,oldMuted=0xbac4cf;
+            u.rect(x,y,w,h,0x121b27,247);
+            for(int edge:{0,1}){
+                u.rect(x+5,y+5+edge*(h-11),w-10,1,0x766447);
+                u.rect(x+5+edge*(w-11),y+5,1,h-10,0x766447);
+                for(int bottom:{0,1})
+                    u.icon(Corner,x+6+edge*(w-66),y+6+bottom*(h-66),edge,bottom);
+            }
+            u.center(Heading,251,"Pausa",oldIvory);
+            u.icon(Divider,717,254);
+            const char *items[]={"Continuar","Mapa","Diário","Opções","Rever abertura","Voltar ao título","Relíquias"};
+            for(int k=0;k<count();k++){
+                int baseline=348+77*k;
+                if(row==k)u.icon(Focus,715,baseline-49);
+                u.center(Body,baseline,items[k],row==k?oldBright:oldMuted);
+            }
+            u.center(Small,876,help,oldMuted);
         }else if(page==Relics){
             frame(110,90,1700,902,"JORNADA  /  RELÍQUIAS","Relíquias e bênçãos");
             const auto *list=relics();

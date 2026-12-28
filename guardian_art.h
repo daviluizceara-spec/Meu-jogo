@@ -205,14 +205,14 @@ struct GuardianArt {
         if (visibility > 0) {
             int a=int(visibility*255), y=970+int(128*(1-visibility));
             auto bar=trav_ui::bossWidths(true,b.shown,b.loss,Guardian::maximum);
-            ui.rect(418,y-2,1084,22,gold,a);
+            ui.rect(418,y-2,1084,22,0xb89960,a);
             ui.rect(419,y-1,1082,20,0x09101a,a);
             ui.rect(420,y,bar.loss,18,0xe3ba71,a);
             ui.rect(420,y,bar.fill,18,b.opening()>.5f?0xbd6351:0x4dadb5,a);
             ui.icon(Terminal,306,y-9,false,false,a);
             ui.icon(Terminal,1499,y-9,true,false,a);
             ui.center(Label,y-22,"Guardião Ancestral",0x111321,a);
-            ui.center(Label,y-24,"Guardião Ancestral",ivory,a);
+            ui.center(Label,y-24,"Guardião Ancestral",0xefdfc0,a);
         }
         if(b.state==Guardian::Fall && b.age>170){
             int a=int(255*Motion::ease((b.age-170)/55.f));

@@ -3,7 +3,7 @@
 
 struct Hud {
     bool load(){return Interface::kit().load();}
-    void draw(Ink ink,const Vitality &v,bool=false,const Motion *motion=nullptr,bool gamepad=false) {
+    void draw(Ink ink,const Vitality &v,bool=false,const Motion * = nullptr,bool gamepad=false) {
         using namespace Interface;
         Canvas ui{ink.buf};
         ui.icon(Crest,96,60);
@@ -18,7 +18,7 @@ struct Hud {
             int dy=v.channel && i>=v.energy-v.cost && i<v.energy ? int(3*sinf(v.channel*.18f)):0;
             ui.icon(Drop,r.x,r.y+dy,false,false,256,int(256*trav_ui::slotFill(v.shownEnergy,i)));
         }
-        if(v.channel) ui.rect(188,176,166*v.channel/v.healTicks(),3,aqua);
+        if(v.channel) ui.rect(188,176,166*v.channel/v.healTicks(),3,0x62d8cb);
         if(!v.alive() && v.fallen>24){
             int a=int(255*Motion::ease((v.fallen-24)/50.f));
             ui.rect(0,0,width,height,night,a*188/255);

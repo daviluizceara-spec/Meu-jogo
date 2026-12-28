@@ -203,24 +203,16 @@ struct GuardianArt {
                                                   : 0;
         float visibility = enter * (1 - leave);
         if (visibility > 0) {
-            int a=int(visibility*255), y=950+int(90*(1-visibility));
-            const auto bar=trav_ui::bossWidths(true,b.shown,b.loss,Guardian::maximum);
-            ui.rect(386,y-55,1148,130,night,a*230/255);
-            ui.rule(410,y-53,1100,a);
-            ui.center(Small,y-25,"SENTINELA DO SANTUÁRIO",bronze,a);
-            ui.center(Menu,y+15,"Guardião Ancestral",ivory,a);
-            ui.text(Small,1468,y-14,b.second?"FASE II":"FASE I",b.second?bright:muted,1,a);
-            ui.rect(419,y+36,1082,16,seam,a);
-            ui.rect(420,y+37,1080,14,iron,a);
-            ui.rect(420,y+37,bar.loss,14,bronze,a);
-            unsigned tone=b.second?0xc26d5e:0x86b5ad;
-            if(b.state==Guardian::Fracture)
-                tone=blend2(tone,bright,int(220*(1-Motion::ease((b.age-105)/36.f))));
-            ui.rect(420,y+37,bar.fill,14,tone,a);
-            ui.rect(420,y+37,bar.fill,1,ivory,a*170/255);
-            ui.jewel(408,y+44,9,bronze,a);
-            ui.jewel(1512,y+44,9,bronze,a);
-            if(b.second)ui.rule(817,y+64,286,a);
+            int a=int(visibility*255), y=970+int(128*(1-visibility));
+            auto bar=trav_ui::bossWidths(true,b.shown,b.loss,Guardian::maximum);
+            ui.rect(418,y-2,1084,22,gold,a);
+            ui.rect(419,y-1,1082,20,0x09101a,a);
+            ui.rect(420,y,bar.loss,18,0xe3ba71,a);
+            ui.rect(420,y,bar.fill,18,b.opening()>.5f?0xbd6351:0x4dadb5,a);
+            ui.icon(Terminal,306,y-9,false,false,a);
+            ui.icon(Terminal,1499,y-9,true,false,a);
+            ui.center(Label,y-22,"Guardião Ancestral",0x111321,a);
+            ui.center(Label,y-24,"Guardião Ancestral",ivory,a);
         }
         if(b.state==Guardian::Fall && b.age>170){
             int a=int(255*Motion::ease((b.age-170)/55.f));

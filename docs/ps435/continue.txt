@@ -1,0 +1,21 @@
+SDL virtual pad: heal trigger, dash, damage, stick, up strike, hold, jump, release, D-pad, FPS toggle, disconnect OK
+10 s title idle, no audio device, confirming selection
+Region and audio ready
+332 updates incl. quit; 15.768 s between first and last updates; 20.99 FPS (SDL dummy)
+Gameplay after 30 warm-up frames: 59.83 FPS (SDL dummy)
+Interface
+Menu
+01   Luz e cor
+02   Personagens
+03   Panoramas
+04   Nascente
+05   Protagonista
+06   Guardião
+07   Vegetação e efeitos
+08   Terreno
+09   Dispositivo de áudio
+Audio OK
+10   Entrada na sala
+Continue
+Drawing
+Gameplay

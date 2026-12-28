@@ -16,10 +16,16 @@ struct GuardianArt {
         for (auto &part : p)
             if (!part.read(data))
                 return false;
+#ifdef PS4
+        // Region battles use the Shrine panorama, never the lab backdrop.
+        return true;
+#else
         scene = (unsigned *)malloc(width * height * 4);
         return scene && data.read(scene,width*height*4);
+#endif
     }
     void background(Ink &i, const Guardian &b) {
+        if(!scene){memset(i.buf,0,width*height*4);return;}
         memcpy(i.buf, scene, width * height * 4);
         for (int j = 0; j < 92; j++) {
             int x = (j * 193 + 72) % width + int(sinf(j + b.clock) * 13);

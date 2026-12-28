@@ -1,0 +1,4 @@
+NAS2: 2709239 bytes identical after decoding.
+NAS2: 12948636 bytes identical after decoding.
+248 active layers + collision grid
+NAS2: 24528156 bytes identical after decoding.

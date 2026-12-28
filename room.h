@@ -33,12 +33,28 @@ struct Room {
         free(dusk);
     }
     bool init(const char *path) {
+        return loadRegion(path,[](const char*){});
+    }
+    template<class Progress> bool loadRegion(const char *path,Progress progress) {
+        progress("01   Luz e cor");
         lighting.init();
         grading.init();
-        if (!npcs.load() || !gallery.load() || !stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
-            return false;
+        progress("02   Personagens");
+        if (!npcs.load())return false;
+        progress("03   Panoramas");
+        if (!gallery.load())return false;
+        progress("04   Nascente");
+        if (!stone.load() || !spring.load())return false;
+        progress("05   Protagonista");
+        if (!actor.load(path) || !moth.load() || !hud.load() || !jelly.load())return false;
+        progress("06   Guardião");
+        if (!guardian.load())return false;
+        progress("07   Vegetação e efeitos");
         decor.build(gallery);
         vfx.init(gallery);
+#ifdef PS4
+        vfx.cfg.quality=1;
+#endif
         return true;
     }
     bool labArt() {

@@ -39,7 +39,7 @@ static void testDelay(Uint32 ms) {
         assert(!SDL_WasInit(SDL_INIT_AUDIO));
         idlePassed = true;
         SDL_JoystickSetVirtualButton(active, SDL_CONTROLLER_BUTTON_A, 1);
-        puts("10 s title idle, no audio device, confirming Continue");
+        puts("10 s title idle, no audio device, confirming selection");
     }
 }
 #define SDL_Delay testDelay
@@ -110,12 +110,13 @@ int main() {
         assert(dir && strstr(dir,sandbox));
         Journal journal;
         assert(Ruins::world().load(nullptr));
-        assert(journal.open(dir)&&journal.commit(Ruins::Spring,0,0));
+        assert(journal.open(dir));
+        if(!SDL_getenv("TRAV_TEST_NEW"))assert(journal.commit(Ruins::Spring,0,0));
         SDL_free(dir);
         assert(game.play());
 #ifdef TRAV_SERIAL_BOOT
         assert(idlePassed && game.room.gallery.active>=0 && game.sound.device);
-        puts("Region and audio ready after Continue");
+        puts("Region and audio ready");
 #endif
         double seconds = double(lastFrame - firstFrame) / SDL_GetPerformanceFrequency();
         printf("%d updates incl. quit; %.3f s between first and last updates; %.2f FPS (SDL %s)\n", presented,

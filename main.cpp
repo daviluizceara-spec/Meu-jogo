@@ -110,9 +110,9 @@ struct Game {
     // entering native code so the last completed step survives an abrupt exit.
     static void checkpoint(const char *step, bool reset=false) {
 #ifdef PS4
-        const char *path="/data/Travessia-127.log";
+        const char *path="/data/Travessia-135.log";
 #else
-        const char *path="Travessia-127.log";
+        const char *path="Travessia-135.log";
 #endif
         if (auto f=fopen(path,reset?"w":"a")) {
             fprintf(f,"%s\n",step);
@@ -121,7 +121,7 @@ struct Game {
     }
     void loading(const char *label) {
         checkpoint(label);
-        memcpy(pixels(),Interface::kit().background.data(),bytes);
+        SDL_FillRect(buffer,nullptr,0xff101522);
         Interface::Canvas ui{pixels()};
         ui.text(Interface::Title,152,275,"Travessia");
         ui.icon(Interface::Divider,148,294);
@@ -299,7 +299,13 @@ struct Game {
         Menus::Action action=Menus::Stay;
         int repeat=0;
         double onset=seconds(),next=0;
-        bool transitioning=true;
+#ifdef TRAV_SERIAL_BOOT
+        // Present on input. No full-screen fade loop on software displays.
+        constexpr bool animate=false;
+#else
+        constexpr bool animate=true;
+#endif
+        bool transitioning=animate;
         while(!done){
             auto state=SDL_GetWindowFlags(window);
             poll(keys,unused,done);
@@ -326,19 +332,19 @@ struct Game {
             }
 #endif
             if(action!=Menus::Stay)break;
-            if(nav.page!=last){onset=now;transitioning=true;}
+            if(nav.page!=last){onset=now;transitioning=animate;}
             if(dirty||transitioning||keys.redraw){
                 const auto &bg=nav.root==Menus::Home?Interface::kit().background:still;
                 memcpy(pixels(),bg.data(),bytes);
                 nav.draw(pixels(),j,m,room.npcs,prefs,SDL_GetWindowFlags(window)&SDL_WINDOW_FULLSCREEN);
                 float t=Motion::ease(float((now-onset)/.18));
-                if(t<1)Interface::Canvas{pixels()}.rect(0,0,width,height,0x050913,int((1-t)*78));
+                if(animate&&t<1)Interface::Canvas{pixels()}.rect(0,0,width,height,0x050913,int((1-t)*78));
                 else transitioning=false;
                 if(!present())done=true;
                 dirty=false;
             }
 #ifdef PS4
-            sceKernelUsleep(8000);
+            if(!dirty && action==Menus::Stay)sceKernelUsleep(4000);
 #else
             SDL_Delay(8);
 #endif
@@ -359,6 +365,13 @@ struct Game {
         auto p=Ruins::level(Ruins::Spring).find(Ruins::Start);
         j.enter(c,m,Ruins::Spring,p->x,p->y,true);
         SDL_FillRect(buffer,nullptr,0);
+#ifdef TRAV_SERIAL_BOOT
+        // Diagnostic build. Replay remains available from the pause menu.
+        checkpoint("First scene");
+        j.fade=Journey::span;
+        muteJump=true;
+        return;
+#endif
         opening(keys,done,j);
         sound.update(m,c,j);
         dissolve(keys,done,m,c,j,true);
@@ -430,9 +443,19 @@ struct Game {
         checkpoint("Menu");
         auto choice=navigate(controls,journey,m,done,true);
         if(done||choice==Menus::Quit){checkpoint("Exit");return true;}
-        loading("01   Preparando a Nascente");
-        if(!prepare(this)) {
-            loading("Falha 01   Recursos da região");
+        const bool silent=(controls.prev & LabButtons::Debug)!=0;
+        std::vector<unsigned>().swap(Interface::kit().background);
+        auto progress=[&](const char *name){loading(name);};
+#ifdef PS4
+        const char *motionPath="/app0/assets/motion.bin";
+#else
+        const char *motionPath="assets/motion.bin";
+#endif
+        if(!room.loadRegion(motionPath,progress) ||
+           (progress("08   Terreno"),!room.spring.prepare(Ruins::level(Ruins::Spring)))) {
+            checkpoint("Asset failure");
+            Interface::Canvas{pixels()}.text(Interface::Menu,160,520,"Falha de leitura");
+            present();
             while (!done) {
                 poll(controls,show,done);
                 if (controls.talk.back) break;
@@ -440,9 +463,10 @@ struct Game {
             }
             return true;
         }
-        loading("02   Preparando o áudio");
-        checkpoint(sound.start()?"Audio OK":"Audio unavailable");
-        checkpoint(choice==Menus::New?"Opening":"Continue");
+        loading("09   Dispositivo de áudio");
+        checkpoint(silent?"Audio bypass":sound.start()?"Audio OK":"Audio unavailable");
+        loading("10   Entrada na sala");
+        checkpoint(choice==Menus::New?"New":"Continue");
 #else
         SDL_Thread *loader=SDL_CreateThread(prepare,"Nascente",this);
         int loaded=loader?0:prepare(this);
@@ -459,7 +483,7 @@ struct Game {
         Uint64 start = SDL_GetPerformanceCounter(), mark = start, next = 0;
         int rate = 0, frames = 0;
 #ifdef TRAV_SERIAL_BOOT
-        bool firstDisplayed=false;
+        bool firstDisplayed=false,startedScene=false;
 #endif
         while (!done) {
             auto now = SDL_GetPerformanceCounter();
@@ -522,6 +546,9 @@ struct Game {
             }
             sound.update(m, combat, journey);
             combat.sounds = 0;
+#ifdef TRAV_SERIAL_BOOT
+            if(!firstDisplayed && journey.fade<Journey::span-6) { checkpoint("Drawing"); firstDisplayed=true; }
+#endif
             room.explore((unsigned *)buffer->pixels, m, combat, journey);
             if (now - mark >= freq) {
                 rate = int(frames * double(freq) / (now - mark) + .5);
@@ -533,7 +560,7 @@ struct Game {
             if (!present())
                 return false;
 #ifdef TRAV_SERIAL_BOOT
-            if (!firstDisplayed) { checkpoint("Gameplay"); firstDisplayed=true; }
+            if(firstDisplayed && !journey.fade && !startedScene){checkpoint("Gameplay");startedScene=true;}
 #endif
             ++frames;
         }

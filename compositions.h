@@ -337,7 +337,7 @@ inline void Gallery::compose(const Motion &m) {
         far(41,718,1550,595); far(41,2120,1525,-478);
         light(1420,1340,1230);
         // Hoist the bell clear of the balcony and leave the cue rings unobstructed.
-        put(40,1768,992,409,224);
+        hang(40,1768,992-(art[40].ay-4)*409/art[40].w,409,224);
         hang(42,1993,497,305,194);
         put(44,1648,1288,169);
         hang(42,677,95,284); hang(11,2590,180,201,184);
@@ -384,7 +384,7 @@ inline void Gallery::compose(const Motion &m) {
         put(59,1128,1621,164); put(60,2164,2086,162);
         put(61,2418,759,162); put(63,438,2101,268,197);
         hang(62,2801,747,250); hang(62,1463,72,-310);
-        hang(12,1830,958,122); flame(1829,1189,32);
+        hang(12,1830,958,122); flame(1829+int(206*Light::lampSwing(seconds)),1189,32);
         put(59,3988,1573,-185);
         put(13,3254,1738,264,185); put(59,3460,1736,142);
         hang(62,3298,1728,-157,194);
@@ -460,6 +460,7 @@ inline void Gallery::compose(const Motion &m) {
         if(sx(p.x)<-400 || sx(p.x)>width+400 || sy(p.y)<-180 || sy(p.y)>height+500)continue;
         int inside=p.side==Right?-1:1;
         if(p.hidden && !(m.flags&Discovered)){
+            if(p.id==Interactive::concealedDoor && (site==Archive||site==Garden))continue;
             put(16,p.x+inside*57,p.y-431,inside*235,215);
             put(103,p.x+inside*69,p.y-78,109,149);
             continue;

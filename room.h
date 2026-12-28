@@ -9,6 +9,7 @@
 #include "npc_art.h"
 #include "scatter.h"
 #include "vfx.h"
+#include "interativos_art.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -19,6 +20,8 @@ struct Room {
     Gallery gallery;
     Scatter::Garden decor;
     Vfx::System vfx;
+    Interactive::Art interactiveArt;
+    unsigned interactiveEffect=0;
     bool reducedGraphics=false;
     void useReducedGraphics(){
         reducedGraphics=true;
@@ -49,7 +52,7 @@ struct Room {
         progress("02   Personagens");
         if (!npcs.load())return false;
         progress("03   Panoramas");
-        if (!gallery.load())return false;
+        if (!gallery.load() || !interactiveArt.load())return false;
         progress("04   Nascente");
         if (!stone.load() || !spring.load())return false;
         progress("05   Protagonista");
@@ -184,6 +187,8 @@ struct Room {
         bool enhanced=fight && m.site>=0 && vfx.cfg.quality;
         if(fight)vfx.update({dst,cx,cy,zoom},m,*fight,lighting.cfg);
         gallery.wind=enhanced ? vfx.wind : 0;
+        float bell=journey?journey->bellKick/108.f:0;
+        gallery.bellAngle=.20944f*bell*bell*sinf((1-bell)*19.f);
         gallery.walker=enhanced ? &m : nullptr;
         if(enhanced)m.wind+=.0028f*vfx.wind;
         const auto *curve=grading.select(m.site,journey?journey->blendTime():0,Journey::span-6,journey&&journey->leaving);
@@ -346,6 +351,21 @@ struct Room {
                     }
                 }
             }
+        if(journey&&!m.sanctum&&journey->interactives.site==m.site){
+            const auto &state=journey->interactives;
+            interactiveArt.draw({dst,cx,cy,zoom},state);
+            const auto &event=state.event;
+            if(!event.valid)interactiveEffect=0;
+            if(enhanced&&event.valid&&interactiveEffect!=event.sequence){
+                interactiveEffect=event.sequence;
+                float dust=Interactive::profiles[event.type].dust;
+                if(event.breaking&&dust>0){
+                    unsigned tone=event.type==Interactive::archiveWall?0xead4af:event.type==Interactive::gardenWall?0xaba878:0xc2b3c2;
+                    vfx.burst(Vfx::Step,3+int(10*dust),event.x,event.y,Vfx::Fan,1.1f,
+                              event.direction>0?-.7f:pi+.7f,150,tone);
+                }
+            }
+        }
         if(enhanced)vfx.draw(m,*fight,false,0xffffff);
         if(lit) lighting.apply(m,reducedGraphics?nullptr:curve);
         else if(curve&&!reducedGraphics) Light::System::gradeOnly(dst,*curve);

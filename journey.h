@@ -3,14 +3,16 @@
 #include "journal.h"
 #include "passage.h"
 #include "story.h"
+#include "interativos.h"
 #include <initializer_list>
 
 struct Journey {
     Journal journal;
     Tale::Book book;
+    Interactive::State interactives;
     int checkpoint = Ruins::Spring, flags = 0, visits = 0;
     unsigned defeated = 0;
-    int banner=0;
+    int banner=0, bellKick=0, bellCooldown=0;
     int timer = 0, note = 0, toast = 0;
     bool airborne = false, dashed = false;
     const char *message = nullptr;
@@ -46,7 +48,11 @@ struct Journey {
             if (auto s = l.find(BellStep, note + 1)) {
                 if (m.grounded && m.y == s->y && fabsf(m.x - s->x) < 150) {
                     ++note;
-                    c.sounds |= Guardian::Toll;
+                    bellKick=108;
+                    if(!bellCooldown){
+                        c.sounds |= Guardian::Toll;
+                        bellCooldown=60;
+                    }
                     if (note == 3) {
                         timer = 0;
                         c.life.add(Vitality::capacity);
@@ -125,6 +131,7 @@ struct Journey {
     void enter(Combat &c, Motion &m, int id, int x, int y, bool refill, bool battle = false) {
         using namespace Ruins;
         banner=216;
+        bellKick=bellCooldown=0;
         book.resetRoom();
         auto life = c.life;
         auto &l = level(id);
@@ -190,6 +197,12 @@ struct Journey {
         }
         m.site = id;
         m.flags = flags;
+        interactives.enter(m,flags);
+        if(interactives.closed()){
+            std::copy_n(l.blocks,l.count,arena);
+            arena[l.count]=interactives.barrier();
+            m.terrain={l.count+1,arena};
+        }
         abilities(c, m);
         timer = note = wait = 0;
         visits |= 1 << id;
@@ -342,6 +355,8 @@ struct Journey {
             return;
         }
         if(banner>0)--banner;
+        if(bellKick)--bellKick;
+        if(bellCooldown)--bellCooldown;
         if (toast)
             --toast;
         if (notice)
@@ -354,7 +369,14 @@ struct Journey {
         float lastY=m.y;
         bool mothPresent = c.foe.phase != Vespera::Gone;
         bool jellyPresent = c.nacar.phase != Nacar::Gone;
+        const bool frozen=c.freeze>0;
         c.step(m, in, cut);
+        if(!frozen&&!book.open()&&!m.sanctum&&c.life.alive()&&interactives.step(m,c)){
+            flags|=Discovered;
+            const auto &l=level(m.site);
+            m.terrain={l.count,l.blocks};
+            store(m);
+        }
         if (!c.life.alive()) {
             if (c.life.fallen >= 176)
                 retry(c, m);
@@ -396,7 +418,7 @@ struct Journey {
                         (d.side==Top && m.grounded && !in.down && !in.jump && fabsf(in.axis)<.1f)))link=-1;
                     else continue;
                 }
-                if(crossing || !Crossing::available(d,flags) || !Crossing::crosses(d,m,lastY,in))continue;
+                if(crossing || interactives.blocks(d) || !Crossing::available(d,flags) || !Crossing::crosses(d,m,lastY,in))continue;
                 if(d.hidden && !(flags&Discovered)){flags|=Discovered;store(m);}
                 travel(d.target,d.spawn,d.elevation);
                 direction=d.side; link=d.id; exitHeight=d.y-m.y;

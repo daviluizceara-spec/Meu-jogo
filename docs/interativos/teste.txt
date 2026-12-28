@@ -1,0 +1,14 @@
+NASCENTE: 4 authored placements
+ATRIO: 2 authored placements
+PONTE: 0 authored placements
+ABISMO: 1 authored placements
+ARQUIVO: 3 authored placements
+CANAL: 2 authored placements
+JARDIM: 4 authored placements
+CORO: 0 authored placements
+VIGILIA: 0 authored placements
+SANTUARIO: 0 authored placements
+Impact once per swing; break emits painted fragments; bend, cut, reentry and no Lume OK
+Link 13 side 4: solid until commit, save and passage preserved
+Link 13 side 6: solid until commit, save and passage preserved
+20-byte save reopened; existing discovery opens both sides

@@ -188,6 +188,18 @@ struct Expedition {
     void use(Feature f, int id = 0) {
         auto p = level(m.site).find(f, id);
         assert(p);
+        if(f==Exit&&j.interactives.blocks(*p)){
+            const int sign=p->side==Right?1:-1;
+            const auto &wall=j.interactives.props[j.interactives.gate];
+            go(wall.x-sign*116,p->y);
+            settle();
+            for(int attack=0;attack<3;attack++){
+                tick({float(sign)},Cut::Across);
+                settle();
+            }
+            for(int t=0;t<16&&j.interactives.closed();t++)tick();
+            assert(!j.interactives.closed());
+        }
         go(p->x, p->y);
         settle();
         if(f==Exit){

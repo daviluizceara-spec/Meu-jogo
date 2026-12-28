@@ -16,7 +16,7 @@ struct Gallery {
         ~Tile(){free(pixels); free(jpeg);}
     } art[126];
     bool reducedGraphics=false;
-    float wind=0;
+    float wind=0,bellAngle=0;
     const Motion *walker=nullptr;
     int active = -1, incoming = -1;
 #ifdef SDL_MAJOR_VERSION
@@ -157,6 +157,11 @@ struct Gallery {
             bend+=wind*.0018f;
             float influence=Motion::ease(1-fabsf(x-walker->x)/154)*Motion::ease(1-fabsf(y-walker->y)/138);
             bend-=influence*limit(walker->vx/1870,-.32f,.32f);
+        }
+        if(hanging){
+            if(id==12)bend+=Light::lampSwing(seconds);
+            if(id==11||id==40)bend+=bellAngle;
+            if(id==16)bend=Interactive::vineSwing(seconds,x,walker);
         }
         if(w<=0 || h<=0 || opacity<=0 || w>2048) return;
         int top=hanging?4*h/t.h:t.ay*h/t.h;

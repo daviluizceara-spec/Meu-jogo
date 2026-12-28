@@ -134,6 +134,7 @@ void testDoors() {
             Combat c;
             Motion m;
             assert(j.journal.open(dir));
+            if(d.hidden)j.flags|=Discovered; // Closed secret and break are exercised by interativos_test.
             j.enter(c, m, site, d.x, d.y, true);
             if (d.lock || d.target < 0) {
                 for(int i=0;i<40;i++)j.step(c,m,outward(d),Cut::None,false);
@@ -143,7 +144,7 @@ void testDoors() {
             }
             if (d.target < 0)
                 continue;
-            j.flags = d.lock == Gate || d.lock == Passage ? d.lock : Clasp;
+            j.flags |= d.lock == Gate || d.lock == Passage ? d.lock : Clasp;
             c.life.hp = 3;
             c.life.energy = 5;
             for(int t=0;t<50 && !j.leaving;t++)j.step(c,m,outward(d),Cut::None,false);

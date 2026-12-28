@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "description": "Suggested tuning for Stage 8. Bind to actual engine events; values are starting points, not implemented runtime.",
+  "time_units": "milliseconds",
+  "entities": {
+    "urna": {"profile": "ceramica", "hp": 2, "solid": false, "reset": "room_reload", "reward": null},
+    "caixa": {"profile": "madeira", "hp": 2, "solid": false, "reset": "room_reload", "reward": null},
+    "rocha": {"profile": "xisto", "hp": 2, "solid": false, "reset": "room_reload", "reward": null},
+    "parede_calcario": {"profile": "parede_calcario", "hp": 3, "solid": true, "reset": "persistent_discovery", "reward": null},
+    "parede_xisto": {"profile": "parede_xisto", "hp": 3, "solid": true, "reset": "persistent_discovery", "reward": null},
+    "barreira_raizes": {"profile": "raizes", "hp": 3, "solid": true, "reset": "persistent_discovery", "reward": null},
+    "grama": {"profile": "vegetacao", "hp": 1, "solid": false, "reset": "room_reload", "reward": null},
+    "samambaia": {"profile": "vegetacao", "hp": 1, "solid": false, "reset": "room_reload", "reward": null},
+    "flores": {"profile": "vegetacao", "hp": 1, "solid": false, "reset": "room_reload", "reward": null}
+  },
+  "profiles": {
+    "ceramica": {"hit_recoil_ms": 75, "break_pose_ms": 45, "fragment_count": [4, 7], "fragment_lifetime_ms": [500, 1000], "fragment_speed_player_heights_s": [0.8, 2.3], "particle_event": "ceramic_chips", "audio_event": "ceramic_break", "dust_opacity": 0.22},
+    "madeira": {"hit_recoil_ms": 85, "break_pose_ms": 60, "fragment_count": [4, 7], "fragment_lifetime_ms": [600, 1100], "fragment_speed_player_heights_s": [0.7, 1.8], "particle_event": "wood_splinters", "audio_event": "wood_break", "dust_opacity": 0.17},
+    "xisto": {"hit_recoil_ms": 65, "break_pose_ms": 70, "fragment_count": [3, 6], "fragment_lifetime_ms": [650, 1200], "fragment_speed_player_heights_s": [0.5, 1.4], "particle_event": "stone_chips", "audio_event": "stone_break", "dust_opacity": 0.30},
+    "parede_calcario": {"hit_recoil_ms": 80, "break_pose_ms": 110, "fragment_count": [6, 10], "fragment_lifetime_ms": [700, 1500], "particle_event": "limestone_dust", "audio_event": "wall_crumble", "dust_opacity": 0.35, "fragment_palette": "match_limestone; do not use dark shale if mismatched"},
+    "parede_xisto": {"hit_recoil_ms": 80, "break_pose_ms": 110, "fragment_count": [6, 10], "fragment_lifetime_ms": [700, 1500], "particle_event": "shale_dust", "audio_event": "wall_crumble", "dust_opacity": 0.35},
+    "raizes": {"hit_recoil_ms": 80, "break_pose_ms": 90, "fragment_count": [4, 8], "fragment_lifetime_ms": [600, 1300], "particle_event": "root_leaves", "audio_event": "root_break", "dust_opacity": 0.15, "fragment_palette": "leaves and root-colored debris; avoid metal-banded crate fragments"},
+    "vegetacao": {"bend_in_ms": 90, "return_ms": 220, "cut_pose_ms": 40, "fragment_count": [2, 5], "fragment_lifetime_ms": [700, 1300], "fragment_speed_player_heights_s": [0.4, 1.2], "particle_event": "leaf_cut", "audio_event": "grass_rustle", "dust_opacity": 0.0}
+  },
+  "reused_interactive_assets": {
+    "lampiao": {"pivot": "top_attachment", "swing_max_deg": 5, "damping": "critically tuned", "light_follows_transform": true},
+    "sino": {"pivot": "top_attachment", "swing_max_deg": 12, "audio_cooldown_ms": 500},
+    "trepadeira": {"pivot": "top_attachment", "wind_max_deg": 4, "contact_bend": true},
+    "estante": {"mode": "static or subtle vibration only", "breakable": false, "note": "No matching damaged artwork supplied; do not fake destruction."},
+    "water": {"spawns_on_surface_crossing": true, "ripple_cooldown_ms": 100, "effects": ["FX_respingo.png", "FX_ondulacao.png"]}
+  },
+  "performance_initial_budget": {"max_live_debris": 48, "max_fragments_per_event": 10, "max_simulated_vegetation_near_player": 32, "offscreen_cosmetic_culling": true},
+  "persistence": {"important_discovery_key": "stable LDtk entity IID or persistent room-local ID", "reward_policy": "none by default; grant only once when explicitly configured", "do_not_grant_lume": true}
+}

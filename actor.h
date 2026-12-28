@@ -262,6 +262,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         if (action.kind == Cut::None && !m.stun && !m.burst) {
             foe.tagged = nacar.tagged = boss.tagged = false;
             action = {pending, pendingFace, 1, !m.grounded};
+            ++swingSerial;
             for (auto &t : targets)
                 t.struck = false;
             queue = 0;

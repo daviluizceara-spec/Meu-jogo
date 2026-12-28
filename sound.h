@@ -8,6 +8,7 @@
 #include "spring_audio.h"
 struct Sound {
     SpringAudio spring;
+    unsigned interactiveCue=0;
     static constexpr int length = 17280;
     int16_t clips[21][length]{};
     struct Voice {
@@ -108,6 +109,15 @@ struct Sound {
         if (device)
             SDL_LockAudioDevice(device);
         spring.update(m, c, j);
+        const auto &event=j.interactives.event;
+        if(!event.valid)interactiveCue=0;
+        if(event.valid&&interactiveCue!=event.sequence){
+            interactiveCue=event.sequence;
+            const auto &f=Interactive::profiles[event.type];
+            auto clip=f.plant?SpringAudio::Flying:event.type==0?SpringAudio::Hit:
+                      event.type==1||event.type==Interactive::gardenWall?SpringAudio::Wood:SpringAudio::Stone;
+            spring.play(clip,event.breaking?.45f:.16f,event.x,event.y,event.breaking?360:104,.66f);
+        }
         bool local = spring.active;
         if (local)
             airTarget = waterTarget = 0;

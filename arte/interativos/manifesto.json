@@ -1,0 +1,1024 @@
+{
+  "schema_version": 1,
+  "project": "Travessia",
+  "stage": "8",
+  "units": "source_pixels; convert to existing world units in engine",
+  "color": "straight RGBA; premultiply only once if required by renderer",
+  "anchor": "same sprite canvas and pivot across all states; y at bottom visible baseline",
+  "entities": [
+    {
+      "id": "urna",
+      "category": "objetos",
+      "material": "ceramica",
+      "frame_px": [
+        304,
+        292
+      ],
+      "pivot_px": [
+        152,
+        284
+      ],
+      "states": {
+        "intacto": {
+          "path": "sprites/objetos/urna/intacto.png",
+          "size_px": [
+            304,
+            292
+          ],
+          "visible_bbox_px": [
+            72,
+            8,
+            233,
+            284
+          ],
+          "sha256": "34399863655adc12ffcbe387dd2b4914eccb507b7206e51f0253a4de9fb11c41"
+        },
+        "danificado": {
+          "path": "sprites/objetos/urna/danificado.png",
+          "size_px": [
+            304,
+            292
+          ],
+          "visible_bbox_px": [
+            73,
+            9,
+            232,
+            284
+          ],
+          "sha256": "b638d01f6a1124a13c26a269332659dee6a38f02a5f01e22bf7f24d13ab94560"
+        },
+        "quebrado": {
+          "path": "sprites/objetos/urna/quebrado.png",
+          "size_px": [
+            304,
+            292
+          ],
+          "visible_bbox_px": [
+            8,
+            173,
+            296,
+            284
+          ],
+          "sha256": "2ca8575b6de8e767b51c945939fc965b431a3f3f1093c448052716182e17dbdc"
+        }
+      },
+      "suggested_intact_height_player_ratio": 0.65,
+      "fragment_pool": [
+        {
+          "path": "fragmentos/ceramica/urna/fragmento_01.png",
+          "size_px": [
+            119,
+            135
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            115,
+            131
+          ],
+          "sha256": "e90e1c206ca68e3b203655adb5bab43f244edf7d34da96ef77ef4239ae4d2584"
+        },
+        {
+          "path": "fragmentos/ceramica/urna/fragmento_02.png",
+          "size_px": [
+            132,
+            160
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            128,
+            156
+          ],
+          "sha256": "7d4e61efa3e3819f2ef7344f0406ee0cc178a9acc75670a2cd06d8d17566de01"
+        },
+        {
+          "path": "fragmentos/ceramica/urna/fragmento_03.png",
+          "size_px": [
+            95,
+            120
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            91,
+            116
+          ],
+          "sha256": "3fd979f161fde09340d3407a993981f497764cebc7501e5ef12cbfc49f434024"
+        }
+      ],
+      "durability_suggested": 2,
+      "persistent_default": false
+    },
+    {
+      "id": "caixa",
+      "category": "objetos",
+      "material": "madeira",
+      "frame_px": [
+        325,
+        224
+      ],
+      "pivot_px": [
+        162,
+        216
+      ],
+      "states": {
+        "intacto": {
+          "path": "sprites/objetos/caixa/intacto.png",
+          "size_px": [
+            325,
+            224
+          ],
+          "visible_bbox_px": [
+            52,
+            8,
+            273,
+            216
+          ],
+          "sha256": "f5e375d2c83ab9f149b38bc3f06ee4d716fa19bee8a55a8dfdee6ae66efe2040"
+        },
+        "danificado": {
+          "path": "sprites/objetos/caixa/danificado.png",
+          "size_px": [
+            325,
+            224
+          ],
+          "visible_bbox_px": [
+            53,
+            10,
+            272,
+            216
+          ],
+          "sha256": "b71952de27b9af89a2bab7a292405067fe5fdf125f996423cebfc8a0090ecc00"
+        },
+        "quebrado": {
+          "path": "sprites/objetos/caixa/quebrado.png",
+          "size_px": [
+            325,
+            224
+          ],
+          "visible_bbox_px": [
+            8,
+            105,
+            317,
+            216
+          ],
+          "sha256": "3b1b5d8be1581a81aca1e00d7f7577660e3e7855b4f56828f6b14d14bda83094"
+        }
+      },
+      "suggested_intact_height_player_ratio": 0.55,
+      "fragment_pool": [
+        {
+          "path": "fragmentos/madeira/caixa/fragmento_01.png",
+          "size_px": [
+            157,
+            123
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            153,
+            119
+          ],
+          "sha256": "acbec7378d3741b89a5f262c502099898cbaf63683bceb8df67ecf9943e53e3f"
+        },
+        {
+          "path": "fragmentos/madeira/caixa/fragmento_02.png",
+          "size_px": [
+            135,
+            156
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            131,
+            152
+          ],
+          "sha256": "78e38bb28f23862a0e47595dd5f0fb95e8e07357ddf3b60aa19193a6dbea843e"
+        },
+        {
+          "path": "fragmentos/madeira/caixa/fragmento_03.png",
+          "size_px": [
+            143,
+            99
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            139,
+            95
+          ],
+          "sha256": "360e46c013d083f78040be6a7d9fae5ae26c47dce3f232856f44837e41dab58e"
+        }
+      ],
+      "durability_suggested": 2,
+      "persistent_default": false
+    },
+    {
+      "id": "rocha",
+      "category": "objetos",
+      "material": "xisto",
+      "frame_px": [
+        332,
+        233
+      ],
+      "pivot_px": [
+        166,
+        225
+      ],
+      "states": {
+        "intacto": {
+          "path": "sprites/objetos/rocha/intacto.png",
+          "size_px": [
+            332,
+            233
+          ],
+          "visible_bbox_px": [
+            32,
+            8,
+            301,
+            225
+          ],
+          "sha256": "1018f9fbe84b491e109f946a4e28b13d7af745732862c986cdf53c8d1940d5ff"
+        },
+        "danificado": {
+          "path": "sprites/objetos/rocha/danificado.png",
+          "size_px": [
+            332,
+            233
+          ],
+          "visible_bbox_px": [
+            34,
+            10,
+            299,
+            225
+          ],
+          "sha256": "f8ff40237a3e4a898cda437ea9c806702dd71c41c4d784b8655f68764acf72dc"
+        },
+        "quebrado": {
+          "path": "sprites/objetos/rocha/quebrado.png",
+          "size_px": [
+            332,
+            233
+          ],
+          "visible_bbox_px": [
+            8,
+            119,
+            324,
+            225
+          ],
+          "sha256": "32a3d430197d722a130bf43cd66e653169f78b9797b18b562aae4f756eac0910"
+        }
+      },
+      "suggested_intact_height_player_ratio": 0.5,
+      "fragment_pool": [
+        {
+          "path": "fragmentos/xisto/rocha/fragmento_01.png",
+          "size_px": [
+            156,
+            156
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            152,
+            152
+          ],
+          "sha256": "bdae43fdd9cfaf6db46f9ec3190f9ceee3a855f6fd141138ea28894fbdde2c1a"
+        },
+        {
+          "path": "fragmentos/xisto/rocha/fragmento_02.png",
+          "size_px": [
+            141,
+            132
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            137,
+            128
+          ],
+          "sha256": "58dd884d10899975efaed99435f4212a7c534b8691768dfa439a3623c87446fa"
+        },
+        {
+          "path": "fragmentos/xisto/rocha/fragmento_03.png",
+          "size_px": [
+            115,
+            89
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            111,
+            85
+          ],
+          "sha256": "18e1d4dc3cd59efff92e4adb044cfb29d9db9cc773a75161e1276bf21f861621"
+        }
+      ],
+      "durability_suggested": 2,
+      "persistent_default": false
+    },
+    {
+      "id": "parede_calcario",
+      "category": "paredes",
+      "material": "calcario",
+      "frame_px": [
+        279,
+        320
+      ],
+      "pivot_px": [
+        139,
+        312
+      ],
+      "states": {
+        "intacto": {
+          "path": "sprites/paredes/parede_calcario/intacto.png",
+          "size_px": [
+            279,
+            320
+          ],
+          "visible_bbox_px": [
+            12,
+            8,
+            267,
+            312
+          ],
+          "sha256": "7860227d618fc8a091d79daad4b8cb142f650175046fe6da9dc099c3808d9921"
+        },
+        "danificado": {
+          "path": "sprites/paredes/parede_calcario/danificado.png",
+          "size_px": [
+            279,
+            320
+          ],
+          "visible_bbox_px": [
+            11,
+            8,
+            268,
+            312
+          ],
+          "sha256": "b33687d14c2fb8d65b58ec620e93985914f51f35e119b37d4df3bf50a7a3efe9"
+        },
+        "quebrado": {
+          "path": "sprites/paredes/parede_calcario/quebrado.png",
+          "size_px": [
+            279,
+            320
+          ],
+          "visible_bbox_px": [
+            8,
+            205,
+            271,
+            312
+          ],
+          "sha256": "7061bf5b47e754472dd2bd914c6a96fe757573b87f9d90c3131312c6dafe6d49"
+        }
+      },
+      "suggested_intact_height_player_ratio": null,
+      "fragment_pool": [],
+      "fit": "Fit intact visual to authored opening; keep collision rectangle separate; use intact scale for all states",
+      "durability_suggested": 3,
+      "persistent_default": true,
+      "fragment_pool_ref": "rocha"
+    },
+    {
+      "id": "parede_xisto",
+      "category": "paredes",
+      "material": "xisto",
+      "frame_px": [
+        292,
+        315
+      ],
+      "pivot_px": [
+        146,
+        307
+      ],
+      "states": {
+        "intacto": {
+          "path": "sprites/paredes/parede_xisto/intacto.png",
+          "size_px": [
+            292,
+            315
+          ],
+          "visible_bbox_px": [
+            17,
+            8,
+            275,
+            307
+          ],
+          "sha256": "e28d0c6a28bc2d4daf524e00ea2c03d2f33d69378d9128f76a81143bd7641517"
+        },
+        "danificado": {
+          "path": "sprites/paredes/parede_xisto/danificado.png",
+          "size_px": [
+            292,
+            315
+          ],
+          "visible_bbox_px": [
+            16,
+            9,
+            276,
+            307
+          ],
+          "sha256": "bc4dc7381b556a7ed767dc4fafae6b51c284cc8c6de062784426c24b96655a46"
+        },
+        "quebrado": {
+          "path": "sprites/paredes/parede_xisto/quebrado.png",
+          "size_px": [
+            292,
+            315
+          ],
+          "visible_bbox_px": [
+            8,
+            176,
+            284,
+            307
+          ],
+          "sha256": "2c0db32658bfc6f16e29f205491492eef2dd107615209eb9336324015fac1c45"
+        }
+      },
+      "suggested_intact_height_player_ratio": null,
+      "fragment_pool": [],
+      "fit": "Fit intact visual to authored opening; keep collision rectangle separate; use intact scale for all states",
+      "durability_suggested": 3,
+      "persistent_default": true,
+      "fragment_pool_ref": "rocha"
+    },
+    {
+      "id": "barreira_raizes",
+      "category": "paredes",
+      "material": "madeira",
+      "frame_px": [
+        309,
+        318
+      ],
+      "pivot_px": [
+        154,
+        310
+      ],
+      "states": {
+        "intacto": {
+          "path": "sprites/paredes/barreira_raizes/intacto.png",
+          "size_px": [
+            309,
+            318
+          ],
+          "visible_bbox_px": [
+            20,
+            8,
+            289,
+            310
+          ],
+          "sha256": "f852bcce514ac2605d0d9e720f63d7749a095e60005e0ea8a6a56a55f5ba463b"
+        },
+        "danificado": {
+          "path": "sprites/paredes/barreira_raizes/danificado.png",
+          "size_px": [
+            309,
+            318
+          ],
+          "visible_bbox_px": [
+            21,
+            9,
+            287,
+            310
+          ],
+          "sha256": "4007bc08e346178d44ec4a8503317c1655702d6943a509961832051ec02a4955"
+        },
+        "quebrado": {
+          "path": "sprites/paredes/barreira_raizes/quebrado.png",
+          "size_px": [
+            309,
+            318
+          ],
+          "visible_bbox_px": [
+            8,
+            189,
+            301,
+            310
+          ],
+          "sha256": "4853132c761de168de2e405191d94f4a0c15bed48664bcf3c68093b29d1e7362"
+        }
+      },
+      "suggested_intact_height_player_ratio": null,
+      "fragment_pool": [],
+      "fit": "Fit intact visual to authored opening; keep collision rectangle separate; use intact scale for all states",
+      "durability_suggested": 3,
+      "persistent_default": true,
+      "fragment_pool_ref": "caixa"
+    },
+    {
+      "id": "grama",
+      "category": "vegetacao",
+      "material": "folha",
+      "frame_px": [
+        360,
+        277
+      ],
+      "pivot_px": [
+        109,
+        269
+      ],
+      "states": {
+        "intacto": {
+          "path": "sprites/vegetacao/grama/intacto.png",
+          "size_px": [
+            360,
+            277
+          ],
+          "visible_bbox_px": [
+            8,
+            8,
+            241,
+            269
+          ],
+          "sha256": "a4e3c889cd84f3b7d75acbf18f8919d22e202293af88204a40a49db8b879c4ee"
+        },
+        "dobrado": {
+          "path": "sprites/vegetacao/grama/dobrado.png",
+          "size_px": [
+            360,
+            277
+          ],
+          "visible_bbox_px": [
+            56,
+            91,
+            352,
+            269
+          ],
+          "sha256": "86cd4ed8ed86bdb63b54201cdffeba8ab8faa45504e9c47b8ca02350f15826b6"
+        },
+        "cortado": {
+          "path": "sprites/vegetacao/grama/cortado.png",
+          "size_px": [
+            360,
+            277
+          ],
+          "visible_bbox_px": [
+            38,
+            191,
+            177,
+            269
+          ],
+          "sha256": "e93af0320b2e3fffd1335fbef07961b66b7d6cb2662f1d49973d04db4ceca2ab"
+        }
+      },
+      "suggested_intact_height_player_ratio": 0.34,
+      "fragment_pool": [
+        {
+          "path": "fragmentos/folha/grama/fragmento_01.png",
+          "size_px": [
+            131,
+            136
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            127,
+            132
+          ],
+          "sha256": "3baa2bbcbbeb409baec944ca5e83b5442c820ee54d6931af0bb97fe040c4f3e8"
+        },
+        {
+          "path": "fragmentos/folha/grama/fragmento_02.png",
+          "size_px": [
+            129,
+            68
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            125,
+            64
+          ],
+          "sha256": "e9e4aa32e7223674118a1d96b083537d30f7a026a7b26a3892042d8d42f4e4ca"
+        },
+        {
+          "path": "fragmentos/folha/grama/fragmento_03.png",
+          "size_px": [
+            102,
+            69
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            98,
+            65
+          ],
+          "sha256": "7c86385225ca8c919efb9acb45c0f7b2991a2716eae3d7cd4ee090f871c8d25b"
+        },
+        {
+          "path": "fragmentos/folha/grama/fragmento_04.png",
+          "size_px": [
+            107,
+            84
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            103,
+            80
+          ],
+          "sha256": "f67fe9824f54b960a4e6906c4eceffeaed8b46b60124a404550ed9d57788bc1d"
+        }
+      ],
+      "durability_suggested": 1,
+      "persistent_default": false
+    },
+    {
+      "id": "samambaia",
+      "category": "vegetacao",
+      "material": "folha",
+      "frame_px": [
+        441,
+        274
+      ],
+      "pivot_px": [
+        137,
+        266
+      ],
+      "states": {
+        "intacto": {
+          "path": "sprites/vegetacao/samambaia/intacto.png",
+          "size_px": [
+            441,
+            274
+          ],
+          "visible_bbox_px": [
+            8,
+            8,
+            310,
+            266
+          ],
+          "sha256": "1c4369360e48858e22d49bf0501e095476511b21cac2ce6071005146112cfd4e"
+        },
+        "dobrado": {
+          "path": "sprites/vegetacao/samambaia/dobrado.png",
+          "size_px": [
+            441,
+            274
+          ],
+          "visible_bbox_px": [
+            84,
+            71,
+            433,
+            266
+          ],
+          "sha256": "6a2fcd965f8b851cdccb8b280202bf1b1c0571865882b4728107fa29b7e7b1a8"
+        },
+        "cortado": {
+          "path": "sprites/vegetacao/samambaia/cortado.png",
+          "size_px": [
+            441,
+            274
+          ],
+          "visible_bbox_px": [
+            57,
+            178,
+            215,
+            266
+          ],
+          "sha256": "cd84eefa5454bd5ea7b9c2f7bee1d340e52794e8d2988fa823e6c8d443030f9c"
+        }
+      },
+      "suggested_intact_height_player_ratio": 0.47,
+      "fragment_pool": [
+        {
+          "path": "fragmentos/folha/samambaia/fragmento_01.png",
+          "size_px": [
+            226,
+            156
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            222,
+            152
+          ],
+          "sha256": "1ec0fd30677ba0f13acb8cb961b31336950846aa13df93dd1d16ff4af7a2bddf"
+        },
+        {
+          "path": "fragmentos/folha/samambaia/fragmento_02.png",
+          "size_px": [
+            181,
+            84
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            177,
+            80
+          ],
+          "sha256": "e8d5a5ce2ac940887404f8649ea35df9cb3422272813213c2e36f3715af2232a"
+        },
+        {
+          "path": "fragmentos/folha/samambaia/fragmento_03.png",
+          "size_px": [
+            139,
+            88
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            135,
+            84
+          ],
+          "sha256": "f2c57af374b81e5c5004d19fc31d8f94ebeb42e23a87e17ad2e61d8a3147bd43"
+        },
+        {
+          "path": "fragmentos/folha/samambaia/fragmento_04.png",
+          "size_px": [
+            78,
+            63
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            74,
+            59
+          ],
+          "sha256": "876f9bfd1d6a555a1a793d5c49de0bd028fe3c6c4e15a967e3a4189f56c51c45"
+        }
+      ],
+      "durability_suggested": 1,
+      "persistent_default": false
+    },
+    {
+      "id": "flores",
+      "category": "vegetacao",
+      "material": "petala",
+      "frame_px": [
+        345,
+        292
+      ],
+      "pivot_px": [
+        120,
+        284
+      ],
+      "states": {
+        "intacto": {
+          "path": "sprites/vegetacao/flores/intacto.png",
+          "size_px": [
+            345,
+            292
+          ],
+          "visible_bbox_px": [
+            8,
+            8,
+            247,
+            284
+          ],
+          "sha256": "6779e7a896269be601931fe2edb5b535bcb0d7d5eb2709ba39546a2550188a2a"
+        },
+        "dobrado": {
+          "path": "sprites/vegetacao/flores/dobrado.png",
+          "size_px": [
+            345,
+            292
+          ],
+          "visible_bbox_px": [
+            28,
+            60,
+            337,
+            284
+          ],
+          "sha256": "0ce92f12e64816e03d68099de2afe3a0eff7b6478badaa44ce2b84c3c35f44b8"
+        },
+        "cortado": {
+          "path": "sprites/vegetacao/flores/cortado.png",
+          "size_px": [
+            345,
+            292
+          ],
+          "visible_bbox_px": [
+            35,
+            187,
+            212,
+            284
+          ],
+          "sha256": "aeaa0c6ea0cc89e4dcfe97d67f57d822e3c46f65cffa4494fc006dc09bfcf04a"
+        }
+      },
+      "suggested_intact_height_player_ratio": 0.42,
+      "fragment_pool": [
+        {
+          "path": "fragmentos/petala/flores/fragmento_01.png",
+          "size_px": [
+            128,
+            129
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            124,
+            125
+          ],
+          "sha256": "bf4de41595f3eae3053ad427e4e650e3d0ca788d8d9b1ffcc9ae328dc53d7f4c"
+        },
+        {
+          "path": "fragmentos/petala/flores/fragmento_02.png",
+          "size_px": [
+            136,
+            76
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            132,
+            72
+          ],
+          "sha256": "ae07e437af2b5b9a077b4f50ed3e9ff0f2d752d2dbead04395e6349a9a0ac03f"
+        },
+        {
+          "path": "fragmentos/petala/flores/fragmento_03.png",
+          "size_px": [
+            108,
+            91
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            104,
+            87
+          ],
+          "sha256": "467190712a34891a289fbb5e50c6c5b683531f413a9cff3dd9e59ca8d2ffa73e"
+        },
+        {
+          "path": "fragmentos/petala/flores/fragmento_04.png",
+          "size_px": [
+            71,
+            64
+          ],
+          "visible_bbox_px": [
+            4,
+            4,
+            67,
+            60
+          ],
+          "sha256": "897264d19813f90fe8cff07c5917e4c43ca864ebd0d16261a3a50b92f0f31e19"
+        }
+      ],
+      "durability_suggested": 1,
+      "persistent_default": false
+    }
+  ],
+  "reused": [
+    {
+      "path": "efeitos_reaproveitados/lampiao.png",
+      "size_px": [
+        149,
+        350
+      ],
+      "visible_bbox_px": [
+        8,
+        8,
+        141,
+        342
+      ],
+      "sha256": "772d7a0bbcc61c0a5ae9548204ce188911c4c1fa14f98b4388694501e2738717",
+      "original_path": "decoracao/lampiao.png",
+      "source_package": "Ruinas_do_Silencio_Arte_Completa.zip",
+      "reuse_existing_if_same_hash": true
+    },
+    {
+      "path": "efeitos_reaproveitados/sino.png",
+      "size_px": [
+        174,
+        339
+      ],
+      "visible_bbox_px": [
+        8,
+        8,
+        166,
+        331
+      ],
+      "sha256": "4c88ee6d5e95d54f33f983dc40226609fb33d85c0dc206f579ef4ad69ccac306",
+      "original_path": "decoracao/sino.png",
+      "source_package": "Ruinas_do_Silencio_Arte_Completa.zip",
+      "reuse_existing_if_same_hash": true
+    },
+    {
+      "path": "efeitos_reaproveitados/trepadeira.png",
+      "size_px": [
+        252,
+        349
+      ],
+      "visible_bbox_px": [
+        8,
+        7,
+        246,
+        341
+      ],
+      "sha256": "f62b68ac09692966ef0449953c12fde580cdc4d28c6ec9ec83d6088741b0a1f3",
+      "original_path": "decoracao/trepadeira.png",
+      "source_package": "Ruinas_do_Silencio_Arte_Completa.zip",
+      "reuse_existing_if_same_hash": true
+    },
+    {
+      "path": "efeitos_reaproveitados/estante.png",
+      "size_px": [
+        241,
+        350
+      ],
+      "visible_bbox_px": [
+        6,
+        7,
+        235,
+        342
+      ],
+      "sha256": "c7ac6478099464b440308f473e42838a9d22cd0c16233034320daf6b09f33b68",
+      "original_path": "decoracao/estante.png",
+      "source_package": "Ruinas_do_Silencio_Arte_Completa.zip",
+      "reuse_existing_if_same_hash": true
+    },
+    {
+      "path": "efeitos_reaproveitados/FX_respingo.png",
+      "size_px": [
+        335,
+        269
+      ],
+      "visible_bbox_px": [
+        4,
+        4,
+        331,
+        265
+      ],
+      "sha256": "11230b77141e9ddd3b847b702d45e0380b0b5cc93e689612a02895be2846b0cc",
+      "original_path": "efeitos/FX_respingo.png",
+      "source_package": "Ruinas_do_Silencio_Arte_Completa.zip",
+      "reuse_existing_if_same_hash": true
+    },
+    {
+      "path": "efeitos_reaproveitados/FX_ondulacao.png",
+      "size_px": [
+        319,
+        118
+      ],
+      "visible_bbox_px": [
+        4,
+        4,
+        315,
+        114
+      ],
+      "sha256": "1d148ff43f3fb0d76d164eab917c27fb304db9ab6aeb9b4f03827e4e38bb7c27",
+      "original_path": "efeitos/FX_ondulacao.png",
+      "source_package": "Ruinas_do_Silencio_Arte_Completa.zip",
+      "reuse_existing_if_same_hash": true
+    },
+    {
+      "path": "efeitos_reaproveitados/FX_poeira.png",
+      "size_px": [
+        249,
+        309
+      ],
+      "visible_bbox_px": [
+        4,
+        4,
+        245,
+        305
+      ],
+      "sha256": "0543297787c2f12a6110fa9585ab6a9cf5966a7c47224bf0aa9e278e7b32af43",
+      "original_path": "efeitos/FX_poeira.png",
+      "source_package": "Ruinas_do_Silencio_Arte_Completa.zip",
+      "reuse_existing_if_same_hash": true
+    },
+    {
+      "path": "efeitos_reaproveitados/FX_folha.png",
+      "size_px": [
+        207,
+        180
+      ],
+      "visible_bbox_px": [
+        4,
+        4,
+        203,
+        176
+      ],
+      "sha256": "0edf58edd01eb7af680a0e9785784af1828dde326a6640da647c788604815e1b",
+      "original_path": "efeitos/FX_folha.png",
+      "source_package": "Ruinas_do_Silencio_Arte_Completa.zip",
+      "reuse_existing_if_same_hash": true
+    },
+    {
+      "path": "efeitos_reaproveitados/FX_petalas.png",
+      "size_px": [
+        283,
+        286
+      ],
+      "visible_bbox_px": [
+        4,
+        4,
+        279,
+        282
+      ],
+      "sha256": "5f74bf812d145e02b6bd3eec4fac56c293202286891b22a2e00267f753dd2bdf",
+      "original_path": "efeitos/FX_petalas.png",
+      "source_package": "Ruinas_do_Silencio_Arte_Completa.zip",
+      "reuse_existing_if_same_hash": true
+    }
+  ],
+  "provenance": {
+    "new_sprites": "original generated artwork based on the existing Travessia project style, transparency cleaned and sprites isolated",
+    "reused": "byte-identical assets from previous Travessia art package"
+  }
+}

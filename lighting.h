@@ -221,7 +221,11 @@ struct System {
                 a=b;
             }
         }
-        for(auto &p:cfg.lights)if(p.site==last)point(p);
+        for(auto p:cfg.lights)if(p.site==last){
+            if(last==Ruins::Archive&&p.x==1829&&p.y==1164)
+                p.x+=int(206*lampSwing(time));
+            point(p);
+        }
         // These sources follow the live LDtk anchors and disappear with their props.
         if(!m.sanctum){
             auto &level=Ruins::level(last);

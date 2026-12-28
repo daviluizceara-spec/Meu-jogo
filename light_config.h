@@ -12,6 +12,7 @@ asm(".section .rodata");
 asm(".balign 16\ntravLightConfig:\n.incbin \"lighting.cfg\"\n.byte 0\n.text");
 extern "C" const char travLightConfig[];
 namespace Light {
+inline float lampSwing(float time){return .08749f*sinf(time*1.73f);}
 struct Palette { unsigned far=0xffffff, ground=0xffffff, near=0xffffff, fog=0xffffff; };
 struct Point { int site,x,y,r; unsigned color; float power, decay, bloom; };
 struct Beam { int site,x,y,drift,length,r; float power; };

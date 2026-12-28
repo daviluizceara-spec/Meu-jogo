@@ -128,6 +128,7 @@ struct Combat {
         }
     }
     Action action;
+    unsigned swingSerial=0;
     Target targets[4] = {{620, 773}, {925, 575}, {1525, 603}, {1940, 380}};
     Shard sparks[64]{};
     unsigned nextSpark = 0;

@@ -168,8 +168,45 @@ struct Nascente {
         }
     }
 
+    // Console cache contains just the visible spans. Validate before publishing
+    // either pointer, so a short read never leaves a partially drawable room.
+    bool loadMasonry(const Ruins::Level &level,const char *path) {
+        static_assert(sizeof(Run)==16 && sizeof(unsigned)==4,"Terrain format");
+        if(walls)return runs!=nullptr;
+        Data file(path);
+        int header[6];
+        if(!file.read(header,sizeof header)||header[0]!=0x314e5354||
+           header[1]!=px(level.w)||header[2]!=px(level.h)||unsigned(header[5])>1)return false;
+        int w=header[1],h=header[2],rows=header[3],pixels=header[4];
+        if(rows<=0||rows>65536||pixels<rows||pixels>12000000||pixels>1LL*w*h)return false;
+        auto lines=static_cast<Run*>(malloc(sizeof(Run)*rows));
+        if(!lines||!file.read(lines,sizeof(Run)*rows)){free(lines);return false;}
+        int end=0,lastY=-1,lastX=0;
+        for(int i=0;i<rows;i++){
+            auto &r=lines[i];
+            if(r.y<0||r.y>=h||r.y<lastY||(r.y==lastY&&r.x<lastX)||
+               r.x<0||r.x>=w||r.length<1||r.length>w-r.x||r.offset!=end||r.length>pixels-end){
+                free(lines);return false;
+            }
+            lastY=r.y;lastX=r.x+r.length;end+=r.length;
+        }
+        if(end!=pixels){free(lines);return false;}
+        auto data=static_cast<unsigned*>(malloc(4u*pixels));
+        if(!data){free(lines);return false;}
+        for(int pos=0;pos<pixels;){
+            int n=clamp(pixels-pos,1,16384);
+            if(!file.read(data+pos,n*4)){free(lines);free(data);return false;}
+            pos+=n;
+        }
+        ww=w;wh=h;originalGrid=header[5];runCount=rows;wallPixels=pixels;
+        runs=lines;walls=data;
+        return true;
+    }
     // Build the masonry once from the loaded IntGrid. The mask excludes one-way platforms.
     bool prepare(const Ruins::Level &level) {
+#ifdef PS4
+        return loadMasonry(level,"/app0/assets/terrain.bin");
+#else
         int cols = level.w / 16, rows = level.h / 16;
         if (walls)
             return runs != nullptr;
@@ -263,6 +300,7 @@ struct Nascente {
                 sheets[i].data = nullptr;
             }
         return true;
+#endif
     }
     void masonry(Ink ink) const {
         int x = ink.project(ink.cx), y = ink.project(ink.cy);

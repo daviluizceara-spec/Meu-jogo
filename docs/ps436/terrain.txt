@@ -1,0 +1,5 @@
+49 views identical, 3948 spans, 2205959 pixels, 8887004 bytes resident vs 19660800 bytes full canvas
+Invalid cache rejected
+Invalid cache rejected
+242 layers + original grid
+NAS2: 23136780 bytes identical after decoding.

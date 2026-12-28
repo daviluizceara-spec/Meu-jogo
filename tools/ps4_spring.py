@@ -7,7 +7,7 @@ source = Path("assets/nascente.bin")
 target = source.with_suffix(".zbin")
 temp = target.with_suffix(".zbin.tmp")
 # The stand-alone 01.20 preview uses the old panoramas. Gallery supplies
-# their replacement in the shipping game. Preserve all active records verbatim.
+# their replacement in the shipping game. Layer 30 is baked by ps4_terrain.cpp.
 with source.open("rb") as src:
     magic, count = struct.unpack("<4sI",src.read(8))
     if magic != b'NAS2':
@@ -17,7 +17,7 @@ with source.open("rb") as src:
         header = src.read(56)
         name,w,h,x,y,layer,n = struct.unpack('<32s6i',header)
         raw = src.read(w*h*n*(1 if layer == 45 else 4))
-        if layer not in (0,10,18):
+        if layer not in (0,10,18,30):
             keep.append(header+raw)
     grid = src.read()
     if len(grid)!=240*180:

@@ -110,9 +110,9 @@ struct Game {
     // entering native code so the last completed step survives an abrupt exit.
     static void checkpoint(const char *step, bool reset=false) {
 #ifdef PS4
-        const char *path="/data/Travessia-135.log";
+        const char *path="/data/Travessia-136.log";
 #else
-        const char *path="Travessia-135.log";
+        const char *path="Travessia-136.log";
 #endif
         if (auto f=fopen(path,reset?"w":"a")) {
             fprintf(f,"%s\n",step);
@@ -452,7 +452,7 @@ struct Game {
         const char *motionPath="assets/motion.bin";
 #endif
         if(!room.loadRegion(motionPath,progress) ||
-           (progress("08   Terreno"),!room.spring.prepare(Ruins::level(Ruins::Spring)))) {
+           (progress("08   Terreno pré-carregado"),!room.spring.prepare(Ruins::level(Ruins::Spring)))) {
             checkpoint("Asset failure");
             Interface::Canvas{pixels()}.text(Interface::Menu,160,520,"Falha de leitura");
             present();

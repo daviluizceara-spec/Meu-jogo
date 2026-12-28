@@ -1,0 +1,6 @@
+Queued attack keeps the direction at button press OK
+24 cases OK: ground/air, left/right, 3 arcs, hit and miss, sound cues, single contact, freeze length
+Ascending blade misses target 310 px above initial foot position during descent, both sides OK
+Queued jump during hitstop, chained attack, motion and camera with hitstop off OK
+Lab toggles, parameter limits and attack edge detection OK
+31 audio events at 48 kHz, playback and mute OK

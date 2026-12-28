@@ -8,6 +8,7 @@
 #include "gallery.h"
 #include "npc_art.h"
 #include "scatter.h"
+#include "vfx.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -17,6 +18,7 @@ struct Room {
     Nascente spring;
     Gallery gallery;
     Scatter::Garden decor;
+    Vfx::System vfx;
     Light::System lighting;
     Grading::State grading;
     NpcArt npcs;
@@ -36,6 +38,7 @@ struct Room {
         if (!npcs.load() || !gallery.load() || !stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
         decor.build(gallery);
+        vfx.init(gallery);
         return true;
     }
     bool labArt() {
@@ -155,6 +158,11 @@ struct Room {
         }
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
         bool lit=false;
+        bool enhanced=fight && m.site>=0 && vfx.cfg.quality;
+        if(fight)vfx.update({dst,cx,cy,zoom},m,*fight,lighting.cfg);
+        gallery.wind=enhanced ? vfx.wind : 0;
+        gallery.walker=enhanced ? &m : nullptr;
+        if(enhanced)m.wind+=.0028f*vfx.wind;
         const auto *curve=grading.select(m.site,journey?journey->blendTime():0,Journey::span-6,journey&&journey->leaving);
         if (m.site >= 0) {
             if (sky) {
@@ -183,7 +191,7 @@ struct Room {
                 g.view=world;
                 if(!m.sanctum) decor.draw(g);
                 if (m.site==Ruins::Spring) {
-                    spring.draw(world,m,stone,rest,true);
+                    spring.draw(world,m,stone,rest,true,enhanced);
                     if (!(m.flags & Ruins::Victory))
                         if(auto p=Ruins::level(m.site).find(Ruins::Lift))
                             g.put(35,p->x,p->y,226);
@@ -294,7 +302,7 @@ struct Room {
             }
         }
         // Dust remains in world space while the camera follows the character.
-        for (const auto &p : m.dust)
+        if(!enhanced)for (const auto &p : m.dust)
             if (p.life > 0) {
                 float life = p.life / p.duration;
                 float radius = zoom * p.radius * (.4f + .6f * life);
@@ -315,6 +323,7 @@ struct Room {
                     }
                 }
             }
+        if(enhanced)vfx.draw(m,*fight,false,0xffffff);
         if(lit) lighting.apply(m,curve);
         else if(curve) Light::System::gradeOnly(dst,*curve);
         unsigned ambient=curve?curve->character:0xffffff;
@@ -349,13 +358,15 @@ struct Room {
             actor.draw(dst, m, fight->action, zoom, actorScale,ambient);
             Hud::petals(ink, m, fight->life);
             ink.recoil(m);
-            ink.effects(*fight);
+            ink.effects(*fight,enhanced);
+            if(enhanced)vfx.draw(m,*fight,true,ambient);
         }
         gallery.tint=lit?lighting.pal.near:0xffffff;
         if(curve)gallery.tint=Grading::modulate(gallery.tint,curve->foreground);
         if(m.site==Ruins::Spring&&!m.sanctum) spring.foreground(ink,gallery.tint);
         if(inRegion && gallery.active==Gallery::skyId(m.site)) gallery.foreground(m);
         gallery.tint=0xffffff;
+        gallery.walker=nullptr;
         ink.debug(m, *fight);
         ink.zoom = 1;
         if (m.sanctum)

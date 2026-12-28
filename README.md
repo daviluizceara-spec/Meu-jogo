@@ -1,5 +1,6 @@
 # Meu jogo · Travessia
 
+**Travessia 01.34 · Efeitos ambientais e combate** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.34/docs/vfx/Travessia-134.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.34/docs/vfx/Travessia-134.pkg) · [Prévia e medições](docs/vfx/)
 **Travessia 01.33 · Transição para preto** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.33/docs/fade/Travessia-133.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.33/docs/fade/Travessia-133.pkg) · [Vídeo e testes](docs/fade/)
 
 **Travessia 01.32 · Passagens das Ruínas** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.32/docs/links/Travessia-132.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.32/docs/links/Travessia-132.pkg) · [Vídeo e testes](docs/links/)

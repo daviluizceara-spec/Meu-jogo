@@ -340,8 +340,8 @@ struct Ink {
             diamond(x, y, 93, 9, 0xffffef, f);
         }
     }
-    void effects(const Combat &c) {
-        for (auto &p : c.sparks)
+    void effects(const Combat &c,bool textured=false) {
+        if(!textured)for (auto &p : c.sparks)
             if (p.age) {
                 int x = int(p.x) - cx, y = int(p.y) - cy;
                 int a = p.age < 12 ? p.age * 20 : 240;

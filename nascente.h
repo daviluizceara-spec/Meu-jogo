@@ -129,7 +129,7 @@ struct Nascente {
         drawAt(ink.buf, get("ruinas_distantes"), -clamp(ink.project(ink.cx) / 7, 0, 100),
                783 - ink.project(ink.cy) / 2);
     }
-    void planes(Ink ink, int first, int last, float time, bool regional=false,unsigned tint=0xffffff) const {
+    void planes(Ink ink, int first, int last, float time, bool regional=false,unsigned tint=0xffffff,const Motion *walker=nullptr) const {
         for (int i = 0; i < n; ++i) {
             auto &t = sheets[i];
 
@@ -155,8 +155,13 @@ struct Nascente {
             }
             float wind = 0;
             if (!strncmp(t.name,"folhas_",7) || !strncmp(t.name,"grama_",6) ||
-                !strncmp(t.name,"planta_",7) || !strncmp(t.name,"flores_",7))
+                !strncmp(t.name,"planta_",7) || !strncmp(t.name,"flores_",7)){
                 wind = t.h * .037f * (sinf(1.65f*time + .009f*t.x) + .28f*sinf(3.1f*time + i));
+                if(walker){
+                    float dx=t.x+t.w*.5f-walker->x*ink.zoom,dy=t.y+t.h-walker->y*ink.zoom;
+                    wind+=t.h*limit(walker->vx/2500,-.23f,.23f)*Motion::ease(1-fabsf(dx)/116)*Motion::ease(1-fabsf(dy)/86);
+                }
+            }
             if (t.layer == 40)
                 lightPool(ink,x+t.w/2,y+t.h/2,t.w*2/3,t.h*3/4,0xff060c19,153);
             drawAt(ink.buf, t, x, y, 0, flow, wind,tint);
@@ -323,7 +328,7 @@ struct Nascente {
             }
         }
     }
-    void draw(Ink ink, const Motion &m, const Calcario &stone, int rest, bool regional=false) {
+    void draw(Ink ink, const Motion &m, const Calcario &stone, int rest, bool regional=false,bool reactive=false) {
         using namespace Ruins;
         auto &levelA = level(Spring);
         if (!walls && !prepare(levelA))
@@ -338,7 +343,7 @@ struct Nascente {
         masonry(ink);
         // An external LDtk override may move the floor. Never show stale platforms there.
         if (originalGrid) {
-            planes(ink, 34, 44, m.time, regional);
+            planes(ink, 34, 44, m.time, regional,0xffffff,reactive?&m:nullptr);
             auto lamp = [&](int x, int y, int radius) {
                 lightPool(ink,ink.project(x-ink.cx),ink.project(y-ink.cy),radius,radius,
                           0xffffa34c,55 + int(5*sinf(m.time*4 + x)));

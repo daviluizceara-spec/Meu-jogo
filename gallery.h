@@ -15,6 +15,8 @@ struct Gallery {
         unsigned char *jpeg = nullptr;
         ~Tile(){free(pixels); free(jpeg);}
     } art[126];
+    float wind=0;
+    const Motion *walker=nullptr;
     int active = -1, incoming = -1;
 #ifdef SDL_MAJOR_VERSION
     SDL_Thread *loader = nullptr;
@@ -149,6 +151,11 @@ struct Gallery {
             X+=int(w*pose.dx); Y+=int(h*pose.dy);
             w=int(w*pose.sx); h=int(h*pose.sy);
             opacity=int(opacity*pose.alpha); bend=pose.graus*.0174533f;
+        }
+        if(walker && (id==17||id==18||id==20||id==67||id==70||id==71||id==87)){
+            bend+=wind*.0018f;
+            float influence=Motion::ease(1-fabsf(x-walker->x)/154)*Motion::ease(1-fabsf(y-walker->y)/138);
+            bend-=influence*limit(walker->vx/1870,-.32f,.32f);
         }
         if(w<=0 || h<=0 || opacity<=0 || w>2048) return;
         int top=hanging?4*h/t.h:t.ay*h/t.h;

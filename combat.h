@@ -138,6 +138,11 @@ struct Combat {
     unsigned seed = 41;
     int sounds = 0;
     Blade blade{};
+    enum Material {Practice, Shell, Pearl, Armour};
+    Material material=Practice;
+    static Material surface(const Vespera&){return Shell;}
+    static Material surface(const Nacar&){return Pearl;}
+    static Material surface(const Guardian&){return Armour;}
     int flash = 0;
     Point2 point{};
     float noise() {
@@ -153,6 +158,7 @@ struct Combat {
         burstAt(pos);
     }
     void burstAt(Point2 pos) {
+        material=Practice;
         point = pos;
         freeze = lab.stop;
         shakeLife = 15;
@@ -238,6 +244,7 @@ template <class Enemy> inline void Combat::strike(Enemy &target, const Enemy &ol
                 if (hypotf(p.x - center.x, p.y - center.y) <= part.radius + lab.edge) {
                     int previous = freeze;
                     burstAt(p);
+                    material=surface(target);
                     life.add(1);
                     sounds |= target.hurt(action.direction, action.kind, action.aerial);
                     impactCut = action.kind;

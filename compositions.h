@@ -490,7 +490,7 @@ inline void Gallery::compose(const Motion &m) {
         }
     }
     // Stagger airborne details independently of tile boundaries.
-    for(int x=313;x<l.w;x+=729)
+    if(!walker)for(int x=313;x<l.w;x+=729)
         for(int y=555;y<l.h+200;y+=804) {
             int fx=site==Garden?((x+y)%5?105:104):site==Bridge?104:103;
             far(fx,x+(y*7%339),y+(x*13%271),fx==104?38:141,191);

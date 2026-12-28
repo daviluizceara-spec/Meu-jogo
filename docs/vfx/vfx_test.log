@@ -1,0 +1,54 @@
+mote 36 pixels OK
+leaf 223 pixels OK
+spore 44 pixels OK
+drop 150 pixels OK
+ripple 1297 pixels OK
+spray 120 pixels OK
+mist 9239 pixels OK
+fog 34377 pixels OK
+ember 12 pixels OK
+mineral 40 pixels OK
+chip 36 pixels OK
+step 396 pixels OK
+dash 767 pixels OK
+splash 2700 pixels OK
+edge 96 pixels OK
+shard 130 pixels OK
+wave 8242 pixels OK
+lume 249 pixels OK
+heal 59 pixels OK
+tell 83 pixels OK
+C moth 2864 1184
+H moth 2112 2608
+A reduced/full budget and repeat OK, update 1.34 us draw 651.26 us
+B reduced/full budget and repeat OK, update 0.66 us draw 299.93 us
+C reduced/full budget and repeat OK, update 0.59 us draw 118.99 us
+D reduced/full budget and repeat OK, update 0.59 us draw 297.83 us
+E reduced/full budget and repeat OK, update 0.49 us draw 341.11 us
+F reduced/full budget and repeat OK, update 1.25 us draw 603.09 us
+G reduced/full budget and repeat OK, update 0.85 us draw 379.84 us
+H reduced/full budget and repeat OK, update 0.93 us draw 391.62 us
+I reduced/full budget and repeat OK, update 0.48 us draw 47.98 us
+J reduced/full budget and repeat OK, update 0.59 us draw 333.59 us
+Three impact materials, hit-stop deduplication OK
+A NASCENTE off median 9.093 ms p95 10.407 late 0/90 peak 0
+A NASCENTE on median 9.978 ms p95 11.303 late 0/90 peak 128
+B ATRIO on median 8.968 ms p95 9.741 late 0/90 peak 81
+B ATRIO off median 8.504 ms p95 9.821 late 1/90 peak 0
+C PONTE off median 10.958 ms p95 14.125 late 0/90 peak 0
+C PONTE on median 11.184 ms p95 13.357 late 1/90 peak 71
+D ABISMO on median 9.541 ms p95 10.709 late 0/90 peak 64
+D ABISMO off median 9.380 ms p95 10.845 late 2/90 peak 0
+E ARQUIVO off median 8.976 ms p95 10.112 late 0/90 peak 0
+E ARQUIVO on median 9.349 ms p95 11.425 late 3/90 peak 57
+F CANAL on median 9.885 ms p95 12.817 late 0/90 peak 108
+F CANAL off median 9.531 ms p95 11.783 late 0/90 peak 0
+G JARDIM off median 10.906 ms p95 11.765 late 0/90 peak 0
+G JARDIM on median 11.463 ms p95 13.672 late 2/90 peak 99
+H CORO on median 13.050 ms p95 18.870 late 12/90 peak 104
+H CORO off median 12.668 ms p95 18.533 late 7/90 peak 0
+I VIGILIA off median 8.166 ms p95 10.154 late 0/90 peak 0
+I VIGILIA on median 8.159 ms p95 12.655 late 1/90 peak 60
+J SANTUARIO on median 7.884 ms p95 8.711 late 0/90 peak 73
+J SANTUARIO off median 7.293 ms p95 9.349 late 0/90 peak 0
+Mean off 9.864 / on 10.321 ms, system 173736 bytes

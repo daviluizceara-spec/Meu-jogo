@@ -1,0 +1,1 @@
+49 views identical, 3948 spans, 2205959 pixels, 8887004 bytes resident vs 19660800 bytes full canvas

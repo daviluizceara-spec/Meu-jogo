@@ -310,7 +310,12 @@ inline void Gallery::compose(const Motion &m) {
         relief(m);
         tint=saved;
     }
-    auto far=[&](int id,int x,int y,int w,int a=140){put(id,x,y,w,a,.65f);};
+    auto far=[&](int id,int x,int y,int w,int a=140){
+        // On console, mist and beams come from the atmosphere and particle
+        // systems. Avoid drawing overlapping mist cards over the panorama.
+        if(reducedGraphics&&(id==98||id==99))return;
+        put(id,x,y,w,a,.65f);
+    };
     auto hang=[&](int id,int x,int y,int w,int a=226){put(id,x,y,w,a,1,0,true);};
     auto light=[&](int x,int y,int w){far(99,x,y,w,90);};
     auto flame=[&](int x,int y,int w){

@@ -19,6 +19,13 @@ struct Room {
     Gallery gallery;
     Scatter::Garden decor;
     Vfx::System vfx;
+    bool reducedGraphics=false;
+    void useReducedGraphics(){
+        reducedGraphics=true;
+        lighting.cfg.quality=std::min(lighting.cfg.quality,1);
+        vfx.cfg.quality=std::min(vfx.cfg.quality,1);
+        gallery.reducedGraphics=true;
+    }
     Light::System lighting;
     Grading::State grading;
     NpcArt npcs;
@@ -53,7 +60,7 @@ struct Room {
         decor.build(gallery);
         vfx.init(gallery);
 #ifdef PS4
-        vfx.cfg.quality=1;
+        useReducedGraphics();
 #endif
         return true;
     }
@@ -340,8 +347,8 @@ struct Room {
                 }
             }
         if(enhanced)vfx.draw(m,*fight,false,0xffffff);
-        if(lit) lighting.apply(m,curve);
-        else if(curve) Light::System::gradeOnly(dst,*curve);
+        if(lit) lighting.apply(m,reducedGraphics?nullptr:curve);
+        else if(curve&&!reducedGraphics) Light::System::gradeOnly(dst,*curve);
         unsigned ambient=curve?curve->character:0xffffff;
         npcs.world({dst,cx,cy,zoom},m,journey,ambient);
         if (!fight) {

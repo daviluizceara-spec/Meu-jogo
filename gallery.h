@@ -15,6 +15,7 @@ struct Gallery {
         unsigned char *jpeg = nullptr;
         ~Tile(){free(pixels); free(jpeg);}
     } art[126];
+    bool reducedGraphics=false;
     float wind=0;
     const Motion *walker=nullptr;
     int active = -1, incoming = -1;
@@ -225,6 +226,7 @@ struct Gallery {
 #endif
     }
     void lamp(int x,int y,int radius,unsigned color=0xffffb460) {
+        if(reducedGraphics) return; // The lighting grid already draws the practical light.
         Nascente::lightPool(view,sx(x),sy(y),radius,radius,color,52+int(6*sinf(seconds*3+x)));
     }
     void relief(const Motion &m);

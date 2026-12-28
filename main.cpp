@@ -9,6 +9,7 @@
 #include "menus.h"
 #ifdef PS4
 #include <orbis/libkernel.h>
+#include "console_frame.h"
 #define TRAV_SERIAL_BOOT
 #endif
 struct Game {
@@ -80,6 +81,10 @@ struct Game {
         return in;
     }
     bool present() {
+#ifdef PS4
+        if(copyConsoleFrame(*screen,pixels(),width,height))
+            return !SDL_UpdateWindowSurface(window);
+#endif
 #ifdef _WIN32
         // The window surface can be invalidated by a display change.
         screen = SDL_GetWindowSurface(window);
@@ -110,9 +115,9 @@ struct Game {
     // entering native code so the last completed step survives an abrupt exit.
     static void checkpoint(const char *step, bool reset=false) {
 #ifdef PS4
-        const char *path="/data/Travessia-136.log";
+        const char *path="/data/Travessia-137.log";
 #else
-        const char *path="Travessia-136.log";
+        const char *path="Travessia-137.log";
 #endif
         if (auto f=fopen(path,reset?"w":"a")) {
             fprintf(f,"%s\n",step);
@@ -485,6 +490,13 @@ struct Game {
 #ifdef TRAV_SERIAL_BOOT
         bool firstDisplayed=false,startedScene=false;
 #endif
+#ifdef PS4
+        Uint64 logicTotal=0,drawTotal=0,presentTotal=0;
+        unsigned samples=0;
+        double logicMs=0,drawMs=0,presentMs=0;
+        bool loggedPerformance=false;
+        show=true;
+#endif
         while (!done) {
             auto now = SDL_GetPerformanceCounter();
             auto tick = (now - start) * 60 / freq;
@@ -520,6 +532,9 @@ struct Game {
                 }
                 start = mark = SDL_GetPerformanceCounter();
                 next = frames = 0;
+#ifdef PS4
+                logicTotal=drawTotal=presentTotal=samples=0;
+#endif
                 continue;
             }
             if (muteJump && !reading) {
@@ -549,16 +564,56 @@ struct Game {
 #ifdef TRAV_SERIAL_BOOT
             if(!firstDisplayed && journey.fade<Journey::span-6) { checkpoint("Drawing"); firstDisplayed=true; }
 #endif
-            room.explore((unsigned *)buffer->pixels, m, combat, journey);
+#ifdef PS4
+            const auto drawStart=SDL_GetPerformanceCounter();
+#endif
+            room.explore(pixels(), m, combat, journey);
+#ifdef PS4
+            const auto drawEnd=SDL_GetPerformanceCounter();
+#endif
             if (now - mark >= freq) {
                 rate = int(frames * double(freq) / (now - mark) + .5);
                 frames = 0;
                 mark = now;
+#ifdef PS4
+                if(samples){
+                    double ms=1000.0/(double(freq)*samples);
+                    logicMs=logicTotal*ms;
+                    drawMs=drawTotal*ms;
+                    presentMs=presentTotal*ms;
+                    logicTotal=drawTotal=presentTotal=0;
+                    samples=0;
+                    if(startedScene&&!loggedPerformance){
+                        char line[128];
+                        snprintf(line,sizeof line,"FPS %d | CPU %.1f | Cena %.1f | TV %.1f ms",rate,logicMs,drawMs,presentMs);
+                        checkpoint(line);
+                        loggedPerformance=true;
+                    }
+                }
+#endif
             }
-            if (show)
+            if (show){
+#ifdef PS4
+                char line[128];
+                snprintf(line,sizeof line,"%d FPS   CPU %.1f   Cena %.1f   TV %.1f ms",rate,logicMs,drawMs,presentMs);
+                Interface::Canvas ui{pixels()};
+                ui.rect(96,194,610,43,0x0e1520,233);
+                ui.text(Interface::Small,112,224,line,Interface::ivory);
+#else
                 fps(rate);
+#endif
+            }
+#ifdef PS4
+            const auto presentStart=SDL_GetPerformanceCounter();
+#endif
             if (!present())
                 return false;
+#ifdef PS4
+            logicTotal+=drawStart-now;
+            drawTotal+=drawEnd-drawStart;
+            presentTotal+=SDL_GetPerformanceCounter()-presentStart;
+            ++samples;
+#endif
 #ifdef TRAV_SERIAL_BOOT
             if(firstDisplayed && !journey.fade && !startedScene){checkpoint("Gameplay");startedScene=true;}
 #endif

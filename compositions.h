@@ -97,7 +97,7 @@ inline void Gallery::structures(const Motion &m) {
 
 // Indices follow arte/regiao/manifesto.json. region_art.py checks their order.
 // Resolve the visible runs of each block, suppressing internal horizontal edges.
-inline void Gallery::terrain(const Motion &m,int softening) {
+inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
     using namespace Ruins;
     bool wild=site==Garden || site==Steps || site==Canal;
     int materialId=wild?22:21;
@@ -176,7 +176,7 @@ inline void Gallery::terrain(const Motion &m,int softening) {
                     int id=wild ? (site==Garden?16:key%3?53:19) : (key%2?25:26);
                     int h=clamp(w/2,78,199);
                     put(id,at,y-h/3,(w+26)*(key%2?-1:1),183,1,h,true);
-                    if(key%3==0) put(site==Garden?72:16,at-24,y-20,109,176,1,156,true);
+                    if(!scatter && key%3==0) put(site==Garden?72:16,at-24,y-20,109,176,1,156,true);
                 }
             }
             x=end;
@@ -208,7 +208,7 @@ inline void Gallery::terrain(const Motion &m,int softening) {
         int x=key%2 ? from+40:to-40;
         if((key%4)==1 || (wild && key%3==0))
             put(site==Garden?72:16,x,y+6,(key%2?1:-1)*(59+int(key%85)),190,1,0,true);
-        if((key%3==0 || wild) && length>=210) {
+        if(!scatter && (key%3==0 || wild) && length>=210) {
             int leaf=wild?(site==Garden?70:site==Canal?67:52):site==Archive?59:site==Bridge?51:15;
             put(leaf,x,y+7,(key%2?-1:1)*(69+int(key%80)),203);
         }

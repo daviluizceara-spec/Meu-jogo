@@ -1,5 +1,7 @@
 # Meu jogo · Travessia
 
+**Travessia 01.30 · Composição orgânica** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.30/docs/scatter/Travessia-130.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.30/docs/scatter/Travessia-130.pkg) · [Antes e depois das dez salas](docs/scatter/)
+
 **Travessia 01.29 · Gradação de cor** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.29/docs/grading/Travessia-129.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.29/docs/grading/Travessia-129.pkg) · [Comparação dos biomas e testes](docs/grading/)
 
 **Travessia 01.28 · Iluminação 2D** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.28/docs/light/Travessia-128.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.28/docs/light/Travessia-128.pkg) · [Comparação visual, ajustes e testes](docs/light/)

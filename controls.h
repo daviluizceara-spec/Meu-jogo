@@ -139,7 +139,7 @@ struct Controls : LabButtons {
 #else
 struct Controls : LabButtons {
     SDL_GameController *pad = nullptr;
-    bool toggleDisplay = false, toggleGrade = false;
+    bool toggleDisplay = false, toggleDecor = false, toggleGrade = false;
     Controls() { SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER); }
     ~Controls() {
         if (pad)
@@ -164,6 +164,7 @@ struct Controls : LabButtons {
                 padMode=false;
                 auto sym=e.key.keysym.sym;
                 toggleGrade|=sym==SDLK_F7;
+                toggleDecor|=sym==SDLK_F8;
                 enter|=(sym==SDLK_RETURN || sym==SDLK_KP_ENTER) && !(e.key.keysym.mod&KMOD_ALT);
                 mapKey|=sym==SDLK_m;
 #ifdef _WIN32

@@ -62,6 +62,10 @@ struct Game {
     Input poll(Controls &keys, bool &show, bool &done, Settings *lab = nullptr) {
         auto in = keys.poll(show, done, lab);
 #ifndef PS4
+        if (keys.toggleDecor) {
+            keys.toggleDecor=false;
+            if (!keys.modal) room.decor.enabled=!room.decor.enabled;
+        }
         if (keys.toggleGrade) {
             keys.toggleGrade=false;
             if (!keys.modal) room.grading.settings.enabled=!room.grading.settings.enabled;

@@ -7,6 +7,7 @@
 #include "scenery.h"
 #include "gallery.h"
 #include "npc_art.h"
+#include "scatter.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -15,6 +16,7 @@ struct Room {
     Calcario stone;
     Nascente spring;
     Gallery gallery;
+    Scatter::Garden decor;
     Light::System lighting;
     Grading::State grading;
     NpcArt npcs;
@@ -33,6 +35,7 @@ struct Room {
         grading.init();
         if (!npcs.load() || !gallery.load() || !stone.load() || !spring.load() || !actor.load(path) || !moth.load() || !hud.load() || !jelly.load() || !guardian.load())
             return false;
+        decor.build(gallery);
         return true;
     }
     bool labArt() {
@@ -168,6 +171,7 @@ struct Room {
                 g.compose(m);
                 if(lit&&!m.sanctum)Light::Reflection::draw(lighting.cfg,g.view,m.site,m.time);
                 g.view=world;
+                if(!m.sanctum) decor.draw(g);
                 if (m.site==Ruins::Spring) {
                     spring.draw(world,m,stone,rest,true);
                     if (!(m.flags & Ruins::Victory))
@@ -175,7 +179,7 @@ struct Room {
                             g.put(35,p->x,p->y,226);
                 }
                 else {
-                    g.terrain(m,curve?grading.rooms[m.site].soften:0);
+                    g.terrain(m,curve?grading.rooms[m.site].soften:0,decor.enabled && !m.sanctum);
                     auto &l=Ruins::level(m.site);
                     if (auto p=l.find(Ruins::Seat)) {
                         spring.glow(world,p->x,p->y,rest?155:73);

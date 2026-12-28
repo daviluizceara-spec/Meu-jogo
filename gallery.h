@@ -154,16 +154,6 @@ struct Gallery {
             if(id==94 || id==95) row=clamp(row+int(2*sinf(row*.16f-seconds*8)),0,t.h-1);
             auto src=t.pixels+row*t.w;
             auto dst=view.buf+(j+base)*width+off+l;
-            if(tint!=0xffffff){
-                for(int i=l;i<r;i++,dst++){
-                    auto p=Light::tint(src[u[i]],tint);
-#ifdef REGION_AUDIT
-                    covered|=p>>24;
-#endif
-                    *dst=Nascente::over(*dst,opacity==256?p:blend2(0,p,opacity));
-                }
-                continue;
-            }
             int i=l;
 #if defined(__SSE2__) && !defined(TRAV_SCALAR)
             // Four independent nearest samples, still in the original painter's order.
@@ -178,6 +168,7 @@ struct Gallery {
                 covered|=any>>24;
 #endif
                 auto p=_mm_set_epi32(d,c,b,a);
+                if(tint!=0xffffff) p=Light::grade(p,Light::gains(tint),zero);
                 if(opacity!=256) {
                     auto lo=_mm_mullo_epi16(_mm_unpacklo_epi8(p,zero),gain);
                     auto hi=_mm_mullo_epi16(_mm_unpackhi_epi8(p,zero),gain);
@@ -196,6 +187,7 @@ struct Gallery {
 #endif
             for(;i<r;i++,dst++) {
                 unsigned p=src[u[i]];
+                if(tint!=0xffffff) p=Light::tint(p,tint);
                 if(!p) continue;
 #ifdef REGION_AUDIT
                 covered|=p>>24;
@@ -211,7 +203,7 @@ struct Gallery {
         Nascente::lightPool(view,sx(x),sy(y),radius,radius,color,52+int(6*sinf(seconds*3+x)));
     }
     void structures(const Motion &m);
-    void terrain(const Motion &m,int softening=0);
+    void terrain(const Motion &m,int softening=0,bool scatter=false);
     std::vector<unsigned> softenedMaterial;
     int softSource=-1,softAmount=0;
     const unsigned *material(int id,int amount){

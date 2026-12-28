@@ -1,4 +1,7 @@
 #pragma once
+#if defined(__SSE2__) && !defined(TRAV_SCALAR)
+#include <emmintrin.h>
+#endif
 #include "nascente.h"
 #include "spring_stream.h"
 #include "arte/regiao/animacao/ambiente_animacao.h"
@@ -150,7 +153,37 @@ struct Gallery {
             if(id==94 || id==95) row=clamp(row+int(2*sinf(row*.16f-seconds*8)),0,t.h-1);
             auto src=t.pixels+row*t.w;
             auto dst=view.buf+(j+base)*width+off+l;
-            for(int i=l;i<r;i++,dst++) {
+            int i=l;
+#if defined(__SSE2__) && !defined(TRAV_SCALAR)
+            // Four independent nearest samples, still in the original painter's order.
+            const auto zero=_mm_setzero_si128(), gain=_mm_set1_epi16(opacity);
+            const auto full=_mm_set1_epi16(256), alpha=_mm_set1_epi32(-16777216);
+            const auto mask=_mm_set1_epi32(0x00ff00ff);
+            for(;i+4<=r;i+=4,dst+=4) {
+                unsigned a=src[u[i]], b=src[u[i+1]], c=src[u[i+2]], d=src[u[i+3]];
+                unsigned any=a|b|c|d;
+                if(!any) continue;
+#ifdef REGION_AUDIT
+                covered|=any>>24;
+#endif
+                auto p=_mm_set_epi32(d,c,b,a);
+                if(opacity!=256) {
+                    auto lo=_mm_mullo_epi16(_mm_unpacklo_epi8(p,zero),gain);
+                    auto hi=_mm_mullo_epi16(_mm_unpackhi_epi8(p,zero),gain);
+                    p=_mm_packus_epi16(_mm_srli_epi16(lo,8),_mm_srli_epi16(hi,8));
+                }
+                // Match over() exactly, including its 256 denominator and opaque target.
+                auto al=_mm_srli_epi32(p,24);
+                p=_mm_andnot_si128(_mm_cmpeq_epi32(al,zero),p);
+                auto inv=_mm_sub_epi16(full,_mm_or_si128(al,_mm_slli_epi32(al,16)));
+                auto dst4=_mm_loadu_si128((const __m128i*)dst);
+                auto rb=_mm_srli_epi16(_mm_mullo_epi16(_mm_and_si128(dst4,mask),inv),8);
+                auto g=_mm_and_si128(_mm_mullo_epi16(_mm_srli_epi16(dst4,8),inv),_mm_set1_epi32(0xff00));
+                auto result=_mm_or_si128(alpha,_mm_add_epi32(p,_mm_or_si128(rb,g)));
+                _mm_storeu_si128((__m128i*)dst,result);
+            }
+#endif
+            for(;i<r;i++,dst++) {
                 unsigned p=src[u[i]];
                 if(!p) continue;
 #ifdef REGION_AUDIT

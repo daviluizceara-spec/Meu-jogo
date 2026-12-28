@@ -75,7 +75,12 @@ struct Game {
         else h = w * 9 / 16;
         if (!w || !h) return true;
         SDL_Rect view{(screen->w-w)/2, (screen->h-h)/2, w, h};
-        if (w != screen->w || h != screen->h) SDL_FillRect(screen, nullptr, 0);
+        // Window surfaces may rotate. Clear only the bars, including odd margins.
+        if (w != screen->w || h != screen->h) {
+            SDL_Rect bars[]={{0,0,view.x,h},{view.x+w,0,screen->w-view.x-w,h},
+                             {0,0,w,view.y},{0,view.y+h,w,screen->h-view.y-h}};
+            if(SDL_FillRects(screen,bars,4,0)) return false;
+        }
         int blit = w == width && h == height
                        ? SDL_BlitSurface(buffer, nullptr, screen, &view)
                        : SDL_BlitScaled(buffer, nullptr, screen, &view);

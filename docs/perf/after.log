@@ -1,0 +1,12 @@
+A NASCENTE   surfaces=18 frames=76 p50=6.15 ms p95=7.62 ms
+B ATRIO      surfaces=21 frames=86 p50=4.39 ms p95=5.08 ms
+C PONTE      surfaces=27 frames=104 p50=6.19 ms p95=7.27 ms
+D ABISMO     surfaces=51 frames=178 p50=4.14 ms p95=5.29 ms
+E ARQUIVO    surfaces=42 frames=144 p50=3.84 ms p95=5.11 ms
+F CANAL      surfaces=39 frames=128 p50=4.65 ms p95=5.57 ms
+G JARDIM     surfaces=29 frames=101 p50=4.48 ms p95=6.36 ms
+H CORO       surfaces=22 frames=79 p50=4.82 ms p95=7.78 ms
+I VIGILIA    surfaces=23 frames=85 p50=3.60 ms p95=6.86 ms
+J SANTUARIO  surfaces=6 frames=34 p50=4.10 ms p95=12.85 ms
+126/126 assets sampled
+1015 opaque frames, 15 links, 29 supported arrivals

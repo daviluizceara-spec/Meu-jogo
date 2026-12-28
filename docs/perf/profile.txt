@@ -1,0 +1,20 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total
+ time   seconds   seconds    calls  ms/call  ms/call  name
+ 38.68      3.74     3.74   105064     0.04     0.04  Gallery::put(int, int, int, int, int, float, int, bool)
+ 20.17      5.69     1.95    44765     0.04     0.04  ambiente::avaliar(ambiente::Tipo, double, unsigned int)
+  9.20      6.58     0.89    12180     0.07     0.07  void Piece::paint<true>(unsigned int*, Joint const&, int, int, int, int)
+  6.72      7.23     0.65                             main
+  4.96      7.71     0.48     1015     0.47     7.94  Room::draw(unsigned int*, Motion const&, Combat const*, int, bool, Journey const*)
+  4.86      8.18     0.47       10    47.00    72.00  SurfaceGraph::build(Ruins::Level const&)
+  4.45      8.61     0.43     5424     0.08     0.08  stbi__get_marker(stbi__jpeg*)
+  2.59      8.86     0.25  2744013     0.00     0.00  Motion::animate(float, float, int, bool)
+  1.65      9.02     0.16      239     0.67     1.94  stbi__load_and_postprocess_8bit(stbi__context*, int*, int*, int*, int) [clone .constprop.0]
+  1.55      9.17     0.15    17945     0.01     0.01  Nascente::drawAt(unsigned int*, Nascente::Art const&, int, int, int, float, float)
+  0.93      9.26     0.09      121     0.74     0.74  stbi_zlib_decode_buffer
+  0.72      9.33     0.07   509646     0.00     0.00  stbi__resample_row_h_2(unsigned char*, unsigned char*, unsigned char*, int, int)
+  0.52      9.38     0.05  1385046     0.00     0.00  stbi__idct_simd(unsigned char*, int, short*)
+  0.52      9.43     0.05    13610     0.00     0.00  stbi__YCbCr_to_RGB_simd(unsigned char*, unsigned char const*, unsigned char const*, unsigned char const*, int, int)
+  0.41      9.47     0.04  1385046     0.00     0.00  stbi__jpeg_decode_block(stbi__jpeg*, short*, stbi__huffman*, stbi__huffman*, short*, int, unsigned short*)

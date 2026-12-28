@@ -8,6 +8,7 @@
 #include "../room.h"
 #include "ruins_route.h"
 #include <chrono>
+#include <cstdlib>
 #include <cstdio>
 #include <set>
 #include <tuple>
@@ -43,6 +44,7 @@ static void thumbnail(const char *dir, int site, int x, int y, int flags, bool b
 
 int main(int argc, char **argv) {
     assert(world().load(nullptr) && roomRenderer.init("assets/motion.bin"));
+    const bool verify = std::getenv("TRAV_FRAME_CHECK") != nullptr;
     std::set<int> links;
     int total = 0, directions = 0;
     for (int site = 0; site < Count; ++site) {
@@ -89,6 +91,12 @@ int main(int argc, char **argv) {
             roomRenderer.explore(frame,m,c,j);
             times.push_back(std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
             for (unsigned p : frame) assert(p >> 24 == 255);
+            // Keep verification outside the timed section.
+            if (verify) {
+                unsigned long long hash = 0;
+                for (unsigned p : frame) hash = hash * 131 + p;
+                fprintf(stderr, "%016llx\n", hash);
+            }
             if (argc > 2 && ((x==fx && y==fy && !flags) || boss)) {
                 char path[1024];
                 snprintf(path,sizeof path,"%s/%c%s.bgra",argv[2],'A'+site,boss?"-boss":"");

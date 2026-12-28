@@ -1,5 +1,7 @@
 # Meu jogo · Travessia
 
+**Travessia 01.26 · Renderização** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.26/docs/perf/Travessia-126.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.26/docs/perf/Travessia-126.pkg) · [Auditoria e medições](docs/perf/)
+
 **Travessia 01.25 · Interface** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.25/docs/ui/Travessia-125.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.25/docs/ui/Travessia-125.pkg) · [Controles, capturas e testes](docs/ui/)
 
 **Travessia 01.24 · Estruturas** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.24/docs/biomas/Travessia-124.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.24/docs/biomas/Travessia-124.pkg) · [Dez salas e validação](docs/biomas/)

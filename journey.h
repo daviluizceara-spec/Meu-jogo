@@ -88,7 +88,7 @@ struct Journey {
     float exitHeight=0;
     int crossing=0, link=-1;
     Ruins::Side direction=Ruins::Inside;
-    int blendTime()const {return crossing?(leaving?0:crossing):fade;}
+    int blendTime()const {return crossing?0:fade;}
     Block arena[Ruins::Level::maxBlocks + 1];
     void begin(Combat &c, Motion &m, const char *folder) {
         using namespace Ruins;
@@ -303,7 +303,7 @@ struct Journey {
             return;
         }
         if(crossing && leaving){
-            if(++fade<5)return; // two display frames for the last panorama request
+            if(++fade<=Crossing::fadeOut)return;
             float vx=m.vx,vy=m.vy,clock=m.time;
             int face=m.face,burst=m.burst,cool=m.cooldown,immune=m.immunity;
             bool air=m.airDash,held=m.held;
@@ -397,7 +397,7 @@ struct Journey {
                 if(d.hidden && !(flags&Discovered)){flags|=Discovered;store(m);}
                 travel(d.target,d.spawn,d.elevation);
                 direction=d.side; link=d.id; exitHeight=d.y-m.y;
-                crossing=Crossing::duration;
+                crossing=Crossing::fadeIn;
                 return;
             }
         }

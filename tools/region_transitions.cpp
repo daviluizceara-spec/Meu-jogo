@@ -68,16 +68,19 @@ int main(int argc,char**){
                 auto speed=m.vx;
                 double worst=0,handoff=0,wait=0;
                 for(int t=0;t<100;t++){
-                    if(!variant && t<=30 && !(t%2)){
+                    if(!variant && t<=Crossing::fadeOut+Crossing::fadeIn && !(t%2)){
                         auto start=Clock::now();
                         scene.explore(pixels,m,c,j);
                         auto dt=ms(start);
-                        if(t==4)handoff=dt;
+                        if(t==Crossing::fadeOut){
+                            handoff=dt;
+                            for(auto pixel:pixels)assert(pixel==0xff000000);
+                        }
                         worst=std::max(worst,dt);
                         times.push_back(dt);late+=dt>1000./60;frames++;
-                        if(argc>1 && i==Spring && (t==0||t==16||t==30))capture(i,p.id,t);
+                        if(argc>1 && i==Spring && (t==0||t==22||t==48))capture(i,p.id,t);
                     }
-                    if(!variant && t==3){
+                    if(!variant && t==Crossing::fadeOut-1){
                         auto start=Clock::now();
                         while(!scene.gallery.ready(j.destination)){
                             SDL_Delay(1);
@@ -87,13 +90,13 @@ int main(int argc,char**){
                         wait=ms(start);
                     }
                     j.step(c,m,{},Cut::None,false);
-                    if(t==3){
+                    if(t==Crossing::fadeOut-1){
                         assert(m.site==p.target&&m.x==p.spawn&&m.vx==speed);
                         if(horizontal&&variant==2)assert(m.burst);
                         if(p.side==Bottom)assert(!m.grounded&&m.vy>0);
                         if(p.side==Top)assert(!m.grounded&&m.vy<0);
                     }
-                    if(t>=3)assert(m.site==p.target&&!j.leaving);
+                    if(t>=Crossing::fadeOut-1)assert(m.site==p.target&&!j.leaving);
                     for(auto b:m.layout())assert(b.ledge||!m.overlap(b)||m.y<=b.y||m.y-Motion::tall>=b.y+b.h);
                 }
                 assert(!j.fade&&!j.crossing&&c.life.hp==3);
@@ -113,7 +116,7 @@ int main(int argc,char**){
     }
     assert(directions==29&&blocked==9);
     std::sort(times.begin(),times.end());
-    printf("%d frames %d late p50 %.2f p95 %.2f ms peak panoramas %d bytes + %zu bytes snapshot\n",
-           frames,late,times[frames/2],times[frames*95/100],peak,sizeof pixels);
+    printf("%d frames %d late p50 %.2f p95 %.2f ms peak panoramas %d bytes\n",
+           frames,late,times[frames/2],times[frames*95/100],peak);
     scene.gallery.join();SDL_Quit();
 }

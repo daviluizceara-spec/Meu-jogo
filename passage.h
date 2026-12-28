@@ -33,5 +33,6 @@ inline const Point *approach(const Motion &m,int flags){
     }
     return out;
 }
-constexpr int duration=24;
+// 120 Hz simulation. Nearest integral ticks to 180 and 220 ms.
+constexpr int fadeOut=22, fadeIn=26;
 }

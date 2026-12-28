@@ -18,7 +18,7 @@ int main(){
         for(int tick=0;tick<264;tick++){
             Input in{};
             if(id==1 && tick>=22 && tick<184)in.axis=1;
-            if(j.crossing&&j.leaving&&j.fade==4)
+            if(j.crossing&&j.leaving&&j.fade==Crossing::fadeOut)
                 while(!scene.gallery.ready(j.destination))SDL_Delay(1);
             j.step(c,m,in,Cut::None,false);
             if(tick%2==0){

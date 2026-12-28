@@ -513,7 +513,7 @@ struct Game {
                 input = {};
             }
             while (steps--) {
-                if(journey.crossing && journey.leaving && journey.fade==4 &&
+                if(journey.crossing && journey.leaving && journey.fade==Crossing::fadeOut &&
                    !room.gallery.ready(journey.destination))break;
                 journey.step(combat, m, input, controls.request, controls.use);
                 controls.use = false;

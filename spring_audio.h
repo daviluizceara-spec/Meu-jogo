@@ -176,7 +176,7 @@ struct SpringAudio {
             for (int i = 0; i < 2; i++)
                 planted[i] = m.feet[i].planted;
         }
-        depth = 1 - .72f * limit(float(j.fade) / Journey::span, 0, 1);
+        depth = j.crossing ? 1.f : 1 - .72f * limit(float(j.fade) / Journey::span, 0, 1);
         targetL = targetR = 0;
         auto &level = Ruins::level(Ruins::Spring);
         auto waterAt = [&](Ruins::Feature f, int number, float strength, float reach) {

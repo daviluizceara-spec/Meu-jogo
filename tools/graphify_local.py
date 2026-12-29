@@ -80,7 +80,7 @@ def project_data(root, tracked):
         for key in config:
             section = node(f"{source}:{key}", f"{source} / {key}", source,
                            "config_section")
-            edge(source, section, "contains")
+            edge(source, section, "contains", source)
 
     return {"nodes": nodes, "edges": edges}
 

@@ -1,0 +1,9 @@
+01.40
+Run 1 | 1920x1080 | frame CPU median 11.158 ms p95 12.601 ms | physics+visual update median 3.175 us p95 6.079 us
+Run 2 | 1920x1080 | frame CPU median 10.722 ms p95 12.015 ms | physics+visual update median 2.774 us p95 4.797 us
+Run 3 | 1920x1080 | frame CPU median 10.914 ms p95 12.117 ms | physics+visual update median 2.854 us p95 5.989 us
+
+01.41
+Run 1 | 1920x1080 | frame CPU median 11.167 ms p95 14.034 ms | physics+visual update median 3.796 us p95 8.242 us
+Run 2 | 1920x1080 | frame CPU median 11.188 ms p95 13.312 ms | physics+visual update median 4.096 us p95 8.452 us
+Run 3 | 1920x1080 | frame CPU median 11.149 ms p95 12.484 ms | physics+visual update median 3.315 us p95 6.470 us

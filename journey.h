@@ -83,7 +83,7 @@ struct Journey {
                 continue;
             float y = p->y - (high ? 325 : 134);
             auto hit = Combat::nearest(weapon(m, c.action), p->x, y);
-            if (hypotf(hit.x - p->x, hit.y - y) <= 56 && m.clearLine(m.x, m.y - 125, hit.x, hit.y)) {
+            if (hypotf(hit.x - p->x, hit.y - y) <= (high ? 100.f : 69.f) && m.clearLine(m.x, m.y - 125, hit.x, hit.y)) {
                 c.burstAt(hit);
                 reward(c, m, bit, high ? "ECO   LUME EXTRA AO VENCER INIMIGOS" : "VIDRO   CURA MAIS RAPIDA");
             }

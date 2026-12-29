@@ -82,120 +82,70 @@ struct Ink {
             disc(x, y, 48 + (24 - t.flash) * 2, 0xffedba, t.flash * 8, 2);
         }
     }
-    // Ink ribbons. Each pair of cubic outlines is traced in blade-local coordinates.
-    struct Curve {
-        Vec a, b, c, d;
-        Vec at(float s) const {
-            float r = 1 - s, u = r * r * r, v = 3 * r * r * s, w = 3 * r * s * s, z = s * s * s;
-            return {a.x * u + b.x * v + c.x * w + d.x * z, a.y * u + b.y * v + c.y * w + d.y * z};
-        }
-    };
-    void trail(const Motion &m, const Action &cut, float scale = 1) {
-        if (cut.tick < 5 || cut.tick > 25)
+    // Paint the brush profile between recorded blade poses, in order from dry tail to wet edge.
+    // The thin contact edge uses the same blade tip as the narrow-phase test.
+    void trail(const Combat &fight) {
+        const auto &cut = fight.action;
+        const auto &history = fight.trail;
+        if (cut.kind == Cut::None || cut.tick < cut.timing().first || history.count < 2)
             return;
-        auto arm = stance(m, cut, m.x * m.face, m.y).arm;
-        // Keep the stroke attached to the scaled hand, retaining its full reach.
-        arm.point.x = mix(m.x * m.face, arm.point.x, scale);
-        arm.point.y = mix(m.y, arm.point.y, scale);
-        float a = atan2f(arm.s, arm.c) + .89f, co = cosf(a), si = sinf(a);
-        float opacity = 1 - Motion::ease((cut.tick - 16) / 9.f);
-        float reach = limit(.08f + cut.sweep() * 1.6f, 0, 1);
-        // Flecks peel away from the leading edge at different points of the sweep.
-        for (int i = 0; i < 9; i++) {
-            float t = (cut.tick - 5 - i) / 14.f;
-            if (t <= 0 || t >= 1)
-                continue;
-            float theta = a - cut.arc() * t * .86f;
-            float r = 157 + (i * 17) % 44 + t * 32;
-            int x = int((arm.point.x + r * cosf(theta)) * m.face) - cx,
-                y = int(arm.point.y + r * sinf(theta)) - cy;
-            diamond(x, y, 2 + i % 3, 4 + i % 5, i % 3 ? 0xfaffeb : 0xffcf81, int(245 * sinf(pi * t)));
-        }
-        // Long horizontal brush tip with a swept-back fork and two hairlines.
-        auto brush = [&](Curve outside, Curve inside, int col, int alpha) {
-            auto world = [&](Vec p) {
-                float q = reach * cut.arc() / 1.38f;
-                float x = mix(159, p.x, q * q), y = p.y * q;
-                if (cut.kind == Cut::Across) {
-                    x = mix(159, p.x, reach);
-                    y = p.y * reach;
+        constexpr unsigned pigments[][3] = {
+            {0x27676c,0x69d2c4,0xfff4ce}, {0x315e69,0x57c4b9,0xf4f5d2},
+            {0x325379,0x75b5ce,0xe9f5ec}, {0x31677e,0x75c8cc,0xf6f7dd},
+            {0x76505c,0xd59a78,0xffedc6}, {0x685452,0xcba579,0xfff0cd}
+        };
+        constexpr float dryEdge[] = {.64f,.58f,.61f,.55f,.51f,.54f,.49f,.47f,.52f,.48f,.51f,.46f};
+        constexpr float glaze[] = {.79f,.75f,.78f,.74f,.72f,.75f,.72f,.69f,.73f,.72f,.75f,.70f};
+        const auto &tones = pigments[cut.style()];
+        const int span = cut.timing().trail;
+        auto projectPoint = [&](Blade b,float r) {
+            return Vec{(mix(b.grip.x,b.tip.x,r)-cx)*zoom,(mix(b.grip.y,b.tip.y,r)-cy)*zoom};
+        };
+        auto fill = [&](Blade a, Blade b, float an, float af, float bn, float bf, unsigned tone,int opacity) {
+            if (opacity <= 0) return;
+            Vec pts[] = {projectPoint(a,an),projectPoint(a,af),projectPoint(b,bf),projectPoint(b,bn)};
+            float top = pts[0].y, bottom = pts[0].y;
+            for (auto p:pts) {
+                top = fminf(top,p.y);
+                bottom = fmaxf(bottom,p.y);
+            }
+            for (int y = int(ceilf(fmaxf(-.5f,top-.5f))); y < height && y+.5f < bottom; ++y) {
+                float xs[4];
+                int n = 0;
+                for (int k = 0; k < 4; ++k) {
+                    Vec l = pts[k], r = pts[(k+1)%4];
+                    if ((l.y > y+.5f) == (r.y > y+.5f)) continue;
+                    xs[n++] = mix(l.x,r.x,(y+.5f-l.y)/(r.y-l.y));
                 }
-                return Vec{((arm.point.x + x * co - y * si) * m.face - cx) * zoom,
-                           (arm.point.y + x * si + y * co - cy) * zoom};
-            };
-            Vec upper{}, lower{};
-            for (int i = 0; i <= 96; i++) {
-                float s = i / 96.f;
-                Vec p = world(outside.at(s)), q = world(inside.at(s));
-                if (i) {
-                    // Scan-convert both edges of each quadrilateral at pixel centers.
-                    Vec pts[] = {upper, p, q, lower, upper};
-                    int lo = height, hi = 0;
-                    for (int k = 0; k < 4; k++) {
-                        int y = int(pts[k].y);
-                        if (y < lo)
-                            lo = y;
-                        if (y > hi)
-                            hi = y;
-                    }
-                    for (int j = lo; j <= hi; j++) {
-                        float l = width, r = -1;
-                        for (int k = 0; k < 4; k++) {
-                            auto b = pts[k], c = pts[k + 1];
-                            if ((b.y > j + .5f) == (c.y > j + .5f))
-                                continue;
-                            float x = mix(b.x, c.x, (j + .5f - b.y) / (c.y - b.y));
-                            if (x < l)
-                                l = x;
-                            if (x > r)
-                                r = x;
-                        }
-                        for (int x = int(l + .5f); x < int(r + .5f); x++)
-                            screenPixel(x, j, col, int(alpha * opacity * (1 - .65f * s * s)));
-                    }
+                // When a pivot crosses itself, fill each interior span separately.
+                if (n < 2) continue;
+                if (n == 2 && xs[0] > xs[1]) std::swap(xs[0],xs[1]);
+                if (n == 4) std::sort(xs,xs+4);
+                unsigned *row = buf + y * width;
+                for (int i=0;i<n;i+=2) {
+                    if (i+1 >= n || xs[i+1] < 0 || xs[i] >= width) continue;
+                    int left = int(ceilf(fmaxf(-.5f,xs[i]-.5f)));
+                    int right = int(ceilf(fminf(width,xs[i+1]-.5f)));
+                    unsigned color = tone | 0xff000000;
+                    for (int x=left;x<right;++x) row[x]=blend2(row[x],color,opacity);
                 }
-                upper = p;
-                lower = q;
             }
         };
-        if (cut.kind == Cut::Across) {
-            brush({{220, -13}, {155, -69}, {36, -114}, {-87, -50}},
-                  {{123, 13}, {32, -44}, {38, -94}, {-87, -50}}, 0x258397, 190);
-            brush({{218, -13}, {144, -76}, {-15, -94}, {-72, -52}},
-                  {{150, 7}, {107, -18}, {54, -99}, {-72, -52}}, 0x65e8de, 254);
-            brush({{218, -13}, {154, -62}, {45, -87}, {-31, -70}},
-                  {{160, 1}, {109, -43}, {45, -82}, {-31, -70}}, 0xfffee4, 256);
-            brush({{210, -25}, {180, -59}, {62, -106}, {-20, -89}},
-                  {{210, -25}, {174, -53}, {67, -101}, {-20, -89}}, 0xafffff, 250);
-            brush({{208, -4}, {169, -2}, {132, -19}, {95, -29}}, {{163, 6}, {151, -1}, {129, -12}, {95, -29}},
-                  0xffefb1, 228);
-            return;
+        for (unsigned i = history.count-1; i>0; --i) {
+            auto a = history.age(i), b = history.age(i-1);
+            int age = cut.tick - b.tick;
+            if (age >= span) continue;
+            float t = float(age)/span;
+            float feather = Motion::ease(1-t);
+            float coverage = .36f+.64f*Motion::ease((b.tick-cut.timing().first)/4.f);
+            int ai=a.tick%12, bi=b.tick%12;
+            float aedge=1-.08f*t, bedge=1-.06f*t;
+            float aroot=mix(.90f,dryEdge[ai],feather), broot=mix(.90f,dryEdge[bi],feather);
+            fill(a.blade,b.blade,aroot,aedge,broot,bedge,tones[0],int(110*feather*coverage));
+            fill(a.blade,b.blade,mix(.92f,glaze[ai],feather),aedge,
+                 mix(.92f,glaze[bi],feather),bedge,tones[1],int(185*feather*coverage));
+            fill(a.blade,b.blade,aedge-.046f,aedge,bedge-.045f,bedge,tones[2],int(228*feather*coverage));
         }
-        if (cut.kind == Cut::Down) {
-            brush({{191, 14}, {238, -115}, {93, -192}, {-24, -204}},
-                  {{138, 6}, {162, -42}, {119, -172}, {-24, -204}}, 0x268a94, 192);
-            brush({{196, 21}, {211, -65}, {154, -172}, {20, -192}},
-                  {{139, 3}, {168, -56}, {140, -160}, {20, -192}}, 0x69e5dc, 246);
-            brush({{196, 21}, {184, -76}, {154, -144}, {55, -182}},
-                  {{159, 4}, {179, -62}, {145, -147}, {55, -182}}, 0xfffee6, 256);
-            brush({{197, -8}, {231, -109}, {109, -223}, {-21, -216}},
-                  {{197, -8}, {219, -112}, {102, -215}, {-21, -216}}, 0xfaffea, 230);
-            brush({{151, 1}, {150, -18}, {134, -114}, {113, -136}},
-                  {{125, -6}, {147, -18}, {134, -112}, {113, -136}}, 0xffcf88, 236);
-            return;
-        }
-        brush({{192, 7}, {198, -107}, {121, -192}, {26, -185}},
-              {{90, -1}, {114, -72}, {104, -147}, {26, -185}}, 0x236a85, 135);
-        brush({{187, 3}, {185, -118}, {116, -173}, {30, -185}},
-              {{113, 0}, {136, -81}, {119, -148}, {30, -185}}, 0x5ad9d4, 214);
-        brush({{179, 0}, {175, -107}, {116, -165}, {39, -181}},
-              {{142, 0}, {165, -94}, {123, -158}, {39, -181}}, 0xfffee4, 255);
-        brush({{190, -32}, {188, -108}, {112, -207}, {-6, -198}},
-              {{190, -32}, {178, -108}, {118, -197}, {-6, -198}}, 0xb6fffa, 248);
-        brush({{147, 0}, {141, -60}, {143, -88}, {89, -139}}, {{123, -3}, {141, -46}, {132, -91}, {89, -139}},
-              0xe4ffff, 230);
-        brush({{114, -22}, {115, -51}, {120, -87}, {72, -116}},
-              {{114, -22}, {111, -51}, {116, -86}, {72, -116}}, 0xffce88, 240);
     }
     void debug(const Motion &m, const Combat &fight) {
         if (!fight.lab.boxes)
@@ -356,8 +306,8 @@ struct Ink {
                 unsigned col = lift ? 0x88fdf7 : crush ? 0xff9255 : 0xffda75;
                 float angle = lift ? -1.39f : crush ? 1.24f : -.24f;
                 float strength = c.lethal ? 1.45f : 1.f;
-                for (int j = -5; j <= 5; j++) {
-                    float reach = (6 - abs(j)) * n * 1.48f * strength;
+                for (int j = -3; j <= 3; j++) {
+                    float reach = (4 - abs(j)) * n * 1.48f * strength;
                     int dx = int(reach * cosf(angle) * c.impactDirection), dy = int(reach * sinf(angle));
                     int u = x + int(-j * sinf(angle)), v = y + int(j * cosf(angle) * c.impactDirection);
                     line(u - dx, v - dy, u + dx, v + dy, j ? col : 0xffffeb, n * 19);
@@ -368,12 +318,13 @@ struct Ink {
                 float a = k * pi / 3 + .35f;
                 float r = 22 + (12 - n) * 4;
                 line(x + int(r * cosf(a)), y + int(r * sinf(a)), x + int((r + 2 * n) * cosf(a)),
-                     y + int((r + 2 * n) * sinf(a)), 0xfff3ac, n * 18, 1);
+                     y + int((r + 2 * n) * sinf(a)), 0xfff3ac, n * 12, 1);
             }
-            diamond(x, y, 7, n * 5, 0xffdfa0, n * 17);
-            diamond(x, y, n * 7, 6, 0xffdfa0, n * 17);
-            diamond(x, y, n, 4 * n, 0xffffed, n * 21);
-            diamond(x, y, 4 * n, n, 0xffffed, n * 21);
+            const unsigned pale[] = {0xffdfaa,0xffc392,0xadf4f1,0xffd197};
+            unsigned pigment = pale[c.material];
+            diamond(x, y, 4, n * 3, pigment, n * 11);
+            diamond(x, y, n * 4, 4, pigment, n * 11);
+            diamond(x, y, n / 2, n * 2, 0xffffed, n * 16);
         }
     }
 };

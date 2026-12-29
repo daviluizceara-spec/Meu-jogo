@@ -187,7 +187,7 @@ struct Room {
         }
         if (fight && fight->shakeLife) {
             float t = fight->shakeLife;
-            float amount = fight->lab.shake * t / (15 * zoom);
+            float amount = fight->lab.shake * fight->shakeWeight * t * t / (Attacks::shakeTicks * Attacks::shakeTicks * zoom);
             m.cam += amount * sinf(1.67f * t);
             m.camY += amount * .63f * cosf(1.2f * t);
         }
@@ -403,11 +403,11 @@ struct Room {
         bool inRegion = m.site >= 0;
         {
             ink.spectral(m);
-            float actorScale = inRegion ? .85f : 1.f;
-            ink.trail(m, fight->action, actorScale);
+            float actorScale = Attacks::visualScale(m.site);
+            ink.trail(*fight);
             if (inRegion && m.grounded)
                 spring.lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
-            actor.draw(dst, m, fight->action, zoom, actorScale, ambient, journey ? &journey->heroAnimation : nullptr);
+            actor.draw(dst, m, fight->action, zoom, actorScale, ambient, journey ? &journey->heroAnimation : nullptr, source.face);
             Hud::petals(ink, m, fight->life);
             ink.recoil(m);
             ink.effects(*fight,enhanced);

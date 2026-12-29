@@ -146,7 +146,7 @@ struct State {
     bool step(const Motion &m,const Combat &c){
         simulate(m);
         bool opened=false,active=c.action.active()&&c.swingSerial;
-        const auto blade=active?weapon(m,c.action):Blade{};
+        const auto blade=active?c.blade:Blade{};
         for(int i=0;i<count;i++){
             auto &p=props[i];
             if(p.broken)continue;

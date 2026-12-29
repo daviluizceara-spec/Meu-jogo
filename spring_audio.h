@@ -206,8 +206,11 @@ struct SpringAudio {
         int mask = c.sounds;
         if (mask & 7)
             play(Slash, levels.combat, x + 100 * m.face, y - 130);
-        if (mask & 8)
-            play(Hit, levels.combat, c.point.x, c.point.y);
+        if (mask & 8) {
+            auto clip = c.material == Combat::Pearl ? Flying : c.material == Combat::Armour ? Stone : Hit;
+            float pitch = c.material == Combat::Shell ? .87f : c.material == Combat::Pearl ? 1.12f : 1.f;
+            play(clip, levels.combat * .86f, c.point.x, c.point.y, 0, pitch);
+        }
         if (mask & 16)
             play(Slash, levels.combat * .47f, x, y, 310);
         if (mask & 32 || mask & Vitality::Defeat)

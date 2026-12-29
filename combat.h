@@ -2,18 +2,49 @@
 #include "nacar.h"
 #include "guardian.h"
 #include "survival.h"
+#include "attack.h"
 
 struct Action {
     Cut kind = Cut::None;
     int direction = 1, tick = 0;
     bool aerial = false;
     float clearance = 1;
-    bool active() const { return kind != Cut::None && tick >= 5 && tick <= 17; }
-    float sweep() const { return Motion::ease((tick - 4) / 14.f); }
+    Attacks::Style variant = Attacks::Standing;
+    int rebound = 0;
+    bool sanctumCadence = false;
+    Attacks::Style style() const {
+        if (kind == Cut::Up) return Attacks::Rising;
+        if (kind == Cut::Down) return aerial ? Attacks::Plunge : Attacks::Low;
+        return aerial ? Attacks::Aerial : variant;
+    }
+    const Attacks::Timing &timing() const { return Attacks::timing[style()]; }
+    int duration() const { return sanctumCadence ? Attacks::duelRecovery : timing().length; }
+    bool active() const { return kind != Cut::None && rebound <= 1 && tick >= timing().first && tick <= timing().last; }
+    float sweep() const { return Motion::ease((tick - timing().first + 1.f) / (timing().last - timing().first + 2)); }
+    Attacks::Pose gesture() const {
+        if (kind == Cut::None) return {};
+        float phase = tick / float(duration());
+        auto pose = Attacks::sample(style(),phase);
+        if (rebound > 1) {
+            float lift = Motion::ease(rebound / float(Attacks::reboundLift)) *
+                (1 - Motion::ease((rebound - Attacks::reboundLift) / float(Attacks::reboundSettle)));
+            pose.hipX -= 9 * lift;
+            pose.hipY -= 9 * lift;
+            pose.spine -= .19f * lift;
+            pose.head += .09f * lift;
+            pose.sword -= .24f * lift;
+            pose.lead += 13 * lift;
+            pose.rear += 20 * lift;
+            pose.hem += .16f * lift;
+            pose.ribbon += .24f * lift;
+        }
+        return pose;
+    }
     float weight() const {
         if (kind == Cut::None)
             return 0;
-        return Motion::ease(tick / 5.f) * (1 - Motion::ease((tick - 19) / 19.f));
+        return Motion::ease(tick / float(timing().first)) *
+               (1 - Motion::ease((tick - timing().last - 2.f) / (duration() - timing().last - 2.f)));
     }
     float lean() const {
         if (kind == Cut::Down)
@@ -36,13 +67,7 @@ struct Action {
             return mix(-.31f, -2.39f, sweep());
         return mix(-1.72f, -.61f, sweep());
     }
-    float arc() const {
-        if (kind == Cut::Down)
-            return 1.38f;
-        if (kind == Cut::Up)
-            return -1.38f;
-        return .9f;
-    }
+
 };
 struct Target {
     float x, y;
@@ -110,8 +135,10 @@ struct Combat {
     void receive() {
         sounds |= life.hit();
         action = {};
+        trail.clear();
         queue = 0;
-        shakeLife = 15;
+        shakeLife = Attacks::shakeTicks;
+        shakeWeight = .88f;
     }
     void restart(Motion &m, bool arena, bool both = false) {
         Settings saved = lab;
@@ -128,6 +155,9 @@ struct Combat {
         }
     }
     Action action;
+    Attacks::Trail trail;
+    bool pogoContact = false;
+    float shakeWeight = 1;
     unsigned swingSerial=0;
     Target targets[4] = {{620, 773}, {925, 575}, {1525, 603}, {1940, 380}};
     Shard sparks[64]{};
@@ -156,13 +186,18 @@ struct Combat {
         target.hits++;
         life.add(1);
         target.flash = 24;
-        burstAt(pos);
+        burstAt(pos,Practice,action.kind,action.direction);
+        pogoContact = true;
     }
-    void burstAt(Point2 pos) {
-        material=Practice;
+    void burstAt(Point2 pos, Material type = Practice, Cut cut = Cut::None, int direction = 1) {
+        material = type;
+        impactCut = cut;
+        impactDirection = direction;
+        lethal = false;
         point = pos;
         freeze = lab.stop;
-        shakeLife = 15;
+        shakeLife = Attacks::shakeTicks;
+        shakeWeight = type == Armour ? .91f : type == Pearl ? .49f : type == Shell ? .72f : .60f;
         flash = 12;
         sounds |= 8;
         for (int i = 0; i < 23; ++i) {
@@ -182,7 +217,7 @@ struct Combat {
             for (auto &t : targets)
                 if (!t.struck) {
                     for (int k = 1; k <= 4; ++k) {
-                        float u = action.tick == 5 ? 1 : k * .25f;
+                        float u = action.tick == action.timing().first ? 1 : k * .25f;
                         Blade b{{mix(blade.grip.x, current.grip.x, u), mix(blade.grip.y, current.grip.y, u)},
                                 {mix(blade.tip.x, current.tip.x, u), mix(blade.tip.y, current.tip.y, u)}};
                         auto p = nearest(b, t.x, t.y);
@@ -235,7 +270,7 @@ inline bool touches(Blade b, const Motion &m, float radius) {
 template <class Enemy> inline void Combat::strike(Enemy &target, const Enemy &old, Blade next) {
     if (target.alive() && action.active() && !target.tagged) {
         for (int i = 1; i <= 5 && !target.tagged; i++) {
-            float u = action.tick == 5 ? 1 : i * .2f;
+            float u = action.tick == action.timing().first ? 1 : i * .2f;
             auto lerp = [&](Point2 a, Point2 b) { return Point2{mix(a.x, b.x, u), mix(a.y, b.y, u)}; };
             Blade sample{lerp(blade.grip, next.grip), lerp(blade.tip, next.tip)};
             for (int j = 0; j < 3; j++) {
@@ -244,18 +279,12 @@ template <class Enemy> inline void Combat::strike(Enemy &target, const Enemy &ol
                 auto p = nearest(sample, center.x, center.y);
                 if (hypotf(p.x - center.x, p.y - center.y) <= part.radius + lab.edge) {
                     int previous = freeze;
-                    burstAt(p);
-                    material=surface(target);
+                    burstAt(p,surface(target),action.kind,action.direction);
                     life.add(1);
                     sounds |= target.hurt(action.direction, action.kind, action.aerial);
-                    impactCut = action.kind;
-                    impactDirection = action.direction;
                     lethal = !target.alive();
-                    int weight = !target.alive()                             ? 215
-                                 : action.kind == Cut::Down && action.aerial ? 155
-                                 : action.kind == Cut::Up                    ? 130
-                                 : action.aerial                             ? 112
-                                                                             : 100;
+                    pogoContact = true;
+                    int weight = lethal ? Attacks::lethalStopPercent : action.timing().stopPercent;
                     freeze = (lab.stop * weight + 50) / 100;
                     if (previous > freeze)
                         freeze = previous;
@@ -290,8 +319,10 @@ template <class Enemy> inline void Combat::incoming(Enemy &target, Motion &m, fl
 inline void Combat::battle(Motion &m, Blade next) {
     Guardian old = boss;
     int cue = boss.step(m);
-    if (cue == Guardian::Impact)
-        shakeLife = 15;
+    if (cue == Guardian::Impact) {
+        shakeLife = Attacks::shakeTicks;
+        shakeWeight = 1;
+    }
     sounds |= cue;
     if (boss.vulnerable())
         strike(boss, old, next);

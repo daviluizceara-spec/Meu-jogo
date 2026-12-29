@@ -147,6 +147,7 @@ inline Skeleton stance(const Motion &m, const Action &cut, float x, float y) {
                  .075f * apex - .143f * falling + .058f * m.brace;
     float hip =
         y - 72 + bob + 16 * squash + 2 * (breath - 1) * (1 - step) + 5 * apex + 4 * rising - 2 * m.brace;
+    const auto gesture = cut.gesture();
     float w = cut.weight();
     tilt = tilt * (1 - .62f * w) + cut.lean();
     hip += cut.dip();
@@ -170,8 +171,12 @@ inline Skeleton stance(const Motion &m, const Action &cut, float x, float y) {
     tilt = mix(tilt, .68f, down);
     hip += 24 * bow + 40 * down;
     drive -= 11 * bow + 20 * down;
-    Joint trunk(tilt, {164, 234}, {x + drive, hip});
-    float rest = tilt - .29f * run - .045f * step - .125f * rising - .20f * apex - .07f * falling -
+    Joint contact(tilt, {164, 234}, {x + drive, hip});
+    float baseTilt=tilt;
+    tilt += gesture.spine;
+    hip += gesture.hipY;
+    Joint trunk(tilt, {164, 234}, {x + drive + gesture.hipX, hip});
+    float rest = baseTilt - .29f * run - .045f * step - .125f * rising - .20f * apex - .07f * falling -
                  .11f * m.lean + .085f * step * sinf(wave) - .29f * squash;
     rest = mix(rest, -1.28f + .58f * m.surge, dash);
     rest = mix(rest, .55f + .06f * sinf(m.time * 10), wall);
@@ -179,14 +184,26 @@ inline Skeleton stance(const Motion &m, const Action &cut, float x, float y) {
     rest = mix(rest, -1.6f + .93f * waveBack, hurt);
     rest = mix(rest, -1.52f, bow);
     rest = mix(rest, -.40f, down);
+    const float pivot=157 + (cut.kind == Cut::Up ? 11.f : 0.f) * w;
+    float expressive=1;
+    if(cut.kind!=Cut::None&&cut.rebound<=1) {
+        const auto &phase=cut.timing();
+        const float blend=Attacks::contactBlend;
+        expressive=1-Motion::ease((cut.tick-phase.first+blend)/blend) *
+                     (1-Motion::ease((cut.tick-phase.last)/blend));
+    }
+    Vec anchor=contact.at(pivot,173), marked=trunk.at(pivot + gesture.handX,173 + gesture.handY);
     return {tilt, hip, trunk,
-            Joint(mix(rest, cut.angle(), w), {157, 173},
-                  trunk.at(157 + (cut.kind == Cut::Up ? 11.f : 0.f) * w, 173))};
+            Joint(mix(rest,cut.angle(),w) + gesture.sword * expressive, {157,173},
+                  {mix(anchor.x,marked.x,expressive),mix(anchor.y,marked.y,expressive)})};
 }
 inline Blade weapon(const Motion &m, const Action &cut) {
     auto arm = stance(m, cut, m.x * cut.direction, m.y).arm;
-    Vec a = arm.at(166, 222), b = arm.at(257, 296);
-    return {{a.x * cut.direction, a.y}, {b.x * cut.direction, b.y}};
+    const float scale = Attacks::visualScale(m.site);
+    auto world = [&](Vec p) {
+        return Point2{mix(m.x,p.x * cut.direction,scale), mix(m.y,p.y,scale)};
+    };
+    return {world(arm.at(166,222)), world(arm.at(257,296))};
 }
 inline void Combat::step(Motion &m, Input input, Cut request) {
     if (shakeLife)
@@ -220,7 +237,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     if (request != Cut::None) {
         pending = request;
         pendingFace = fabsf(input.axis) > .3f ? (input.axis > 0 ? 1 : -1) : m.face;
-        queue = 14;
+        queue = Attacks::inputWindow;
     }
     if (freeze) {
         --freeze;
@@ -256,16 +273,27 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     }
     if (m.started) {
         action = {};
+        trail.clear();
         sounds |= 16;
     }
     if (m.kicked)
         sounds |= 64;
-    if (action.kind != Cut::None && ++action.tick >= 38)
-        action = {};
+    if (action.kind != Cut::None) {
+        if (action.rebound) ++action.rebound;
+        if (++action.tick >= action.duration()) {
+            action = {};
+            trail.clear();
+        }
+    }
     if (queue) {
-        if (action.kind == Cut::None && !m.stun && !m.burst) {
+        bool canChain = action.kind == Cut::None || action.tick >= action.timing().chain;
+        if (canChain && !m.stun && !m.burst) {
             foe.tagged = nacar.tagged = boss.tagged = false;
             action = {pending, pendingFace, 1, !m.grounded};
+            action.sanctumCadence = m.sanctum;
+            if (m.grounded && (fabsf(m.vx) >= Attacks::movingSpeed || fabsf(input.axis) >= Attacks::movingIntent))
+                action.variant = Attacks::Moving;
+            trail.clear();
             ++swingSerial;
             for (auto &t : targets)
                 t.struck = false;
@@ -276,14 +304,25 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     // Turn the plunging arc into a low finish as the feet approach a landing.
     if (action.kind == Cut::Down && action.aerial)
         action.clearance = fminf(action.clearance, m.grounded ? 0 : 1 - m.brace);
-    if (action.tick == 4)
+    if (action.kind != Cut::None && action.tick == action.timing().sound)
         sounds |= action.kind == Cut::Down ? 4 : action.kind == Cut::Up ? 2 : 1;
+    const Blade current = action.kind == Cut::None ? Blade{} : weapon(m,action);
+    if (action.kind != Cut::None && (action.active() || action.tick == action.timing().first - 1))
+        trail.add(current,action.tick);
+    pogoContact = false;
     if (m.sanctum)
-        battle(m, action.kind == Cut::None ? Blade{} : weapon(m, action));
+        battle(m,current);
     else if (m.arena)
-        duel(m, action.kind == Cut::None ? Blade{} : weapon(m, action));
+        duel(m,current);
     else if (action.kind != Cut::None)
-        collide(weapon(m, action));
+        collide(current);
+    if (pogoContact && action.kind == Cut::Down && action.aerial && !action.rebound &&
+        !m.grounded && !m.stun && m.vy >= 0 && point.y >= m.y - Attacks::pogoContactMargin &&
+        Attacks::pogoAllowed(m.site,!m.arena,m.flags)) {
+        m.vy = -Attacks::pogoSpeed;
+        m.buffer = m.grace = 0;
+        action.rebound = 1;
+    }
     sounds |= life.heal(input, m, action.kind != Cut::None || queue || freeze);
 }
 struct Actor {
@@ -333,8 +372,10 @@ struct Actor {
         return true;
     }
     void draw(unsigned *fb, const Motion &m, const Action &cut = {}, float zoom = 1, float scale = 1,
-              unsigned ambient = 0xffffff, const HeroAnimation::Player *animation = nullptr) {
+              unsigned ambient = 0xffffff, const HeroAnimation::Player *animation = nullptr,
+              int motionFace = 0) {
         using Authored = HeroAnimation::Pose;
+        const auto gesture = cut.gesture();
         const bool usePose = animation && cut.kind == Cut::None && animation->state != HeroAnimation::Attack;
         const Authored authored = usePose ? animation->pose : Authored{};
         for (auto &part : piece) {
@@ -363,10 +404,13 @@ struct Actor {
         for (int j = 0; j < 2; j++) {
             auto &f = m.feet[j];
             float home = j ? 16 : -17;
-            float foot = x + f.offset;
-            float tuck = cut.weight() * a * (1 - m.brace);
-            foot += tuck * (j ? -15 : 10);
-            float ankle = y - 6.5f - f.lift - tuck * (j ? 6 : 20);
+            const int supportFace = motionFace ? motionFace * m.face : 1;
+            float foot = x + f.offset * (f.planted ? supportFace / (cut.kind == Cut::None ? 1.f : scale) : 1.f);
+            float tuck = f.planted ? 0.f : cut.weight() * a * (1 - m.brace);
+            const float swing = f.planted ? 0.f : m.grounded ? Motion::ease(f.lift / 9.f) : 1.f;
+            const float legGesture = j ? gesture.rear : gesture.lead;
+            foot += tuck * (j ? -15 : 10) + swing * legGesture * (j ? -.83f : .83f);
+            float ankle = y - 6.5f - f.lift - tuck * (j ? 6 : 20) - swing * fmaxf(0,legGesture * .55f);
             float pitch = f.pitch;
             if (usePose && !f.planted) {
                 float free = m.grounded ? Motion::ease(f.lift / 8.f) : 1.f;
@@ -401,21 +445,22 @@ struct Actor {
         float beat = m.time * 5;
         // The hem lags behind the shoulder, then settles after the blade.
         auto wavelet = [&](float delay) {
-            float t = limit((cut.tick - delay) / (38 - delay), 0, 1);
+            if (cut.kind == Cut::None) return 0.f;
+            float t = limit((cut.tick - delay) / (cut.duration() - delay), 0, 1);
             float force = cut.kind == Cut::Up ? -.24f : cut.kind == Cut::Down ? .30f : .23f;
             return force * sinf(pi * t) * sinf(2 * pi * t - .55f);
         };
         float gust = .13f * m.dashPose * sinf(.37f * m.burst) + .29f * m.kickPose + .39f * m.hurtPose +
                      .24f * m.wallPose + m.focus * (.29f + .065f * sinf(beat * 2)) - .21f * m.collapse;
         layer(Ribbon, 139, 130,
-              gust * 1.22f + authored[Authored::Ribbon] + wavelet(7) + .18f * m.lag + flutter * 1.45f * sinf(beat - .8f));
+              gust * 1.22f + authored[Authored::Ribbon] + gesture.ribbon + wavelet(7) + .18f * m.lag + flutter * 1.45f * sinf(beat - .8f));
         layer(Rear, 146, 155,
-              gust + authored[Authored::Hem] + wavelet(4) + .33f * cut.weight() * (1 - cut.sweep()) + .085f * m.wind +
+              gust + authored[Authored::Hem] + gesture.hem + wavelet(4) + .33f * cut.weight() * (1 - cut.sweep()) + .085f * m.wind +
                   flutter * sinf(beat - .4f));
         layer(Body, 164, 185,
               .45f * m.hurtPose + .21f * m.wallPose + .25f * cut.weight() * (1 - cut.sweep()));
         layer(Mantle, 166, 151,
-              gust * .67f + authored[Authored::Mantle] + wavelet(1) + .29f * cut.weight() * (1 - cut.sweep()) + .060f * m.lag +
+              gust * .67f + authored[Authored::Mantle] + gesture.mantle + wavelet(1) + .29f * cut.weight() * (1 - cut.sweep()) + .060f * m.lag +
                   flutter * .5f * sinf(beat));
         if (cut.kind != Cut::Up && m.focus < .55f)
             piece[Arm].paint(fb, pose.arm, m.face);
@@ -425,7 +470,7 @@ struct Actor {
                   cut.weight() * (cut.kind == Cut::Up     ? -.13f
                                   : cut.kind == Cut::Down ? .13f
                                                           : .035f) -
-                  .50f * tilt + authored[Authored::Head] + .052f * (falling - rising) + .009f * step * cosf(2 * wave));
+                  .50f * tilt + authored[Authored::Head] + gesture.head + .052f * (falling - rising) + .009f * step * cosf(2 * wave));
         if (cut.kind == Cut::Up || m.focus >= .55f)
             piece[Arm].paint(fb, pose.arm, m.face);
     }

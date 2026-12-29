@@ -52,17 +52,18 @@ struct NpcArt {
         active=id;
         return true;
     }
-    static void blit(Ink ui,const unsigned *src,int x,int y,int w,int h,unsigned color=0xffffff){
+    static void blit(Ink ui,const unsigned *src,int x,int y,int w,int h,unsigned color=0xffffff,unsigned opacity=256){
         for(int j=y<0?-y:0;j<h && y+j<height;j++){
             for(int i=x<0?-x:0;i<w && x+i<width;i++){
                 unsigned &d=ui.buf[(y+j)*width+x+i];
                 unsigned p=src[j*w+i];
-                d=Nascente::over(d,color==0xffffff?p:Grading::modulate(p,color));
+                p=color==0xffffff?p:Grading::modulate(p,color);
+                d=Nascente::over(d,opacity==256?p:blend2(0,p,opacity));
             }
         }
     }
-    void icon(Ink ui,int id,int x,int y) const {
-        blit(ui,(unsigned*)banks[4].data+id*88*88,x-44,y-44,88,88);
+    void icon(Ink ui,int id,int x,int y,unsigned opacity=256) const {
+        blit(ui,(unsigned*)banks[4].data+id*88*88,x-44,y-44,88,88,0xffffff,opacity);
     }
     void world(Ink ink,const Motion &m,const Journey *j,unsigned color=0xffffff) {
         if(!select(m.site) || m.site<0 || m.sanctum) return;
@@ -198,7 +199,8 @@ struct NpcArt {
             }
             int w=u.measure(Label,label);
             int a=int(255*UiAnim::envelope(b.notice,300,28,34,reduced));
-            if(pic)icon(ui,b.item,876-w/2,91);
+            u.dy=reduced?0:int((255-a)*.04f);
+            if(pic)icon(ui,b.item,876-w/2,91+u.dy,a);
             u.banner(102,label,a);
         }
     }

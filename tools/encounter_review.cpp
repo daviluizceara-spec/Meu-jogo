@@ -1,9 +1,10 @@
 // Render replays with the production room renderer and original game cues.
 // stdout: 960x540 BGRA at 30 Hz. The second argument selects the raw audio file.
 #define SDL_MAIN_HANDLED
+#include <SDL2/SDL.h>
 #include "../ldtk.h"
 #include "../room.h"
-#include "../sound.h"
+#include "../menus.h"
 #include "duel_route.h"
 #include "pair_route.h"
 #include "ruins_route.h"
@@ -18,6 +19,47 @@ static FILE *pcm;
 static unsigned ticks = 0;
 static double renderMs = 0;
 
+static void writeFrame(){
+    for (int y=0;y<height;y+=2) {
+        for (int x=0;x<width;x+=2)row[x/2]=pixels[y*width+x];
+        assert(fwrite(row,sizeof *row,width/2,stdout)==width/2);
+    }
+}
+static void menuTour(){
+    Motion m; Combat c; Journey j; Preferences prefs;
+    j.enter(c,m,Ruins::Spring,288,1456,true);
+    Menus nav(true,false);
+    UiPolish::Dissolve transition;
+    std::vector<unsigned> world;
+    scene.explore(pixels,m,c,j);
+    Interface::Kit::captureHalf(pixels,world);
+    nav.enterVisuals(false);
+    for(int f=0;f<280;++f){
+        auto last=nav.page;
+        int lastRow=nav.row;
+        Tale::Command input{};
+        if(f==42||f==55||f==138||f==173||f==208)input.down=true;
+        if(f==67||f==148||f==183||f==218)input.confirm=true;
+        if(f==97||f==167||f==202||f==237)input.back=true;
+        if(f==119){nav.root=Menus::Pause;nav.open(Menus::Pause);}
+        nav.input(input,0,false,false,prefs,j.journal,sound);
+        if(f && last!=nav.page){
+            transition.begin(pixels,false);
+            sound.menuCue(input.back?Sound::MenuCue::Close:Sound::MenuCue::Confirm);
+        }else if(lastRow!=nav.row)sound.menuCue(Sound::MenuCue::Focus);
+        nav.retargetVisuals(last,lastRow,false);
+        nav.advanceVisuals(1000./30,false);
+        transition.opacity.advance(1000./30);
+        if(nav.page==Menus::Pause)Interface::Kit::paintHalf(pixels,world);
+        nav.draw(pixels,j,m,scene.npcs,prefs,false);
+        transition.draw(pixels);
+        writeFrame();
+        int16_t data[3200];
+        sound.mixFrames(data,1600);
+        assert(fwrite(data,sizeof *data,3200,pcm)==3200);
+    }
+    ticks=280*4;
+}
 static void frame(const Motion &m, const Combat &c, const Journey *j = nullptr, bool playCues = true) {
     Combat cues=c;
     if (!playCues)
@@ -34,12 +76,9 @@ static void frame(const Motion &m, const Combat &c, const Journey *j = nullptr, 
     else
         scene.draw(pixels, m, &c);
     renderMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
-    for (int y = 0; y < height; y += 2) {
-        for (int x = 0; x < width; x += 2)
-            row[x / 2] = pixels[y * width + x];
-        assert(fwrite(row, sizeof *row, width / 2, stdout) == width / 2);
-    }
+    writeFrame();
 }
+
 static void campaign(const char *save, const char *mode) {
     static SurfaceGraph graph[Count];
     for (int i = 0; i < Count; ++i)
@@ -104,8 +143,8 @@ int main(int argc, char **argv) {
     assert(pcm);
     if (argc == 4)
         campaign(argv[3], argv[1]);
-    else
-        lab(!strcmp(argv[1], "pair"));
+    else if(!strcmp(argv[1],"ui"))menuTour();
+    else lab(!strcmp(argv[1], "pair"));
     fclose(pcm);
     fprintf(stderr, "Frames=%u, native draw mean %.3f ms/frame\n", (ticks + 3) / 4, renderMs / ((ticks + 3) / 4));
 }

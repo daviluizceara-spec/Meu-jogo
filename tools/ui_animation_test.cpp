@@ -156,7 +156,44 @@ static void mouseMenus() {
 }
 
 static unsigned frame[width*height];
+static void menuDissolve(){
+    UiPolish::Dissolve dissolve;
+    std::fill_n(frame,width*height,0xff223344u);
+    dissolve.begin(frame,false);
+    std::fill_n(frame,width*height,0xff8090a0u);
+    dissolve.draw(frame);
+    assert(frame[200]==0xff223344u);
+    dissolve.opacity.advance(75);
+    std::fill_n(frame,width*height,0xff8090a0u);
+    dissolve.draw(frame);
+    assert(frame[200]>0xff223344u&&frame[200]<0xff8090a0u);
+    auto address=dissolve.previous.data();
+    dissolve.begin(frame,false);
+    assert(dissolve.previous.data()==address);
+    dissolve.opacity.advance(200);
+    assert(!dissolve.active());
+    dissolve.begin(frame,true);
+    assert(!dissolve.active());
+    std::fill_n(frame,width*height,0xff112233u);
+    dissolve.draw(frame);
+    assert(frame[200]==0xff112233u);
+    Hud hud;
+    Vitality v;
+    hud.update(v,0,true,false);
+    v.energy-=2;
+    hud.update(v,0,false,false);
+    assert(hud.changedLume==v.energy&&!hud.lumeGained&&hud.energy.get()>v.energy);
+    hud.update(v,250,false,false);
+    assert(hud.energy.get()==v.energy);
+    v.energy++;
+    hud.update(v,0,false,false);
+    assert(hud.lumeGained&&hud.lumeAccent.active());
+    hud.update(v,0,false,true);
+    assert(!hud.lumeAccent.active()&&hud.energy.get()==v.energy);
+    puts("Crossfade endpoints, snapshot reuse, reduced motion and Lume interruption OK");
+}
 int main(){
+    menuDissolve();
     clockAndRetarget();
     metersAndMenus();
     mouseMenus();

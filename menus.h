@@ -2,6 +2,7 @@
 #include "room.h"
 #include "controls.h"
 #include "sound.h"
+#include "ui_polish.h"
 
 struct Preferences {
     int gain[3] = {100, 100, 100};
@@ -64,11 +65,14 @@ struct Menus {
     static constexpr int sliderX = 1040, sliderLength = 280;
     UiAnim::Track<2> panelMotion;
     UiAnim::Track<1> focusMotion;
+    UiAnim::Track<1> focusOffset;
+    double titleClock=0;
     UiAnim::Track<3> mapMotion;
     void enterVisuals(bool reduced){
         panelMotion.set(reduced?UiAnim::Track<2>::Value{0,1}:UiAnim::Track<2>::Value{8,.64f});
         if(!reduced)panelMotion.to({0,1},180);
         focusMotion.set({1});
+        focusOffset.set({0});
         mapMotion.set(mapTarget());
     }
     UiAnim::Track<3>::Value mapTarget()const{
@@ -78,16 +82,23 @@ struct Menus {
         if(from!=page)enterVisuals(reduced);
         if(!reduced&&from==page&&oldRow!=row){
             focusMotion.set({.43f});
-            focusMotion.to({1},140);
+            focusMotion.to({1},150);
+            if(page==Home || page==Pause){
+                const int distance=rowBox(oldRow).y-rowBox(row).y;
+                focusOffset.set({limit(distance+focusOffset.get(),-102,102)});
+                focusOffset.to({0},150);
+            }
         }
     }
     bool advanceVisuals(double ms,bool reduced){
         if(reduced){
             bool active=panelMotion.active()||focusMotion.active()||mapMotion.active();
-            panelMotion.set({0,1});focusMotion.set({1});mapMotion.set(mapTarget());
+            panelMotion.set({0,1});focusMotion.set({1});focusOffset.set({0});mapMotion.set(mapTarget());
             return active;
         }
+        if(page==Home)titleClock+=ms/1000.;
         bool changed=panelMotion.advance(ms);
+        changed=focusOffset.advance(ms)||changed;
         changed=focusMotion.advance(ms)||changed;
         if(page==Map)changed=mapMotion.advance(ms)||changed;
         else mapMotion.cancel();
@@ -576,7 +587,7 @@ struct Menus {
             const bool selected=enabled&&row==k;
             if(page==Home || page==Pause){
                 int center=page==Home?UiV3::titleRows[0]:UiV3::pauseRows[0];
-                if(selected)u.focus(center,y,std::max(153,u.measure(Body,label)/2+35),
+                if(selected)u.focus(center,y+int(focusOffset.get()),std::max(153,u.measure(Body,label)/2+35)+int(8*(1-focusMotion.get())),
                                    int(alpha*focusMotion.get()));
                 u.text(Body,center,y+11,label,selected?bright:enabled?ivory:0x8b8492,2,alpha);
             }else{
@@ -586,6 +597,7 @@ struct Menus {
         };
         auto footer=[&](const std::string &s){ u.footer(s.c_str(),alpha); };
         if (page==Home){
+            UiPolish::title(dst,titleClock,prefs.reduceMotion);
             u.inBox(Wordmark,UiV3::wordmark,alpha);
             u.stamp(Crest,UiV3::titleCrest[0],UiV3::titleCrest[1]+33,alpha);
             u.stamp(Filigree,UiV3::titleRule[0],UiV3::titleRule[1]+52,alpha);

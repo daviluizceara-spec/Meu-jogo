@@ -12,4 +12,4 @@ python3 -B tools/interativos.py
 python3 tools/audio-bank.py
 python3 tools/windows-resources.py
 ${CXX:-x86_64-w64-mingw32-clang++} -std=c++14 -O2 -s -mwindows -Wl,--stack,8388608 -static -DPORTABLE -Ibuild -I"$SDL2_DIR/include" -I"$ff/include" main.cpp -L"$ff/lib" -lavformat -lavcodec -lavutil -lbcrypt \
-    "$SDL2_DIR/lib/libSDL2.a" -ldinput8 -ldxguid -ldxerr8 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lshell32 -lsetupapi -lversion -luuid -o "${OUT:-build/Travessia-147.exe}"
+    "$SDL2_DIR/lib/libSDL2.a" -ldinput8 -ldxguid -ldxerr8 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lshell32 -lsetupapi -lversion -luuid -o "${OUT:-build/Travessia-148.exe}"

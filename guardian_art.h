@@ -241,10 +241,16 @@ struct GuardianArt {
             ui.rect(box[0],box[1],lost,box[3],0xcbb2a0,a);
             ui.rect(box[0],box[1],actual,box[3],meterReady?rgb(color.value):garnet,a);
             ui.inBox(BossRail,UiV3::rail,a);
-            ui.inBox(Terminal,UiV3::bossLeft,a);
-            ui.inBox(Terminal,UiV3::bossRight,a,true);
+            const auto terminal=[&](const int *box,bool right){
+                int slide=reduce?0:int(24*(1-enter))*(right?1:-1);
+                ui.stamp(Terminal,box[0]+box[2]/2+slide,box[1]+box[3]/2,a,right);
+            };
+            terminal(UiV3::bossLeft,false);
+            terminal(UiV3::bossRight,true);
             ui.stamp(Filigree,960,1000,a);
-            ui.center(Menu,930,"GUARDIÃO ANCESTRAL",ivory,a);
+            const int name=b.state==Guardian::Arrival&&!reduce?
+                int(a*reveal(b.age-298,52,Ease::InOut)):a;
+            ui.center(Menu,930,"GUARDIÃO ANCESTRAL",ivory,name);
             ui.dy=0;
         }
         if(b.state==Guardian::Fall && b.age>170){

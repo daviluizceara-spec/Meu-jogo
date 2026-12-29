@@ -278,9 +278,11 @@ struct Scenery {
         int alpha = int(245*envelope);
         const int y = 116 + (reduced ? 0 : int((1-envelope)*17));
         Interface::Canvas u{dst};
-        u.rect(502,y,916,137,0x101b28,alpha);
-        u.rule(530,y+12,860,alpha);
-        u.rule(530,y+122,860,alpha);
+        for(int row=0;row<136;++row){
+            float shade=Motion::ease(std::min(row,135-row)/31.f);
+            u.rect(502,y+row,916,1,Interface::night,int(alpha*.79f*shade));
+        }
+        u.stamp(Interface::Filigree,960,y+133,alpha);
         abilityGlyph({dst,0,0,1},575,y+69,item->power,alpha);
         u.text(Interface::Small,629,y+45,"DESCOBERTA",Interface::bronze,0,alpha);
         u.text(Interface::Menu,629,y+82,item->name,Interface::bright,0,alpha);
@@ -307,6 +309,7 @@ struct Scenery {
             if(j.banner>0 && !j.toast && !j.timer && !j.discovery && j.book.notice<=0){
                 int a=int(255*UiAnim::envelope(j.banner,216,46,48,reduced));
                 Interface::Canvas u{dst};
+                u.dy=reduced?0:int((255-a)*.042f);
                 u.banner(115,m.site==Spring&&j.visits==(1<<Spring)?"Ruínas do Silêncio":l.name,a);
             }
             if (j.timer) {

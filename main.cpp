@@ -14,6 +14,7 @@
 #endif
 struct Game {
     Sound sound;
+    UiPolish::Dissolve menuFade;
     Room room;
     SDL_Window *window = nullptr;
     SDL_Surface *screen = nullptr, *buffer = nullptr;
@@ -315,6 +316,7 @@ struct Game {
         SDL_free(to);
     }
     Menus::Action navigate(Controls &keys, Journey &j, const Motion &m, bool &done, bool title, bool direct=false) {
+        menuFade.cancel();
         Menus nav(title,j.journal.current.revision!=0,direct);
         std::vector<unsigned> still;
         if(!title)Interface::Kit::captureHalf(pixels(),still);
@@ -328,6 +330,7 @@ struct Game {
         double next=0,lastFrame=seconds(),lastPaint=0;
         bool animationDirty=false;
         nav.enterVisuals(prefs.reduceMotion);
+        if(!title){menuFade.begin(pixels(),prefs.reduceMotion,175);sound.menuCue(Sound::MenuCue::Open);}
 #ifdef PS4
         constexpr double animationInterval=1.0/30;
 #else
@@ -353,7 +356,9 @@ struct Game {
             nav.pad=room.npcs.gamepad=keys.padMode;
             auto last=nav.page;
             int lastRow=nav.row, effectMode=prefs.effectMode;
-            animationDirty|=nav.advanceVisuals(std::min(.25,now-lastFrame)*1000,prefs.reduceMotion);
+            const auto ms=std::min(.25,now-lastFrame)*1000;
+            animationDirty|=nav.advanceVisuals(ms,prefs.reduceMotion);
+            animationDirty|=menuFade.opacity.advance(ms);
             lastFrame=now;
 #ifndef PS4
             const bool navigation = cmd.confirm || cmd.back || cmd.up || cmd.down || dx || pause || keys.mapKey;
@@ -386,18 +391,28 @@ struct Game {
             room.reduceUi=prefs.reduceMotion;
             if(prefs.effectMode!=effectMode)applyEffects();
             if(action!=Menus::Stay){
-                sound.interfaceCue(true,nav.root==Menus::Home);
+                sound.menuCue(action==Menus::Resume?Sound::MenuCue::Close:Sound::MenuCue::Confirm);
+                if(action==Menus::Resume&&!title&&lastPaint>0)menuFade.begin(pixels(),prefs.reduceMotion,135);
+                else menuFade.cancel();
                 break;
             }
             if(nav.page!=last||nav.row!=lastRow){
+                if(nav.page!=last&&lastPaint>0)menuFade.begin(pixels(),prefs.reduceMotion);
                 nav.retargetVisuals(last,lastRow,prefs.reduceMotion);
-                sound.interfaceCue(nav.page!=last,nav.root==Menus::Home);
-            }else if(cmd.back||cmd.confirm) sound.interfaceCue(cmd.confirm,nav.root==Menus::Home);
-            if(room.reduceUi)animationDirty|=nav.advanceVisuals(0,true);
+                sound.menuCue(nav.page==last?Sound::MenuCue::Focus:
+                              cmd.back?Sound::MenuCue::Close:Sound::MenuCue::Confirm);
+            }else if(cmd.back||cmd.confirm)
+                sound.menuCue(cmd.back?Sound::MenuCue::Close:Sound::MenuCue::Confirm);
+            if(room.reduceUi){
+                animationDirty|=menuFade.active();
+                menuFade.cancel();
+                animationDirty|=nav.advanceVisuals(0,true);
+            }
+            animationDirty|=nav.page==Menus::Home&&!room.reduceUi;
             if(dirty||keys.redraw||(animationDirty&&now-lastPaint>=animationInterval)){
-                if(nav.page==Menus::Home) Interface::kit().paintTitle(pixels());
-                else if(nav.page==Menus::Pause) Interface::Kit::paintHalf(pixels(),still);
+                if(nav.page==Menus::Pause) Interface::Kit::paintHalf(pixels(),still);
                 nav.draw(pixels(),j,m,room.npcs,prefs,windowFlags()&SDL_WINDOW_FULLSCREEN);
+                menuFade.draw(pixels());
                 animationDirty=false;
                 lastPaint=now;
                 if(!present())done=true;
@@ -656,6 +671,10 @@ struct Game {
             double uiDelta=std::min(250.0,1000.0*double(now-lastUiFrame)/freq);
             lastUiFrame=now;
             room.explore(pixels(), m, combat, journey,uiDelta);
+            if(menuFade.active()){
+                menuFade.opacity.advance(uiDelta);
+                menuFade.draw(pixels());
+            }
 #ifdef PS4
             const auto drawEnd=SDL_GetPerformanceCounter();
 #endif

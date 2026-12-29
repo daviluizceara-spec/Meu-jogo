@@ -4,7 +4,9 @@
 
 struct Hud {
     UiAnim::Meter life;
-    UiAnim::Track<1> energy;
+    UiAnim::Track<1> energy, lumeAccent;
+    int changedLume=-1;
+    bool lumeGained=false;
     int lastEnergy=-1;
     bool ready=false,reduced=false;
     double lowTime=0;
@@ -13,15 +15,26 @@ struct Hud {
         if(restart||!ready){
             life.reset(v.hp);
             energy.set({float(v.energy)});
+            lumeAccent.set({0});
+            changedLume=-1;
             lastEnergy=v.energy;
             ready=true;
             lowTime=0;
         }
         life.update(v.hp,ms,reduced);
-        if(reduced) energy.set({float(v.energy)});
-        else{
+        if(reduced){
+            energy.set({float(v.energy)});
+            lumeAccent.set({0});
+        }else{
             energy.advance(ms);
-            if(lastEnergy!=v.energy)energy.to({float(v.energy)},140);
+            lumeAccent.advance(ms);
+            if(lastEnergy!=v.energy){
+                lumeGained=v.energy>lastEnergy;
+                changedLume=lumeGained?v.energy-1:v.energy;
+                energy.to({float(v.energy)},lumeGained?235:165,UiAnim::Ease::InOut);
+                lumeAccent.set({1});
+                lumeAccent.to({0},320);
+            }
         }
         lowTime=(!reduced&&v.hp==1)?fmod(lowTime+ms,1440.0):0;
         lastEnergy=v.energy;
@@ -63,7 +76,13 @@ struct Hud {
             int dy=!reduced&&v.channel&&i>=v.energy-v.cost&&i<v.energy?int(3*sinf(v.channel*.18f)):0;
             int box[]={lumeBox[0]+i*lumeBox[4]+(i/2)*lumeBox[5],lumeBox[1]+dy,lumeBox[2],lumeBox[3]};
             ui.inBox(EmptyLume,box);
-            ui.inBox(Drop,box,int(255*trav_ui::slotFill(charge,i)));
+            const float fill=trav_ui::slotFill(charge,i);
+            const float pulse=i==changedLume?lumeAccent.get():0;
+            if(lumeGained)box[1]-=int(3*pulse);
+            if(!lumeGained && pulse>0)ui.inBox(Drop,box,int(96*pulse));
+            auto &drop=kit().art[Drop];
+            ui.icon(Drop,box[0]+(box[2]-drop.w)/2,box[1]+(box[3]-drop.h)/2,false,false,
+                    int(255*fill),256,0,0xd6e8ff,int(lumeGained?106*pulse:0));
         }
         if(v.channel)ui.rect(246,209,235*v.channel/v.healTicks(),2,aqua);
         if(!v.alive() && v.fallen>24){

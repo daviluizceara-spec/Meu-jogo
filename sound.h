@@ -16,7 +16,7 @@ struct Sound {
     float regionGain=1, localVolume=1, general=1, music=1, effects=1;
     float listenerX=0, listenerY=0;
     int site=-2, falls=0, lastWall=0, flags=0, energy=0, bell=0;
-    int speaker=-1, node=0, page=0;
+    int speaker=-1, node=0, page=0, lastDiscovery=0, lastNotice=0;
     bool arena=false, feet[2]{}, rested=false, leaving=false, dashing=false;
     float wallClock=-100, lastLume=-100, sceneryAt=0;
     unsigned interactiveCue=0;
@@ -204,6 +204,14 @@ struct Sound {
         const float worldGain=bus==Audio::Ui || bus==Audio::Dialogue?1:localVolume;
         mixer.play(bank[clip],clip,bus,config.priority[bus]+priority,where,gain*worldGain,tone,ms);
     }
+    enum class MenuCue { Focus, Confirm, Close, Open };
+    void menuCue(MenuCue cue) {
+        lock();
+        const bool tap=cue==MenuCue::Focus||cue==MenuCue::Close;
+        const float pitch=cue==MenuCue::Focus?1.08f:cue==MenuCue::Close?.82f:cue==MenuCue::Open?1.04f:.92f;
+        play(tap?Audio::Wood:Audio::Pickup,Audio::Ui,tap?.21f:.29f,pitch,tap?102:175);
+        unlock();
+    }
     void interfaceCue(bool confirm,bool) {
         lock();
         play(confirm?Audio::Pickup:Audio::Wood,Audio::Ui,confirm?.30f:.25f,confirm?.88f:1.02f,confirm?158:105);
@@ -316,6 +324,11 @@ struct Sound {
         if(!e.valid)
             interactiveCue=0;
         rested=j.wait!=0;leaving=j.leaving;flags=m.flags;energy=c.life.energy;bell=j.bellKick;
+        if(j.discovery>lastDiscovery || (j.book.notice>lastNotice && !j.book.failure)){
+            play(Audio::Pickup,Audio::Ui,.24f,1.06f,400);
+        }
+        lastDiscovery=j.discovery;
+        lastNotice=j.book.notice;
         characters(j);
     }
     void cues(int mask,float scalar,const Motion *m=nullptr,const Combat *c=nullptr){

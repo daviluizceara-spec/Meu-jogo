@@ -2,7 +2,7 @@
 
 ## Versão mais recente: Travessia 01.48
 
-[**Baixar versão Windows x64**](https://github.com/daviluizceara-spec/Meu-jogo/releases/download/v01.48-build/Travessia-148.exe) · [**Baixar pacote PS4 (OpenOrbis)**](https://github.com/daviluizceara-spec/Meu-jogo/releases/download/v01.48-build/Travessia-148.pkg) · [Ver release, prévia e notas](https://github.com/daviluizceara-spec/Meu-jogo/releases/tag/v01.48-build)
+[**Baixar Windows x64**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/ui/animacoes/Travessia-148.exe) · [**Baixar PKG para PS4**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/ui/animacoes/Travessia-148.pkg) · [Ver prévia e testes](docs/ui/animacoes/)
 
 O executável Windows é portátil. O PKG foi compilado com OpenOrbis; a instalação e o desempenho em console físico ainda precisam de validação no PS4.
 

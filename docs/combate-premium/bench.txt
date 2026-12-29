@@ -1,0 +1,6 @@
+preview-old 1 | CPU 1920x1080, lab n=420 median 1.783 ms p95 2.068 ms, Nascente n=60 median 11.400 ms p95 15.443 ms, video 0 frames
+preview 1 | CPU 1920x1080, lab n=420 median 1.780 ms p95 2.078 ms, Nascente n=60 median 11.308 ms p95 15.952 ms, video 0 frames
+preview-old 2 | CPU 1920x1080, lab n=420 median 1.718 ms p95 2.062 ms, Nascente n=60 median 11.462 ms p95 13.215 ms, video 0 frames
+preview 2 | CPU 1920x1080, lab n=420 median 1.702 ms p95 2.007 ms, Nascente n=60 median 10.966 ms p95 12.038 ms, video 0 frames
+preview-old 3 | CPU 1920x1080, lab n=420 median 1.668 ms p95 1.874 ms, Nascente n=60 median 10.657 ms p95 11.081 ms, video 0 frames
+preview 3 | CPU 1920x1080, lab n=420 median 1.696 ms p95 1.878 ms, Nascente n=60 median 10.729 ms p95 10.998 ms, video 0 frames

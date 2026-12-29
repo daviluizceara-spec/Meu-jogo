@@ -10,7 +10,11 @@ struct Guardian {
     Move move = Rush;
     int hp = maximum, age = 0, face = -1, count = 0, windup = 0, active = 0, recovery = 0, recoil = 0;
     float x = 1930, y = 900, clock = 0, stride = 0, pace = 0, from = 0, dest = 0, lock = 0;
-    bool second = false, spent = false, tagged = false;
+    bool second = false, spent = false, tagged = false, stagedSpires = false;
+    const Encounter::AttackProfile &timing() const { return Encounter::guardianMoves[move]; }
+    static Move preferred(bool broken, int slot) {
+        return Move((broken ? Encounter::brokenOrder : Encounter::firstOrder)[slot]);
+    }
     bool alive() const { return hp > 0; }
     bool vulnerable() const { return state == Stalk || state == Tell || state == Strike || state == Rest; }
     bool locked() const { return state == Arrival || state == Fall || state == Gone; }
@@ -34,9 +38,23 @@ struct Guardian {
             return 1 - Motion::ease((age - 12) / (recovery * .77f));
         return 0;
     }
+    float settle() const {
+        return state == Rest ? sinf(pi * progress(recovery)) : 0;
+    }
+    float arenaFlare() const {
+        if (state == Arrival)
+            return .48f * reveal() * (1 - progress(intro));
+        if (state == Fracture)
+            return .8f * stagger() * opening();
+        if (state == Fall)
+            return .62f * sinf(pi * dying());
+        if (state == Strike && move == Vault)
+            return .58f * (1 - Motion::ease((age - 70) / 39.f)) * Motion::ease((age - 63) / 7.f);
+        return state == Tell ? .16f * charge() : 0;
+    }
     float stagger() const { return state == Fracture ? sinf(pi * age / change) : 0; }
     float crouch() const {
-        return 123 * fold() + 27 * recoilPose() + 38 * stagger() + charge() * (move == Vault ? 94 : 38) +
+        return 123 * fold() + 18 * settle() + 27 * recoilPose() + 38 * stagger() + charge() * (move == Vault ? 94 : 38) +
                force() * (move == Rush   ? 56
                           : move == Reap ? 68
                                          : 103);
@@ -102,21 +120,21 @@ struct Guardian {
         float dx = m.x - x;
         if (fabsf(dx) > 8)
             face = dx > 0 ? 1 : -1;
-        // Rotate through all four tells. Swap a close opening for a distant one.
-        static constexpr Move first[] = {Rush, Reap, Vault, Spires};
-        static constexpr Move enraged[] = {Spires, Vault, Reap, Rush};
-        const int slot = count;
+        move = preferred(second, count);
         count = (count + 1) % 4;
-        move = second ? enraged[slot] : first[slot];
-        if (move == Reap && fabsf(dx) > 737)
-            move = Rush;
-        if (move == Rush && fabsf(dx) < 260 && !second)
-            move = Reap;
-        const int times[] = {89, 92, 79, 122};
-        const int lengths[] = {49, 46, 130, 74};
-        windup = times[move] - (second ? 15 : 0);
-        active = lengths[move];
-        recovery = (move == Vault ? 108 : move == Spires ? 116 : 96) - (second ? 20 : 0);
+        if (m.site < 0) {
+            // The isolated lab keeps its range-sensitive practice patterns.
+            if (move == Reap && fabsf(dx) > 737)
+                move = Rush;
+            if (move == Rush && fabsf(dx) < 260 && !second)
+                move = Reap;
+        }
+        stagedSpires = second && m.site >= 0;
+        windup = timing().tell - (second ? 15 : 0);
+        active = timing().duration;
+        recovery = timing().rest - (second ? 20 : 0);
+        if (second && m.site >= 0 && (move == Vault || move == Spires))
+            recovery = timing().rest + 8;
         from = x;
         lock = m.x;
         dest = limit(move == Vault ? lock : from + face * limit(fabsf(dx) + 160, 505, 1310), 246, 2514);
@@ -124,25 +142,33 @@ struct Guardian {
         enter(Tell);
     }
     float wave() const { return 120 + (age - 70) * (second ? 20.f : 16.f); }
-    float spikeHeight() const { return 514 * progress(13) * (1 - Motion::ease((age - 38) / 30.f)); }
+    float spireX(int lane) const { return lock + lane * 505; }
+    int spireAge(int lane) const { return age - (stagedSpires ? 5 * (lane < 0 ? -lane : lane) : 0); }
+    float spikeHeight(int lane) const {
+        int tick = spireAge(lane);
+        return 514 * Motion::ease(tick / 13.f) * (1 - Motion::ease((tick - 38) / 30.f));
+    }
+    bool activeAt(int tick) const { return tick >= timing().first && tick <= timing().last; }
     // Emit explicit world-space capsules for the actual dangerous portion of each move.
     template <class F> void hazards(F emit) const {
         if (state != Strike)
             return;
-        if (move == Reap && age >= 18 && age <= 33)
+        if (move == Reap && activeAt(age))
             emit(Blade{edge(-40), edge(393)}, 48);
-        if (move == Rush && age >= 12 && age <= 44)
+        if (move == Rush && activeAt(age))
             emit(Blade{{x, y - 143}, edge(397)}, 42);
-        if (move == Vault && age >= 70) {
+        if (move == Vault && activeAt(age)) {
             if (age <= 80)
                 emit(Blade{{x - 138, 850}, {x + 138, 850}}, 51);
             for (int s = -1; s <= 1; s += 2)
                 emit(Blade{{x + s * wave(), 847}, {x + s * wave(), 884}}, 44);
         }
-        if (move == Spires && age >= 5 && age <= 55)
-            for (int i = -2; i <= 2; i++) {
-                float X = lock + 505 * i;
-                emit(Blade{{X, 895}, {X, 930 - spikeHeight()}}, 44);
+        if (move == Spires)
+            for (int lane = -2; lane <= 2; ++lane) {
+                if (!activeAt(spireAge(lane)))
+                    continue;
+                const float X = spireX(lane);
+                emit(Blade{{X, 895}, {X, 930 - spikeHeight(lane)}}, 44);
             }
     }
     int step(const Motion &m) {
@@ -168,7 +194,8 @@ struct Guardian {
                 face = dir;
             if (d > 352)
                 x += face * (second ? 3.9f : 2.8f);
-            if (age >= (second ? 32 : 50)) {
+            if (age >= (second ? 32 : 50) &&
+                (m.site < 0 || preferred(second, count) != Reap || d < 690 || age >= 120)) {
                 plan(m);
                 cue = move == Spires ? Toll : Grind;
             }
@@ -179,10 +206,12 @@ struct Guardian {
             if (age >= windup) {
                 from = x;
                 enter(Strike);
-                cue = move == Vault ? Grind : Impact;
+                cue = move == Vault ? Grind : 0;
             }
             break;
         case Strike:
+            if (age == timing().first)
+                cue = Impact;
             if (move == Rush)
                 x = mix(from, dest, Motion::ease((age - 5) / 39.f));
             if (move == Reap)
@@ -191,8 +220,6 @@ struct Guardian {
                 float t = limit(age / 70.f, 0, 1);
                 x = mix(from, dest, Motion::ease(t));
                 y = 900 - 415 * 4 * t * (1 - t);
-                if (age == 70)
-                    cue = Impact;
             }
             if (age >= active)
                 enter(Rest);

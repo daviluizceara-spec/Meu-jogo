@@ -71,7 +71,8 @@ struct System {
     int count=0,site=-2,cap=0,clock=0,land=0,energy=0,bloom=0;
     unsigned seed=0,hits=0,steps=0;
     float time=0,wind=0;
-    bool boss=false;
+    bool boss=false, guardianAccent=false;
+    int mothPhase=-1, jellyPhase=-1, guardianPhase=-1;
     Ink view{};
     float rand01(){seed=1664525*seed+1013904223;return (seed>>8)*(1.f/16777216);}
     float sym(){return 2*rand01()-1;}
@@ -163,6 +164,48 @@ struct System {
             }
         }
     }
+    void encounters(const Combat &c) {
+        if (boss) {
+            const auto &g = c.boss;
+            unsigned hue = g.opening() > .35f ? 0xffa064 : 0x9bd7c6;
+            if (guardianPhase != g.state) {
+                guardianPhase = g.state;
+                guardianAccent = false;
+                if (g.state == Guardian::Fracture || g.state == Guardian::Fall) {
+                    burst(Shard, 14, g.x, g.y - 290, Ring, 88, 0, 177, hue);
+                    burst(Ember, 8, g.x, g.y - 290, Fan, 1.16f, -pi / 2, 168, hue);
+                }
+            }
+            if (g.state == Guardian::Strike && !guardianAccent && g.activeAt(g.age)) {
+                guardianAccent = true;
+                if (g.move == Guardian::Spires)
+                    burst(Chip, 8, g.spireX(0), g.y - 25, Fan, 1, -pi / 2, 276, hue);
+                else if (g.move == Guardian::Vault)
+                    burst(Chip, 12, g.x, g.y - 22, Fan, 1.33f, -pi / 2, 227, hue);
+                else {
+                    const auto tip = g.edge(345);
+                    burst(Shard, 6, tip.x, tip.y, Fan, .69f, g.face > 0 ? -.1f : pi, 316, hue);
+                }
+            }
+            return;
+        }
+        if (mothPhase != c.foe.phase) {
+            const auto &v = c.foe;
+            mothPhase = v.phase;
+            if (v.phase == Vespera::Dive || v.phase == Vespera::BreakAway)
+                burst(Mineral, 7, v.x, v.y, Fan, .92f, v.face > 0 ? pi : 0, 159, 0xebaa70);
+            if (v.phase == Vespera::Fall)
+                burst(Shard, 8, v.x, v.y, Ring, 61, 0, 127, 0xeac989);
+        }
+        if (c.pair && jellyPhase != c.nacar.phase) {
+            const auto &n = c.nacar;
+            jellyPhase = n.phase;
+            if (n.phase == Nacar::Jet)
+                burst(Spray, 7, n.x, n.y + 12, Fan, .39f, n.face > 0 ? pi : 0, 266, 0xa6ede8);
+            if (n.phase == Nacar::Shatter)
+                burst(Shard, 10, n.x, n.y - 16, Ring, 36, 0, 165, 0x9eeade);
+        }
+    }
     void feedback(const Motion &m,const Combat &c,const Light::Config &lights,float elapsed){
         unsigned soil[]={0xabe0ff,0xb8a1d7,0xc5ea82,0xf7c687,0xffb992};
         unsigned hue=soil[Scatter::biome[site]];
@@ -192,6 +235,7 @@ struct System {
             steps=m.emitted;land=m.landings;
         }
         if(elapsed>0){
+            encounters(c);
             if(m.wall&&clock%4<2)emit(Chip,m.x+m.wall*44,m.y-93,-m.wall*64,63,hue);
             if(m.burst)emit(Dash,m.x-m.dashFace*57,m.y-125+sym()*48,-m.dashFace*231,0);
             if(c.action.active()){
@@ -248,6 +292,8 @@ struct System {
         wind=22*breeze(m.x,m.time);
         if(site!=m.site||boss!=m.sanctum||time>m.time||m.time-time>.5f){
             count=0;site=m.site;boss=m.sanctum;seed=11939+site;
+            mothPhase=jellyPhase=guardianPhase=-1;
+            guardianAccent=false;
             time=m.time;land=m.landings;steps=m.emitted;hits=c.nextSpark;energy=c.life.energy;bloom=c.life.bloom;
             for(clock=1;clock<=120;++clock){
                 advance(1.f/60,m);

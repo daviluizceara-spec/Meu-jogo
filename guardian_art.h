@@ -85,7 +85,8 @@ struct GuardianArt {
                 i.diamond(X, Y + 6, 3, 11, 0xfff4b2, A);
             }
         }
-        float cloth = .09f * sinf(clock * 3) + .12f * b.pace + .46f * f;
+        float cloth = .09f * sinf(clock * 3) + .12f * b.pace + .46f * f -
+                      .21f * b.settle() + .26f * b.stagger();
         put(8, pos(-64, -170), 244, 44, cloth + .16f, 1.61f, 210);
         put(9, pos(-115, -141), 269, 42, cloth + .38f + .09f * sinf(clock * 5), 1.4f);
         auto link = [&](int id, Point2 a, Point2 z, float size, int shade) {
@@ -131,18 +132,18 @@ struct GuardianArt {
                 i.diamond(mark + 160 * k, 849 - i.cy, 10, 44, 0xff9c54, 221);
             i.line(mark - 160, 888 - i.cy, mark + 160, 888 - i.cy, 0xffbc6a, 195, 3);
         }
-        if (b.state == Guardian::Tell) {
+        if (b.state == Guardian::Tell || (b.state == Guardian::Strike && b.age < b.timing().first)) {
             float pulse = .5f + .5f * sinf(b.age * .27f);
             glow(b.edge(307), 86, .45f + wind * .62f);
             if (b.move == Guardian::Rush || b.move == Guardian::Reap) {
-                int end = int((b.move == Guardian::Rush ? b.dest + dir * 679 : b.x + dir * 740)) - i.cx;
+                int end = int((b.move == Guardian::Rush ? b.dest + dir * (314 + 397) : b.from + dir * (125 + 248 + 393))) - i.cx;
                 for (int j = 1; j <= 19; j++)
                     i.diamond(x + (end - x) * j / 20, 882 - i.cy, 9, 3, 0xffbb67, int(198 * wind));
                 i.diamond(end, 873 - i.cy, 6, 24, 0xffebac, int(236 * wind));
             }
             if (b.move == Guardian::Spires)
                 for (int j = -2; j <= 2; j++) {
-                    int mark = int(b.lock) + 505 * j - i.cx;
+                    int mark = int(b.spireX(j)) - i.cx;
                     i.diamond(mark, 892 - i.cy, 88, 13, 0xff8d4b, 224);
                     i.diamond(mark, 847 - i.cy, 9, int(34 + 30 * pulse), 0xfff2ad, 229);
                     for (int s = -1; s <= 1; s += 2)
@@ -151,10 +152,11 @@ struct GuardianArt {
                 }
         }
         if (b.state == Guardian::Strike) {
-            if (b.move == Guardian::Spires && b.spikeHeight() > 2)
+            if (b.move == Guardian::Spires)
                 for (int j = -2; j <= 2; j++) {
-                    float h = b.spikeHeight();
-                    put(11, {b.lock + j * 505, 908}, 160, 304, 0, h / 296, 256, .94f);
+                    float h = b.spikeHeight(j);
+                    if (h > 2)
+                        put(11, {b.spireX(j), 908}, 160, 304, 0, h / 296, 256, .94f);
                 }
             if (b.move == Guardian::Vault && b.age >= 70)
                 for (int s = -1; s <= 1; s += 2) {
@@ -163,7 +165,7 @@ struct GuardianArt {
                     for (int k = 0; k < 11; k++)
                         i.diamond(X - s * k * 19, 876 - i.cy, 11, 54 - k * 4, 0xffe6a5, 215 - 16 * k);
                 }
-            if (b.move == Guardian::Rush || b.move == Guardian::Reap) {
+            if ((b.move == Guardian::Rush || b.move == Guardian::Reap) && b.activeAt(b.age)) {
                 auto a = b.edge(318), z = b.edge(400);
                 glow(a, 102, .9f * f);
                 for (int j = -17; j <= 17; ++j) {

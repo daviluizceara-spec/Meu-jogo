@@ -273,13 +273,24 @@ inline bool touches(Blade b, const Motion &m, float radius) {
 }
 template <class Enemy> inline void Combat::strike(Enemy &target, const Enemy &old, Blade next) {
     if (target.alive() && action.active() && !target.tagged) {
+        float lo = fminf(fminf(blade.grip.x, blade.tip.x), fminf(next.grip.x, next.tip.x));
+        float hi = fmaxf(fmaxf(blade.grip.x, blade.tip.x), fmaxf(next.grip.x, next.tip.x));
+        // Largest horizontal offset of any hurt region, including the Guardian.
+        const float padding = 365 + lab.edge;
+        if (fminf(old.x, target.x) > hi + padding || fmaxf(old.x, target.x) < lo - padding)
+            return;
+        Disc current[3], prior[3];
+        for (int j = 0; j < 3; ++j) {
+            current[j] = target.body(j);
+            prior[j] = old.face == target.face ? old.body(j) : current[j];
+        }
         for (int i = 1; i <= 5 && !target.tagged; i++) {
             float u = action.tick == action.timing().first ? 1 : i * .2f;
             auto lerp = [&](Point2 a, Point2 b) { return Point2{mix(a.x, b.x, u), mix(a.y, b.y, u)}; };
             Blade sample{lerp(blade.grip, next.grip), lerp(blade.tip, next.tip)};
             for (int j = 0; j < 3; j++) {
-                auto part = target.body(j);
-                auto center = old.face == target.face ? lerp(old.body(j).center, part.center) : part.center;
+                const auto &part = current[j];
+                auto center = lerp(prior[j].center, part.center);
                 auto p = nearest(sample, center.x, center.y);
                 if (hypotf(p.x - center.x, p.y - center.y) <= part.radius + lab.edge) {
                     int previous = freeze;
@@ -309,7 +320,10 @@ template <class Enemy> inline void Combat::strike(Enemy &target, const Enemy &ol
 template <class Enemy> inline void Combat::incoming(Enemy &target, Motion &m, float radius) {
     if (target.dangerous() && !target.spent && !m.immunity) {
         for (int i = 0; i < 2; i++) {
-            if (!touches({target.edge(i), target.edge(i + 1)}, m, radius))
+            Blade contact{target.edge(i), target.edge(i + 1)};
+            if (!touches(contact, m, radius) ||
+                !m.clearLine(target.x, target.y, m.x, m.y - 136) ||
+                !m.clearLine(contact.grip.x, contact.grip.y, contact.tip.x, contact.tip.y))
                 continue;
             target.spent = true;
             m.recoil(target.face, lab);
@@ -349,21 +363,22 @@ inline void Combat::duel(Motion &m, Blade next) {
     if (respite)
         --respite;
     sounds |= foe.step(m, !pair || (!nacar.committed() && !respite));
-    if (m.clearLine(m.x, m.y - 136, foe.x, foe.y))
+    if (action.active() && foe.alive() && !foe.tagged &&
+        m.clearLine(m.x, m.y - 136, foe.x, foe.y))
         strike(foe, old, next);
     if (pair) {
         if (old.committed() && !foe.committed())
             respite = 30;
         Nacar prior = nacar;
         sounds |= nacar.step(m, foe, !foe.committed() && !respite);
-        if (m.clearLine(m.x, m.y - 136, nacar.x, nacar.y))
+        if (action.active() && nacar.alive() && !nacar.tagged &&
+            m.clearLine(m.x, m.y - 136, nacar.x, nacar.y))
             strike(nacar, prior, next);
         if (prior.committed() && !nacar.committed())
             respite = 30;
     }
     blade = next;
-    if (m.clearLine(m.x, m.y - 136, foe.x, foe.y))
-        incoming(foe, m, 13);
-    if (pair && m.clearLine(m.x, m.y - 136, nacar.x, nacar.y))
+    incoming(foe, m, 13);
+    if (pair)
         incoming(nacar, m, 9);
 }

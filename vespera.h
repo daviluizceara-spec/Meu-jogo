@@ -1,16 +1,5 @@
 #pragma once
-#include "motion.h"
-
-struct Point2 {
-    float x, y;
-};
-struct Blade {
-    Point2 grip, tip;
-};
-struct Disc {
-    Point2 center;
-    float radius;
-};
+#include "encounter.h"
 
 enum class Cut { None, Across, Up, Down };
 
@@ -46,7 +35,8 @@ struct Vespera {
     int samples = 0;
 
     bool alive() const { return hp > 0; }
-    bool dangerous() const { return phase == Dive && age >= (high || returning ? 15 : 8) && age <= 32; }
+    bool dangerous() const { return phase == Dive && age >= (high || returning ? Encounter::mothDiveLifted : Encounter::mothDiveFirst) &&
+               age <= Encounter::mothDiveLast; }
     float progress(float end) const { return Motion::ease(age / end); }
     float release() const { return phase == Recover ? progress(recovery) : 0; }
     float coil() const {
@@ -71,6 +61,9 @@ struct Vespera {
     }
     float stagger() const {
         return phase == Wound ? progress(7) * (1 - Motion::ease((age - 7) / float(woundLength - 7))) : 0;
+    }
+    float brake() const {
+        return phase == Recover ? sinf(pi * release()) : 0;
     }
     float fall() const { return phase == Fall ? Motion::ease((age - 16) / 75.f) : 0; }
     float tuck() const { return phase == BreakAway ? sinf(pi * age / 42.f) : 0; }
@@ -158,13 +151,16 @@ struct Vespera {
         wake[0] = edge(2);
     }
     bool committed() const { return phase == Coil || phase == Dive; }
+    bool resting() const { return phase == Hover || phase == Patrol; }
     int step(const Motion &m, bool clear = true) {
-        if (phase == Gone)
+        if (phase == Gone || (resting() && !Encounter::visible(m, x, y, 450)))
             return 0;
+        Point2 before{x, y};
         ++age;
         time += dt;
         float dx = m.x - x, range = fabsf(dx);
-        if (m.mapW && (m.y < base + 315 || m.y > base + 1030 || !m.clearLine(x, y, m.x, m.y - 136))) {
+        if (m.mapW && (m.y < base + 315 || m.y > base + 1030 ||
+                       !Encounter::present(m, before, Encounter::moth))) {
             range = 10000;
             clear = false;
         }
@@ -191,7 +187,7 @@ struct Vespera {
                 samples = 0;
         } else
             samples = 0;
-        if ((phase == Hover || phase == Patrol) && range < (dx * face >= 0 ? 815 : 410)) {
+        if ((phase == Hover || phase == Patrol) && range < (dx * face >= 0 ? Encounter::moth.senses : 410)) {
             face = toward;
             unseen = 0;
             vx = 0;
@@ -222,8 +218,8 @@ struct Vespera {
                 enter(Hunt);
             break;
         case Hunt: {
-            unseen = range > 1230 ? unseen + 1 : 0;
-            if (unseen > 100) {
+            unseen = range > Encounter::moth.territory ? unseen + 1 : 0;
+            if (unseen > Encounter::moth.resetAfter) {
                 face = x > origin - 90 ? -1 : 1;
                 vx = 0;
                 perched = false;
@@ -261,11 +257,10 @@ struct Vespera {
             float t = progress(36);
             x = startX + face * distance * t;
             y = mix(startY, lineY, progress(25)) - 22 * sinf(pi * t);
-            trail();
-            if (age >= 38) {
+            if (age >= Encounter::mothDiveDuration) {
                 // A missed first pass at half health leaves enough time to dodge the reply.
                 // Commit to one new line; a second miss always opens a punish window.
-                if (!spent && hp <= 2 && !returning && range <= 570) {
+                if (!spent && hp <= 2 && !returning && range <= 570 && (!m.mapW || clear)) {
                     face = toward;
                     aim(m, range, true);
                     cue = Answer;
@@ -332,6 +327,20 @@ struct Vespera {
             break;
         }
         x = limit(x, left, right);
+        int contact = Encounter::fly(m, before, x, y, Encounter::moth);
+        if (phase == Dive)
+            trail();
+        if (contact && committed()) {
+            vx = 0;
+            recovery = 94;
+            enter(Recover);
+            return Flutter;
+        }
+        if ((contact & Encounter::Wall) && phase == Patrol) {
+            face = -face;
+            vx = 0;
+            enter(Hover);
+        }
         return cue;
     }
 };

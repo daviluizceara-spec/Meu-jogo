@@ -78,14 +78,17 @@ struct MothArt {
             Joint joint(angle, {px, py}, {(pos.x - ink.cx) * mirror, pos.y - ink.cy});
             piece.paint<false>(ink.buf, joint, mirror, 0, 320, shade);
         };
-        int shadow = int((1 - vanish) * limit((v.y - 490) * .45f, 0, 100));
+        int shadow = int((1 - vanish) * limit((v.y - v.base - 490) * .45f, 0, 100));
+        int floor = int(v.base + 902) - ink.cy;
         for (int i = -4; i <= 4; i++)
-            ink.line(x - shadow + abs(i) * 11, 902 - ink.cy + i, x + shadow - abs(i) * 11, 902 - ink.cy + i,
-                     0x160e21, shadow);
+            if (shadow > abs(i) * 11)
+                ink.line(x - shadow + abs(i) * 11, floor + i, x + shadow - abs(i) * 11, floor + i,
+                         0x160e21, shadow);
         float flap = beatShape * (.32f - .22f * coil - .16f * strike - .18f * fall);
         float flex = v.reaction == Cut::Up ? -.29f : v.reaction == Cut::Down ? .54f : .31f;
+        const float feather = v.brake() * (.21f + .08f * sinf(beat - .6f));
         float wing = flap - 1.02f * fan + .67f * coil - .15f * strike + flex * recoil + .75f * fall +
-                     .47f * compact - .19f * tuck;
+                     .47f * compact - .19f * tuck - feather;
         float lag = sinf(beat - .84f);
         float drift = .12f * sinf(beat * .5f - .5f) + .08f * lag - .18f * coil - .32f * strike +
                       .15f * brake + .20f * recoil;

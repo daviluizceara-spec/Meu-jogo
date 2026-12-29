@@ -384,8 +384,17 @@ struct Room {
             }
         }
         if(enhanced)vfx.draw(m,*fight,false,0xffffff);
-        if(lit) lighting.apply(m,reducedGraphics?nullptr:curve);
-        else if(curve&&!reducedGraphics) Light::System::gradeOnly(dst,*curve);
+        if(lit) {
+            Light::Point pulse{};
+            if (m.sanctum && fight && !reducedGraphics) {
+                const auto &boss = fight->boss;
+                const float flare = boss.arenaFlare();
+                if (flare > .06f)
+                    pulse = {m.site, int(boss.x + (boss.face * 74)), int(boss.y) - 285, 540,
+                             boss.opening() > .4f ? 0xffa06cu : 0xa3eee6u, flare * .55f, 2, .36f};
+            }
+            lighting.apply(m, reducedGraphics ? nullptr : curve, pulse.r ? &pulse : nullptr);
+        } else if(curve&&!reducedGraphics) Light::System::gradeOnly(dst,*curve);
         unsigned ambient=curve?curve->character:0xffffff;
         npcs.world({dst,cx,cy,zoom},m,journey,ambient);
         if (!fight) {
@@ -400,8 +409,11 @@ struct Room {
         else if (m.arena) {
             for (auto &part:moth.parts) {part.cool=m.site>=0;part.ambient=ambient;}
             for (auto &part:jelly.parts) {part.cool=m.site>=0;part.ambient=ambient;}
-            moth.draw(ink, fight->foe, fight->lab.boxes);
-            if (fight->pair)
+            if (fight->foe.phase != Vespera::Gone &&
+                Encounter::visible(m, fight->foe.x, fight->foe.y, 660))
+                moth.draw(ink, fight->foe, fight->lab.boxes);
+            if (fight->pair && fight->nacar.phase != Nacar::Gone &&
+                Encounter::visible(m, fight->nacar.x, fight->nacar.y, 510))
                 jelly.draw(ink, fight->nacar, fight->lab.boxes);
         } else
             for (auto &t : fight->targets)

@@ -6,20 +6,28 @@
 struct Nacar {
     enum Phase { Drift, Wake, Pursue, Prime, Jet, Recoil, Orbit, Wound, Shatter, Gone };
     enum Cue { Call = 1 << 21, Draw = 1 << 22, Pierce = 1 << 23, Chink = 1 << 24, Burst = 1 << 25 };
-    static constexpr int warning = 46, rush = 21, health = 3;
+    static constexpr int warning = Encounter::nacarJet.tell, rush = Encounter::nacarJet.duration, health = 3;
     Phase phase = Drift;
     float x = 600, y = 443, vx = 0, vy = 0, time = 0, beat = 0, startX = 0, startY = 0, goalX = 0, goalY = 0;
     float lean = 0, flow = 0, recoilAngle = 0;
-    int age = 0, face = 1, hp = health, patrol = 1, repel = 1;
+    int age = 0, face = 1, hp = health, patrol = 1, repel = 1, attempts = 0, unseen = 0;
     float base = 0, right = room, origin = 0;
+    int breath = 0;
     bool spent = false, tagged = false, airHit = false;
     Cut reaction = Cut::None;
     bool alive() const { return hp > 0; }
     bool committed() const { return phase == Prime || phase == Jet; }
-    bool dangerous() const { return phase == Jet && age >= 4 && age <= 19; }
+    bool dangerous() const { return phase == Jet && age >= Encounter::nacarJet.first && age <= Encounter::nacarJet.last; }
     float progress(float n) const { return Motion::ease(age / n); }
     float gather() const { return phase == Prime ? progress(38) : phase == Jet ? 1 - progress(9) : 0; }
     float reach() const { return phase == Jet ? progress(5) : phase == Recoil ? 1 - progress(14) : 0; }
+    float sail() const {
+        if (phase == Orbit)
+            return sinf(pi * progress(90));
+        if (phase == Recoil)
+            return sinf(pi * progress(Encounter::nacarJet.rest));
+        return 0;
+    }
     float hurtPose() const { return phase == Wound ? progress(6) * (1 - Motion::ease((age - 6) / 24.f)) : 0; }
     float tip() const { return 40 + 109 * reach(); }
     float tilt() const { return lean + .06f * sinf(beat - .5f) + recoilAngle * hurtPose(); }
@@ -67,19 +75,32 @@ struct Nacar {
             side = -side;
         goalX = limit(m.x + side * 460, 160, right - 160);
         goalY = base + 480;
+        if (m.mapW) {
+            int flank = x < m.x ? -1 : 1;
+            const float peel = limit(x + flank * 260, 126, right - 126);
+            if (spent && breath) {
+                goalX = limit(origin, 126, right - 126);
+                goalY = base + 453;
+            } else if (attempts % 2 || !m.clearLine(x, fmaxf(base + 190, y - 170), goalX, goalY)) {
+                goalX = peel;
+                goalY = limit(y - 105, base + 300, base + 625);
+            }
+        }
         enter(Orbit);
     }
     int step(const Motion &m, const Vespera &v, bool clear) {
-        if (phase == Gone)
+        if (phase == Gone || (phase == Drift && !Encounter::visible(m, x, y, 450)))
             return 0;
+        Point2 before{x, y};
         ++age;
+        if (breath)
+            --breath;
         time += dt;
         beat += dt * (phase == Prime ? 17 : phase == Pursue ? 11 : 6);
         float dx = m.x - x, d = fabsf(dx), oldX = x;
-        if (m.mapW && (fabsf(m.y - y) > 840 || !m.clearLine(x, y, m.x, m.y - 136))) {
-            d = 10000;
+        bool seen = !m.mapW || Encounter::present(m, before, Encounter::jelly);
+        if (!seen)
             clear = false;
-        }
         int dir = dx >= 0 ? 1 : -1, cue = 0, priorFace = face;
         bool nearMoth = v.alive() && fabsf(v.x - x) < 305 && fabsf(v.y - y) < 248;
         switch (phase) {
@@ -90,7 +111,7 @@ struct Nacar {
             }
             face = patrol;
             driftTo(x + patrol * 130, base + 453 + 89 * sinf(time * 2.2f), 173);
-            if (d < 784) {
+            if (seen && !breath && d < Encounter::jelly.senses) {
                 face = dir;
                 enter(Wake);
                 cue = Call;
@@ -105,8 +126,9 @@ struct Nacar {
             }
             break;
         case Pursue: {
-            if (d > 1570) {
-                patrol = dir;
+            unseen = seen ? 0 : unseen + 1;
+            if (d > 1570 || unseen > Encounter::jelly.resetAfter) {
+                patrol = x > origin ? -1 : 1;
                 enter(Drift);
                 break;
             }
@@ -120,8 +142,9 @@ struct Nacar {
             float line = limit(m.y - 155, base + 424, base + 733);
             float lane = clear ? line : line - 112 + 18 * sinf(beat);
             float stand = clear ? 365 : 465;
-            driftTo(limit(m.x - face * stand, 126, right - 126), lane + 15 * sinf(beat), 715);
-            if (clear && age >= 16 && d < 488 && fabsf(y - line) < 105) {
+            float pursuit = seen ? m.x - face * stand : x;
+            driftTo(limit(pursuit, 126, right - 126), lane + 15 * sinf(beat), 715);
+            if (clear && !breath && age >= 16 && d < 488 && fabsf(y - line) < 105) {
                 if (d < 118) {
                     circle(m, v);
                     break;
@@ -130,6 +153,7 @@ struct Nacar {
                 spent = false;
                 goalY = line;
                 goalX = limit(m.x - face * 89, 126, right - 126);
+                ++attempts;
                 enter(Prime);
                 cue = Draw;
             }
@@ -146,24 +170,28 @@ struct Nacar {
         case Jet:
             x = mix(startX, goalX, progress(rush));
             y = goalY;
-            if (age >= rush)
+            if (age >= rush) {
+                if (m.mapW && spent)
+                    breath = 420;
                 enter(Recoil);
+            }
             break;
         case Recoil:
             x = startX - face * (65 * progress(18) + 134 * Motion::ease((age - 25) / 22.f));
-            y = startY - 96 * progress(47) + 24 * sinf(pi * progress(32));
-            if (age >= 47)
+            y = startY - 96 * progress(Encounter::nacarJet.rest) + 24 * sinf(pi * progress(32));
+            if (age >= Encounter::nacarJet.rest)
                 circle(m, v);
             break;
         case Orbit: {
             float t = progress(90);
             x = mix(startX, goalX, t);
-            y = mix(startY, goalY, t) - 215 * sinf(pi * t);
+            float arc = m.mapW && fabsf(goalX - startX) < 320 ? 84 : 215;
+            y = mix(startY, goalY, t) - arc * sinf(pi * t);
             if (d > 95)
                 face = dir;
             if (age >= 90) {
                 vx = vy = 0;
-                enter(Pursue);
+                enter(breath ? Drift : Pursue);
             }
             break;
         }
@@ -187,19 +215,14 @@ struct Nacar {
         }
         x = limit(x, 126, right - 126);
         y = limit(y, base + 190, base + 779);
-        if (m.mapW) {
-            for (auto b : m.layout()) {
-                if (b.ledge || x + 88 <= b.x || x - 88 >= b.x + b.w || y + 110 <= b.y || y - 110 >= b.y + b.h)
-                    continue;
-                if (oldX + 88 <= b.x)
-                    x = b.x - 88;
-                else if (oldX - 88 >= b.x + b.w)
-                    x = b.x + b.w + 88;
-                else if (y < b.y + b.h * .5f)
-                    y = b.y - 110;
-                else
-                    y = b.y + b.h + 110;
-            }
+        int contact = Encounter::fly(m, before, x, y, Encounter::jelly);
+        if ((contact & Encounter::Wall) && phase == Drift) {
+            patrol = -patrol;
+            vx = 0;
+        }
+        if (contact && committed()) {
+            enter(Recoil);
+            cue = 0;
         }
         if (face != priorFace) {
             flow = -flow;

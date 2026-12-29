@@ -201,7 +201,7 @@ struct System {
             }
         }
     }
-    void field(const Motion &m){
+    void field(const Motion &m, const Point *encounter){
         RGB fog=rgb(pal.fog);
         float gx=float(view.cx)/cache.step,gy=float(view.cy)/cache.step;
         int ix=int(floorf(gx)),iy=int(floorf(gy));
@@ -247,6 +247,8 @@ struct System {
         hero.x=int(m.x)+view.cx-int(floorf(m.cam+.5f));
         hero.y=int(m.y)-104+view.cy-int(floorf(m.camY+.5f));
         point(hero);
+        if (encounter)
+            point(*encounter);
     }
     static void gradeOnly(unsigned *pixels,const Grading::Curve &curve){
 #if defined(__SSE2__) && !defined(TRAV_SCALAR)
@@ -261,8 +263,8 @@ struct System {
     }
     // Interpolate samples before expanding to the opaque world. One bias per
     // four display pixels, full-resolution original artwork and alpha.
-    void apply(const Motion &m,const Grading::Curve *curve=nullptr){
-        field(m);
+    void apply(const Motion &m,const Grading::Curve *curve=nullptr, const Point *encounter=nullptr){
+        field(m, encounter);
 #if defined(__SSE2__) && !defined(TRAV_SCALAR)
         const auto factor=curve?curve->factor():_mm_setzero_si128();
 #endif

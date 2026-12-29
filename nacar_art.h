@@ -54,9 +54,9 @@ struct NacarArt {
             }
         }
         // Fold the streamers as the bell skims the floor.
-        float drape = limit((890 - n.y) / 249.f, .4f, 1);
+        float drape = limit((n.base + 890 - n.y) / 249.f, .4f, 1);
 
-        float sweep = limit(.85f * n.flow + jet * .89f - .15f * wind, -1.32f, 1.46f);
+        float sweep = limit(.85f * n.flow + jet * .89f - .15f * wind - .28f * n.sail(), -1.32f, 1.46f);
         for (int s = -1; s <= 1; s += 2) {
             float sway = s * (.33f + .20f * cosf(beat - .7f) + .52f * wind + death);
             paint(5, n.at(s * 34, 39), tilt + sweep - sway, 85, 26, .72f * drape, 1, n.face, 208);
@@ -66,7 +66,7 @@ struct NacarArt {
         paint(3, n.at(0, 29), tilt + sweep + .23f * sinf(beat - 1.3f), 152, 43, .76f * drape, .8f, n.face);
         paint(5, n.at(1, 43), tilt + sweep + .18f * sinf(beat - 1.9f), 85, 26, .79f * drape, 1, n.face);
         for (int s = -1; s <= 1; s += 2) {
-            float flap = .46f * pulse - .13f + .81f * wind + .98f * jet - .6f * n.hurtPose();
+            float flap = .46f * pulse - .13f + .81f * wind + .98f * jet - .6f * n.hurtPose() - .22f * n.sail();
             paint(2, n.at(s * 56, -18), flap + tilt * s, 45, 148, .55f, 1 - .28f * wind, s * n.face,
                   s == 1 ? 242 : 194);
         }

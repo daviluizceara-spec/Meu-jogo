@@ -1,5 +1,6 @@
 #pragma once
 #include "ink.h"
+#include "ui_animation.h"
 struct GuardianArt {
     Piece p[12];
     unsigned *scene = nullptr;
@@ -194,44 +195,72 @@ struct GuardianArt {
             });
         }
     }
+    UiAnim::Meter health;
+    UiAnim::Track<3> color;
+    bool lastPhase=false,meterReady=false,reduce=false;
+    void updateUi(const Guardian &b,double ms,bool restart,bool lessMotion){
+        reduce=lessMotion;
+        const unsigned phase=b.second?0xbd6351:0x4dadb5;
+        if(restart||!meterReady){
+            health.reset(b.hp);
+            color.set(UiAnim::rgb(phase));
+            lastPhase=b.second;
+            meterReady=true;
+        }
+        health.update(b.hp,ms,reduce,true);
+        if(reduce)color.set(UiAnim::rgb(phase));
+        else{
+            color.advance(ms);
+            if(lastPhase!=b.second)color.to(UiAnim::rgb(phase),460,UiAnim::Ease::InOut);
+        }
+        lastPhase=b.second;
+    }
     void overlay(Ink &i, const Guardian &b) {
         using namespace Interface;
         Canvas ui{i.buf};
-        float enter = b.state == Guardian::Arrival ? Motion::ease((b.age - 282) / 88.f) : 1;
-        float leave = b.state == Guardian::Fall   ? Motion::ease((b.age - 101) / 112.f)
-                      : b.state == Guardian::Gone ? 1
-                                                  : 0;
-        float visibility = enter * (1 - leave);
-        if (visibility > 0) {
-            int a=int(visibility*255), y=970+int(128*(1-visibility));
-            auto bar=trav_ui::bossWidths(true,b.shown,b.loss,Guardian::maximum);
+        using namespace UiAnim;
+        float enter=b.state==Guardian::Arrival?reveal(b.age-282,88):1;
+        float leave=b.state==Guardian::Fall?reveal(b.age-101,112,Ease::InOut):b.state==Guardian::Gone?1:0;
+        if(reduce){
+            enter=b.state!=Guardian::Arrival||b.age>=282;
+            leave=b.state==Guardian::Gone||(b.state==Guardian::Fall&&b.age>=213);
+        }
+        float visibility=enter*(1-leave);
+        if(visibility>0){
+            int a=int(visibility*255),y=970+int(24*(1-visibility));
+            float fill=!reduce&&b.state==Guardian::Arrival?reveal(b.age-291,79,Ease::InOut):1;
+            float hp=meterReady&&health.target==b.hp?health.shown.get():float(b.hp);
+            float trail=meterReady&&health.target==b.hp?health.loss.get():hp;
+            auto bar=trav_ui::bossWidths(true,hp*fill,trail*fill,Guardian::maximum);
             ui.rect(418,y-2,1084,22,0xb89960,a);
             ui.rect(419,y-1,1082,20,0x09101a,a);
             ui.rect(420,y,bar.loss,18,0xe3ba71,a);
-            ui.rect(420,y,bar.fill,18,b.opening()>.5f?0xbd6351:0x4dadb5,a);
+            ui.rect(420,y,bar.fill,18,meterReady?rgb(color.value):b.second?0xbd6351:0x4dadb5,a);
             ui.icon(Terminal,306,y-9,false,false,a);
             ui.icon(Terminal,1499,y-9,true,false,a);
-            ui.center(Label,y-22,"Guardião Ancestral",0x111321,a);
-            ui.center(Label,y-24,"Guardião Ancestral",0xefdfc0,a);
+            int name=int(255*visibility*(reduce||b.state!=Guardian::Arrival?1:reveal(b.age-288,48)));
+            ui.center(Label,y-22,"Guardião Ancestral",0x111321,name);
+            ui.center(Label,y-24,"Guardião Ancestral",0xefdfc0,name);
         }
         if(b.state==Guardian::Fall && b.age>170){
-            int a=int(255*Motion::ease((b.age-170)/55.f));
+            int a=reduce?255:int(255*reveal(b.age-170,55));
             ui.icon(Seal,920,273,false,false,a);
             ui.center(Heading,437,"Guardião vencido",bright,a);
         }
         if (b.state == Guardian::Arrival) {
-            int band = int(86 * (1 - enter));
+            int band = reduce?0:int(86*(1-enter));
             for (int j = 0; j < band; ++j) {
                 i.line(0, j, 1919, j, 0x080710);
                 i.line(0, height - 1 - j, 1919, height - 1 - j, 0x080710);
             }
-            float title = Motion::ease((b.age - 64) / 66.f) * (1 - Motion::ease((b.age - 245) / 64.f));
+            float title=reduce?(b.age>64&&b.age<309?1.f:0.f):reveal(b.age-64,66)*(1-reveal(b.age-245,64,Ease::InOut));
             if (title > 0) {
-                int Y = 193 - int(title * 22);
+                int Y = 193 - (reduce?0:int(title*14));
                 for (int r = -74; r <= 74; r++)
                     i.line(320, Y + r, 1600, Y + r, 0x0d0b1c,
                            int(202 * title * (1 - Motion::ease((abs(r) - 31) / 43.f))));
                 ui.center(Heading,Y+16,"Guardião Ancestral",bright,int(title*255));
+                ui.center(Small,Y+80,"Sentinela do Santuário",ivory,int(255*title));
                 ui.icon(Filigree,884,Y+33,false,false,int(255*title));
                 int length = int(473 * title);
                 i.line(960 - length, Y + 48, 960 + length, Y + 48, 0xf6c687, int(238 * title));

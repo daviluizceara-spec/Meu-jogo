@@ -90,6 +90,7 @@ int main() {
     auto &b = c.boss;
     int sequence[2] = {}, hits = 0, fractures = 0, states = 0, events = 0;
     bool lag = false;
+    UiAnim::Meter health;health.reset(b.hp);
     for (int k = 0; k < 5000; k++) {
         Cut cut = Cut::None;
         auto cmd = bossRoute(c, m, cut);
@@ -104,8 +105,9 @@ int main() {
                 assert(hp == b.hp + 1);
                 ++hits;
             }
-            assert(b.loss >= b.shown && b.shown >= b.hp);
-            if (b.shown + 0.5f < b.loss)
+            health.update(b.hp,UiAnim::fromTicks(1),false,true);
+            assert(health.loss.get()>=health.shown.get()-.001f&&health.shown.get()>=b.hp);
+            if (health.shown.get()+0.5f<health.loss.get())
                 lag = true;
             if (b.state != state && b.state == G::Fracture) {
                 assert(b.hp == 8);
@@ -132,7 +134,7 @@ int main() {
     assert(sequence[0] == 15 && sequence[1] == 15 && hits == G::maximum && c.life.alive() &&
            b.state == G::Gone);
     c.resetRoom(m);
-    assert(m.sanctum && b.state == G::Arrival && !b.second && b.hp == G::maximum && b.loss == G::maximum &&
+    assert(m.sanctum && b.state == G::Arrival && !b.second && b.hp == G::maximum &&
            c.life.hp == c.life.maximum);
     // Standing still must also allow a loss and a clean retry.
     for (int j = 0; j < 5000 && c.life.alive(); j++)

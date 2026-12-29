@@ -1,6 +1,7 @@
 #pragma once
 #include "journey.h"
 #include "ink.h"
+#include "ui_animation.h"
 #include "nascente.h"
 
 struct Scenery {
@@ -245,7 +246,7 @@ struct Scenery {
             }
         }
     }
-    static void overlay(unsigned *dst, const Motion &m, const Combat &c, const Journey &j, bool gamepad=false) {
+    static void overlay(unsigned *dst, const Motion &m, const Combat &c, const Journey &j, bool gamepad=false,bool reduced=false) {
         using namespace Ruins;
         if (m.site < 0)
             return;
@@ -253,7 +254,7 @@ struct Scenery {
         if (!m.sanctum && !c.lab.open && !j.fade) {
             auto &l = level(m.site);
             if(j.banner>0 && !j.toast && !j.timer && j.book.notice<=0){
-                int a=std::min(255,std::min(j.banner*5,(216-j.banner)*6));
+                int a=int(255*UiAnim::envelope(j.banner,216,46,48,reduced));
                 Interface::Canvas u{dst};
                 u.banner(103,l.name,a);
             }
@@ -273,7 +274,7 @@ struct Scenery {
                 } else
                     ui.text(852, 69, "DASH NO AR", 0xffe8c1);
             } else if (j.toast && j.message) {
-                Interface::Canvas{dst}.banner(104,j.message,std::max(0,std::min(255,std::min(j.toast*8,(300-j.toast)*10))));
+                Interface::Canvas{dst}.banner(104,j.message,int(255*UiAnim::envelope(j.toast,j.toastSpan,30,32,reduced)));
             }
             const char *hint = nullptr;
             auto p = j.near(m);

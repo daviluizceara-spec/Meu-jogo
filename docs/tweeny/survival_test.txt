@@ -1,0 +1,5 @@
+1-8 HP: one loss per 82 ticks, recovery, lethal hit, incapacitation and restart OK
+Heal: 84 ticks, release at tick 83, one use per hold, full/empty/half charge, HUD easing, gong and cap OK
+Cancellation: movement, jump, dash, damage, airborne, stun, attack, enemy hit on final tick (lethal and nonlethal) OK
+Lab controls: HP, Lume, enemy HUD, hold input and quick reset OK
+Gameplay: 2 hits received, 4 single-hit grants, 2 completed heals, 5 HP and 2 Lume at end OK

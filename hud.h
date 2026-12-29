@@ -1,26 +1,61 @@
 #pragma once
 #include "ink.h"
+#include "ui_animation.h"
 
 struct Hud {
+    UiAnim::Meter life;
+    UiAnim::Track<1> energy;
+    int lastEnergy=-1;
+    bool ready=false,reduced=false;
+    double lowTime=0;
+    void update(const Vitality &v,double ms,bool restart,bool lessMotion){
+        reduced=lessMotion;
+        if(restart||!ready){
+            life.reset(v.hp);
+            energy.set({float(v.energy)});
+            lastEnergy=v.energy;
+            ready=true;
+            lowTime=0;
+        }
+        life.update(v.hp,ms,reduced);
+        if(reduced) energy.set({float(v.energy)});
+        else{
+            energy.advance(ms);
+            if(lastEnergy!=v.energy)energy.to({float(v.energy)},140);
+        }
+        lowTime=(!reduced&&v.hp==1)?fmod(lowTime+ms,1440.0):0;
+        lastEnergy=v.energy;
+    }
     bool load(){return Interface::kit().load();}
     void draw(Ink ink,const Vitality &v,bool=false,const Motion * = nullptr,bool gamepad=false) {
         using namespace Interface;
         Canvas ui{ink.buf};
         ui.icon(Crest,96,60);
+        bool live=ready&&life.target==v.hp;
+        float hp=live?life.shown.get():float(v.hp);
+        float old=live&&!life.recovering?life.loss.get():hp;
+        float charge=lastEnergy==v.energy?energy.get():float(v.energy);
+        float critical=v.hp==1&&!reduced
+            ? UiAnim::reveal(std::min(lowTime,1440-lowTime),720,UiAnim::Ease::InOut):0;
         for(int i=0;i<trav_ui::hpCount(v.maximum);i++){
             auto r=trav_ui::hpSlot(i);
-            float hurt=i==v.hp?v.wound/46.f:0, heal=i==v.hp-1?v.bloom/54.f:0;
-            int offset=int(3*(sinf(pi*hurt)-sinf(pi*heal)));
-            ui.icon(Feather,r.x,r.y+offset,false,false,256,int(256*trav_ui::slotFill(v.shownHP,i)));
+            const float fill=trav_ui::slotFill(hp,i);
+            const float ghost=std::max(0.f,trav_ui::slotFill(old,i)-fill);
+            float pulse=0;
+            if(live&&i==(life.recovering?v.hp-1:v.hp))pulse=life.accent.get();
+            if(i==0&&critical>0)pulse=std::max(pulse,critical*.46f);
+            unsigned color=live&&life.recovering?0x9ff3dd:v.hp==1?0xf37c77:0xffb385;
+            int lift=!reduced&&live&&life.recovering?-int(3*pulse):0;
+            ui.icon(Feather,r.x,r.y+lift,false,false,256,int(256*fill),int(225*ghost),color,int(112*pulse));
         }
         for(int i=0;i<v.capacity;i++){
             auto r=trav_ui::lumeSlot(i);
-            int dy=v.channel && i>=v.energy-v.cost && i<v.energy ? int(3*sinf(v.channel*.18f)):0;
-            ui.icon(Drop,r.x,r.y+dy,false,false,256,int(256*trav_ui::slotFill(v.shownEnergy,i)));
+            int dy=!reduced&&v.channel&&i>=v.energy-v.cost&&i<v.energy?int(3*sinf(v.channel*.18f)):0;
+            ui.icon(Drop,r.x,r.y+dy,false,false,256,int(256*trav_ui::slotFill(charge,i)));
         }
         if(v.channel) ui.rect(188,176,166*v.channel/v.healTicks(),3,0x62d8cb);
         if(!v.alive() && v.fallen>24){
-            int a=int(255*Motion::ease((v.fallen-24)/50.f));
+            int a=reduced?255:int(255*UiAnim::reveal(v.fallen-24,50));
             ui.rect(0,0,width,height,night,a*188/255);
             ui.center(Small,430,"JORNADA INTERROMPIDA",bronze,a);
             ui.center(Heading,517,"O silêncio permanece",ivory,a);

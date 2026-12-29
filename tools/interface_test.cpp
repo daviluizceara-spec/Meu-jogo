@@ -191,8 +191,8 @@ int main() {
         for (int energy = 0; energy <= 6; energy++)
             for (int health = 0; health <= maximum; health++) {
                 c.life.reset(maximum);
-                c.life.shownHP = c.life.hp = health;
-                c.life.shownEnergy = c.life.energy = energy;
+                c.life.hp = health;
+                c.life.energy = energy;
                 screen.hud.draw({pixels, 0, 0, 1}, c.life);
             }
     }
@@ -218,9 +218,7 @@ int main() {
     save("death.bgra");
     j.enter(c, m, Spring, 288, 1456, true);
     c.life.hp = 6;
-    c.life.shownHP = 6;
     c.life.energy = 5;
-    c.life.shownEnergy = 5;
     screen.explore(pixels, m, c, j);
     save("full.bgra");
     j.flags = Limit - 1;
@@ -232,13 +230,11 @@ int main() {
     auto &b = c.boss;
     b.state = Guardian::Tell;
     b.age = 10;
-    b.hp = b.shown = 10;
-    b.loss = 13;
+    b.hp = 10;
     screen.explore(pixels, m, c, j);
     save("chefe.bgra");
     b.second = true;
-    b.hp = b.shown = 5;
-    b.loss = 7;
+    b.hp = 5;
     screen.explore(pixels, m, c, j);
     save("fase2.bgra");
     b.state = Guardian::Fall;

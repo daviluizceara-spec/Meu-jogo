@@ -1,0 +1,16 @@
+01.39
+HUD 0.0261 ms
+Guardiao 0.0573 ms
+Titulo 0.6975 ms
+01.40
+HUD 0.0273 ms
+Guardiao 0.0524 ms
+Titulo 0.6864 ms
+01.40
+HUD 0.0267 ms
+Guardiao 0.0531 ms
+Titulo 0.6881 ms
+01.39
+HUD 0.0255 ms
+Guardiao 0.0559 ms
+Titulo 0.6194 ms

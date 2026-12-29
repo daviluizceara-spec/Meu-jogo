@@ -21,6 +21,9 @@ struct Room {
     Scatter::Garden decor;
     Vfx::System vfx;
     Interactive::Art interactiveArt;
+    bool reduceUi=false,uiSanctum=false;
+    int uiSite=-3;
+    float uiTime=0;
     unsigned interactiveEffect=0;
     bool reducedGraphics=false;
     void useReducedGraphics(){
@@ -141,7 +144,13 @@ struct Room {
             for (int i = x; i < x1; i++)
                 dst[j * width + i] = col | 0xff000000;
     }
-    void explore(unsigned *dst, const Motion &m, const Combat &c, const Journey &j) {
+    void explore(unsigned *dst, const Motion &m, const Combat &c, const Journey &j,double uiMs=-1) {
+        bool restart=uiSite!=m.site||uiSanctum!=m.sanctum||m.time<uiTime;
+        double elapsed=uiMs>=0?uiMs:(!restart?(m.time-uiTime)*1000.0:0.);
+        uiSite=m.site;uiSanctum=m.sanctum;uiTime=m.time;
+        if(!m.sanctum||!c.boss.locked())hud.update(c.life,elapsed,restart,reduceUi);
+        else hud.ready=false;
+        if(m.sanctum&&c.boss.state!=Guardian::Gone)guardian.updateUi(c.boss,elapsed,restart,reduceUi);
         if (j.leaving) gallery.preload(j.destination);
         else if(!j.fade && !j.crossing){
             if(auto p=Crossing::approach(m,j.flags)) gallery.preload(p->target);
@@ -154,8 +163,8 @@ struct Room {
             return;
         }
         draw(dst, m, &c, j.wait, j.book.record<0, &j);
-        if (!j.book.open()) Scenery::overlay(dst, m, c, j,npcs.gamepad);
-        npcs.overlay({dst,0,0,1},j,m,c);
+        if (!j.book.open()) Scenery::overlay(dst, m, c, j,npcs.gamepad,reduceUi);
+        npcs.overlay({dst,0,0,1},j,m,c,reduceUi);
         if(j.crossing){
             // Composite last so neither the HUD nor prompts flash at the cut.
             float u=j.leaving ? float(j.fade-1)/(Crossing::fadeOut-1)

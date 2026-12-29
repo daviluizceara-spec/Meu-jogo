@@ -1,0 +1,3 @@
+8/15/24/30/60/120/144 FPS: same values at equal times; sequences, interruption, cancel, RGB and zero allocations OK
+Consecutive damage, healing, delayed damage, reduced motion, immediate confirmation and rapid map zoom OK
+Rendered HUD and scaled SDL surfaces: 720p, 1080p and 1600x1000 letterboxed OK

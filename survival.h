@@ -7,13 +7,12 @@ struct Vitality {
     enum Cue { Gather = 1 << 18, Mend = 1 << 19, Defeat = 1 << 20 };
     int maximum = initial, hp = initial, energy = cost;
     int channel = 0, bloom = 0, wound = 0, fallen = 0;
-    float shownHP = initial, shownEnergy = cost;
     bool released = true, quick = false;
     int healTicks() const { return quick ? 60 : duration; }
     bool alive() const { return hp > 0; }
     void reset(int count) {
         *this = Vitality{};
-        shownHP = hp = maximum = count;
+        hp = maximum = count;
     }
     void add(int amount) { energy = int(limit(energy + amount, 0, capacity)); }
     void tick() {
@@ -21,8 +20,6 @@ struct Vitality {
             --wound;
         if (bloom)
             --bloom;
-        shownHP = approach(shownHP, float(hp), 1.f / 32);
-        shownEnergy = approach(shownEnergy, float(energy), 1.f / 24);
     }
     int hit() {
         if (!alive())

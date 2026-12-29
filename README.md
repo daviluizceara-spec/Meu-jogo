@@ -1,5 +1,7 @@
 # Meu jogo · Travessia
 
+**Travessia 01.40 · Animações da interface** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.40/docs/tweeny/Travessia-140.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.40/docs/tweeny/Travessia-140.pkg) · [Prévia e testes](docs/tweeny/)
+
 **Travessia 01.39 · Cenários interativos** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.39/docs/interativos/Travessia-139.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.39/docs/interativos/Travessia-139.pkg) · [Capturas e testes](docs/interativos/)
 
 **Travessia 01.38 · Interface das Ruínas** · [Windows x64](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.38/docs/ui138/Travessia-138.exe) · [PS4 OpenOrbis](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.38/docs/ui138/Travessia-138.pkg) · [Figma, capturas e testes](docs/ui138/)

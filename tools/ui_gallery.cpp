@@ -22,7 +22,7 @@ int main(){
     j.enter(c,m,Spring,2672,1664,true);
     j.checkpoint=Spring;j.flags=Feather|Plume|Wind|Chime;
     j.visits=0b1111111;
-    c.life.reset(7);c.life.hp=5;c.life.shownHP=5;c.life.energy=4;c.life.shownEnergy=4;
+    c.life.reset(7);c.life.hp=5;c.life.energy=4;
     Menus menu(true,true);menu.pad=true;
 #ifndef TRAV_UI138
     memcpy(frame,Interface::kit().background.data(),sizeof frame);
@@ -60,7 +60,7 @@ int main(){
     shot("dialogo");
     j.enter(c,m,Shrine,928,1184,true,true);
     auto &b=c.boss;
-    b.state=Guardian::Fracture;b.age=152;b.hp=b.shown=7;b.loss=9;b.second=true;
+    b.state=Guardian::Fracture;b.age=152;b.hp=7;b.second=true;
     scene.explore(frame,m,c,j);
     shot("guardiao");
     scene.gallery.join();

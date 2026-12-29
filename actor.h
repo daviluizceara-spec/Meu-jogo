@@ -202,7 +202,6 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     }
     if (life.maximum != lab.capacity) {
         life.maximum = life.hp = lab.capacity;
-        life.shownHP = life.hp;
         life.wound = life.bloom = 0;
     }
     life.add(lab.energyDelta);

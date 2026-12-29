@@ -27,8 +27,6 @@ static void hudTest(Room &scene) {
     c.restart(m, true);
     c.life.hp = 5;
     c.life.energy = 3;
-    c.life.shownHP = 5;
-    c.life.shownEnergy = 3;
     scene.draw(pixels, m, &c);
     auto src =
         SDL_CreateRGBSurfaceWithFormatFrom(pixels, width, height, 32, width * 4, SDL_PIXELFORMAT_ARGB8888);

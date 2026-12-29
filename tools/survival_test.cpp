@@ -26,18 +26,18 @@ static void health() {
         Combat c;
         c.lab.capacity = maximum;
         c.restart(m, false);
-        assert(c.life.hp == maximum && c.life.shownHP == maximum);
+        assert(c.life.hp == maximum);
         for (int hp = maximum; hp > 0; --hp) {
             step(c, m, 1, damage());
             assert(c.life.hp == hp - 1 && m.struck && m.immunity == 82 && m.stun == 26);
             if (hp == 1)
                 break;
             step(c, m, 81, damage());
-            assert(c.life.hp == hp - 1 && m.immunity == 1 && c.life.shownHP == hp - 1);
+            assert(c.life.hp == hp - 1 && m.immunity == 1);
         }
         assert((c.sounds & Vitality::Defeat) && !c.life.alive());
         step(c, m, 160);
-        assert(m.grounded && m.collapse == 1 && c.life.shownHP == 0);
+        assert(m.grounded && m.collapse == 1);
         float x = m.x;
         for (int i = 0; i < 140; i++)
             c.step(m, {1, true, true, true, true, true}, Cut::Up);
@@ -61,9 +61,9 @@ static void healing() {
     step(c, m, 1);
     assert(!v.channel && v.energy == 2 && v.hp == 4);
     step(c, m, 84, heal());
-    assert(v.hp == 5 && v.energy == 0 && v.bloom && v.shownHP == 4 && (c.sounds & Vitality::Mend));
+    assert(v.hp == 5 && v.energy == 0 && v.bloom && (c.sounds & Vitality::Mend));
     step(c, m, 55);
-    assert(v.shownHP == 5 && v.shownEnergy == 0 && m.focus == 0);
+    assert(m.focus == 0);
     v.hp = 2;
     v.add(1);
     step(c, m, 100, heal());

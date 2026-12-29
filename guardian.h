@@ -8,10 +8,8 @@ struct Guardian {
     static constexpr int maximum = 16, intro = 372, change = 228, ending = 348;
     State state = Arrival;
     Move move = Rush;
-    int hp = maximum, age = 0, face = -1, count = 0, windup = 0, active = 0, recovery = 0, recoil = 0,
-        lag = 0;
+    int hp = maximum, age = 0, face = -1, count = 0, windup = 0, active = 0, recovery = 0, recoil = 0;
     float x = 1930, y = 900, clock = 0, stride = 0, pace = 0, from = 0, dest = 0, lock = 0;
-    float shown = maximum, loss = maximum;
     bool second = false, spent = false, tagged = false;
     bool alive() const { return hp > 0; }
     bool vulnerable() const { return state == Stalk || state == Tell || state == Strike || state == Rest; }
@@ -90,7 +88,6 @@ struct Guardian {
             return 0;
         tagged = true;
         recoil = 22;
-        lag = 54;
         if (!--hp) {
             enter(Fall);
             return Farewell;
@@ -155,11 +152,6 @@ struct Guardian {
         clock += dt;
         if (recoil)
             --recoil;
-        shown = approach(shown, float(hp), .058f);
-        if (lag)
-            --lag;
-        else
-            loss = approach(loss, float(hp), .032f);
         float dx = m.x - x, d = fabsf(dx);
         int dir = dx < 0 ? -1 : 1;
         float old = x;

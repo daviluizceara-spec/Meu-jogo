@@ -36,7 +36,41 @@ struct Menus {
     Page page, root;
     int row = 0, previous = 0;
     int zoom = 0, panX = 0, panY = 0;
-    float selectionBlend = 1;
+    UiAnim::Track<2> panelMotion;
+    UiAnim::Track<1> focusMotion;
+    UiAnim::Track<3> mapMotion;
+    void enterVisuals(bool reduced){
+        panelMotion.set(reduced?UiAnim::Track<2>::Value{0,1}:UiAnim::Track<2>::Value{8,.80f});
+        if(!reduced)panelMotion.to({0,1},page==Home?210:145);
+        focusMotion.set({1});
+        mapMotion.set(mapTarget());
+    }
+    UiAnim::Track<3>::Value mapTarget()const{
+        return {zoom==2?1.82f:zoom==1?1.32f:1.f,float(panX*90),float(panY*69)};
+    }
+    void retargetVisuals(Page from,int oldRow,bool reduced){
+        if(from!=page)enterVisuals(reduced);
+        if(!reduced&&from==page&&oldRow!=row){
+            focusMotion.set({.43f});
+            focusMotion.to({1},115);
+        }
+    }
+    bool advanceVisuals(double ms,bool reduced){
+        if(reduced){
+            bool active=panelMotion.active()||focusMotion.active()||mapMotion.active();
+            panelMotion.set({0,1});focusMotion.set({1});mapMotion.set(mapTarget());
+            return active;
+        }
+        bool changed=panelMotion.advance(ms);
+        changed=focusMotion.advance(ms)||changed;
+        if(page==Map)changed=mapMotion.advance(ms)||changed;
+        else mapMotion.cancel();
+        return changed;
+    }
+    void retargetAtlas(bool reduced){
+        if(reduced)mapMotion.set(mapTarget());
+        else mapMotion.to(mapTarget(),160,UiAnim::Ease::InOut);
+    }
     bool resumeAllowed, pad = false, failed = false, direct = false, edited = false;
 #ifdef PS4
     static constexpr int homeRows=5;
@@ -73,6 +107,7 @@ struct Menus {
                      : Pause),
           root(title ? Home : Pause), resumeAllowed(saved), direct(map) {
         row = title && !saved ? 1 : 0;
+        enterVisuals(true);
     }
     int count() const {
         switch (page) {
@@ -126,6 +161,7 @@ struct Menus {
         }
         int dy = int(cmd.down) - int(cmd.up);
         if(page==Map){
+            auto previousTarget=mapTarget();
             if(dx||dy){
                 if(!zoom)zoom=1;
                 panX=std::max(-3,std::min(3,panX+dx));
@@ -135,6 +171,7 @@ struct Menus {
                 zoom=(zoom+1)%3;
                 panX=panY=0;
             }
+            if(mapTarget()!=previousTarget)retargetAtlas(prefs.reduceMotion);
             return Stay;
         }
         if (dy) {
@@ -257,9 +294,9 @@ struct Menus {
         }
         if(discovered){
             float fit=std::min((right-left-128.f)/(x1-x0),(bottom-top-118.f)/(y1-y0));
-            float scale=fit*(zoom==2?1.82f:zoom==1?1.32f:1);
-            int ox=(left+right-int((x1-x0)*scale))/2-panX*(zoom?90:0);
-            int oy=(top+bottom-int((y1-y0)*scale))/2-panY*(zoom?69:0);
+            float scale=fit*mapMotion.value[0];
+            int ox=(left+right-int((x1-x0)*scale))/2-int(mapMotion.value[1]);
+            int oy=(top+bottom-int((y1-y0)*scale))/2-int(mapMotion.value[2]);
             auto pos=[&](int i){
                 auto &l=level(i);
                 return SDL_Rect{ox+int((l.mapX-x0)*scale),oy+int((l.mapY-y0)*scale),
@@ -342,18 +379,22 @@ struct Menus {
         };
         auto option=[&](int x,int baseline,int w,const char *label,int k,bool enabled=true){
             bool selected=row==k&&enabled;
-            if(selected)u.selection(x,baseline-40,w,52,int(selectionBlend*255));
-            u.text(Body,x+47,baseline,label,selected?bright:enabled?ivory:0x83939e);
+            int titleShift=page==Home?int(panelMotion.value[0]*(.48f+.11f*k)):0;
+            if(selected)u.selection(x,baseline-40+titleShift,w,52,int(focusMotion.get()*255));
+            int alpha=page==Home?int(150+105*panelMotion.value[1]):255;
+            u.text(Body,x+47,baseline+titleShift,label,selected?bright:enabled?ivory:0x83939e,0,alpha);
         };
         if (page == Home) {
             // Limit the title veil to the text column. Let the original art
             // keep the character, windows and light shafts visible on the TV.
             u.rect(0,0,823,height,night,120);
             for(int i=0;i<16;i++)u.rect(823+i*12,0,12,height,night,112-i*7);
-            u.text(Small,115,171,"RUÍNAS DO SILÊNCIO",bronze);
-            u.icon(Crest,112,214);
-            u.text(Title,200,297,"Travessia",ivory);
-            u.rule(112,342,624);
+            const int shift=int(panelMotion.value[0]);
+            const int captionAlpha=int(255*panelMotion.value[1]);
+            u.text(Small,115,171+shift,"RUÍNAS DO SILÊNCIO",bronze,0,captionAlpha);
+            u.icon(Crest,112,214+shift,false,false,captionAlpha);
+            u.text(Title,200,297+shift,"Travessia",ivory,0,captionAlpha);
+            u.rule(112,342+shift,624,captionAlpha);
             const char *items[]={"Continuar","Novo jogo","Carregar jogo","Configurações","Créditos","Sair"};
             for(int k=0;k<homeRows;k++)
                 option(112,447+73*k,624,items[k],k,((k!=0&&k!=2)||resumeAllowed));
@@ -371,6 +412,7 @@ struct Menus {
             npc.diary(dst,j.journal.current.story(),row);
             return;
         }
+        u.dy=int(panelMotion.value[0]);
         if(page==Pause){
             constexpr int x=582,y=142,w=756,h=800;
             constexpr unsigned oldIvory=0xefdfc0,oldBright=0xf9e3ad,oldMuted=0xbac4cf;
@@ -386,7 +428,7 @@ struct Menus {
             const char *items[]={"Continuar","Mapa","Diário","Opções","Rever abertura","Voltar ao título","Relíquias"};
             for(int k=0;k<count();k++){
                 int baseline=348+77*k;
-                if(row==k)u.icon(Focus,715,baseline-49);
+                if(row==k)u.icon(Focus,715,baseline-49,false,false,151+int(105*focusMotion.get()));
                 u.center(Body,baseline,items[k],row==k?oldBright:oldMuted);
             }
             u.center(Small,876,help,oldMuted);
@@ -418,7 +460,7 @@ struct Menus {
 #ifdef _WIN32
                  "Tela cheia",
 #endif
-                 "Animações de menu reduzidas","Partículas","Controles","Voltar"};
+                 "Movimento reduzido","Partículas","Controles","Voltar"};
             for(int k=0;k<count();k++){
                 int y=300+k*66;
                 option(434,y,1052,items[k],k);

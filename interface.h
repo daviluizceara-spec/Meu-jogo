@@ -103,17 +103,19 @@ inline Kit &kit() {
 }
 struct Canvas {
     unsigned *dst;
+    int dx=0,dy=0;
     int measure(int face, const std::string &s) const { return kit().font[face].measure(s); }
     void text(int face, int x, int y, const std::string &s, unsigned color = ivory, int align = 0,
               int opacity = 255) const {
         if (align)
             x -= measure(face, s) / align;
-        kit().font[face].draw(dst, width, height, width, x, y, s, color, opacity);
+        kit().font[face].draw(dst, width, height, width, x+dx, y+dy, s, color, opacity);
     }
     void center(int face, int y, const std::string &s, unsigned color = ivory, int opacity = 255) const {
         text(face, 960, y, s, color, 2, opacity);
     }
     void rect(int x, int y, int w, int h, unsigned color, int opacity = 256) const {
+        x+=dx;y+=dy;
         const int start=std::max(0,x),end=std::min(width,x+w);
         if(start>=end||opacity<=0) return;
         if(opacity>=256){
@@ -128,7 +130,8 @@ struct Canvas {
             }
     }
     void icon(int id, int x, int y, bool flip = false, bool invert = false, int opacity = 256,
-              int fill = 256) const {
+              int fill = 256,int echo=0,unsigned glow=0,int accent=0) const {
+        x+=dx;y+=dy;
         auto &a = kit().art[id];
         for (int j = 0; j < a.h; j++) {
             if (unsigned(y + j) >= height)
@@ -142,8 +145,10 @@ struct Canvas {
                     continue;
                 if (fill < 256) {
                     unsigned grey = blend2(0, 0xff766879, alpha + 1);
+                    if(echo>0)grey=blend2(grey,blend2(0,0xffd39568,alpha+1),echo);
                     p = blend2(grey, p, fill);
                 }
+                if(accent>0) p=blend2(p,blend2(0,0xff000000|glow,alpha+1),accent);
                 auto &d = dst[(y + j) * width + x + i];
                 p = blend2(0, p, opacity);
                 d = 0xff000000 | ((p & 0xffffff) + (blend2(d, 0, p >> 24) & 0xffffff));

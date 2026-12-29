@@ -266,6 +266,12 @@ struct Game {
         SDL_free(image);
     }
     void dissolve(Controls &keys, bool &done, Motion &m, Combat &c, Journey &j, bool fresh) {
+        if(prefs.reduceMotion){
+            room.explore(pixels(),m,c,j);
+            if(!present())done=true;
+            muteJump=true;
+            return;
+        }
         auto *from = (unsigned *)SDL_malloc(bytes);
         auto *to = (unsigned *)SDL_malloc(bytes);
         if (from && to) {
@@ -286,7 +292,7 @@ struct Game {
                     menuDown = keys.menu;
                     if (done)
                         break;
-                    unsigned a = unsigned(256 * Motion::ease((seconds() - start) / (pass ? .48 : .82)));
+                    unsigned a = unsigned(256 * UiAnim::reveal(seconds()-start,pass?.48:.82,UiAnim::Ease::InOut));
                     auto dst = pixels();
                     for (int i = 0; i < width * height; i++)
                         dst[i] = blend2(from[i], to[i], a);
@@ -309,14 +315,14 @@ struct Game {
         bool dirty=true,unused=false;
         Menus::Action action=Menus::Stay;
         int repeat=0;
-        double onset=seconds(),next=0;
-#ifdef TRAV_SERIAL_BOOT
-        // Present on input. No full-screen fade loop on software displays.
-        constexpr bool animate=false;
+        double next=0,lastFrame=seconds(),lastPaint=0;
+        bool animationDirty=false;
+        nav.enterVisuals(prefs.reduceMotion);
+#ifdef PS4
+        constexpr double animationInterval=1.0/30;
 #else
-        constexpr bool animate=true;
+        constexpr double animationInterval=1.0/60;
 #endif
-        bool transitioning=animate&&!prefs.reduceMotion;
         while(!done){
             auto state=SDL_GetWindowFlags(window);
             poll(keys,unused,done);
@@ -336,6 +342,8 @@ struct Game {
             nav.pad=room.npcs.gamepad=keys.padMode;
             auto last=nav.page;
             int lastRow=nav.row, effectMode=prefs.effectMode;
+            animationDirty|=nav.advanceVisuals(std::min(.25,now-lastFrame)*1000,prefs.reduceMotion);
+            lastFrame=now;
             action=nav.input(cmd,dx,pause,keys.mapKey,prefs,j.journal,sound);
 #ifdef _WIN32
             if(action==Menus::Display){
@@ -343,22 +351,23 @@ struct Game {
                 action=Menus::Stay;
             }
 #endif
+            room.reduceUi=prefs.reduceMotion;
             if(prefs.effectMode!=effectMode)applyEffects();
             if(action!=Menus::Stay){
                 sound.interfaceCue(true,nav.root==Menus::Home);
                 break;
             }
             if(nav.page!=last||nav.row!=lastRow){
-                onset=now;
-                transitioning=animate&&!prefs.reduceMotion;
+                nav.retargetVisuals(last,lastRow,prefs.reduceMotion);
                 sound.interfaceCue(nav.page!=last,nav.root==Menus::Home);
             }else if(cmd.back||cmd.confirm) sound.interfaceCue(cmd.confirm,nav.root==Menus::Home);
-            if(dirty||transitioning||keys.redraw){
+            if(room.reduceUi)animationDirty|=nav.advanceVisuals(0,true);
+            if(dirty||keys.redraw||(animationDirty&&now-lastPaint>=animationInterval)){
                 if(nav.root==Menus::Home) Interface::kit().paintTitle(pixels());
                 else Interface::Kit::paintHalf(pixels(),still);
-                nav.selectionBlend=transitioning?Motion::ease(float((now-onset)/.14)):1;
                 nav.draw(pixels(),j,m,room.npcs,prefs,SDL_GetWindowFlags(window)&SDL_WINDOW_FULLSCREEN);
-                if(nav.selectionBlend>=1)transitioning=false;
+                animationDirty=false;
+                lastPaint=now;
                 if(!present())done=true;
                 dirty=false;
             }
@@ -495,6 +504,7 @@ struct Game {
         if(!loaded)return false;
 #endif
         platformEffects=room.vfx.cfg.quality;
+        room.reduceUi=prefs.reduceMotion;
         applyEffects();
         if(choice==Menus::New)newAdventure(journey,combat,m,controls,done);
         auto freq = SDL_GetPerformanceFrequency();
@@ -502,6 +512,7 @@ struct Game {
             return false;
         Uint64 start = SDL_GetPerformanceCounter(), mark = start, next = 0;
         int rate = 0, frames = 0;
+        Uint64 lastUiFrame=start;
 #ifdef TRAV_SERIAL_BOOT
         bool firstDisplayed=false,startedScene=false;
 #endif
@@ -553,6 +564,7 @@ struct Game {
                 }
                 start = mark = SDL_GetPerformanceCounter();
                 next = frames = 0;
+                lastUiFrame=start;
 #ifdef PS4
                 logicTotal=drawTotal=presentTotal=samples=0;
 #endif
@@ -588,7 +600,9 @@ struct Game {
 #ifdef PS4
             const auto drawStart=SDL_GetPerformanceCounter();
 #endif
-            room.explore(pixels(), m, combat, journey);
+            double uiDelta=std::min(250.0,1000.0*double(now-lastUiFrame)/freq);
+            lastUiFrame=now;
+            room.explore(pixels(), m, combat, journey,uiDelta);
 #ifdef PS4
             const auto drawEnd=SDL_GetPerformanceCounter();
 #endif

@@ -129,7 +129,7 @@ struct NpcArt {
         }
         u.center(Small,898,gamepad?"Cima e baixo   ·   Folhear        Círculo   ·   Voltar":"Setas   ·   Folhear        Esc   ·   Voltar",muted);
     }
-    void overlay(Ink ui,const Journey &j,const Motion &m,const Combat &c)const{
+    void overlay(Ink ui,const Journey &j,const Motion &m,const Combat &c,bool reduced=false)const{
         using namespace Interface;
         Canvas u{ui.buf};
         auto &b=j.book;
@@ -142,6 +142,7 @@ struct NpcArt {
             int rows=b.last()?n.count:0;
             int y=760-rows*43;
             y-=54;
+            if(!reduced)y+=int(UiAnim::sample(7,0,b.age/13.0));
             u.panel(safeX,y,width-2*safeX,1008-y);
             u.rect(136,y+27,220,220,iron);
             auto portrait=(unsigned*)banks[active].data+6*p.size*p.size+218*218*n.portrait;
@@ -177,8 +178,7 @@ struct NpcArt {
                 label=b.item<4?Tale::people[b.item].reward:names[b.item-4];
             }
             int w=u.measure(Label,label);
-            int a=std::min(255,std::min(b.notice*9,(300-b.notice)*9));
-            a=std::max(a,0);
+            int a=int(255*UiAnim::envelope(b.notice,300,28,34,reduced));
             if(pic)icon(ui,b.item,876-w/2,91);
             u.banner(102,label,a);
         }

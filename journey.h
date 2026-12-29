@@ -13,13 +13,13 @@ struct Journey {
     int checkpoint = Ruins::Spring, flags = 0, visits = 0;
     unsigned defeated = 0;
     int banner=0, bellKick=0, bellCooldown=0;
-    int timer = 0, note = 0, toast = 0;
+    int timer = 0, note = 0, toast = 0, toastSpan=300;
     bool airborne = false, dashed = false;
     const char *message = nullptr;
     static constexpr int bellTime = 120 * 16, flightTime = 120 * 4;
     void announce(const char *text) {
         message = text;
-        toast = 300;
+        toast = toastSpan = 300;
     }
     void abilities(Combat &c, Motion &m) {
         using namespace Ruins;
@@ -385,7 +385,7 @@ struct Journey {
         if (m.sanctum) {
             if (c.boss.state == Guardian::Gone) {
                 reward(c, m, Victory, "DASH AEREO DUPLO   GUINCHO DA NASCENTE ATIVO");
-                toast = 660;
+                toast = toastSpan = 660;
                 auto p = level(Shrine).find(Throne);
                 travel(Shrine, p->x, p->y);
             }

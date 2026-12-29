@@ -1,35 +1,77 @@
 #pragma once
-#include <SDL2/SDL.h>
-#include <stdio.h>
-#include <math.h>
-#include <stdint.h>
-#include "data.h"
-#include "region.h"
-#include "spring_audio.h"
+#include "audio_world.h"
+#include <string>
+
 struct Sound {
-    SpringAudio spring;
-    unsigned interactiveCue=0;
-    static constexpr int length = 17280;
+    Audio::Config config;
+    Audio::Mixer mixer;
+    Audio::Score score;
+    Audio::Environment world;
+    Audio::Wave bank[Audio::Clips], narration[4][11][2];
+    static constexpr int length=17280;
     int16_t clips[21][length]{};
-    struct Voice {
-        int sound, offset, pitch, gain;
-    };
-    Voice voices[8]{};
-    unsigned next = 0;
-    SDL_AudioDeviceID device = 0;
-    ~Sound() {
-        if (device)
-            SDL_CloseAudioDevice(device);
-    }
+    SDL_AudioDeviceID device=0;
+    void *film=nullptr;
+    void (*readFilm)(void *,int16_t *,int)=nullptr;
+    float regionGain=1, localVolume=1, general=1, music=1, effects=1;
+    float listenerX=0, listenerY=0;
+    int site=-2, falls=0, lastWall=0, flags=0, energy=0, bell=0;
+    int speaker=-1, node=0, page=0;
+    bool arena=false, feet[2]{}, rested=false, leaving=false, dashing=false;
+    float wallClock=-100, lastLume=-100, sceneryAt=0;
+    unsigned interactiveCue=0;
+    bool ready=false;
+
+    ~Sound(){if(device) SDL_CloseAudioDevice(device);}
+    void lock(){if(device) SDL_LockAudioDevice(device);}
+    void unlock(){if(device) SDL_UnlockAudioDevice(device);}
+    static int16_t bakeSample(float value) { return int16_t(limit(value,-28400,28400)); }
+
     bool load() {
-        for (int i = 0; i < 2; ++i) {
-            const char *path = i ? "audio/impact.pcm" : "audio/whoosh.pcm";
+        if(ready)
+            return true;
 #ifdef PS4
-            path = i ? "/app0/audio/impact.pcm" : "/app0/audio/whoosh.pcm";
+        config.read("/app0/audio.cfg");
+        mixer.cap=12;
+#elif defined(_WIN32)
+        auto dir=SDL_GetBasePath();
+        std::string settings=std::string(dir?dir:"")+"audio.cfg";
+        SDL_free(dir);
+        config.read(settings.c_str());
+#else
+        config.read("audio.cfg");
+#endif
+        constexpr const char *name[]={
+            "audio/runtime/caverna.wav","audio/runtime/agua.wav","audio/runtime/vento.wav",
+            "audio/runtime/brasas.wav","audio/nascente/efeitos/passo_calcario.wav",
+            "audio/nascente/efeitos/passo_xisto_molhado.wav","audio/nascente/efeitos/passo_madeira.wav",
+            "audio/nascente/efeitos/aterrissagem.wav","audio/nascente/efeitos/ataque_ar.wav",
+            "audio/nascente/efeitos/impacto.wav","audio/nascente/efeitos/inimigo_pedra.wav",
+            "audio/nascente/efeitos/inimigo_voador.wav","audio/nascente/efeitos/descanso.wav",
+            "audio/nascente/efeitos/balsa.wav","audio/nascente/efeitos/guincho.wav",
+            "audio/nascente/efeitos/coleta.wav","audio/runtime/manto.wav","audio/runtime/gota.wav"
+        };
+        static_assert(sizeof name/sizeof *name==Audio::Clips,"effect manifest");
+        for(int i=0;i<Audio::Clips;++i)
+            if(!bank[i].read(name[i]) && i!=Audio::Wind && i!=Audio::Embers && i!=Audio::Cloth && i!=Audio::Drip)
+                return false;
+        for(int i=Audio::Cave;i<=Audio::Embers;++i)
+            if(bank[i].pcm)
+                bank[i].splice(i==Audio::Water?110:320);
+        loadNarration();
+        ready=score.available();
+        refreshVolumes();
+        for(int i=0;i<Audio::Buses;++i)
+            mixer.gain[i]=mixer.target[i];
+        for(int i=0;i<2;++i) {
+#ifdef PS4
+            const char *path=i?"/app0/audio/impact.pcm":"/app0/audio/whoosh.pcm";
+#else
+            const char *path=i?"audio/impact.pcm":"audio/whoosh.pcm";
 #endif
             Data f(path);
-            if (!f.read(clips[i], sizeof clips[i]))
-                return false;
+            if(!f.read(clips[i],sizeof clips[i]))
+                return ready=false;
         }
         // Render the moth once, outside the real-time callback. Filtered air, wing
         // pulses and inharmonic chitin resonances have separate envelopes.
@@ -45,23 +87,23 @@ struct Sound {
             float wing = .55f + .45f * cosf(160 * t + 82 * t * t);
             float ripple = .5f + .5f * cosf(102 * t + 4 * sinf(17 * t));
             float rasp = sinf(3960 * t + 1.7f * sinf(320 * t) + u * 17);
-            clips[2][i] = int16_t(env * ripple * (4400 * rasp + 10200 * wave + 2400 * sinf(5981 * t)));
-            clips[3][i] = int16_t(
+            clips[2][i] = bakeSample(env * ripple * (4400 * rasp + 10200 * wave + 2400 * sinf(5981 * t)));
+            clips[3][i] = bakeSample(
                 env * (18100 * low + 4400 * wing * sinf(t * (945 + 1800 * u)) + 5100 * wave * ripple));
             clips[4][i] =
-                int16_t(env * (15100 * wave + 17200 * low + 4800 * sinf(2090 * t - 750 * u * u) * wing));
+                bakeSample(env * (15100 * wave + 17200 * low + 4800 * sinf(2090 * t - 750 * u * u) * wing));
             clips[5][i] =
-                int16_t((1 - u) * (1 - u) * (9100 * sinf(6225 * t) + 5300 * sinf(9693 * t) + 8800 * wave));
-            clips[6][i] = int16_t(
+                bakeSample((1 - u) * (1 - u) * (9100 * sinf(6225 * t) + 5300 * sinf(9693 * t) + 8800 * wave));
+            clips[6][i] = bakeSample(
                 env * (6100 * sinf(t * (2530 - 930 * u)) + 3200 * sinf(3571 * t) + 11500 * wave * wing));
             // Low chitin thump, flapping membrane and a shower of resonant scales.
-            clips[7][i] = int16_t((1 - u) * (1 - u) *
+            clips[7][i] = bakeSample((1 - u) * (1 - u) *
                                   (14400 * sinf(805 * t - 114 * u * u) + 11300 * low + 2700 * rasp));
-            clips[8][i] = int16_t(env * ripple * ripple * (19200 * wave + 9000 * low));
+            clips[8][i] = bakeSample(env * ripple * ripple * (19200 * wave + 9000 * low));
             // A rising breath and a glass resonance when the heal actually commits.
-            clips[10][i] = int16_t(env * (6100 * wave + 3000 * sinf(t * (1520 + 960 * u))));
+            clips[10][i] = bakeSample(env * (6100 * wave + 3000 * sinf(t * (1520 + 960 * u))));
             clips[11][i] =
-                int16_t(env * (5700 * sinf(4167 * t) + 3100 * sinf(6372 * t) + 2400 * sinf(9103 * t)));
+                bakeSample(env * (5700 * sinf(4167 * t) + 3100 * sinf(6372 * t) + 2400 * sinf(9103 * t)));
             // Nacar: paired water clicks, a suction chirr, a pressurized jet and cracking glass.
             float click = 0;
             for (int j = 0; j < 3; ++j) {
@@ -69,71 +111,217 @@ struct Sound {
                 if (life >= 0)
                     click += sinf((1480 + 310 * j) * life + 610 * life * life) * expf(-19 * life);
             }
-            clips[12][i] = int16_t(13800 * click);
+            clips[12][i] = bakeSample(13800 * click);
             clips[13][i] =
-                int16_t(env * (5600 * sinf(t * (3150 + 2450 * u) + 3 * sinf(t * 53)) + 10400 * wave * u));
-            clips[14][i] = int16_t((1 - u) * (1 - u) * (21800 * wave + 6400 * sinf(t * (3650 - 1510 * u))));
-            clips[15][i] = int16_t(6100 * click +
+                bakeSample(env * (5600 * sinf(t * (3150 + 2450 * u) + 3 * sinf(t * 53)) + 10400 * wave * u));
+            clips[14][i] = bakeSample((1 - u) * (1 - u) * (21800 * wave + 6400 * sinf(t * (3650 - 1510 * u))));
+            clips[15][i] = bakeSample(6100 * click +
                                    (1 - u) * (6400 * sinf(8342 * t) + 3800 * sinf(6172 * t) + 6900 * wave));
             // Five original non-musical transients: suspended bronze, scraped
             // steel, slab impact, splitting shell and falling masonry.
             float decay = expf(-3.7f * u), scrape = sinf(3720 * t + 3 * sinf(178 * t) + t * 2100 * u);
-            clips[16][i] = int16_t(decay * (8400 * sinf(1280 * t) + 6300 * sinf(2192 * t) +
+            clips[16][i] = bakeSample(decay * (8400 * sinf(1280 * t) + 6300 * sinf(2192 * t) +
                                             3900 * sinf(3441 * t) + 6200 * wave));
-            clips[17][i] = int16_t(env * (12800 * wave + 2900 * scrape + 6800 * low));
-            clips[18][i] = int16_t(decay * (13700 * sinf(t * (770 - 355 * u)) + 13200 * wave + 14800 * low));
+            clips[17][i] = bakeSample(env * (12800 * wave + 2900 * scrape + 6800 * low));
+            clips[18][i] = bakeSample(decay * (13700 * sinf(t * (770 - 355 * u)) + 13200 * wave + 14800 * low));
             clips[19][i] =
-                int16_t(env * (19700 * low + 10200 * wave + 4900 * sinf(1990 * t + 1.7f * sinf(83 * t))));
+                bakeSample(env * (19700 * low + 10200 * wave + 4900 * sinf(1990 * t + 1.7f * sinf(83 * t))));
             clips[20][i] =
-                int16_t(env * (24000 * low + 12400 * wave * wing + 4500 * sinf(890 * t - 220 * t * u)));
+                bakeSample(env * (24000 * low + 12400 * wave * wing + 4500 * sinf(890 * t - 220 * t * u)));
             float shards = 0;
             for (int j = 0; j < 6; j++) {
                 float life = u - j * .117f;
                 if (life >= 0)
                     shards += sinf((2351 + 997 * j + 83 * j * j) * life) * expf(-life * 9);
             }
-            clips[9][i] = int16_t((1 - u) * (7200 * shards + 8700 * wave));
+            clips[9][i] = bakeSample((1 - u) * (7200 * shards + 8700 * wave));
         }
-        return spring.load();
+        return ready;
     }
-    // Update listener and animation edges together, between SDL audio callbacks.
-    void interfaceCue(bool confirm,bool title) {
-        if(!device)return;
-        SDL_LockAudioDevice(device);
-        if(title)spring.desired=1;
-        spring.play(confirm?SpringAudio::Pickup:SpringAudio::Wood,confirm?.14f:.11f,
-                    spring.x,spring.y,confirm?128:54,confirm?.64f:.50f);
-        SDL_UnlockAudioDevice(device);
-    }
-    void update(const Motion &m, const Combat &c, const Journey &j) {
-        if (device)
-            SDL_LockAudioDevice(device);
-        spring.update(m, c, j);
-        const auto &event=j.interactives.event;
-        if(!event.valid)interactiveCue=0;
-        if(event.valid&&interactiveCue!=event.sequence){
-            interactiveCue=event.sequence;
-            const auto &f=Interactive::profiles[event.type];
-            auto clip=f.plant?SpringAudio::Flying:event.type==0?SpringAudio::Hit:
-                      event.type==1||event.type==Interactive::gardenWall?SpringAudio::Wood:SpringAudio::Stone;
-            spring.play(clip,event.breaking?.45f:.16f,event.x,event.y,event.breaking?360:104,.66f);
+    void loadNarration() {
+#ifdef PS4
+        Data manifest("/app0/audio/runtime/vozes.txt");
+#else
+        Data manifest("audio/runtime/vozes.txt");
+#endif
+        char line[96];
+        int offset=0;
+        char ch;
+        while(manifest.read(&ch,1)){
+            if(ch!='\n'){
+                if(offset+1>=sizeof line)
+                    return;
+                line[offset++]=ch;
+                continue;
+            }
+            line[offset]=0;
+            offset=0;
+            int p,k;
+            char key[48]{};
+            if(sscanf(line,"%d %47s %d",&p,key,&k)!=3 || p<0 || p>=4 || k<1 || k>2)
+                continue;
+            for(int n=0;n<11;++n){
+                const auto &line=Tale::people[p].nodes[n];
+                if(strcmp(line.key,key) || k>line.pages)
+                    continue;
+                char path[160];
+                snprintf(path,sizeof path,"audio/vozes/%d_%s_%d.wav",p,key,k);
+                narration[p][n][k-1].read(path);
+            }
         }
-        bool local = spring.active;
-        if (local)
-            airTarget = waterTarget = 0;
-        if (device)
-            SDL_UnlockAudioDevice(device);
-        if (!local) {
-            environment(m.site, c.lab.volume);
-            trigger(c.sounds, c.lab.volume);
-        }
     }
-    void trigger(int mask, int volume) {
-        if (!mask)
+    void refreshVolumes(){
+        for(int i=0;i<Audio::Buses;++i){
+            float volume=i==Audio::Music?music:
+                         i==Audio::Cinematic || i==Audio::Dialogue?1:effects;
+            if(i==Audio::Music)
+                volume*=localVolume;
+            mixer.target[i]=config.buses[i]*volume;
+        }
+        mixer.masterTarget=general;
+    }
+    void volumes(int all,int scoreLevel,int sfx){
+        lock();
+        auto gain=[](int percent){return limit(percent*.01f,0,1);};
+        general=gain(all);
+        music=gain(scoreLevel);
+        effects=gain(sfx);
+        refreshVolumes();
+        unlock();
+    }
+    void setBus(Audio::Bus bus,float linear) {
+        lock();
+        config.buses[bus]=limit(linear,0,1.35f);
+        refreshVolumes();
+        unlock();
+    }
+    Audio::Spatial location(const Motion *m,float x,float y,float reach) const{
+        bool blocked=m && fabsf(x-listenerX)>134 && !m->clearLine(listenerX,listenerY,x,y);
+        return Audio::pan(x-listenerX,y-listenerY,reach,blocked);
+    }
+    void play(Audio::Clip clip,Audio::Bus bus,float gain=1,float tone=1,int ms=0,
+              Audio::Spatial where={{1,1},1},int priority=0) {
+        const float worldGain=bus==Audio::Ui || bus==Audio::Dialogue?1:localVolume;
+        mixer.play(bank[clip],clip,bus,config.priority[bus]+priority,where,gain*worldGain,tone,ms);
+    }
+    void interfaceCue(bool confirm,bool) {
+        lock();
+        play(confirm?Audio::Pickup:Audio::Wood,Audio::Ui,confirm?.30f:.25f,confirm?.88f:1.02f,confirm?158:105);
+        unlock();
+    }
+    void foot(const Motion &m,float at,float force,bool landing) {
+        auto clip=Audio::Environment::surface(m,at);
+        auto where=location(nullptr,at,m.y,1200);
+        float variation=mixer.random();
+        play(clip,Audio::Movement,(landing?.48f:.66f)*force,.89f+.19f*variation,clip==Audio::Limestone?240:210,where);
+        if(landing)
+            play(Audio::Land,Audio::Movement,.72f*force,.92f+.09f*variation,400,where,1);
+    }
+    void characters(const Journey &j) {
+        const auto &b=j.book;
+        int p=b.npc;
+        if(p==speaker && b.node==node && b.page==page)
             return;
-        if (device)
-            SDL_LockAudioDevice(device);
-        // Each bit has an independent clip, pitch (8.8 fixed point) and gain.
+        for(auto &v:mixer.voices)
+            if(v.bus==Audio::Dialogue && v.active())
+                v.end=std::min(v.end,v.frame+(v.stereo?v.stereo->rate:Audio::sampleRate)/50);
+        speaker=p;
+        node=b.node;
+        page=b.page;
+        if(p>=0 && p<4 && node>=0 && node<11 && page>=0 && page<2){
+            constexpr float pigment[]={.95f,.86f,1, .91f};
+            mixer.play(narration[p][node][page],100+p,Audio::Dialogue,config.priority[Audio::Dialogue],
+                       {{1,1},pigment[p]},.92f);
+        }
+    }
+    void controls(const Motion &m, const Combat &c, const Journey &j) {
+        using namespace Audio;
+        bool entry=site!=m.site || arena!=m.sanctum || falls>m.landings;
+        if(entry){
+            site=m.site;arena=m.sanctum;
+            falls=m.landings;energy=c.life.energy;flags=m.flags;bell=0;
+            rested=leaving=dashing=false;
+            feet[0]=m.feet[0].planted;feet[1]=m.feet[1].planted;
+            wallClock=lastLume=-100;
+            sceneryAt=m.time+7.8f+8*mixer.random();
+            lastWall=0;interactiveCue=0;
+        }
+        bool landed=m.landings>falls;
+        falls=m.landings;
+        if(landed && !j.fade)
+            foot(m,m.x,limit(.53f+.78f*m.force,0,1),true);
+        for(int i=0;i<2;++i){
+            auto &f=m.feet[i];
+            if(!landed && !j.fade && !m.stun && !m.burst && m.grounded &&
+               f.planted && !feet[i] && fabsf(m.vx)>55)
+                foot(m,f.plantedX,limit(fabsf(m.vx)/610,.40f,1),false);
+            feet[i]=f.planted;
+        }
+        if(m.burst && !dashing)
+            play(Cloth,Movement,.71f,m.airDash?1.23f:1.07f,500,{{.91f,1},1},1);
+        dashing=m.burst!=0;
+        if(m.wall && (m.wall!=lastWall || m.time-wallClock>.43f) && m.vy>70) {
+            play(Environment::surface(m,m.x),Movement,.33f,.76f+.15f*mixer.random(),148,
+                 location(nullptr,m.x+m.wall*110,m.y-104,950));
+            wallClock=m.time;
+        }
+        if(!m.wall && lastWall && m.kickAge>27)
+            play(Cloth,Movement,.59f,1.08f,410);
+        lastWall=m.wall;
+
+        bool released=(m.flags&Ruins::Plume) && !(flags&Ruins::Plume);
+        if(j.wait && !rested)
+            play(Rest,Ambience,.64f,1,0,{{1,1},1},1);
+        if(released || (c.life.energy>energy && m.time-lastLume>.37f && !j.wait && !entry)){
+            play(Pickup,CombatFx,released?.58f:.23f,released?1.f:1.13f,released?0:360);
+            lastLume=m.time;
+        }
+        if(j.leaving && !leaving){
+            auto p=j.near(m);
+            if(p){
+                if(p->kind==Ruins::Dock)
+                    play(Ferry,Ambience,.71f,1,0,location(&m,p->x,p->y-60,1570),2);
+                if(p->kind==Ruins::Lift || p->kind==Ruins::Balcony)
+                    play(Winch,Ambience,.73f,1,0,location(&m,p->x,p->y-60,1510),2);
+            }
+        }
+        if(j.bellKick>bell){
+            const auto p=Ruins::level(Ruins::Bell).find(Ruins::Chimes);
+            auto where=p?location(&m,p->x,p->y-120,1960):Audio::Spatial{{1,1},1};
+            mixer.play(clips[16],length,166,Ambience,config.priority[Ambience]+4,where,.45f,119);
+        }
+        if(m.site>=0 && !j.fade && !m.sanctum && m.time>=sceneryAt){
+            sceneryAt=m.time+7+12*mixer.random();
+            auto &water=world.beds[Water].target;
+            if(water.left+water.right>.16f){
+                int side=water.left>water.right?-1:1;
+                auto where=location(&m,m.x+side*(246+230*mixer.random()),m.y-168,1150);
+                play(Drip,Ambience,.43f,.91f+.15f*mixer.random(),0,where);
+            }else if(m.site==Ruins::Archive || m.site==Ruins::Vigil){
+                // Heard through distant stone, separate from the interactable bell.
+                int side=m.site==Ruins::Archive?-1:1;
+                auto distant=Audio::pan(side*650,-190,2150,true);
+                mixer.play(clips[16],length,166,Ambience,config.priority[Ambience],distant,.26f*localVolume,95);
+                sceneryAt+=12;
+            }
+        }
+        const auto &e=j.interactives.event;
+        if(e.valid && e.sequence!=interactiveCue){
+            interactiveCue=e.sequence;
+            const auto &f=Interactive::profiles[e.type];
+            auto clip=f.plant?Cloth:e.type==0?Hit:e.type==1||e.type==Interactive::gardenWall?Wood:Stone;
+            play(clip,CombatFx,e.breaking?.68f:.22f, .89f+.16f*mixer.random(),e.breaking?477:156,
+                 location(&m,e.x,e.y,1900),e.breaking?2:0);
+        }
+        if(!e.valid)
+            interactiveCue=0;
+        rested=j.wait!=0;leaving=j.leaving;flags=m.flags;energy=c.life.energy;bell=j.bellKick;
+        characters(j);
+    }
+    void cues(int mask,float scalar,const Motion *m=nullptr,const Combat *c=nullptr){
+        if(!mask)
+            return;
+        using namespace Audio;
         struct Cue {
             int sample, pitch, gain;
         };
@@ -144,103 +332,100 @@ struct Sound {
                                   {7, 106, 99},  {12, 236, 75}, {13, 244, 68}, {14, 347, 81}, {15, 350, 66},
                                   {15, 126, 83}, {16, 83, 81},  {17, 143, 70}, {18, 185, 83}, {19, 98, 82},
                                   {20, 75, 93}};
-        for (unsigned i = 0; i < sizeof(map) / sizeof(map[0]); ++i)
-            if (mask & (1 << i)) {
-                const auto &cue = map[i];
-                voices[next++ % 8] = {cue.sample, 0, cue.pitch, volume * cue.gain};
+        for(int i=0;i<31;++i){
+            if(!(mask&(1<<i)))
+                continue;
+            const auto &q=map[i];
+            Point2 origin{listenerX,listenerY};
+            if(c && i==3)
+                origin=c->point;
+            else if(c && i>=7 && i<=17)
+                origin={c->foe.x,c->foe.y};
+            else if(c && i>=21 && i<=25)
+                origin={c->nacar.x,c->nacar.y};
+            else if(c && i>=26)
+                origin={c->boss.x,c->boss.y-170};
+            auto p=location(m,origin.x,origin.y,i>=26?2400:1730);
+            int important=(i==3 || i==5 || i==19 || i>=26)?2:0;
+            if(i<=2 && m){
+                auto pan=location(nullptr,m->x+113*m->face,m->y-160+(i==1?-95:i==2?113:0),1580);
+                play(Slash,CombatFx,.77f,i==0?1.f:i==1?1.17f:.88f,420,pan,1);
+            }else if(i==3 && c && m){
+                Clip impact=c->material==::Combat::Pearl?Flying:c->material==::Combat::Armour?Stone:Hit;
+                play(impact,CombatFx,.72f,c->material==::Combat::Shell?.89f:1.03f,490,p,2);
+            }else if(i==4 && m){
+                if(!m->burst)
+                    play(Cloth,Movement,.56f,1.24f,380);
+            }else if(i==6 && m){
+                // Landing and footsteps use planted-foot events as their source.
+                continue;
+            }else{
+                mixer.play(clips[q.sample],length,40+i,CombatFx,config.priority[CombatFx]+important,
+                           p,scalar*q.gain*.01f,q.pitch);
             }
-        if (device)
-            SDL_UnlockAudioDevice(device);
+        }
     }
-    // Low-passed air, stone reverberation and fast spray share one noise stream.
-    unsigned breeze = 491;
-    float mist = 0, rumble = 0, slow = 0, wind = 0, water = 0, airTarget = 0, waterTarget = 0;
-    void environment(int site, int volume) {
-        float amount = site < 0 ? 0 : volume * .01f;
-        float air = amount * (site == Ruins::Steps || site == Ruins::Bridge ? 1.55f : .82f);
-        float spray = amount * (site == Ruins::Canal ? 1.f : site == Ruins::Spring ? .52f : 0.f);
-        if (airTarget == air && waterTarget == spray)
+    void trigger(int mask,int volume){
+        lock();
+        cues(mask,limit(volume*.01f,0,1));
+        unlock();
+    }
+    void update(const Motion &m,const Combat &c,const Journey &j) {
+        if(!ready)
             return;
-        if (device)
-            SDL_LockAudioDevice(device);
-        airTarget = air;
-        waterTarget = spray;
-        if (device)
-            SDL_UnlockAudioDevice(device);
+        lock();
+        localVolume=limit(c.lab.volume*.01f,0,1);
+        refreshVolumes();
+        listenerX=m.x;listenerY=m.y-122;
+        world.update(m,c,j,score,mixer,config);
+        controls(m,c,j);
+        cues(c.sounds,localVolume,&m,&c);
+        unlock();
     }
-    // Soft knee for coincident effects. Below -2 dB the signal is untouched.
-    static int16_t protect(float v) {
-        float over = fabsf(v) - 26000.f;
-        if (over <= 0)
-            return int16_t(v);
-        return int16_t(copysignf(26000.f + 6600.f * over / (6600.f + over), v));
-    }
-    void *film = nullptr;
-    void (*readFilm)(void *,int16_t *,int) = nullptr;
-    float regionGain = 1;
-    float general=1,music=1,effects=1;
-    void volumes(int all,int score,int sfx){
-        if(device)SDL_LockAudioDevice(device);
-        general=all*.01f;music=score*.01f;effects=sfx*.01f;
-        if(device)SDL_UnlockAudioDevice(device);
-    }
-    void mixFrames(int16_t *out, int count) {
-        if (film) {
+    void mixFrames(int16_t *out,int count){
+        if(film && readFilm){
             readFilm(film,out,count);
-            if(general!=1)for(int i=0;i<count*2;i++)out[i]=int16_t(out[i]*general);
+            float strength=general*config.buses[Audio::Cinematic];
+            if(strength!=1)
+                for(int i=0;i<count*2;++i)
+                    out[i]=strength<=1?int16_t(out[i]*strength):Audio::Mixer::peak(out[i]*strength);
             return;
         }
-        for (int i = 0; i < count; i++) {
-            regionGain = fminf(1,regionGain+1.f/57600);
-            int value = 0;
-            if (airTarget || wind > .001f || water > .001f) {
-                breeze = breeze * 1664525u + 1013904223u;
-                float noise = float(breeze >> 16) / 32768 - 1;
-                wind += .00015f * (airTarget - wind);
-                water += .00009f * (waterTarget - water);
-                mist += .15f * (noise - mist);
-                rumble += .011f * (noise - rumble);
-                slow += .0012f * (rumble - slow);
-                value = int(wind * (rumble - slow) * 5400 + water * (mist - rumble) * 3100);
-            }
-            for (auto &v : voices)
-                if (v.gain) {
-                    value += clips[v.sound][v.offset >> 8] * v.gain / 10000;
-                    v.offset += v.pitch;
-                    if (v.offset >= length * 256)
-                        v.gain = 0;
-                }
-            float l = 0, r = 0;
-            spring.mix(l, r,music,effects);
-            value=int(value*effects);
-            if (l == 0 && r == 0 && regionGain == 1 && general==1)
-                out[i * 2] = out[i * 2 + 1] = int16_t(value > 32767    ? 32767
-                                                      : value < -32768 ? -32768
-                                                                       : value);
-            else {
-                out[2 * i] = protect((value + l)*regionGain*general);
-                out[2 * i + 1] = protect((value + r)*regionGain*general);
-            }
+        if(!score.realtime)
+            score.prime();
+        for(int i=0;i<count;++i){
+            Audio::Stereo buses[Audio::Buses]{};
+            buses[Audio::Music]=score.render();
+            for(int bed=Audio::Cave;bed<=Audio::Embers;++bed)
+                buses[Audio::Ambience]=buses[Audio::Ambience]+world.beds[bed].render(bank[bed]);
+            mixer.smooth();
+            auto mixed=mixer.voicesSample(buses);
+            regionGain=approach(regionGain,1,1.f/57600);
+            float gain=regionGain*mixer.master;
+            out[i*2]=Audio::Mixer::peak(mixed.left*gain);
+            out[i*2+1]=Audio::Mixer::peak(mixed.right*gain);
         }
     }
-    static void SDLCALL render(void *user, Uint8 *out, int len) {
-        ((Sound *)user)->mixFrames((int16_t *)out, len / 4);
+    static void SDLCALL render(void *user,Uint8 *out,int len){
+        static_cast<Sound *>(user)->mixFrames(reinterpret_cast<int16_t *>(out),len/4);
     }
-    bool start() {
-        if (!load() || SDL_InitSubSystem(SDL_INIT_AUDIO))
+    bool start(){
+        if(!load() || SDL_InitSubSystem(SDL_INIT_AUDIO))
             return false;
-        SDL_AudioSpec want{}, got{};
-        want.freq = 48000;
-        want.format = AUDIO_S16SYS;
-        want.channels = 2;
-        // SDL test sinks sleep for an integer number of milliseconds per block.
-        const char *driver = SDL_GetCurrentAudioDriver();
-        want.samples = driver && (!strcmp(driver,"disk") || !strcmp(driver,"dummy")) ? 960 : 512;
-        want.callback = render;
-        want.userdata = this;
-        device = SDL_OpenAudioDevice(nullptr, 0, &want, &got, 0);
-        if (device)
-            SDL_PauseAudioDevice(device, 0);
-        return device != 0;
+        SDL_AudioSpec want{},got{};
+        want.freq=Audio::sampleRate;
+        want.format=AUDIO_S16SYS;
+        want.channels=2;
+        const char *driver=SDL_GetCurrentAudioDriver();
+        want.samples=driver&&(!strcmp(driver,"disk")||!strcmp(driver,"dummy"))?960:512;
+        want.callback=render;
+        want.userdata=this;
+        device=SDL_OpenAudioDevice(nullptr,0,&want,&got,0);
+        if(device){
+            if(!score.start())
+                SDL_Log("Score worker unavailable. Effects and environment remain active.");
+            SDL_PauseAudioDevice(device,0);
+        }
+        return device!=0;
     }
 };

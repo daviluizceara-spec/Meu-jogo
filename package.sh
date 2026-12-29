@@ -14,7 +14,7 @@ pkg="$bin/PkgTool.Core"
 "$pkg" sfo_new "$sfo"
 entry(){ "$pkg" sfo_setentry "$sfo" "$1" --type "$2" --maxsize "$3" --value "$4"; }
 entry APP_TYPE Integer 4 1
-entry APP_VER Utf8 8 01.45
+entry APP_VER Utf8 8 01.46
 entry ATTRIBUTE Integer 4 0
 entry CATEGORY Utf8 4 gd
 entry CONTENT_ID Utf8 48 "$cid"
@@ -22,15 +22,17 @@ entry DOWNLOAD_DATA_SIZE Integer 4 0
 entry SYSTEM_VER Integer 4 0
 entry TITLE Utf8 128 "Travessia"
 entry TITLE_ID Utf8 12 "$id"
-entry VERSION Utf8 8 01.45
+entry VERSION Utf8 8 01.46
 "${HOST_CXX:-g++}" -std=c++14 -O2 tools/ps4_terrain.cpp -o ./bake_terrain
 ./bake_terrain
 python3 tools/ps4_spring.py
 python3 -B tools/interativos.py
-tracks=(audio/nascente/*/*.wav)
-test "${#tracks[@]}" -eq 15
-"$bin/create-gp4" -out pkg.gp4 --content-id="$cid" --files "eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libSceFios2.prx sce_module/libc.prx video/Abertura_final.mp4 assets/motion.bin assets/vespera.bin assets/interface.zbin assets/nacar.bin assets/guardian.zbin assets/calcario.bin assets/xisto.bin assets/nascente.zbin assets/terrain.bin assets/interativos.bin assets/region.bin assets/npc.bin audio/impact.pcm audio/whoosh.pcm ${tracks[*]}"
+python3 tools/audio-bank.py
+shopt -s nullglob
+tracks=(audio/runtime/*.wav audio/runtime/score.pcm audio/runtime/vozes.txt audio/nascente/efeitos/*.wav audio/vozes/*.wav)
+test -s audio/runtime/score.pcm && test -s audio/runtime/agua.wav && test -s audio/runtime/caverna.wav
+"$bin/create-gp4" -out pkg.gp4 --content-id="$cid" --files "eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libSceFios2.prx sce_module/libc.prx video/Abertura_final.mp4 assets/motion.bin assets/vespera.bin assets/interface.zbin assets/nacar.bin assets/guardian.zbin assets/calcario.bin assets/xisto.bin assets/nascente.zbin assets/terrain.bin assets/interativos.bin assets/region.bin assets/npc.bin audio/impact.pcm audio/whoosh.pcm audio.cfg ${tracks[*]}"
 # create-gp4 only lists audio beneath assets. Register the top-level folder as well.
-sed -i '/<rootdir>/a\        <dir targ_name="video" /><dir targ_name="audio"><dir targ_name="nascente"><dir targ_name="ambiente" /><dir targ_name="efeitos" /><dir targ_name="musica" /></dir></dir>' pkg.gp4
+sed -i '/<rootdir>/a\        <dir targ_name="video" /><dir targ_name="audio"><dir targ_name="nascente"><dir targ_name="efeitos" /></dir><dir targ_name="runtime" /><dir targ_name="vozes" /></dir>' pkg.gp4
 "$pkg" pkg_build pkg.gp4 .
 "$pkg" pkg_validate "$cid.pkg"

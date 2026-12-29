@@ -15,6 +15,7 @@ struct Resource {
     const char *path;
     int offset, size, rawSize;
     uint32_t adler;
+    bool mapped;
 };
 #include "windows-data.h"
 extern "C" const unsigned char resourceStart[], resourceEnd[];
@@ -42,6 +43,11 @@ struct Data {
             size_t end = uintptr_t(resourceEnd) - uintptr_t(resourceStart);
             if (size_t(r.offset) > end || size_t(r.size) > end - r.offset)
                 return;
+            if (r.mapped) {
+                bytes = resourceStart + r.offset;
+                left = r.size;
+                return;
+            }
             owned = (unsigned char *)malloc(r.rawSize);
             if (!owned || stbi_zlib_decode_buffer((char *)owned, r.rawSize,
                            (const char *)resourceStart + r.offset, r.size) != r.rawSize)

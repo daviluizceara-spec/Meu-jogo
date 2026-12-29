@@ -12,14 +12,17 @@
 
 static Room scene;
 static Sound sound;
+static Journey practice;
 static unsigned pixels[width * height], row[width / 2];
 static FILE *pcm;
 static unsigned ticks = 0;
 static double renderMs = 0;
 
 static void frame(const Motion &m, const Combat &c, const Journey *j = nullptr, bool playCues = true) {
-    if (playCues)
-        sound.trigger(c.sounds, c.lab.volume);
+    Combat cues=c;
+    if (!playCues)
+        cues.sounds=0;
+    sound.update(m,cues,j?*j:practice);
     int16_t data[800];
     sound.mixFrames(data, 400);
     assert(fwrite(data, sizeof *data, 800, pcm) == 800);
@@ -37,14 +40,24 @@ static void frame(const Motion &m, const Combat &c, const Journey *j = nullptr, 
         assert(fwrite(row, sizeof *row, width / 2, stdout) == width / 2);
     }
 }
-static void campaign(const char *save, bool canal) {
+static void campaign(const char *save, const char *mode) {
     static SurfaceGraph graph[Count];
     for (int i = 0; i < Count; ++i)
         graph[i].build(level(i));
     Expedition game(graph, save);
     assert(!game.m.powers);
+    if (!strcmp(mode,"route"))
+        game.observe = [](const Expedition &e) {
+            frame(e.m,e.c,&e.j,e.ticks%2==0);
+        };
     game.discover(Abilities::Dash);
-    if (canal) {
+    if (!strcmp(mode,"route")) {
+        game.cross(2);
+        for(int i=0;i<380;++i)
+            game.tick({i<150?1.f:0.f,i>=95&&i<130,false});
+        return;
+    }
+    if (!strcmp(mode,"canal")) {
         game.cross(2);
         game.secret(Crystal);
         game.use(Font);
@@ -90,7 +103,7 @@ int main(int argc, char **argv) {
     pcm = fopen(argv[2], "wb");
     assert(pcm);
     if (argc == 4)
-        campaign(argv[3], !strcmp(argv[1], "canal"));
+        campaign(argv[3], argv[1]);
     else
         lab(!strcmp(argv[1], "pair"));
     fclose(pcm);

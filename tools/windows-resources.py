@@ -6,10 +6,14 @@ paths = [
     "assets/interativos.bin", "assets/npc.bin", "assets/vespera.bin", "assets/interface.bin", "assets/nacar.bin", "assets/motion.bin",
     "assets/guardian.bin", "assets/calcario.bin", "assets/xisto.bin", "assets/region.bin", "assets/nascente.bin", "audio/whoosh.pcm", "audio/impact.pcm", "ldtk/Ruinas-do-Silencio.ldtk",
 ]
-tracks = sorted(Path("audio/nascente").glob("*/*.wav"))
-if len(tracks) != 15:
-    raise ValueError("Incomplete Nascente audio bank")
+tracks = sorted(Path("audio/nascente/efeitos").glob("*.wav"))
+if len(tracks) != 12:
+    raise ValueError("Incomplete original Travessia effects bank")
 paths.extend(p.as_posix() for p in tracks)
+paths.extend(p.as_posix() for p in sorted(p for p in Path("audio/runtime").iterdir() if p.suffix in (".wav", ".pcm", ".txt")))
+paths.extend(p.as_posix() for p in sorted(Path("audio/vozes").glob("*.wav")))
+if "audio/runtime/score.pcm" not in paths:
+    raise ValueError("Run tools/audio-bank.py first")
 output = Path("build/windows-data.bin")
 index = Path("build/windows-data.h")
 if all(t.exists() for t in (output, index)) and min(t.stat().st_mtime for t in (output, index)) > max(
@@ -21,7 +25,10 @@ rows = []
 with output.open("wb") as out:
     for name in paths:
         raw = Path(name).read_bytes()
-        packed = zlib.compress(raw, 9)
-        rows.append(f'    {{"{name}", {out.tell()}, {len(packed)}, {len(raw)}, {zlib.adler32(raw)}u}},')
+        mapped = name == "audio/runtime/score.pcm"
+        packed = raw if mapped else zlib.compress(raw, 9)
+        rows.append(
+            f'    {{"{name}", {out.tell()}, {len(packed)}, {len(raw)}, {zlib.adler32(raw)}u, {str(mapped).lower()}}},'
+        )
         out.write(packed)
 index.write_text("static const Resource gameData[] = {\n" + "\n".join(rows) + "\n};\n")

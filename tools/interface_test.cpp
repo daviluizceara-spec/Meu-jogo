@@ -145,25 +145,36 @@ static void checkMixer() {
                 return true;
         return false;
     };
-    auto &a = audio.spring;
-    a.room = a.depth = a.master = a.desired = a.score = 1;
-    a.theme = 48000 * 8;
-    audio.volumes(100, 100, 0);
+    Motion m;
+    Journey game;
+    Combat c;
+    game.enter(c,m,Ruins::Spring,288,1456,true);
+    audio.update(m,c,game);
+    audio.volumes(100,100,0);
+    for(int i=0;i<48;++i)
+        heard();
     assert(heard());
-    audio.volumes(100, 0, 0);
+    audio.volumes(100,0,0);
+    heard();
     assert(!heard());
-    audio.volumes(100, 0, 100);
+    audio.volumes(100,0,100);
+    audio.interfaceCue(true,true);
     assert(heard());
-    audio.volumes(0, 100, 100);
+    audio.volumes(0,100,100);
+    heard();
     assert(!heard());
-    audio.film = &a;
+    audio.film = &audio;
     audio.readFilm = [](void *, int16_t *dst, int n) { std::fill_n(dst, n * 2, 500); };
     assert(!heard());
-    audio.volumes(50, 0, 0);
-    assert(heard() && samples[0] == 250);
+    audio.volumes(50,0,0);
+    assert(heard() && samples[0]==250);
     puts("Music, effects, master and cinematic master gain OK");
 }
-int main() {
+int main(int argc,char **argv) {
+    if(argc==2 && !strcmp(argv[1],"audio")){
+        checkMixer();
+        return 0;
+    }
     using namespace Ruins;
     assert(world().load(nullptr));
     const char *dir = "build/test-save";

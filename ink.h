@@ -181,12 +181,12 @@ struct Ink {
         if (!lab.open)
             return;
         int x = width - 550, y = 54;
-        for (int i = 0; i < 659; i++)
+        for (int i = 0; i < 700; i++)
             for (int j = 0; j < 500; j++)
                 pixel(x + j, y + i, i < 3 ? 0xecc782 : 0x0d1927, 237);
         text(x + 24, y + 24, "LAB  -  TRAVESSIA", 0xffe1a2);
         const char *names[] = {"HITSTOP MS", "TREMOR PX", "RAIO PX", "VOLUME",   "DASH SOLO", "DASH AR",
-                               "DESLIZE",    "IMPULSO",   "RECUO",   "VIDA MAX", "LUME",      "HP DEBUG"};
+                               "DESLIZE",    "IMPULSO",   "RECUO",   "VIDA MAX", "LUME",      "HP DEBUG","TÉCNICAS"};
         int values[] = {int(lab.stop * 1000 / 120.f + .5f),
                         lab.shake,
                         lab.edge,
@@ -198,8 +198,9 @@ struct Ink {
                         lab.recoil,
                         lab.capacity,
                         life.energy,
-                        lab.foeHud};
-        int maxs[] = {100, 12, 25, 100, 2400, 2400, 400, 1250, 950, Vitality::slots, Vitality::capacity, 1};
+                        lab.foeHud,
+                        lab.allAbilities};
+        int maxs[] = {100, 12, 25, 100, 2400, 2400, 400, 1250, 950, Vitality::slots, life.reserve, 1, 1};
         for (int i = 0; i < Settings::rows; i++) {
             int yy = y + 75 + i * 41, clr = lab.cursor == i ? 0x75ffec : 0xdcdde1;
             text(x + 24, yy, names[i], clr);
@@ -210,11 +211,11 @@ struct Ink {
             diamond(x + 230 + 120 * values[i] / maxs[i], yy + 10, 5, 8, clr);
         }
 #ifdef PS4
-        text(x + 26, y + 617, "L2 CURA   CIRCULO DANO   L3 REINICIAR", 0x86d6db, 2);
+        text(x + 26, y + 658, "L2 CURA   CIRCULO DANO   L3 REINICIAR", 0x86d6db, 2);
 #else
-        text(x + 26, y + 617, "Q CURA    H DANO    R REINICIAR", 0x86d6db, 2);
+        text(x + 26, y + 658, "Q CURA    H DANO    R REINICIAR", 0x86d6db, 2);
 #endif
-        text(x + 26, y + 586, "CIMA BAIXO   -   ESQ DIR", 0xeac290, 2);
+        text(x + 26, y + 627, "CIMA BAIXO   -   ESQ DIR", 0xeac290, 2);
     }
     // World-anchored strands unwind from each dash sample. Color follows the takeoff surface.
     void spectral(const Motion &m) {

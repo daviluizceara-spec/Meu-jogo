@@ -1,11 +1,12 @@
 #pragma once
-#include "region.h"
+#include "progression.h"
 
 // LDtk coordinates are feet, including the top and bottom landing strips.
 namespace Crossing {
 using namespace Ruins;
-inline bool available(const Point &p,int flags){
-    return p.kind==Exit && p.open(flags);
+inline bool available(const Point &p,int flags,int site=-1,Abilities::Mask powers=Abilities::moves){
+    const auto need=Progression::required(site,p.id);
+    return p.kind==Exit && p.open(flags) && (powers & need) == need;
 }
 inline bool crosses(const Point &p,const Motion &m,float lastY,Input in){
     float dx=m.x-p.x;
@@ -27,7 +28,7 @@ inline const Point *approach(const Motion &m,int flags){
     float best=660;
     for(int i=0;i<l.n;++i){
         auto &p=l.points[i];
-        if(!available(p,flags))continue;
+        if(!available(p,flags,m.site,m.powers))continue;
         float d=fabsf(m.x+m.vx*.16f-p.x)+fabsf(m.y+m.vy*.12f-p.y);
         if(d<best){best=d;out=&p;}
     }

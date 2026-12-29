@@ -37,7 +37,7 @@ void powers() {
     assert(a.c.life.maximum == 7);
     clear();
     // Reverse acquisition order from a low-route victory without a Garden visit.
-    assert(j.commit(Spring, Victory | Chorus));
+    assert(j.commit(Spring, Victory | Chorus,0,Abilities::legacy,0));
     Expedition first(graphs, dir);
     first.use(Lift);
     first.use(Crest);
@@ -56,6 +56,7 @@ void powers() {
         Motion m;
         Combat c;
         game.flags = bits;
+        game.learned = Abilities::legacy;
         game.enter(c, m, Steps, 106 * 16, 74 * 16, true);
         int count = 0;
         for (int i = 0; i < 194; i++) {
@@ -131,6 +132,7 @@ void testDoors() {
             if (d.kind != Exit)
                 continue;
             Journey j;
+            j.learned = Abilities::legacy;
             Combat c;
             Motion m;
             assert(j.journal.open(dir));
@@ -162,6 +164,7 @@ void testDoors() {
 void mobility() {
     Motion m;
     Journey j;
+    j.learned = Abilities::legacy;
     Combat c;
     j.enter(c, m, Steps, 108 * 16, 74 * 16, true);
     // A long crossing over the upper split to Vigil, with a lower recovery ledge.
@@ -227,18 +230,22 @@ void saves() {
 // reachable state without assuming resets, death or teleportation to a seat.
 void progression() {
     constexpr int sectors = Count + 1;
-    std::vector<std::vector<int>> back(sectors * Limit);
+    constexpr int rawStates = 8;
+    std::vector<std::vector<int>> back(sectors * Limit * rawStates);
     std::vector<int> q{Spring};
     std::vector<char> seen(back.size());
     seen[Spring] = true;
     for (size_t k = 0; k < q.size(); ++k) {
-        int site = q[k] % sectors, flags = q[k] / sectors;
+        int site = q[k] % sectors, flags = q[k] / sectors % Limit;
+        auto raw = Abilities::Mask(q[k] / (sectors * Limit));
+        auto learned = Abilities::resolve(Progression::earned(flags,raw));
         if (site == Shrine)
             assert(flags & (Clasp | Chorus));
         if (site == Count || (flags & Plume))
             assert(flags & Victory);
-        auto edge = [&](int to, int add = 0) {
-            int n = to + sectors * (flags | add);
+        auto edge = [&](int to, int add = 0, Abilities::Mask power = 0) {
+            int n = to + sectors * (flags | add) + sectors * Limit * (raw | power);
+            if(n == q[k]) return;
             back[n].push_back(q[k]);
             if (!seen[n]) {
                 seen[n] = true;
@@ -250,6 +257,12 @@ void progression() {
             edge(Count, Plume);
             continue;
         }
+        for (auto &d : Progression::discoveries) if (d.site == site && !(learned & d.power)) {
+            const auto *p = d.anchor();
+            assert(p && level(site).supports(p->x,p->y));
+            auto def = Abilities::definition(d.power);
+            if ((learned & def->needs) == def->needs) edge(site,0,d.power);
+        }
         auto &l = level(site);
         for (int i = 0; i < l.n; ++i) {
             auto &p = l.points[i];
@@ -259,7 +272,7 @@ void progression() {
                 edge(site, p.lock);
                 break;
             case Exit:
-                if (p.open(flags))
+                if (Crossing::available(p,flags,site,learned))
                     edge(p.target, p.hidden ? Discovered : 0);
                 break;
             case Dock:
@@ -282,13 +295,13 @@ void progression() {
                 edge(site, Chime);
                 break;
             case Launch:
-                edge(site, Wind);
+                if (learned & Abilities::Dash) edge(site, Wind);
                 break;
             case Crystal:
                 edge(site, Glass);
                 break;
             case Resonator:
-                edge(site, Echo);
+                if (learned & Abilities::Vertical) edge(site, Echo);
                 break;
             default:
                 break;
@@ -299,7 +312,7 @@ void progression() {
         std::vector<int> todo;
         std::fill(seen.begin(), seen.end(), 0);
         for (int state : q)
-            if (goal == -1 ? state / sectors == Limit - 1 : state % sectors == goal) {
+            if (goal == -1 ? state / sectors % Limit == Limit - 1 : state % sectors == goal) {
                 seen[state] = true;
                 todo.push_back(state);
             }
@@ -311,7 +324,7 @@ void progression() {
                 }
         assert(todo.size() == q.size());
     }
-    printf("%zu states: home, boss, sealed chamber and all rewards reachable from each state\n", q.size());
+    printf("%zu reachable room, ability and quest states: home, boss, sealed chamber and all rewards remain reachable\n", q.size());
 }
 void mapRead() {
     static World external;
@@ -392,9 +405,12 @@ int main(int argc, char **argv) {
     clear();
     if (argc <= 1 || argv[1][0] == 'a') {
         Expedition a(graphs, dir);
+        assert(!a.m.powers && a.c.life.reserve == Abilities::baseLume);
+        a.discover(Abilities::Dash);
         a.cross(1);
         a.cross(3);
         a.use(Objective);
+        assert(a.m.knows(Abilities::Vertical));
         a.cross(4);
         a.cross(11);
         a.boss();
@@ -407,8 +423,10 @@ int main(int argc, char **argv) {
     clear();
     if (argc <= 1 || argv[1][0] == 'b') {
         Expedition b(graphs, dir);
+        b.discover(Abilities::Dash);
         b.cross(2);
         b.cross(6);
+        b.discover(Abilities::Vertical);
         b.cross(8);
         b.choir();
         b.cross(9);
@@ -425,6 +443,7 @@ int main(int argc, char **argv) {
     clear();
     if (argc <= 1 || argv[1][0] == 's') {
         Expedition t(graphs, dir);
+        t.discover(Abilities::Dash);
         t.cross(1);
         t.cross(3);
         t.cross(13);
@@ -438,7 +457,7 @@ int main(int argc, char **argv) {
         assert(back.c.life.maximum == 6 && back.j.flags == t.j.flags);
         back.cross(2);
         back.use(Font);
-        assert(back.c.life.energy == 6);
+        assert(back.c.life.energy == Abilities::baseLume);
         back.cross(6);
         back.cross(10);
         back.use(Seat);

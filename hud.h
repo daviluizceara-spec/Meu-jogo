@@ -48,7 +48,7 @@ struct Hud {
             int lift=!reduced&&live&&life.recovering?-int(3*pulse):0;
             ui.icon(Feather,r.x,r.y+lift,false,false,256,int(256*fill),int(225*ghost),color,int(112*pulse));
         }
-        for(int i=0;i<v.capacity;i++){
+        for(int i=0;i<v.reserve;i++){
             auto r=trav_ui::lumeSlot(i);
             int dy=!reduced&&v.channel&&i>=v.energy-v.cost&&i<v.energy?int(3*sinf(v.channel*.18f)):0;
             ui.icon(Drop,r.x,r.y+dy,false,false,256,int(256*trav_ui::slotFill(charge,i)));

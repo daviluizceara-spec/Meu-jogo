@@ -24,7 +24,7 @@ struct SurfaceGraph {
                 return i;
         return -1;
     }
-    void build(const Level &l) {
+    void build(const Level &l, Abilities::Mask powers = Abilities::moves) {
         for (int y = 272; y < l.h; y += 16) {
             int start = -1;
             for (int x = 48; x <= l.w; x += 16) {
@@ -47,6 +47,7 @@ struct SurfaceGraph {
                                 continue;
                             int x = src.left + k * (src.right - src.left) / count;
                             Motion m;
+                            m.powers = powers;
                             m.terrain = {l.count, l.blocks};
                             m.x = x;
                             m.y = src.y;
@@ -217,6 +218,21 @@ struct Expedition {
                 j.flags);
     }
     void cross(int id) { use(Exit, id); }
+    void discover(Abilities::Power power) {
+        assert(!(j.known() & power));
+        for (auto &d : Progression::discoveries) {
+            if (d.site != m.site || d.power != power) continue;
+            auto p = d.anchor();
+            assert(p);
+            go(p->x,p->y);
+            settle();
+            assert(j.nearAbility(m) == &d);
+            tick({},Cut::None,true);
+            assert(j.known() & power);
+            return;
+        }
+        assert(false);
+    }
     void bells() {
         use(Chimes);
         for (int i = 1; i <= 3; i++) {
@@ -274,6 +290,7 @@ struct Expedition {
 
 // Input replay shared by regression tests and the capture tool.
 inline void collect(Expedition &a) {
+    a.discover(Abilities::Dash);
     a.use(Lift);
     assert(!a.j.leaving && a.m.y == level(Spring).find(Lift)->y);
     a.use(Dock);
@@ -305,6 +322,7 @@ inline void collect(Expedition &a) {
     a.use(Font);
     assert(a.c.life.healTicks() == 60);
     a.cross(6);
+    a.discover(Abilities::Vertical);
     for (int i = 0; i < 3; i++) {
         a.tick();
         for (int k = 0; k < 61; k++)

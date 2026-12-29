@@ -24,7 +24,7 @@ struct Room {
     bool reduceUi=false,uiSanctum=false;
     int uiSite=-3;
     float uiTime=0;
-    unsigned interactiveEffect=0;
+    unsigned interactiveEffect=0, abilityEffect=0;
     bool reducedGraphics=false;
     void useReducedGraphics(){
         reducedGraphics=true;
@@ -373,6 +373,14 @@ struct Room {
                     vfx.burst(Vfx::Step,3+int(10*dust),event.x,event.y,Vfx::Fan,1.1f,
                               event.direction>0?-.7f:pi+.7f,150,tone);
                 }
+            }
+        }
+        if (journey) {
+            Scenery::abilityMarkers({dst,cx,cy,zoom},m,*journey);
+            if (!journey->discovery) abilityEffect = 0;
+            if (enhanced && journey->discovery && abilityEffect != journey->discoverySerial) {
+                abilityEffect = journey->discoverySerial;
+                vfx.burst(Vfx::Lume,9,m.x,m.y-150,Vfx::Ring,88,0,117,0x90ffe3);
             }
         }
         if(enhanced)vfx.draw(m,*fight,false,0xffffff);

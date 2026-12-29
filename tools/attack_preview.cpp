@@ -90,9 +90,8 @@ static void buffer() {
     assert(c.action.kind==Cut::Up&&c.action.direction==-1&&c.swingSerial==3&&c.action.tick==1);
     c.step(m,{0,false,false,true},Cut::None);
     assert(m.burst&&c.action.kind==Cut::None&&c.trail.count==0);
-    assert(Attacks::pogoAllowed(-1,true,0)&&!Attacks::pogoAllowed(-1,false,0));
-    assert(!Attacks::pogoAllowed(0,true,0xffff));
-    assert(Attacks::pogoAllowed(0,false,8,8)&&!Attacks::pogoAllowed(0,false,8,24));
+    assert(!(Abilities::resolve(Abilities::Pogo)&Abilities::Pogo));
+    assert(Abilities::resolve(Abilities::Pogo|Abilities::Vertical)&Abilities::Pogo);
 }
 #endif
 

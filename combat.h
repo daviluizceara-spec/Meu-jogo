@@ -79,10 +79,10 @@ struct Shard {
     int age = 0;
 };
 struct Settings : Tuning {
-    static constexpr int rows = 12;
+    static constexpr int rows = 13;
     int capacity = Vitality::initial, energyDelta = 0, foeHud = 0;
     int stop = 5, shake = 5, edge = 12, volume = 75;
-    bool boxes = false, open = false;
+    bool boxes = false, open = false, allAbilities = false;
     int cursor = 0;
     void change(int dir) {
         if (cursor == 9) {
@@ -95,6 +95,10 @@ struct Settings : Tuning {
         }
         if (cursor == 11) {
             foeHud = dir > 0;
+            return;
+        }
+        if (cursor == 12) {
+            allAbilities = dir > 0;
             return;
         }
         int *items[] = {&stop, &shake, &edge, &volume, &rush, &flight, &slide, &kick, &recoil};

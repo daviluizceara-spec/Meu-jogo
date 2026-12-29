@@ -3,9 +3,10 @@
 
 // All timers use simulation ticks. HUD interpolation is independent of drawing frequency.
 struct Vitality {
-    static constexpr int slots = 8, initial = 5, cost = 2, capacity = 6, duration = 84;
+    static constexpr int slots = 8, initial = Abilities::baseHealth, cost = 2, duration = 84;
+    static constexpr int capacity = Abilities::baseLume + Abilities::reserveBonus;
     enum Cue { Gather = 1 << 18, Mend = 1 << 19, Defeat = 1 << 20 };
-    int maximum = initial, hp = initial, energy = cost;
+    int maximum = initial, hp = initial, energy = cost, reserve = capacity;
     int channel = 0, bloom = 0, wound = 0, fallen = 0;
     bool released = true, quick = false;
     int healTicks() const { return quick ? 60 : duration; }
@@ -14,7 +15,7 @@ struct Vitality {
         *this = Vitality{};
         hp = maximum = count;
     }
-    void add(int amount) { energy = int(limit(energy + amount, 0, capacity)); }
+    void add(int amount) { energy = int(limit(energy + amount, 0, reserve)); }
     void tick() {
         if (wound)
             --wound;

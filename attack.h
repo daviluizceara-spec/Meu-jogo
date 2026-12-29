@@ -15,12 +15,6 @@ constexpr int inputWindow = 17, lethalStopPercent = 215, shakeTicks = 13, duelRe
 constexpr float movingSpeed = 170, movingIntent = .42f, pogoSpeed = 570;
 constexpr int contactBlend = 4, reboundLift = 5, reboundSettle = 14;
 constexpr float pogoContactMargin = 35;
-constexpr int sandbox = -1, storyDisabled = 0;
-// A story gate needs an explicitly authored requirement. Zero keeps the laboratory only.
-constexpr int pogoFlags = storyDisabled;
-constexpr bool pogoAllowed(int site, bool practice, int flags, int required = pogoFlags) {
-    return (site == sandbox && practice) || (site >= 0 && required > 0 && (flags & required) == required);
-}
 constexpr float visualScale(int site) { return site < 0 ? 1.f : .85f; }
 
 struct Pose {

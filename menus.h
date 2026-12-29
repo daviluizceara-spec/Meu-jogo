@@ -114,19 +114,20 @@ struct Menus {
                                     "Canal","Jardim","Coro","Vigília","Santuário"};
         return unsigned(site)<Ruins::Count?names[site]:"Ruínas do Silêncio";
     }
-    struct Relic {int flag,icon;const char *title,*type,*detail;};
-    static const Relic *relics(){
-        static const Relic items[]={
-            {Ruins::Feather,Interface::Feather,"Pena do Jardim","VITALIDADE","Aumenta a vida máxima em uma unidade."},
-            {Ruins::Plume,Interface::Feather,"Pluma de Pedra","VITALIDADE","Aumenta a vida máxima em uma unidade."},
-            {Ruins::Chime,Interface::Crest,"Carrilhão","LUME","Restaura toda a reserva de Lume ao descansar."},
-            {Ruins::Wind,Interface::Filigree,"Vento da Fenda","MOVIMENTO","Encurta o intervalo entre impulsos."},
-            {Ruins::Glass,Interface::Drop,"Vidro ressonante","CURA","Reduz o tempo necessário para usar Lume."},
-            {Ruins::Victory,Interface::Seal,"Selo do Guardião","MOVIMENTO","Permite um segundo impulso no ar e abre o elevador."}
-        };
-        return items;
+    Abilities::Mask relicMask = 0;
+    void listRelics(const Journal &journal) {
+        relicMask = Abilities::resolve(Progression::earned(journal.current.region(),journal.current.powers()));
     }
-    static constexpr int relicCount=6;
+    const Abilities::Definition *relic(int index) const {
+        for (const auto &item : Abilities::catalog)
+            if ((relicMask & item.power) && index-- == 0) return &item;
+        return nullptr;
+    }
+    int relicCount() const {
+        int n=0;
+        for (auto item : Abilities::catalog) n += !!(relicMask & item.power);
+        return n;
+    }
     Menus(bool title, bool saved, bool map = false)
         : page(title ? Home
                : map ? Map
@@ -148,7 +149,7 @@ struct Menus {
         case Diary:
             return 4;
         case Relics:
-            return relicCount;
+            return std::max(1,relicCount());
         default:
             return 1;
         }
@@ -158,7 +159,7 @@ struct Menus {
         switch (page) {
         case Home: return {112,407+73*k+int(panelMotion.value[0]*(.48f+.11f*k)),624,52};
         case Pause: return {715,299+77*k+offset,485,64};
-        case Relics: return {159,289+84*k+offset,647,52};
+        case Relics: return relicMask ? SDL_Rect{159,270+56*k+offset,647,52} : SDL_Rect{};
         case SettingsPage: return {434,260+66*k+offset,1052,52};
         case Load: return {427,708+offset,1066,52};
         case Confirm: return {440,604+79*k+offset,1040,52};
@@ -356,8 +357,20 @@ struct Menus {
                 resumeAllowed = journal.current.valid();
                 open(Home,resumeAllowed?0:1);
             }
-            if(row==6 && page==Pause)open(Relics);
+            if (row == 6 && page == Pause) {
+                listRelics(journal);
+                open(Relics);
+            }
             break;
+        case Relics: {
+            const auto *item = relic(row);
+            const auto &record = journal.current;
+            if (item && item->charm >= 0) {
+                failed = !journal.commit(record.rest,record.region(),record.story(),record.powers(),
+                                         record.inactive() ^ (1u << item->charm));
+            }
+            break;
+        }
         case SettingsPage:
             if (row == 3) {
                 prefs.captions = !prefs.captions;
@@ -461,7 +474,7 @@ struct Menus {
                 auto &l=level(i);auto a=pos(i);
                 for(int k=0;k<l.n;k++){
                     auto &p=l.points[k];
-                    if(p.kind!=Exit || !p.open(j.flags) || !(j.visits&(1<<p.target)) ||
+                    if(p.kind!=Exit || !Crossing::available(p,j.flags,i,m.powers) || !(j.visits&(1<<p.target)) ||
                        (p.hidden&&!(j.flags&Discovered)))continue;
                     auto to=level(p.target).find(Exit,p.id);
                     if(to&&to->hidden&&!(j.flags&Discovered))continue;
@@ -567,26 +580,31 @@ struct Menus {
             }
             u.center(Small,876,help,oldMuted);
         }else if(page==Relics){
-            frame(110,90,1700,902,"JORNADA  /  RELÍQUIAS","Relíquias e bênçãos");
-            const auto *list=relics();
-            int found=0;
-            for(int i=0;i<relicCount;i++){
-                bool known=j.flags&list[i].flag;
-                found+=known;
-                option(known?list[i].title:"Por descobrir",i);
-                if(known)u.jewel(770,315+i*84,5,aqua);
+            frame(110,90,1700,902,"JORNADA  /  RELÍQUIAS","Técnicas e amuletos");
+            const auto active = Abilities::resolve(j.known(),j.journal.current.inactive());
+            const int found = relicCount();
+            if (found == 0)
+                u.text(Body,159,335,"As descobertas nas Ruínas aparecem aqui.",muted);
+            else {
+                for (int i=0; i<found; ++i) {
+                    const auto &item = *relic(i);
+                    option(item.name,i);
+                    u.jewel(770,296+i*56,5,active & item.power ? aqua : muted);
+                }
+                u.rect(846,280,1,580,seam);
+                const auto &item = *relic(row);
+                const char *kinds[] = {"MOVIMENTO","TÉCNICA DE LÂMINA","LUME","AMULETO","VITALIDADE"};
+                u.text(Small,898,331,kinds[item.kind],bronze);
+                u.text(Heading,892,445,item.name);
+                u.rule(898,480,820);
+                Scenery::abilityGlyph({dst,0,0,1},933,559+u.dy,item.power,242);
+                u.wrap(Body,990,571,726,item.description,ivory);
+                if (item.charm >= 0) {
+                    u.text(Small,898,694,active & item.power ? "Equipado" : "Guardado",aqua);
+                    u.text(Small,898,738,failed ? "Falha ao salvar" : help,muted);
+                }
+                u.text(Small,159,939,std::to_string(found)+(found==1?" descoberta":" descobertas"),muted);
             }
-            u.rect(846,280,1,580,seam);
-            auto &item=list[row];
-            bool known=j.flags&item.flag;
-            u.text(Small,898,331,known?item.type:"REGISTRO INCOMPLETO",bronze);
-            u.text(Heading,892,445,known?item.title:"Por descobrir");
-            u.rule(898,480,820);
-            if(known)u.icon(item.icon,898,521);
-            u.wrap(Body,known?1045:898,571,known?655:818,
-                   known?item.detail:"Uma relíquia encontrada nas Ruínas será registrada aqui.",known?ivory:muted);
-            if(known)u.text(Small,898,699,"EFEITO ATIVO",aqua);
-            u.text(Small,159,939,std::to_string(found)+(found==1?" relíquia registrada":" relíquias registradas"),muted);
             u.text(Small,1761,939,back,muted,1);
         }else if(page==SettingsPage){
             frame(384,80,1152,918,"JORNADA  /  AJUSTES","Configurações");

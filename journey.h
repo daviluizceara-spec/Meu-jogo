@@ -22,19 +22,60 @@ struct Journey {
         message = text;
         toast = toastSpan = 300;
     }
+    Abilities::Mask learned = 0, revealed = 0;
+    int discovery = 0;
+    unsigned discoverySerial = 0;
+    Abilities::Mask known() const {return Progression::earned(flags,learned);}
     void abilities(Combat &c, Motion &m) {
-        using namespace Ruins;
+        const auto found = known();
         m.flags = flags;
-        m.twinDash = flags & Victory;
-        m.swift = flags & Wind;
-        c.life.quick = flags & Glass;
+        m.powers = Abilities::resolve(found,journal.current.inactive());
+        if (c.lab.allAbilities) m.powers |= Abilities::moves;
+        m.twinDash = m.knows(Abilities::DoubleDash);
+        m.swift = m.knows(Abilities::Wind);
+        c.life.quick = m.knows(Abilities::Glass);
+        c.life.reserve = Progression::maxLume(found);
+        c.life.add(0);
+    }
+    const Progression::Discovery *nearAbility(const Motion &m) const {
+        if (m.site < 0 || m.sanctum || !m.grounded || m.stun || m.burst) return nullptr;
+        for (auto &d : Progression::discoveries) {
+            if (d.site != m.site || (known() & d.power)) continue;
+            const auto *p = d.anchor();
+            if (p && fabsf(m.x-p->x) <= 122 && fabsf(m.y-p->y) < 4) return &d;
+        }
+        return nullptr;
+    }
+    void reveal(Combat &c, Abilities::Mask powers) {
+        for (auto &item : Abilities::catalog)
+            if (powers & item.power) {
+                revealed = item.power;
+                discovery = 388;
+                ++discoverySerial;
+            }
+        if (powers) c.sounds |= Vitality::Mend;
+    }
+    void learn(Combat &c, Motion &m, Abilities::Power power) {
+        const auto found = known();
+        auto definition = Abilities::definition(power);
+        if (!definition || (found & power) || (found & definition->needs) != definition->needs ||
+            !(power & Abilities::saved)) return;
+        learned |= power;
+        abilities(c,m);
+        reveal(c,power);
+        store(m);
     }
     void reward(Combat &c, Motion &m, int bit, const char *text) {
-        if (flags & bit)
-            return;
+        if (flags & bit) return;
+        const auto prior = known();
         flags |= bit;
         abilities(c, m);
         announce(text);
+        const auto unlocked = Abilities::resolve(known()) & ~Abilities::resolve(prior);
+        // A single discovery card is shown. Its title names the enabling technique
+        // whenever one event also awards an upgrade or a charm.
+        constexpr Abilities::Mask techniques = Abilities::moves;
+        reveal(c,unlocked & techniques ? unlocked & techniques : unlocked);
         c.sounds |= Vitality::Mend;
         store(m);
     }
@@ -56,8 +97,8 @@ struct Journey {
                     }
                     if (note == 3) {
                         timer = 0;
-                        c.life.add(Vitality::capacity);
-                        reward(c, m, Chime, "CARRILHAO   LUME CHEIO AO DESCANSAR");
+                        reward(c, m, Chime, "CARRILHÃO   MAIS LUME AO DESCANSAR");
+                        c.life.add(c.life.reserve);
                     }
                 }
             } else if (auto p = l.find(Landing)) {
@@ -105,6 +146,7 @@ struct Journey {
         using namespace Ruins;
         visits=journal.current.rooms();
         flags = journal.current.region();
+        learned = journal.current.powers();
         checkpoint = journal.current.rest;
         auto p = level(checkpoint).find(journal.current.revision ? Seat : Start);
         enter(c, m, checkpoint, p->x, p->y, true);
@@ -191,7 +233,7 @@ struct Journey {
             life.released = false;
             c.life = life;
         } else {
-            int hearts = Vitality::initial + !!(flags & Feather) + !!(flags & Plume);
+            int hearts = Progression::maxHealth(known());
             if (c.lab.capacity < hearts)
                 c.lab.capacity = hearts;
             c.life.reset(c.lab.capacity);
@@ -212,7 +254,7 @@ struct Journey {
     }
     void store(Motion &m) {
         m.flags = flags;
-        failed = !journal.commit(checkpoint, flags);
+        failed = !journal.commit(checkpoint,flags,journal.current.story(),learned,journal.current.inactive());
         notice = failed ? 360 : 124;
     }
     void travel(int id, int x, int y, bool refill = false, bool battle = false) {
@@ -316,9 +358,10 @@ struct Journey {
     }
     void step(Combat &c, Motion &m, Input in, Cut cut, bool use) {
         const int oldWait = wait, oldFlags = flags, oldTimer = timer, oldEnergy = c.life.energy;
+        const auto oldLearned = learned;
         const bool oldLeaving = leaving;
         stepWorld(c,m,in,cut,use);
-        bool used = use && (wait > oldWait || flags != oldFlags || timer > oldTimer ||
+        bool used = use && (wait > oldWait || flags != oldFlags || learned != oldLearned || timer > oldTimer ||
                             c.life.energy > oldEnergy || (leaving && !oldLeaving && !crossing));
         heroAnimation.advance(m,c,in,used);
     }
@@ -328,6 +371,8 @@ struct Journey {
             c.step(m, in, cut);
             return;
         }
+        abilities(c,m);
+        if (discovery) --discovery;
         if(crossing && leaving){
             if(++fade<=Crossing::fadeOut)return;
             float vx=m.vx,vy=m.vy,clock=m.time;
@@ -407,7 +452,7 @@ struct Journey {
             defeated |= 1u << (m.site * 2);
         if (c.nacar.phase == Nacar::Gone)
             defeated |= 2u << (m.site * 2);
-        if (flags & Echo) {
+        if (m.knows(Abilities::Echo)) {
             unsigned changed = (before ^ defeated) >> (2 * m.site);
             if ((changed & 1) && mothPresent)
                 c.life.add(2);
@@ -428,7 +473,16 @@ struct Journey {
                         (d.side==Top && m.grounded && !in.down && !in.jump && fabsf(in.axis)<.1f)))link=-1;
                     else continue;
                 }
-                if(crossing || interactives.blocks(d) || !Crossing::available(d,flags) || !Crossing::crosses(d,m,lastY,in))continue;
+                if (crossing || interactives.blocks(d) || !Crossing::crosses(d,m,lastY,in)) continue;
+                if (!m.knows(Progression::required(m.site,d.id))) {
+                    // Keep the player on the ledge when the directional gate is sealed.
+                    if (d.side == Left || d.side == Right) {
+                        m.x = d.x + (d.side == Left ? Motion::half : -Motion::half);
+                        m.vx = 0;
+                    }
+                    continue;
+                }
+                if (!Crossing::available(d,flags,m.site,m.powers)) continue;
                 if(d.hidden && !(flags&Discovered)){flags|=Discovered;store(m);}
                 travel(d.target,d.spawn,d.elevation);
                 direction=d.side; link=d.id; exitHeight=d.y-m.y;
@@ -439,6 +493,10 @@ struct Journey {
         if (!use || m.stun || c.freeze || c.lab.open || cut != Cut::None || c.action.kind != Cut::None ||
             c.life.channel)
             return;
+        if (const auto *d = nearAbility(m)) {
+            learn(c,m,d->power);
+            return;
+        }
         auto p = near(m);
         if (!p)
             return;
@@ -477,8 +535,8 @@ struct Journey {
             checkpoint = m.site;
             defeated = 0;
             c.life.reset(c.lab.capacity);
-            c.life.add((flags & Chime) ? Vitality::capacity : 2);
             abilities(c, m);
+            c.life.add(m.knows(Abilities::Well) ? c.life.reserve : 2);
             c.sounds |= Vitality::Mend;
             store(m);
             break;
@@ -490,8 +548,8 @@ struct Journey {
             reward(c, m, p->kind == Crest ? Plume : Feather, "PENA   MAIS UMA VIDA");
             break;
         case Font:
-            if (c.life.energy < Vitality::capacity) {
-                c.life.add(6);
+            if (c.life.energy < c.life.reserve) {
+                c.life.add(c.life.reserve);
                 c.sounds |= Vitality::Gather;
             }
             break;

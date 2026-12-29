@@ -1,5 +1,6 @@
 #pragma once
 #include "region.h"
+#include "abilities.h"
 #ifdef _WIN32
 #include <SDL2/SDL_rwops.h>
 #endif
@@ -15,14 +16,17 @@
 // Alternate two complete records. A short write cannot destroy the last valid rest.
 struct Journal {
     struct Record {
-        uint32_t format = 0x14555254, revision = 0, rest = Ruins::Spring, flags = 0, check = 0;
+        uint32_t format = 0x16400000, revision = 0, rest = Ruins::Spring, flags = 0, check = 0;
         uint32_t sum() const { return format ^ (revision * 16777619u) ^ (rest * 8191u) ^ (flags * 719u); }
         // v14 keeps the two 20-byte slots. Never expose the upper bits to gameplay.
         unsigned story() const { return flags >> 13; }
         int region() const { return flags & (Ruins::Limit - 1); }
         // v15 uses ten low bits of the format word for the explored rooms.
-        bool mapped() const {return (format & ~1023u)==0x15555000u;}
+        bool progression() const {return (format & ~0x1fffffu)==0x16400000u;}
+        bool mapped() const {return progression() || (format & ~1023u)==0x15555000u;}
         unsigned rooms() const {return mapped()?format&1023u:1u<<rest;}
+        Abilities::Mask powers() const {return progression() ? (format >> 10) & 255u : revision ? Abilities::legacy : 0u;}
+        unsigned inactive() const {return progression() ? (format >> 18) & 7u : 0u;}
         bool valid() const {
             return (mapped() || format == 0x11555254 || format == 0x12555254 || format == 0x13555254 || format == 0x14555254) &&
                    rest < Ruins::Count && Ruins::canRest(rest) &&
@@ -58,16 +62,19 @@ struct Journal {
         if(!available || (current.revision && !transfer(current,3,true)))return false;
         unsigned prior=visited;
         visited=1;
-        if(commit(Ruins::Spring,0,0))return true;
+        if(commit(Ruins::Spring,0,0,0,0))return true;
         visited=prior;
         return false;
     }
     bool commit(int rest, int flags) { return commit(rest, flags, current.story()); }
     bool commit(int rest, int flags, unsigned story) {
+        return commit(rest,flags,story,current.powers(),current.inactive());
+    }
+    bool commit(int rest, int flags, unsigned story, Abilities::Mask powers, unsigned inactive) {
         static_assert(Ruins::Limit == 8192 && sizeof(Record)==20, "Migrate the save before extending flags");
-        if (unsigned(flags)>=Ruins::Limit || story >= (1u<<17)) return false;
+        if (unsigned(flags)>=Ruins::Limit || story >= (1u<<17) || (powers & ~Abilities::saved) || inactive > 7) return false;
         Record r;
-        r.format=0x15555000u|(visited&1023u);
+        r.format=0x16400000u|(visited&1023u)|(powers<<10)|(inactive<<18);
         r.rest = rest;
         r.flags = unsigned(flags) | (story << 13);
         r.revision = current.revision + 1;

@@ -1,5 +1,6 @@
 #pragma once
 #include <math.h>
+#include "abilities.h"
 inline float limit(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
 inline float mix(float a, float b, float u) { return a + (b - a) * u; }
 inline float approach(float a, float b, float amount) { return a + limit(b - a, -amount, amount); }
@@ -37,6 +38,8 @@ struct Motion {
     };
     Layout terrain{0};
     int site = -1, flags = 0;
+    Abilities::Mask powers = Abilities::moves;
+    bool knows(Abilities::Mask power) const {return (powers & power) == power;}
     int mapW = 0, mapH = 0;
     static constexpr int viewW = 2880, viewH = 1620;
     void followMap(bool snap) {
@@ -325,13 +328,17 @@ struct Motion {
             vx = dashFace * 480;
         if (input.hurt && !immunity)
             recoil(-face, tune);
-        if (input.dash)
-            dashBuffer = 10;
+        if (!knows(Abilities::Dash)) {
+            input.dash = false;
+            dashBuffer = burst = 0;
+        }
+        if (input.dash) dashBuffer = 10;
+        if (!knows(Abilities::Wall)) wallGrace = 0;
         if (input.tap || (input.jump && !held))
             buffer = 14;
         held = input.jump;
         int side = beside();
-        if (!grounded && side && !kickAge && !stun && input.axis * side > .15f) {
+        if (knows(Abilities::Wall) && !grounded && side && !kickAge && !stun && input.axis * side > .15f) {
             wallGrace = 8;
             lastWall = side;
         }
@@ -401,7 +408,7 @@ struct Motion {
         side = beside();
         if (side && burst && !vx)
             burst = 0;
-        wall = (!stun && !grounded && side && input.axis * side > .15f && vy >= 0) ? side : 0;
+        wall = (knows(Abilities::Wall) && !stun && !grounded && side && input.axis * side > .15f && vy >= 0) ? side : 0;
         if (!burst)
             vy = limit(vy + 2650 * dt, -1300, 1580);
         if (wall) {

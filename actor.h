@@ -234,6 +234,8 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         queue = 0;
         jumpQueued = dashQueued = hurtQueued = false;
     }
+    if ((request == Cut::Up || request == Cut::Down) && !m.knows(Abilities::Vertical)) request = Cut::Across;
+    if (!m.knows(Abilities::Dash)) input.dash = dashQueued = false;
     if (request != Cut::None) {
         pending = request;
         pendingFace = fabsf(input.axis) > .3f ? (input.axis > 0 ? 1 : -1) : m.face;
@@ -318,7 +320,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         collide(current);
     if (pogoContact && action.kind == Cut::Down && action.aerial && !action.rebound &&
         !m.grounded && !m.stun && m.vy >= 0 && point.y >= m.y - Attacks::pogoContactMargin &&
-        Attacks::pogoAllowed(m.site,!m.arena,m.flags)) {
+        (m.site < 0 ? !m.arena : m.knows(Abilities::Pogo))) {
         m.vy = -Attacks::pogoSpeed;
         m.buffer = m.grace = 0;
         action.rebound = 1;

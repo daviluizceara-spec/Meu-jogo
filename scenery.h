@@ -246,6 +246,57 @@ struct Scenery {
             }
         }
     }
+    static void abilityGlyph(Ink ink,int x,int y,Abilities::Mask power,int alpha) {
+        constexpr unsigned aqua=0x81dace;
+        ink.diamond(x,y,30,34,0x162431,alpha);
+        ink.line(x-27,y,x,y-31,0xa99263,alpha);
+        ink.line(x,y-31,x+27,y,0xa99263,alpha);
+        ink.line(x+27,y,x,y+31,0xa99263,alpha);
+        ink.line(x,y+31,x-27,y,0xa99263,alpha);
+        auto stroke = [&](int a,int b,int c,int d,unsigned color=0xf3e1bd) {
+            ink.line(x+a,y+b,x+c,y+d,color,alpha);
+        };
+        if (power == Abilities::Dash || power == Abilities::DoubleDash || power == Abilities::Wind) {
+            stroke(-14,6,14,-6,aqua);stroke(-10,-1,14,-6);stroke(5,5,14,-6);
+            if (power != Abilities::Dash) stroke(-11,13,10,7,aqua);
+        } else if (power == Abilities::Wall) {
+            stroke(-8,-15,-8,14);stroke(-5,11,13,-8,aqua);stroke(1,-8,13,-8);stroke(13,-8,13,4);
+        } else if (power == Abilities::Vertical || power == Abilities::Pogo) {
+            int sign = power == Abilities::Vertical ? 1 : -1;
+            stroke(-12,12*sign,12,-12*sign);stroke(1,-12*sign,12,-12*sign,aqua);
+            stroke(12,-12*sign,12,-1*sign,aqua);stroke(-11,4*sign,-4,11*sign);
+        } else {
+            ink.diamond(x,y,10,17,aqua,alpha);
+            ink.diamond(x,y+3,5,8,0x162431,alpha);
+            stroke(-15,0,-10,0);stroke(10,0,15,0);
+        }
+    }
+    static void abilityCard(unsigned *dst,const Journey &j,bool reduced) {
+        const auto *item = Abilities::definition(j.revealed);
+        if (!item || j.discovery <= 0) return;
+        float envelope = UiAnim::envelope(j.discovery,388,37,48,reduced);
+        int alpha = int(245*envelope);
+        const int y = 116 + (reduced ? 0 : int((1-envelope)*17));
+        Interface::Canvas u{dst};
+        u.rect(502,y,916,137,0x101b28,alpha);
+        u.rule(530,y+12,860,alpha);
+        u.rule(530,y+122,860,alpha);
+        abilityGlyph({dst,0,0,1},575,y+69,item->power,alpha);
+        u.text(Interface::Small,629,y+45,"DESCOBERTA",Interface::bronze,0,alpha);
+        u.text(Interface::Menu,629,y+82,item->name,Interface::bright,0,alpha);
+        u.text(Interface::Small,629,y+112,item->description,Interface::ivory,0,alpha);
+    }
+    static void abilityMarkers(Ink world,const Motion &m,const Journey &j) {
+        if (m.site < 0 || m.sanctum) return;
+        for (const auto &d : Progression::discoveries) {
+            if (d.site != m.site || (j.known() & d.power)) continue;
+            if (const auto *point = d.anchor()) {
+                const int x = point->x-world.cx, y = point->y-world.cy-90;
+                int alpha = int(173+27*sinf(m.time*2.8f));
+                abilityGlyph(world,x,y,d.power,alpha);
+            }
+        }
+    }
     static void overlay(unsigned *dst, const Motion &m, const Combat &c, const Journey &j, bool gamepad=false,bool reduced=false) {
         using namespace Ruins;
         if (m.site < 0)
@@ -253,7 +304,7 @@ struct Scenery {
         Ink ui{dst, 0, 0, 1};
         if (!m.sanctum && !c.lab.open && !j.fade) {
             auto &l = level(m.site);
-            if(j.banner>0 && !j.toast && !j.timer && j.book.notice<=0){
+            if(j.banner>0 && !j.toast && !j.timer && !j.discovery && j.book.notice<=0){
                 int a=int(255*UiAnim::envelope(j.banner,216,46,48,reduced));
                 Interface::Canvas u{dst};
                 u.banner(103,l.name,a);
@@ -273,9 +324,10 @@ struct Scenery {
                         ui.diamond(890 + 70 * a, 80, 11, 18, a < j.note ? 0x74f9c7 : 0x977e60);
                 } else
                     ui.text(852, 69, "DASH NO AR", 0xffe8c1);
-            } else if (j.toast && j.message) {
+            } else if (!j.discovery && j.toast && j.message) {
                 Interface::Canvas{dst}.banner(104,j.message,int(255*UiAnim::envelope(j.toast,j.toastSpan,30,32,reduced)));
             }
+            abilityCard(dst,j,reduced);
             const char *hint = nullptr;
             auto p = j.near(m);
             bool key = false;
@@ -286,7 +338,10 @@ struct Scenery {
                 hint = "Falha ao salvar";
             else if (j.wait)
                 hint = "Descansando";
-            else if (p) {
+            else if (auto *d = j.nearAbility(m)) {
+                hint = d->prompt;
+                key = true;
+            } else if (p) {
                 key = true;
                 switch (p->kind) {
                 case Dock:
@@ -336,6 +391,11 @@ struct Scenery {
                 default:
                     break;
                 }
+            }
+            if (!hint && m.site == Steps && !m.knows(Abilities::Dash)) {
+                auto exit = l.find(Exit,10);
+                if (exit && fabsf(m.x-exit->x)<370 && fabsf(m.y-exit->y)<560)
+                    hint = "A fenda requer o Passo da Corrente";
             }
             if (j.notice && !j.failed)
                 Interface::Canvas{dst}.hint(width-200,102,nullptr,"Salvo");

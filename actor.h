@@ -2,6 +2,8 @@
 #include "motion.h"
 #include "combat.h"
 #include "data.h"
+#include "hero_animation.h"
+#include <memory>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,7 +30,9 @@ inline unsigned blend2(unsigned a, unsigned b, unsigned f) {
 struct Piece {
     int l, t, w, h;
     unsigned *pixels = nullptr;
-    ~Piece() { free(pixels); }
+    int pitch = 0;
+    bool ownsPixels = true;
+    ~Piece() { if (ownsPixels) free(pixels); }
     template<class Reader> bool read(Reader &f) {
         int v[4];
         if (!f.read(v, sizeof v))
@@ -39,6 +43,7 @@ struct Piece {
         h = v[3];
         if (w < 2 || w > 320 || h < 2 || h > 320 || l < -1 || t < -1 || l > 315 || t > 315)
             return false;
+        pitch = w;
         pixels = (unsigned *)malloc(w * h * 4);
         return pixels && f.read(pixels, w * h * 4);
     }
@@ -51,9 +56,9 @@ struct Piece {
     unsigned sample(float u, float v, int y0, int y1) const {
         if (u < 0 || u >= w - 1 || v < y0 - t || v >= y1 - t || v >= h - 1)
             return 0;
-        auto p = pixels + int(v) * w + int(u);
+        auto p = pixels + int(v) * pitch + int(u);
         unsigned f = int(u * 256) & 255, g = int(v * 256) & 255;
-        return blend2(blend2(p[0], p[1], f), blend2(p[w], p[w + 1], f), g);
+        return blend2(blend2(p[0], p[1], f), blend2(p[pitch], p[pitch + 1], f), g);
     }
     template <bool supersample = true>
     void paint(unsigned *fb, const Joint &bone, int face, int top = 0, int bottom = 320, int shade = 256) {
@@ -283,16 +288,55 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
 }
 struct Actor {
     enum { Head, Ribbon, Arm, Rear, Mantle, Body, Leg };
+    static constexpr int atlasWidth = 320;
+    std::unique_ptr<unsigned, decltype(&free)> atlas{nullptr, &free};
     Piece piece[7];
+    int atlasHeight = 0;
     bool load(const char *path) {
+        if (atlas) return true;
         Data f(path);
-        bool ok = true;
         for (auto &p : piece)
-            ok = ok && p.read(f);
+            if (!p.read(f)) return false;
 
-        return ok;
+        int order[] = {Head, Ribbon, Arm, Rear, Mantle, Body, Leg};
+        std::sort(order, order + 7, [&](int a, int b) {
+            return piece[a].h == piece[b].h ? a < b : piece[a].h > piece[b].h;
+        });
+        int skyline[atlasWidth]{}, columns[7]{}, rows[7]{};
+        for (int id : order) {
+            const auto &p = piece[id];
+            int row = 320 * 7, column = 0;
+            for (int x = 0; x + p.w <= atlasWidth; ++x) {
+                int top = *std::max_element(skyline + x, skyline + x + p.w);
+                if (top < row) {
+                    column = x;
+                    row = top;
+                }
+            }
+            columns[id] = column;
+            rows[id] = row;
+            std::fill_n(skyline + column, p.w, row + p.h);
+        }
+        atlasHeight = *std::max_element(skyline, skyline + atlasWidth);
+        atlas.reset(static_cast<unsigned *>(malloc(sizeof(unsigned) * atlasWidth * atlasHeight)));
+        if (!atlas) return false;
+        for (int i = 0; i < 7; ++i) {
+            auto &p = piece[i];
+            auto tile = atlas.get() + rows[i] * atlasWidth + columns[i];
+            for (int y = 0; y < p.h; ++y)
+                std::copy_n(p.pixels + y * p.w, p.w, tile + y * atlasWidth);
+            free(p.pixels);
+            p.pixels = tile;
+            p.pitch = atlasWidth;
+            p.ownsPixels = false;
+        }
+        return true;
     }
-    void draw(unsigned *fb, const Motion &m, const Action &cut = {}, float zoom = 1, float scale = 1,unsigned ambient=0xffffff) {
+    void draw(unsigned *fb, const Motion &m, const Action &cut = {}, float zoom = 1, float scale = 1,
+              unsigned ambient = 0xffffff, const HeroAnimation::Player *animation = nullptr) {
+        using Authored = HeroAnimation::Pose;
+        const bool usePose = animation && cut.kind == Cut::None && animation->state != HeroAnimation::Attack;
+        const Authored authored = usePose ? animation->pose : Authored{};
         for (auto &part : piece) {
             part.ambient=ambient;
             part.zoom = zoom * scale;
@@ -307,8 +351,14 @@ struct Actor {
         float a = Motion::ease(m.air), run = m.sprint, step = m.stride * (1 - a);
         float wave = 2 * pi * m.phase;
         auto pose = stance(m, cut, x, y);
-        float tilt = pose.tilt, hip = pose.hip;
-        auto trunk = pose.trunk;
+        float tilt = pose.tilt + authored[Authored::Spine], hip = pose.hip + authored[Authored::HipY];
+        Joint trunk = usePose ? Joint(tilt, pose.trunk.pivot, {pose.trunk.point.x + authored[Authored::HipX], hip})
+                              : pose.trunk;
+        if (usePose) {
+            Vec shoulder = trunk.at(pose.arm.pivot.x, pose.arm.pivot.y);
+            pose.arm = Joint(atan2f(pose.arm.s, pose.arm.c) + authored[Authored::Sword],
+                             pose.arm.pivot, shoulder);
+        }
         float falling = m.fall * a, rising = m.rise * a;
         for (int j = 0; j < 2; j++) {
             auto &f = m.feet[j];
@@ -317,6 +367,13 @@ struct Actor {
             float tuck = cut.weight() * a * (1 - m.brace);
             foot += tuck * (j ? -15 : 10);
             float ankle = y - 6.5f - f.lift - tuck * (j ? 6 : 20);
+            float pitch = f.pitch;
+            if (usePose && !f.planted) {
+                float free = m.grounded ? Motion::ease(f.lift / 8.f) : 1.f;
+                foot += free * authored[j ? Authored::RearX : Authored::FrontX];
+                ankle = fminf(y - 6.5f, ankle - free * authored[j ? Authored::RearLift : Authored::FrontLift]);
+                pitch += free * authored[j ? Authored::RearPitch : Authored::FrontPitch];
+            }
             Vec root = {trunk.point.x + home * .36f, hip - 3};
             float vx = foot - root.x, vy = ankle - root.y;
             float len = limit(sqrtf(vx * vx + vy * vy), .1f, 200);
@@ -335,7 +392,7 @@ struct Actor {
             int shade = j ? 160 : 256;
             leg.paint(fb, Joint(thigh, {182, 269}, knee), m.face, 232, 272, shade);
             leg.paint(fb, Joint(shin, {182, 300}, {foot, ankle}), m.face, 262, 301, shade);
-            leg.paint(fb, Joint(f.pitch, {182, 300}, {foot, ankle}), m.face, 296, 315, shade);
+            leg.paint(fb, Joint(pitch, {182, 300}, {foot, ankle}), m.face, 296, 315, shade);
         }
         auto layer = [&](int part, float px, float py, float offset) {
             piece[part].paint(fb, Joint(tilt + offset, {px, py}, trunk.at(px, py)), m.face);
@@ -351,14 +408,14 @@ struct Actor {
         float gust = .13f * m.dashPose * sinf(.37f * m.burst) + .29f * m.kickPose + .39f * m.hurtPose +
                      .24f * m.wallPose + m.focus * (.29f + .065f * sinf(beat * 2)) - .21f * m.collapse;
         layer(Ribbon, 139, 130,
-              gust * 1.22f + wavelet(7) + .18f * m.lag + flutter * 1.45f * sinf(beat - .8f));
+              gust * 1.22f + authored[Authored::Ribbon] + wavelet(7) + .18f * m.lag + flutter * 1.45f * sinf(beat - .8f));
         layer(Rear, 146, 155,
-              gust + wavelet(4) + .33f * cut.weight() * (1 - cut.sweep()) + .085f * m.wind +
+              gust + authored[Authored::Hem] + wavelet(4) + .33f * cut.weight() * (1 - cut.sweep()) + .085f * m.wind +
                   flutter * sinf(beat - .4f));
         layer(Body, 164, 185,
               .45f * m.hurtPose + .21f * m.wallPose + .25f * cut.weight() * (1 - cut.sweep()));
         layer(Mantle, 166, 151,
-              gust * .67f + wavelet(1) + .29f * cut.weight() * (1 - cut.sweep()) + .060f * m.lag +
+              gust * .67f + authored[Authored::Mantle] + wavelet(1) + .29f * cut.weight() * (1 - cut.sweep()) + .060f * m.lag +
                   flutter * .5f * sinf(beat));
         if (cut.kind != Cut::Up && m.focus < .55f)
             piece[Arm].paint(fb, pose.arm, m.face);
@@ -368,7 +425,7 @@ struct Actor {
                   cut.weight() * (cut.kind == Cut::Up     ? -.13f
                                   : cut.kind == Cut::Down ? .13f
                                                           : .035f) -
-                  .50f * tilt + .052f * (falling - rising) + .009f * step * cosf(2 * wave));
+                  .50f * tilt + authored[Authored::Head] + .052f * (falling - rising) + .009f * step * cosf(2 * wave));
         if (cut.kind == Cut::Up || m.focus >= .55f)
             piece[Arm].paint(fb, pose.arm, m.face);
     }

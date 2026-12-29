@@ -407,7 +407,7 @@ struct Room {
             ink.trail(m, fight->action, actorScale);
             if (inRegion && m.grounded)
                 spring.lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
-            actor.draw(dst, m, fight->action, zoom, actorScale,ambient);
+            actor.draw(dst, m, fight->action, zoom, actorScale, ambient, journey ? &journey->heroAnimation : nullptr);
             Hud::petals(ink, m, fight->life);
             ink.recoil(m);
             ink.effects(*fight,enhanced);

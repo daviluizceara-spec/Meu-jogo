@@ -9,6 +9,7 @@
 struct Journey {
     Journal journal;
     Tale::Book book;
+    HeroAnimation::Player heroAnimation;
     Interactive::State interactives;
     int checkpoint = Ruins::Spring, flags = 0, visits = 0;
     unsigned defeated = 0;
@@ -196,6 +197,7 @@ struct Journey {
             c.life.reset(c.lab.capacity);
         }
         m.site = id;
+        heroAnimation = {};
         m.flags = flags;
         interactives.enter(m,flags);
         if(interactives.closed()){
@@ -313,6 +315,14 @@ struct Journey {
         return true;
     }
     void step(Combat &c, Motion &m, Input in, Cut cut, bool use) {
+        const int oldWait = wait, oldFlags = flags, oldTimer = timer, oldEnergy = c.life.energy;
+        const bool oldLeaving = leaving;
+        stepWorld(c,m,in,cut,use);
+        bool used = use && (wait > oldWait || flags != oldFlags || timer > oldTimer ||
+                            c.life.energy > oldEnergy || (leaving && !oldLeaving && !crossing));
+        heroAnimation.advance(m,c,in,used);
+    }
+    void stepWorld(Combat &c, Motion &m, Input in, Cut cut, bool use) {
         using namespace Ruins;
         if (m.site < 0) {
             c.step(m, in, cut);

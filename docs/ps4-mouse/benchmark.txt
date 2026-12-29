@@ -1,0 +1,51 @@
+Ensaio 1
+before
+PS4 RGB order matches SDL; odd width, padded pitch and size checks OK
+NASCENTE base median 11.961 ms p95 21.039 ms hash 6f10642f39c8acde
+NASCENTE PS4 median 8.878 ms p95 9.987 ms hash fed6fb017fb66498
+CANAL base median 11.510 ms p95 17.153 ms hash e2a303a3c3bd12a0
+CANAL PS4 median 8.212 ms p95 12.194 ms hash 3edbbd0f51bb1555
+CORO base median 12.298 ms p95 14.566 ms hash 48b421c25ee332d1
+CORO PS4 median 9.743 ms p95 13.097 ms hash c6355f8bbcaf0525
+after
+PS4 RGB order matches SDL; odd width, padded pitch and size checks OK
+NASCENTE base median 11.474 ms p95 13.762 ms hash 6f10642f39c8acde
+NASCENTE PS4 median 8.487 ms p95 9.622 ms hash fed6fb017fb66498
+CANAL base median 11.024 ms p95 16.436 ms hash e2a303a3c3bd12a0
+CANAL PS4 median 10.779 ms p95 18.786 ms hash 3edbbd0f51bb1555
+CORO base median 12.515 ms p95 15.575 ms hash 48b421c25ee332d1
+CORO PS4 median 9.243 ms p95 12.740 ms hash c6355f8bbcaf0525
+Ensaio 2
+before
+PS4 RGB order matches SDL; odd width, padded pitch and size checks OK
+NASCENTE base median 11.947 ms p95 13.940 ms hash 6f10642f39c8acde
+NASCENTE PS4 median 8.893 ms p95 10.322 ms hash fed6fb017fb66498
+CANAL base median 10.557 ms p95 15.044 ms hash e2a303a3c3bd12a0
+CANAL PS4 median 8.300 ms p95 12.710 ms hash 3edbbd0f51bb1555
+CORO base median 12.570 ms p95 15.662 ms hash 48b421c25ee332d1
+CORO PS4 median 9.688 ms p95 14.724 ms hash c6355f8bbcaf0525
+after
+PS4 RGB order matches SDL; odd width, padded pitch and size checks OK
+NASCENTE base median 11.365 ms p95 14.662 ms hash 6f10642f39c8acde
+NASCENTE PS4 median 8.984 ms p95 11.362 ms hash fed6fb017fb66498
+CANAL base median 10.586 ms p95 14.770 ms hash e2a303a3c3bd12a0
+CANAL PS4 median 7.949 ms p95 12.905 ms hash 3edbbd0f51bb1555
+CORO base median 11.567 ms p95 15.070 ms hash 48b421c25ee332d1
+CORO PS4 median 11.919 ms p95 15.683 ms hash c6355f8bbcaf0525
+Ensaio 3
+before
+PS4 RGB order matches SDL; odd width, padded pitch and size checks OK
+NASCENTE base median 11.311 ms p95 14.260 ms hash 6f10642f39c8acde
+NASCENTE PS4 median 8.608 ms p95 9.557 ms hash fed6fb017fb66498
+CANAL base median 9.946 ms p95 13.741 ms hash e2a303a3c3bd12a0
+CANAL PS4 median 8.364 ms p95 12.465 ms hash 3edbbd0f51bb1555
+CORO base median 12.321 ms p95 14.952 ms hash 48b421c25ee332d1
+CORO PS4 median 8.866 ms p95 12.771 ms hash c6355f8bbcaf0525
+after
+PS4 RGB order matches SDL; odd width, padded pitch and size checks OK
+NASCENTE base median 10.830 ms p95 12.596 ms hash 6f10642f39c8acde
+NASCENTE PS4 median 8.438 ms p95 9.786 ms hash fed6fb017fb66498
+CANAL base median 11.079 ms p95 14.596 ms hash e2a303a3c3bd12a0
+CANAL PS4 median 8.318 ms p95 12.429 ms hash 3edbbd0f51bb1555
+CORO base median 11.971 ms p95 16.353 ms hash 48b421c25ee332d1
+CORO PS4 median 9.421 ms p95 13.106 ms hash c6355f8bbcaf0525

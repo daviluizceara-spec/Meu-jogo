@@ -17,6 +17,10 @@ struct Game {
     Room room;
     SDL_Window *window = nullptr;
     SDL_Surface *screen = nullptr, *buffer = nullptr;
+#ifdef PS4
+    ConsoleVideo console;
+#endif
+    Uint32 windowFlags() const { return window ? SDL_GetWindowFlags(window) : 0u; }
     ~Game() {
         SDL_FreeSurface(buffer);
         if (window)
@@ -60,7 +64,6 @@ struct Game {
     }
     void setDisplay(bool full, bool save) {
         if (SDL_SetWindowFullscreen(window, full ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) == 0) {
-            SDL_ShowCursor(full ? SDL_DISABLE : SDL_ENABLE);
             if (save) preference(full);
         }
     }
@@ -87,18 +90,22 @@ struct Game {
     }
     bool present() {
 #ifdef PS4
-        if(copyConsoleFrame(*screen,pixels(),width,height))
+        if (console.active()) {
+            if (console.present(pixels())) return true;
+            console.close();
+            checkpoint("VideoOut fallback");
+            if (!openWindow(width, height)) return false;
+        }
+        if (copyConsoleFrame(*screen, pixels(), width, height))
             return !SDL_UpdateWindowSurface(window);
 #endif
-#ifdef _WIN32
-        // The window surface can be invalidated by a display change.
+#ifndef PS4
+        // Fullscreen changes can invalidate the surface.
         screen = SDL_GetWindowSurface(window);
         if (!screen) return false;
-        int w = screen->w, h = screen->h;
-        if (w * 9 > h * 16) w = h * 16 / 9;
-        else h = w * 9 / 16;
+        SDL_Rect view = menuViewport(screen->w, screen->h);
+        int w = view.w, h = view.h;
         if (!w || !h) return true;
-        SDL_Rect view{(screen->w-w)/2, (screen->h-h)/2, w, h};
         // Window surfaces may rotate. Clear only the bars, including odd margins.
         if (w != screen->w || h != screen->h) {
             SDL_Rect bars[]={{0,0,view.x,h},{view.x+w,0,screen->w-view.x-w,h},
@@ -120,9 +127,9 @@ struct Game {
     // entering native code so the last completed step survives an abrupt exit.
     static void checkpoint(const char *step, bool reset=false) {
 #ifdef PS4
-        const char *path="/data/Travessia-137.log";
+        const char *path="/data/Travessia-143.log";
 #else
-        const char *path="Travessia-137.log";
+        const char *path="Travessia-143.log";
 #endif
         if (auto f=fopen(path,reset?"w":"a")) {
             fprintf(f,"%s\n",step);
@@ -312,6 +319,9 @@ struct Game {
         std::vector<unsigned> still;
         if(!title)Interface::Kit::captureHalf(pixels(),still);
         keys.modal=true;
+#ifndef PS4
+        SDL_ShowCursor(SDL_ENABLE);
+#endif
         bool dirty=true,unused=false;
         Menus::Action action=Menus::Stay;
         int repeat=0;
@@ -324,7 +334,7 @@ struct Game {
         constexpr double animationInterval=1.0/60;
 #endif
         while(!done){
-            auto state=SDL_GetWindowFlags(window);
+            auto state=windowFlags();
             poll(keys,unused,done);
             bool pause=keys.menu&&!menuDown;
             menuDown=keys.menu;
@@ -335,15 +345,36 @@ struct Game {
             if(!held||cmd.cancel||nav.page!=Menus::SettingsPage||nav.row>=3)repeat=0;
             else if(dx){repeat=held;next=now+.38;}
             else if(held==repeat&&now>=next){dx=held;next=now+.085;}
-            if(cmd.cancel){cmd={};pause=false;dx=0;keys.mapKey=false;}
+            const bool cancelled=cmd.cancel;
+            if(cancelled){cmd={};pause=false;dx=0;keys.mapKey=false;}
             if(done)break;
             dirty|=cmd.confirm||cmd.back||cmd.log||cmd.up||cmd.down||dx||pause||keys.mapKey||
-                nav.pad!=keys.padMode||state!=SDL_GetWindowFlags(window);
+                nav.pad!=keys.padMode||state!=windowFlags();
             nav.pad=room.npcs.gamepad=keys.padMode;
             auto last=nav.page;
             int lastRow=nav.row, effectMode=prefs.effectMode;
             animationDirty|=nav.advanceVisuals(std::min(.25,now-lastFrame)*1000,prefs.reduceMotion);
             lastFrame=now;
+#ifndef PS4
+            const bool navigation = cmd.confirm || cmd.back || cmd.up || cmd.down || dx || pause || keys.mapKey;
+            if (cancelled || navigation || keys.padMode) {
+                dirty |= nav.mouseMode;
+                nav.mouseMode = false;
+                nav.pressedRow = nav.volumeDrag = -1;
+                nav.mapDragging = false;
+            } else if (keys.pointer.event()) {
+                if (auto *surface = SDL_GetWindowSurface(window)) {
+                    int w,h;
+                    SDL_GetWindowSize(window,&w,&h);
+                    auto locate = [&](SDL_Point p) { return menuPoint(p.x,p.y,w,h,surface->w,surface->h); };
+                    dirty |= !nav.mouseMode;
+                    nav.mouseMode = true;
+                    dirty |= nav.point(keys.pointer,locate({keys.pointer.x,keys.pointer.y}),
+                                       locate(keys.pointer.down),locate(keys.pointer.up),
+                                       cmd,dx,prefs,j.journal,sound);
+                }
+            }
+#endif
             action=nav.input(cmd,dx,pause,keys.mapKey,prefs,j.journal,sound);
 #ifdef _WIN32
             if(action==Menus::Display){
@@ -365,7 +396,7 @@ struct Game {
             if(dirty||keys.redraw||(animationDirty&&now-lastPaint>=animationInterval)){
                 if(nav.root==Menus::Home) Interface::kit().paintTitle(pixels());
                 else Interface::Kit::paintHalf(pixels(),still);
-                nav.draw(pixels(),j,m,room.npcs,prefs,SDL_GetWindowFlags(window)&SDL_WINDOW_FULLSCREEN);
+                nav.draw(pixels(),j,m,room.npcs,prefs,windowFlags()&SDL_WINDOW_FULLSCREEN);
                 animationDirty=false;
                 lastPaint=now;
                 if(!present())done=true;
@@ -378,6 +409,9 @@ struct Game {
 #endif
         }
         if(!title)Interface::Kit::paintHalf(pixels(),still);
+#ifndef PS4
+        SDL_ShowCursor(SDL_DISABLE);
+#endif
         keys.modal=false;
         muteJump=true;
         return action;
@@ -404,6 +438,19 @@ struct Game {
         sound.update(m,c,j);
         dissolve(keys,done,m,c,j,true);
     }
+    bool openWindow(int viewWidth, int viewHeight) {
+#ifdef PS4
+        if (SDL_InitSubSystem(SDL_INIT_VIDEO)) return false;
+#endif
+        window = SDL_CreateWindow("Travessia", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                  viewWidth, viewHeight, 0);
+        if (!window) return false;
+#ifdef _WIN32
+        if (preference()) setDisplay(true, false);
+#endif
+        screen = SDL_GetWindowSurface(window);
+        return screen != nullptr;
+    }
     bool play() {
         int viewWidth = width, viewHeight = height;
 #ifdef _WIN32
@@ -416,16 +463,14 @@ struct Game {
             }
         }
 #endif
-        window = SDL_CreateWindow("Travessia", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, viewWidth,
-                                  viewHeight, 0);
-        if (!window)
-            return false;
-#ifdef _WIN32
-        if (preference()) setDisplay(true, false);
+#ifdef PS4
+        const bool direct = console.open(width, height);
+        if (!direct && !openWindow(viewWidth, viewHeight)) return false;
+#else
+        if (!openWindow(viewWidth, viewHeight)) return false;
 #endif
-        screen = SDL_GetWindowSurface(window);
         buffer = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-        if (!screen || !buffer || buffer->pitch != width * 4)
+        if (!buffer || buffer->pitch != width * 4)
             return false;
         SDL_SetSurfaceBlendMode(buffer, SDL_BLENDMODE_NONE);
 #if defined(_WIN32)
@@ -460,6 +505,9 @@ struct Game {
 #endif
 #ifdef TRAV_SERIAL_BOOT
         checkpoint("Interface",true);
+#ifdef PS4
+        checkpoint(console.active() ? "VideoOut 1080p" : "SDL VideoOut");
+#endif
 #endif
         if(!Interface::kit().load())return false;
         prefs.store(journey.journal,false);
@@ -527,7 +575,11 @@ struct Game {
             auto now = SDL_GetPerformanceCounter();
             auto tick = (now - start) * 60 / freq;
             if (tick < next) {
+#ifdef PS4
+                sceKernelUsleep(400);
+#else
                 SDL_Delay(1);
+#endif
                 continue;
             }
             unsigned steps = tick - next >= 5 ? 12 : 2 * unsigned(tick - next + 1);
@@ -659,7 +711,12 @@ struct Game {
 };
 int main(int, char **) {
     SDL_SetMainReady();
-    if (SDL_Init(SDL_INIT_VIDEO))
+#ifdef PS4
+    constexpr Uint32 init = SDL_INIT_TIMER | SDL_INIT_EVENTS;
+#else
+    constexpr Uint32 init = SDL_INIT_VIDEO;
+#endif
+    if (SDL_Init(init))
         return 1;
     bool ok;
     {

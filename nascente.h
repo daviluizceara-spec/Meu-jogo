@@ -88,6 +88,38 @@ struct Nascente {
             return src;
         return 0xff000000 | ((src & 0xffffff) + (blend2(dest, 0, a) & 0xffffff));
     }
+    static void overRow(unsigned *dst, const unsigned *src, int count, unsigned color) {
+        int x = 0;
+#if defined(__SSE2__) && !defined(TRAV_SCALAR)
+        const auto zero = _mm_setzero_si128();
+        const auto rgb = _mm_set1_epi32(0x00ffffff);
+        const auto opaque = _mm_set1_epi32(-16777216);
+        const auto full = _mm_set1_epi16(256);
+        const auto tint = Light::gains(color);
+        for (; x + 4 <= count; x += 4) {
+            auto in = _mm_loadu_si128(reinterpret_cast<const __m128i *>(src + x));
+            const auto alpha = _mm_srli_epi32(in, 24);
+            const auto transparent = _mm_cmpeq_epi32(alpha, zero);
+            if (_mm_movemask_epi8(transparent) == 0xffff) continue;
+            if (color != 0xffffff) in = Light::grade(in, tint, zero);
+            const auto target = reinterpret_cast<__m128i *>(dst + x);
+            const auto background = _mm_loadu_si128(target);
+            const auto inv = _mm_sub_epi16(full, alpha);
+            auto lo = _mm_shufflelo_epi16(_mm_unpacklo_epi32(inv, inv), _MM_SHUFFLE(2,2,0,0));
+            lo = _mm_shufflehi_epi16(lo, _MM_SHUFFLE(2,2,0,0));
+            auto hi = _mm_shufflelo_epi16(_mm_unpackhi_epi32(inv, inv), _MM_SHUFFLE(2,2,0,0));
+            hi = _mm_shufflehi_epi16(hi, _MM_SHUFFLE(2,2,0,0));
+            lo = _mm_srli_epi16(_mm_mullo_epi16(_mm_unpacklo_epi8(background, zero), lo), 8);
+            hi = _mm_srli_epi16(_mm_mullo_epi16(_mm_unpackhi_epi8(background, zero), hi), 8);
+            const auto faded = _mm_and_si128(_mm_packus_epi16(lo, hi), rgb);
+            auto result = _mm_or_si128(opaque, _mm_add_epi32(_mm_and_si128(in, rgb), faded));
+            result = _mm_or_si128(_mm_and_si128(transparent, background), _mm_andnot_si128(transparent, result));
+            _mm_storeu_si128(target, result);
+        }
+#endif
+        for (; x < count; ++x)
+            dst[x] = over(dst[x], color == 0xffffff ? src[x] : Light::tint(src[x], color));
+    }
     static int px(int v) { return (2 * v + 1) / 3; }
     static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
     static void drawAt(unsigned *buf, const Art &t, int x, int y, int frame = 0, float flow = 0, float wind = 0, unsigned tint = 0xffffff) {
@@ -110,11 +142,8 @@ struct Nascente {
             auto in = src + clamp(sample, 0, t.h - 1) * t.w + start;
             if (t.layer == 0)
                 memcpy(out, in, (end - start) * 4);
-            else if (tint!=0xffffff)
-                for (int i=0;i<end-start;i++) out[i]=over(out[i],Light::tint(in[i],tint));
             else
-                for (int i = 0; i < end - start; i++)
-                    out[i] = over(out[i], in[i]);
+                overRow(out, in, end - start, tint);
         }
     }
     void put(Ink ink, const char *name, int x, int y, int frame = 0, int dx = 0, int dy = 0) const {

@@ -89,6 +89,8 @@ struct NpcArt {
             icon(ink,goal.icon,x,y);
         }
     }
+    struct DiaryRow { int x,y,w,h; };
+    static DiaryRow diaryRow(int k) { return {265,322+k*112,438,94}; }
     void diary(unsigned *dst,unsigned bits,int record)const{
         using namespace Interface;
         Canvas u{dst};
@@ -102,7 +104,8 @@ struct NpcArt {
             auto &p=Tale::people[k];
             int y=366+k*112;
             bool known=bits&p.accepted;
-            if(record==k)u.selection(265,y-44,438,94);
+            auto r=diaryRow(k);
+            if(record==k)u.selection(r.x,r.y,r.w,r.h);
             u.text(Label,321,y,known?p.title:"Registro em branco",k==record?bright:ivory);
             u.text(Small,321,y+32,bits&p.completed?"Concluída":known?"Em andamento":"Sem pedido",muted);
         }

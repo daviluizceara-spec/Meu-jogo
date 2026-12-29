@@ -100,10 +100,61 @@ static void metersAndMenus(){
     puts("Consecutive damage, healing, delayed damage, reduced motion, immediate confirmation and rapid map zoom OK");
 }
 
+static void mouseMenus() {
+    assert(menuPoint(800,49,1600,1000,1600,1000).x == -1);
+    auto middle = menuPoint(800,500,1600,1000,3200,2000);
+    assert(middle.x == 960 && middle.y == 540);
+    auto edge = menuPoint(1919,1079,1920,1080,1920,1080);
+    assert(edge.x == 1919 && edge.y == 1079);
+    assert(menuPoint(5,200,600,800,600,800).y == -1);
+    Preferences prefs;
+    Journal journal;
+    auto sound = new Sound;
+    Menus home(true,false);
+    auto click = [&](Menus &menu, SDL_Point down, SDL_Point up) {
+        MenuPointer pointer{};
+        pointer.press = pointer.release = true;
+        Tale::Command cmd{};
+        int dx = 0;
+        menu.point(pointer,up,down,up,cmd,dx,prefs,journal,*sound);
+        return menu.input(cmd,dx,false,false,prefs,journal,*sound);
+    };
+    auto center = [](SDL_Rect r) { return SDL_Point{r.x+r.w/2,r.y+r.h/2}; };
+    auto row = [&](Menus &menu,int n) { return center(menu.rowBox(n)); };
+    assert(click(home,row(home,0),row(home,0)) == Menus::Stay);
+    assert(click(home,row(home,2),row(home,1)) == Menus::Stay);
+    assert(click(home,row(home,3),row(home,3)) == Menus::Stay && home.page == Menus::SettingsPage);
+    assert(click(home,row(home,3),row(home,3)) == Menus::Stay && !prefs.captions);
+    auto gain = row(home,1);
+    assert(click(home,{Menus::sliderX,gain.y},{Menus::sliderX+Menus::sliderLength/2,gain.y}) == Menus::Stay);
+    assert(prefs.gain[1] == 50 && home.edited);
+    Menus pause(false,true);
+    assert(click(pause,row(pause,1),row(pause,1)) == Menus::Stay && pause.page == Menus::Map);
+    MenuPointer drag{};
+    drag.press = true;
+    Tale::Command cmd{};
+    int dx = 0;
+    pause.point(drag,{600,500},{600,500},{},cmd,dx,prefs,journal,*sound);
+    drag.press = false;
+    drag.moved = true;
+    pause.point(drag,{690,569},{},{},cmd,dx,prefs,journal,*sound);
+    assert(pause.panX == 1 && pause.panY == 1 && pause.zoom == 1);
+    drag.moved = false;
+    drag.release = true;
+    drag.back = true;
+    pause.point(drag,{690,569},{},{690,569},cmd,dx,prefs,journal,*sound);
+    assert(pause.input(cmd,dx,false,false,prefs,journal,*sound) == Menus::Stay && pause.page == Menus::Pause);
+    assert(click(pause,row(pause,6),row(pause,6)) == Menus::Stay && pause.page == Menus::Relics);
+    assert(click(pause,row(pause,4),row(pause,4)) == Menus::Stay && pause.row == 4);
+    delete sound;
+    puts("Mouse: disabled saves, same-row activation, volume drag, atlas drag, back, relic selection and letterbox OK");
+}
+
 static unsigned frame[width*height];
 int main(){
     clockAndRetarget();
     metersAndMenus();
+    mouseMenus();
     assert(!SDL_Init(0)&&Interface::kit().load());
     Vitality v;Hud hud;
     hud.update(v,0,true,false);

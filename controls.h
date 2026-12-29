@@ -138,7 +138,14 @@ struct Controls : LabButtons {
     }
 };
 #else
+struct MenuPointer {
+    int x = 0, y = 0, wheel = 0;
+    SDL_Point down{}, up{};
+    bool moved = false, press = false, release = false, back = false;
+    bool event() const { return moved || press || release || back || wheel; }
+};
 struct Controls : LabButtons {
+    MenuPointer pointer;
     SDL_GameController *pad = nullptr;
     bool toggleDisplay = false, toggleDecor = false, toggleGrade = false;
     Controls() { SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER); }
@@ -151,10 +158,38 @@ struct Controls : LabButtons {
         request = Cut::None;
         redraw=false;
         enter=mapKey=escape=lost=tab=false;
+        pointer = {};
         SDL_Event e;
         bool tap = false, useTap = false;
         bool quick = false, dashTap = false, hurtTap = false;
         while (SDL_PollEvent(&e)) {
+            if (modal && e.type == SDL_MOUSEMOTION) {
+                pointer.x = e.motion.x;
+                pointer.y = e.motion.y;
+                pointer.moved = true;
+                padMode = false;
+            }
+            if (modal && (e.type == SDL_MOUSEBUTTONDOWN || e.type == SDL_MOUSEBUTTONUP)) {
+                pointer.x = e.button.x;
+                pointer.y = e.button.y;
+                if (e.button.button == SDL_BUTTON_LEFT) {
+                    if (e.type == SDL_MOUSEBUTTONDOWN) {
+                        pointer.press = true;
+                        pointer.down = {e.button.x,e.button.y};
+                    } else {
+                        pointer.release = true;
+                        pointer.up = {e.button.x,e.button.y};
+                    }
+                }
+                if (e.button.button == SDL_BUTTON_RIGHT && e.type == SDL_MOUSEBUTTONUP)
+                    pointer.back = true;
+                padMode = false;
+            }
+            if (modal && e.type == SDL_MOUSEWHEEL) {
+                if (!pointer.event()) SDL_GetMouseState(&pointer.x, &pointer.y);
+                pointer.wheel += e.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -e.wheel.y : e.wheel.y;
+                padMode = false;
+            }
             if(e.type==SDL_WINDOWEVENT)redraw=true;
             if ((e.type==SDL_WINDOWEVENT && e.window.event==SDL_WINDOWEVENT_FOCUS_LOST) ||
                 e.type==SDL_APP_WILLENTERBACKGROUND || e.type==SDL_CONTROLLERDEVICEREMOVED) lost=true;

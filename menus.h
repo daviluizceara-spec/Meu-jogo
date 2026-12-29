@@ -30,12 +30,38 @@ struct Preferences {
     }
 };
 
+inline SDL_Rect menuViewport(int w, int h) {
+    int viewW = w, viewH = h;
+    if (int64_t(w) * 9 > int64_t(h) * 16) viewW = h * 16 / 9;
+    else viewH = w * 9 / 16;
+    return {(w - viewW) / 2, (h - viewH) / 2, viewW, viewH};
+}
+#ifndef PS4
+inline SDL_Point menuPoint(int x, int y, int windowW, int windowH, int surfaceW, int surfaceH) {
+    if (windowW <= 0 || windowH <= 0 || x < 0 || y < 0 || x >= windowW || y >= windowH)
+        return {-1,-1};
+    const auto view = menuViewport(surfaceW,surfaceH);
+    int px = int(int64_t(x) * surfaceW / windowW) - view.x;
+    int py = int(int64_t(y) * surfaceH / windowH) - view.y;
+    if (px < 0 || py < 0 || px >= view.w || py >= view.h) return {-1,-1};
+    return {int(int64_t(px) * width / view.w),int(int64_t(py) * height / view.h)};
+}
+#endif
+
 struct Menus {
     enum Page { Home, Pause, SettingsPage, Guide, Credits, Confirm, Map, Diary, Relics, Load };
     enum Action { Stay, Resume, LoadSaved, New, Replay, Quit, Display };
     Page page, root;
     int row = 0, previous = 0;
     int zoom = 0, panX = 0, panY = 0;
+#ifndef PS4
+    bool mouseMode = false;
+    int pressedRow = -1, volumeDrag = -1;
+    bool mapDragging = false;
+    SDL_Point mapStart{};
+    int mapStartX = 0, mapStartY = 0;
+#endif
+    static constexpr int sliderX = 1082, sliderLength = 237;
     UiAnim::Track<2> panelMotion;
     UiAnim::Track<1> focusMotion;
     UiAnim::Track<3> mapMotion;
@@ -127,7 +153,106 @@ struct Menus {
             return 1;
         }
     }
+    SDL_Rect rowBox(int k) const {
+        int offset = int(panelMotion.value[0]);
+        switch (page) {
+        case Home: return {112,407+73*k+int(panelMotion.value[0]*(.48f+.11f*k)),624,52};
+        case Pause: return {715,299+77*k+offset,485,64};
+        case Relics: return {159,289+84*k+offset,647,52};
+        case SettingsPage: return {434,260+66*k+offset,1052,52};
+        case Load: return {427,708+offset,1066,52};
+        case Confirm: return {440,604+79*k+offset,1040,52};
+        case Diary: {
+            auto r=NpcArt::diaryRow(k);
+            return {r.x,r.y,r.w,r.h};
+        }
+        default: return {};
+        }
+    }
+    void setGain(Preferences &prefs, Sound &sound, int which, int value) {
+        value = std::max(0,std::min(100,value));
+        if (prefs.gain[which] == value) return;
+        edited = true;
+        failed = false;
+        prefs.gain[which] = value;
+        prefs.apply(sound);
+    }
+#ifndef PS4
+    bool point(const MenuPointer &p, SDL_Point where, SDL_Point down, SDL_Point up,
+               Tale::Command &cmd, int &dx, Preferences &prefs, const Journal &journal, Sound &sound) {
+        auto rowAt = [&](SDL_Point point) {
+            for (int i = 0; i < count(); ++i) {
+                auto r = rowBox(i);
+                if (SDL_PointInRect(&point,&r) &&
+                    !(page == Home && (i == 0 || i == 2) && !resumeAllowed) &&
+                    !(page == Load && !journal.current.valid()))
+                    return i;
+            }
+            return -1;
+        };
+        const int hit = rowAt(where);
+        auto contains = [&](SDL_Rect r) { return SDL_PointInRect(p.release ? &up : &where,&r); };
+        const int shift = int(panelMotion.value[0]);
+        bool back = (page == Map && contains({1510,928,280,54})) ||
+                    (page == Diary && contains({1110,865,585,65})) ||
+                    (page == Relics && contains({1500,902,280,60})) ||
+                    (page == Load && contains({1250,795+shift,270,60})) ||
+                    (page == Guide && contains({1300,908+shift,286,62})) ||
+                    (page == Credits && contains({1140,812+shift,280,62}));
+        if (p.press) {
+            pressedRow = rowAt(down);
+            if (page == SettingsPage && pressedRow >= 0 && pressedRow < 3 &&
+                down.x >= sliderX - 10 && down.x <= sliderX + sliderLength + 10)
+                volumeDrag = pressedRow;
+            else if (page == Map) {
+                const SDL_Rect chart{154,289,1171,593};
+                mapDragging = SDL_PointInRect(&down,&chart);
+                mapStart = down;
+                mapStartX = panX;
+                mapStartY = panY;
+            }
+        }
+        if (volumeDrag >= 0) {
+            row = volumeDrag;
+            const int x = p.release ? up.x : where.x;
+            if (x >= 0) setGain(prefs,sound,row,((x-sliderX)*100+sliderLength/2)/sliderLength);
+        } else if (hit >= 0) row = hit;
+        if (mapDragging && where.x >= 0) {
+            const int x = std::max(-3,std::min(3,mapStartX + int(lroundf((where.x-mapStart.x)/90.f))));
+            const int y = std::max(-3,std::min(3,mapStartY + int(lroundf((where.y-mapStart.y)/69.f))));
+            if (x != panX || y != panY) {
+                if (!zoom) zoom = 1;
+                panX = x;
+                panY = y;
+                retargetAtlas(prefs.reduceMotion);
+            }
+        }
+        if (page == Map && p.wheel && contains({154,289,1171,593})) {
+            zoom = std::max(0,std::min(2,zoom + (p.wheel > 0 ? 1 : -1)));
+            panX = panY = 0;
+            retargetAtlas(prefs.reduceMotion);
+        }
+        if (page == SettingsPage && hit >= 0 && hit < 3 && p.wheel)
+            setGain(prefs,sound,hit,prefs.gain[hit]+p.wheel*5);
+        if ((where.x >= 0 && p.back) || (back && p.release)) cmd.back = true;
+        if (p.release) {
+            const int selected = rowAt(up);
+            if (volumeDrag < 0 && selected >= 0 && selected == pressedRow) {
+                row = selected;
+                cmd.confirm = true;
+            }
+            pressedRow = volumeDrag = -1;
+            mapDragging = false;
+        }
+        if (cmd.back) dx = 0;
+        return hit >= 0 || back || cmd.back || p.wheel || p.release || volumeDrag >= 0 || mapDragging;
+    }
+#endif
     void open(Page next, int choice = 0) {
+#ifndef PS4
+        pressedRow = volumeDrag = -1;
+        mapDragging = false;
+#endif
         previous = row;
         page = next;
         row = choice;
@@ -181,10 +306,7 @@ struct Menus {
             return Stay;
         }
         if (page == SettingsPage && row < 3 && dx) {
-            edited = true;
-            failed = false;
-            prefs.gain[row] = std::max(0, std::min(100, prefs.gain[row] + dx * 5));
-            prefs.apply(sound);
+            setGain(prefs,sound,row,prefs.gain[row]+dx*5);
             return Stay;
         }
         if (!cmd.confirm && !(page == SettingsPage && row >= 3 && row < guideRow && dx))
@@ -361,7 +483,11 @@ struct Menus {
         u.rect(1376,907,14,3,bright);u.text(Small,1402,915,"Passagem aberta",muted);
         const char *view=zoom==2?"Zoom 180%":zoom==1?"Zoom 130%":"Visão geral";
         u.text(Small,154,926,view,aqua);
-        u.text(Small,154,968,pad?"Direcional · Mover     Cruz · Zoom":"Setas · Mover     Enter · Zoom",muted);
+        const char *mapHelp = pad ? "Direcional · Mover     Cruz · Zoom" : "Setas · Mover     Enter · Zoom";
+#ifndef PS4
+        if (mouseMode) mapHelp = "Roda · Zoom     Arrastar · Mover";
+#endif
+        u.text(Small,154,968,mapHelp,muted);
         u.text(Small,1760,968,back,muted,1);
     }
     void draw(unsigned *dst, const Journey &j, const Motion &m, const NpcArt &npc, const Preferences &prefs,
@@ -371,18 +497,25 @@ struct Menus {
         const char *back = pad ? "Círculo · Voltar" : "Esc · Voltar";
         const char *help = pad ? "Direcional · Selecionar     Cruz · Confirmar"
                                : "Setas · Selecionar     Enter · Confirmar";
+#ifndef PS4
+        if (mouseMode) {
+            back = "Botão direito · Voltar";
+            help = "Mouse · Selecionar e confirmar";
+        }
+#endif
         auto frame=[&](int x,int y,int w,int h,const char *section,const char *title){
             u.panel(x,y,w,h);
             u.text(Small,x+48,y+65,section,bronze);
             u.text(Heading,x+46,y+132,title);
             u.rule(x+48,y+160,w-96);
         };
-        auto option=[&](int x,int baseline,int w,const char *label,int k,bool enabled=true){
+        auto option=[&](const char *label,int k,bool enabled=true){
+            auto r=rowBox(k);
+            const int baseline=r.y+40-u.dy;
             bool selected=row==k&&enabled;
-            int titleShift=page==Home?int(panelMotion.value[0]*(.48f+.11f*k)):0;
-            if(selected)u.selection(x,baseline-40+titleShift,w,52,int(focusMotion.get()*255));
+            if(selected)u.selection(r.x,baseline-40,r.w,52,int(focusMotion.get()*255));
             int alpha=page==Home?int(150+105*panelMotion.value[1]):255;
-            u.text(Body,x+47,baseline+titleShift,label,selected?bright:enabled?ivory:0x83939e,0,alpha);
+            u.text(Body,r.x+47,baseline,label,selected?bright:enabled?ivory:0x83939e,0,alpha);
         };
         if (page == Home) {
             // Limit the title veil to the text column. Let the original art
@@ -397,7 +530,7 @@ struct Menus {
             u.rule(112,342+shift,624,captionAlpha);
             const char *items[]={"Continuar","Novo jogo","Carregar jogo","Configurações","Créditos","Sair"};
             for(int k=0;k<homeRows;k++)
-                option(112,447+73*k,624,items[k],k,((k!=0&&k!=2)||resumeAllowed));
+                option(items[k],k,((k!=0&&k!=2)||resumeAllowed));
             u.rule(112,923,624);
             u.text(Small,112,974,help,ivory);
             return;
@@ -427,8 +560,9 @@ struct Menus {
             u.icon(Divider,717,254);
             const char *items[]={"Continuar","Mapa","Diário","Opções","Rever abertura","Voltar ao título","Relíquias"};
             for(int k=0;k<count();k++){
-                int baseline=348+77*k;
-                if(row==k)u.icon(Focus,715,baseline-49,false,false,151+int(105*focusMotion.get()));
+                auto r=rowBox(k);
+                int baseline=r.y+49-u.dy;
+                if(row==k)u.icon(Focus,r.x,r.y-u.dy,false,false,151+int(105*focusMotion.get()));
                 u.center(Body,baseline,items[k],row==k?oldBright:oldMuted);
             }
             u.center(Small,876,help,oldMuted);
@@ -439,7 +573,7 @@ struct Menus {
             for(int i=0;i<relicCount;i++){
                 bool known=j.flags&list[i].flag;
                 found+=known;
-                option(159,329+i*84,647,known?list[i].title:"Por descobrir",i);
+                option(known?list[i].title:"Por descobrir",i);
                 if(known)u.jewel(770,315+i*84,5,aqua);
             }
             u.rect(846,280,1,580,seam);
@@ -463,10 +597,10 @@ struct Menus {
                  "Movimento reduzido","Partículas","Controles","Voltar"};
             for(int k=0;k<count();k++){
                 int y=300+k*66;
-                option(434,y,1052,items[k],k);
+                option(items[k],k);
                 unsigned color=k==row?bright:muted;
                 if(k<3){
-                    int start=1082, length=237;
+                    int start=sliderX, length=sliderLength;
                     int value=start+prefs.gain[k]*length/100;
                     u.rect(start,y-12,length,5,iron);
                     u.rect(start,y-12,value-start,5,aqua);
@@ -492,14 +626,14 @@ struct Menus {
             int explored=0;
             for(unsigned i=record.rooms();i;i>>=1)explored+=i&1;
             u.text(Body,427,602,std::to_string(explored)+(explored==1?" sala registrada":" salas registradas"),muted);
-            option(427,748,1066,"Carregar este registro",0,record.valid());
+            option("Carregar este registro",0,record.valid());
             u.text(Small,427,836,help,muted);
             u.text(Small,1492,836,back,muted,1);
         }else if(page==Confirm){
             frame(390,229,1140,622,"SALVAMENTOS","Iniciar nova jornada");
             u.wrap(Body,440,481,1035,"O progresso atual será substituído. O jogo guarda uma cópia do último salvamento válido.");
-            option(440,644,1040,"Cancelar",0);
-            option(440,723,1040,"Iniciar novo jogo",1);
+            option("Cancelar",0);
+            option("Iniciar novo jogo",1);
             if(failed)u.text(Small,440,798,"Falha ao salvar. A jornada foi mantida.",bright);
         }else if(page==Guide){
             frame(287,76,1346,928,"AJUSTES  /  ENTRADA","Controles");

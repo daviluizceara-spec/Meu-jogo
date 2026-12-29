@@ -307,7 +307,7 @@ struct Scenery {
             if(j.banner>0 && !j.toast && !j.timer && !j.discovery && j.book.notice<=0){
                 int a=int(255*UiAnim::envelope(j.banner,216,46,48,reduced));
                 Interface::Canvas u{dst};
-                u.banner(103,l.name,a);
+                u.banner(115,m.site==Spring&&j.visits==(1<<Spring)?"Ruínas do Silêncio":l.name,a);
             }
             if (j.timer) {
                 bool bells = l.find(Chimes);

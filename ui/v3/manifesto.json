@@ -1,0 +1,450 @@
+{
+  "schema_version": 3,
+  "project": "Travessia",
+  "design": "UI_v3_13.5.3",
+  "logical_size": [
+    1920,
+    1080
+  ],
+  "alpha_convention": "straight RGBA, premultiply once if engine requires",
+  "assets": [
+    {
+      "id": "divisor_superior",
+      "file": "arte/ornamentos/divisor_superior.png",
+      "size_px": [
+        484,
+        115
+      ],
+      "category": "ornamentos",
+      "sha256": "38007c89fae0d48eb1811411d23f4cdaef03ea3bc3fdd7edd63cc10469101710",
+      "alpha_bbox_px": [
+        5,
+        5,
+        479,
+        110
+      ]
+    },
+    {
+      "id": "linha_foco",
+      "file": "arte/ornamentos/linha_foco.png",
+      "size_px": [
+        455,
+        62
+      ],
+      "category": "ornamentos",
+      "sha256": "a0accba92c15da8d1409d677646611dce17c465dbd1bf74371e20eac3dee61d7",
+      "alpha_bbox_px": [
+        5,
+        5,
+        450,
+        57
+      ]
+    },
+    {
+      "id": "canto",
+      "file": "arte/ornamentos/canto.png",
+      "size_px": [
+        351,
+        261
+      ],
+      "category": "ornamentos",
+      "sha256": "dee955e6906b081dc8f363185d2dd871dc6aba7eea739480150c6087b1e869de",
+      "alpha_bbox_px": [
+        5,
+        5,
+        346,
+        256
+      ]
+    },
+    {
+      "id": "medalhao",
+      "file": "arte/ornamentos/medalhao.png",
+      "size_px": [
+        301,
+        283
+      ],
+      "category": "ornamentos",
+      "sha256": "3df696f104263e461f0314555f11bdcec61e3d8e407480660939a49476080e9f",
+      "alpha_bbox_px": [
+        5,
+        5,
+        296,
+        278
+      ]
+    },
+    {
+      "id": "terminal",
+      "file": "arte/ornamentos/terminal.png",
+      "size_px": [
+        375,
+        125
+      ],
+      "category": "ornamentos",
+      "sha256": "a7c666539f03df99eafdd8c21d1f4e25a1cdc788aa7d7c74041154de4912c206",
+      "alpha_bbox_px": [
+        5,
+        5,
+        370,
+        120
+      ]
+    },
+    {
+      "id": "divisor_inferior",
+      "file": "arte/ornamentos/divisor_inferior.png",
+      "size_px": [
+        450,
+        69
+      ],
+      "category": "ornamentos",
+      "sha256": "1581492500498f2dcb1e793243875d9710c4cdc9e120b1c00d8fb7d58a103652",
+      "alpha_bbox_px": [
+        5,
+        5,
+        445,
+        64
+      ]
+    },
+    {
+      "id": "ponta_foco",
+      "file": "arte/ornamentos/ponta_foco.png",
+      "size_px": [
+        106,
+        67
+      ],
+      "category": "ornamentos",
+      "sha256": "b82ae74bb1383d717a82730a9188626aaf60c55e40ca8504299abbc0ac8d5abd",
+      "alpha_bbox_px": [
+        5,
+        5,
+        101,
+        62
+      ]
+    },
+    {
+      "id": "moldura_barra",
+      "file": "arte/ornamentos/moldura_barra.png",
+      "size_px": [
+        495,
+        98
+      ],
+      "category": "ornamentos",
+      "sha256": "3a483955f91bc2558eebcec629f73251ef914f60b57eea8a7b7a59ce058ac475",
+      "alpha_bbox_px": [
+        5,
+        5,
+        490,
+        93
+      ]
+    },
+    {
+      "id": "crista",
+      "file": "arte/ornamentos/crista.png",
+      "size_px": [
+        412,
+        111
+      ],
+      "category": "ornamentos",
+      "sha256": "4ad5a7d807a601f5d997283de299aa3663d2d79e5fc579d507eae46a8d93c79b",
+      "alpha_bbox_px": [
+        5,
+        5,
+        407,
+        106
+      ]
+    },
+    {
+      "id": "pena_cheia",
+      "file": "arte/icones/pena_cheia.png",
+      "size_px": [
+        136,
+        268
+      ],
+      "category": "icones",
+      "sha256": "2040b70dbf50d08afbf4c5ad1bae5d7e04234046f70d12057f2285a8f8d0b245",
+      "alpha_bbox_px": [
+        8,
+        8,
+        127,
+        260
+      ]
+    },
+    {
+      "id": "pena_vazia",
+      "file": "arte/icones/pena_vazia.png",
+      "size_px": [
+        136,
+        268
+      ],
+      "category": "icones",
+      "sha256": "1dd028ab220abd8bbe90591c6a0026c6c9dfc17dce1d9b6d69566d012fd41037",
+      "alpha_bbox_px": [
+        6,
+        8,
+        129,
+        260
+      ]
+    },
+    {
+      "id": "lume_cheio",
+      "file": "arte/icones/lume_cheio.png",
+      "size_px": [
+        182,
+        268
+      ],
+      "category": "icones",
+      "sha256": "1e91e499a4e241c66359070be1928cfdcc6b83e4457e82c1d1983ba8b0a533fc",
+      "alpha_bbox_px": [
+        6,
+        7,
+        175,
+        260
+      ]
+    },
+    {
+      "id": "lume_vazio",
+      "file": "arte/icones/lume_vazio.png",
+      "size_px": [
+        182,
+        268
+      ],
+      "category": "icones",
+      "sha256": "8d20f08593453510aa817589e73bbc4891f3a7af5bff59543f77b9817d1050ce",
+      "alpha_bbox_px": [
+        6,
+        7,
+        175,
+        260
+      ]
+    },
+    {
+      "id": "retrato",
+      "file": "arte/icones/retrato.png",
+      "size_px": [
+        263,
+        314
+      ],
+      "category": "icones",
+      "sha256": "386da1fe4bd32254b2e23c79d521d06a5d6c5d73c84c90cc5d8c3deb5cc37e29",
+      "alpha_bbox_px": [
+        5,
+        5,
+        258,
+        309
+      ]
+    },
+    {
+      "id": "espada",
+      "file": "arte/icones/espada.png",
+      "size_px": [
+        152,
+        311
+      ],
+      "category": "icones",
+      "sha256": "3cfbc7f0a26d8ceac51442d017b6e79616c265ba8a332863bbe162867919670c",
+      "alpha_bbox_px": [
+        5,
+        5,
+        147,
+        306
+      ]
+    },
+    {
+      "id": "reliquia_folha",
+      "file": "arte/icones/reliquia_folha.png",
+      "size_px": [
+        192,
+        267
+      ],
+      "category": "icones",
+      "sha256": "2188f50e3c4cf17ae331e2ba452725ea343a4a4695a1b23b469f40709b9cb7ad",
+      "alpha_bbox_px": [
+        5,
+        5,
+        187,
+        262
+      ]
+    },
+    {
+      "id": "cristal",
+      "file": "arte/icones/cristal.png",
+      "size_px": [
+        202,
+        254
+      ],
+      "category": "icones",
+      "sha256": "b4ba076ddb4666ccc495f1b98166468265e633ab26cc821c9f2887ec3de9f42e",
+      "alpha_bbox_px": [
+        5,
+        5,
+        197,
+        249
+      ]
+    },
+    {
+      "id": "anel",
+      "file": "arte/icones/anel.png",
+      "size_px": [
+        204,
+        209
+      ],
+      "category": "icones",
+      "sha256": "486203428538813b3301adc5fa27f2f94c2ec3ae2937da8af43eac4362b7e311",
+      "alpha_bbox_px": [
+        5,
+        5,
+        199,
+        204
+      ]
+    },
+    {
+      "id": "flor",
+      "file": "arte/icones/flor.png",
+      "size_px": [
+        232,
+        215
+      ],
+      "category": "icones",
+      "sha256": "00a12e7a886ebd42b2b249dbeddca009e54d7ad60319ec2e70f1c9406157dd1e",
+      "alpha_bbox_px": [
+        5,
+        5,
+        227,
+        210
+      ]
+    },
+    {
+      "id": "chave",
+      "file": "arte/icones/chave.png",
+      "size_px": [
+        221,
+        243
+      ],
+      "category": "icones",
+      "sha256": "976fc9d8ee0104d90806d8ebdf4509035146de2fd91e5c9fbc10f29a99d58ae2",
+      "alpha_bbox_px": [
+        5,
+        5,
+        216,
+        238
+      ]
+    },
+    {
+      "id": "pergaminho",
+      "file": "arte/icones/pergaminho.png",
+      "size_px": [
+        234,
+        238
+      ],
+      "category": "icones",
+      "sha256": "95be7376535e1b2f01220f8a102b246897022a08281ac7e1cc3eaf4d9f16d6a4",
+      "alpha_bbox_px": [
+        5,
+        5,
+        229,
+        233
+      ]
+    },
+    {
+      "id": "investida",
+      "file": "arte/icones/investida.png",
+      "size_px": [
+        274,
+        181
+      ],
+      "category": "icones",
+      "sha256": "9d58f841211a0c2de7c67f82e72a67ecb3eaa001f7778e7133a7a715f69c0ec5",
+      "alpha_bbox_px": [
+        5,
+        5,
+        269,
+        176
+      ]
+    },
+    {
+      "id": "banco",
+      "file": "arte/icones/banco.png",
+      "size_px": [
+        290,
+        199
+      ],
+      "category": "icones",
+      "sha256": "effaed7d4209d6a12f7773d32ecde33dde1c4ef3a86000c7c6b355e8336f7379",
+      "alpha_bbox_px": [
+        5,
+        5,
+        285,
+        194
+      ]
+    },
+    {
+      "id": "marcador_viajante",
+      "file": "arte/icones/marcador_viajante.png",
+      "size_px": [
+        168,
+        229
+      ],
+      "category": "icones",
+      "sha256": "fd947402f3cd9ee36e289c7476467b2e6481d3257f49220a1cf38895fe4c44a2",
+      "alpha_bbox_px": [
+        5,
+        5,
+        163,
+        224
+      ]
+    },
+    {
+      "id": "porta",
+      "file": "arte/icones/porta.png",
+      "size_px": [
+        292,
+        240
+      ],
+      "category": "icones",
+      "sha256": "31d17ca1da45d3134556e1a57a2a673e9c1ed9fedc1536d5f579d768759767c9",
+      "alpha_bbox_px": [
+        5,
+        5,
+        287,
+        235
+      ]
+    },
+    {
+      "id": "titulo",
+      "file": "arte/fundos/titulo.png",
+      "size_px": [
+        1920,
+        1080
+      ],
+      "category": "fundos",
+      "sha256": "d02463797edc69448874d61d6ea306ba17c30cfe778996c7ff9284b9e2a53fe4"
+    },
+    {
+      "id": "menus",
+      "file": "arte/fundos/menus.png",
+      "size_px": [
+        1920,
+        1080
+      ],
+      "category": "fundos",
+      "sha256": "1fe31298522f4cf324b481b557346d5264d3630e44a3d5844062db73e1c9ba93"
+    },
+    {
+      "id": "logotipo",
+      "file": "arte/ornamentos/logotipo.png",
+      "size_px": [
+        822,
+        114
+      ],
+      "category": "ornamentos",
+      "sha256": "96ec02069c407bbbfa5b38945d893deced296e49e86467c6fa997f65d0242036",
+      "alpha_bbox_px": [
+        8,
+        8,
+        814,
+        106
+      ]
+    }
+  ],
+  "approved_reference": "referencia/conceito_aprovado.png",
+  "notes": "PNG icons are visual candidates, bind only to actual registry IDs. Full/empty vitality and Lume icons share dimensions. Backgrounds upscaled from native 1672x941. Previews are mockups."
+}

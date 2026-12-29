@@ -376,6 +376,7 @@ struct Game {
             }
 #endif
             action=nav.input(cmd,dx,pause,keys.mapKey,prefs,j.journal,sound);
+            if(nav.page==Menus::Relics)nav.relicMask=j.known();
 #ifdef _WIN32
             if(action==Menus::Display){
                 setDisplay(!(SDL_GetWindowFlags(window)&SDL_WINDOW_FULLSCREEN),true);
@@ -394,8 +395,8 @@ struct Game {
             }else if(cmd.back||cmd.confirm) sound.interfaceCue(cmd.confirm,nav.root==Menus::Home);
             if(room.reduceUi)animationDirty|=nav.advanceVisuals(0,true);
             if(dirty||keys.redraw||(animationDirty&&now-lastPaint>=animationInterval)){
-                if(nav.root==Menus::Home) Interface::kit().paintTitle(pixels());
-                else Interface::Kit::paintHalf(pixels(),still);
+                if(nav.page==Menus::Home) Interface::kit().paintTitle(pixels());
+                else if(nav.page==Menus::Pause) Interface::Kit::paintHalf(pixels(),still);
                 nav.draw(pixels(),j,m,room.npcs,prefs,windowFlags()&SDL_WINDOW_FULLSCREEN);
                 animationDirty=false;
                 lastPaint=now;

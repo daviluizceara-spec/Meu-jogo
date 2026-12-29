@@ -89,48 +89,66 @@ struct NpcArt {
             icon(ink,goal.icon,x,y);
         }
     }
-    struct DiaryRow { int x,y,w,h; };
-    static DiaryRow diaryRow(int k) { return {265,322+k*112,438,94}; }
-    void diary(unsigned *dst,unsigned bits,int record)const{
+    void diary(unsigned *dst,unsigned bits,int record,bool category=false,int alpha=255)const{
         using namespace Interface;
+        kit().paintBackground(dst,1);
         Canvas u{dst};
-        Ink ink{dst,0,0,1};
-        u.panel(204,118,1512,844);
-        u.text(Small,266,175,"JORNADA  /  REGISTROS",bronze);
-        u.text(Heading,260,244,"Diário de viagem");
-        u.rule(263,274,1394);
-        u.rect(736,309,1,513,0x766447);
-        for(int k=0;k<4;k++){
-            auto &p=Tale::people[k];
-            int y=366+k*112;
-            bool known=bits&p.accepted;
-            auto r=diaryRow(k);
-            if(record==k)u.selection(r.x,r.y,r.w,r.h);
-            u.text(Label,321,y,known?p.title:"Registro em branco",k==record?bright:ivory);
-            u.text(Small,321,y+32,bits&p.completed?"Concluída":known?"Em andamento":"Sem pedido",muted);
+        u.pageHeading("Diário",alpha);
+        u.rect(780,278,1,535,seam,158);
+        if(category){
+            const char *labels[]={"Em andamento","Concluídas","Registros"};
+            for(int k=0;k<3;++k){
+                int y=349+99*k;
+                if(k==record)u.stamp(Pointer,301,y-9,alpha);
+                u.text(Body,349,y,labels[k],k==record?bright:muted,0,alpha);
+            }
+            u.stamp(Book,1300,346,alpha);
+            u.text(Menu,1300,449,record==2?"Registros da Jornada":labels[record],ivory,2,alpha);
+            int y=544;
+            for(const auto &person:Tale::people){
+                bool accepted=bits&person.accepted, complete=bits&person.completed;
+                bool found=false;
+                for(int k=0;k<person.count;++k)found|=bits&person.goals[k].bit;
+                if((!accepted && (record!=2||!found)) || (record==0&&complete) || (record==1&&!complete))continue;
+                u.text(Label,900,y,person.title,ivory,0,alpha);
+                if(record!=2){
+                    if(complete)u.text(Small,1320,y,person.reward,muted,0,alpha);
+                    else for(int q=0;q<person.count;++q){
+                        const auto &g=person.goals[q];
+                        if(bits&g.bit)continue;
+                        u.wrap(Small,900,y+36,735,g.text,muted);
+                        break;
+                    }
+                }else u.text(Small,1320,y,person.name,muted,0,alpha);
+                y+=85;
+            }
+            if(y==544)u.text(Small,1300,560,"As descobertas serão exibidas aqui.",muted,2,alpha);
+        }else{
+            const auto &p=Tale::people[record];
+            bool accepted=bits&p.accepted;
+            for(int k=0;k<4;++k){
+                int y=341+99*k;
+                if(k==record)u.stamp(Pointer,301,y-10,alpha);
+                u.text(Body,349,y,bits&Tale::people[k].accepted?Tale::people[k].title:"Registro em branco",
+                       record==k?bright:muted,0,alpha);
+            }
+            u.stamp(Book,1300,346,alpha);
+            u.text(Menu,1300,449,accepted?p.name:"Registros da Jornada",ivory,2,alpha);
+            int y=548;
+            for(int k=0;k<p.count;++k){
+                auto &g=p.goals[k];
+                bool found=bits&g.bit;
+                if(!accepted&&!found)continue;
+                u.stamp(found?Flower:Pointer,852,y-10,found?255:120);
+                u.wrap(Small,911,y,710,g.text,found?aqua:muted);
+                y+=80;
+            }
+            if(!accepted&&y==548)u.text(Small,1300,559,"Converse com os habitantes para registrar um pedido.",muted,2,alpha);
+            if(bits&p.completed)u.text(Label,1300,831,p.reward,bright,2,alpha);
         }
-        auto &p=Tale::people[record];
-        bool accepted=bits&p.accepted;
-        u.text(Small,786,336,accepted?"PEDIDO REGISTRADO":"AINDA SEM PEDIDO",bronze);
-        u.text(Menu,786,393,accepted?p.name:"Página em branco",bright);
-        int count=0;
-        for(int k=0;k<p.count;k++){
-            auto &g=p.goals[k];
-            bool found=bits&g.bit;
-            if(!accepted&&!found)continue;
-            int y=475+count++*87;
-            if(found)icon(ink,g.icon,820,y-9);
-            else u.icon(Pointer,800,y-18,false,false,112);
-            u.wrap(Small,879,y,764,g.text,found?aqua:ivory);
-        }
-        if(!count) u.text(Body,785,514,"Converse com os habitantes para registrar um pedido.",muted);
-        if(bits&p.completed){
-            u.rect(788,687,840,1,0x766447);
-            icon(ink,p.icon,833,750);
-            u.text(Body,896,761,p.reward,bright);
-            if(record==3)u.text(Small,788,826,"No alto do Abismo, a saída à direita leva direto à Vigília.",muted);
-        }
-        u.center(Small,898,gamepad?"Cima e baixo   ·   Folhear        Círculo   ·   Voltar":"Setas   ·   Folhear        Esc   ·   Voltar",muted);
+        const char *navigation=category?(gamepad?"Cruz · Abrir registro    Círculo · Voltar":"Enter · Abrir registro    Esc · Voltar"):
+                                         (gamepad?"Direcional · Folhear    Círculo · Voltar":"Setas · Folhear    Esc · Voltar");
+        u.footer(navigation,alpha);
     }
     void overlay(Ink ui,const Journey &j,const Motion &m,const Combat &c,bool reduced=false)const{
         using namespace Interface;
@@ -143,29 +161,27 @@ struct NpcArt {
             auto &p=Tale::people[active];
             auto &n=b.line();
             int rows=b.last()?n.count:0;
-            int y=760-rows*43;
-            y-=54;
-            if(!reduced)y+=int(UiAnim::sample(7,0,b.age/13.0));
-            u.panel(safeX,y,width-2*safeX,1008-y);
-            u.rect(136,y+27,220,220,iron);
-            auto portrait=(unsigned*)banks[active].data+6*p.size*p.size+218*218*n.portrait;
-            blit(ui,portrait,137,y+28,218,218);
-            u.rect(379,y+28,1,219,seam);
-            u.text(Menu,415,y+65,p.name,bright);
-            char num[24];snprintf(num,sizeof num,"%d de %d",b.page+1,n.pages);
-            u.text(Small,1748,y+61,num,muted,1);
-            u.rule(415,y+84,1332);
-            int spoken=u.wrap(Body,415,y+139,1305,n.line[b.page]);
-            int base=y+139+std::max(2,spoken)*43;
-            for(int i=0;i<rows;i++){
-                if(i==b.cursor)u.selection(413,base-27,1330,40);
-                u.text(Label,453,base,n.choices[i].text,i==b.cursor?bright:muted);
-                base+=43;
+            const auto &box=UiV3::dialog;
+            const int x=box[0],w=box[2],height=box[3]+rows*43;
+            const int screenY=int((m.y-m.camY-138)*(2.f/3));
+            const int y=(screenY>565?box[1]:1010-height)+
+                        (reduced?0:int(UiAnim::sample(7,0,b.age/13.0)));
+            const int a=reduced?255:int(255*UiAnim::reveal(b.age,14));
+            u.rect(x,y,w,height,night,a*242/255);
+            u.corners(x-12,y-12,w+24,height+24,a);
+            u.stamp(Filigree,960,y-29,a);
+            u.center(Menu,y+63,p.name,ivory,a);
+            int spoken=u.wrap(Body,x+85,y+123,w-170,n.line[b.page],ivory);
+            int first=y+126+std::max(2,spoken)*43;
+            for(int k=0;k<rows;++k){
+                if(k==b.cursor)u.stamp(Pointer,x+88,first-10);
+                u.text(Label,x+123,first,n.choices[k].text,k==b.cursor?bright:muted);
+                first+=43;
             }
-            const char *help=b.last()&&rows
-                ? (gamepad?"Direcional · Escolher   Cruz · Responder   Círculo · Sair":"Setas · Escolher   Enter · Responder   Esc · Sair")
-                : (gamepad?"Cruz · Continuar   Círculo · Sair   R2 · Diário":"Enter · Continuar   Esc · Sair   Tab · Diário");
-            u.text(Small,1748,979,b.failure?"Falha ao salvar. Confirme para tentar novamente.":help,muted,1);
+            const char *help=rows?(gamepad?"Direcional · Escolher    Cruz · Responder":"Setas · Escolher    Enter · Responder"):
+                                   (gamepad?"Cruz · Continuar":"Enter · Continuar");
+            u.text(Small,x+w-59,y+height-30,
+                   b.failure?"Falha ao salvar. Confirme para tentar novamente.":help,muted,1,a);
             return;
         }
         int k=j.encounter(c,m);

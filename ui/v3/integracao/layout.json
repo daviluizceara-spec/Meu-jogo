@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "logical_resolution": [1920, 1080],
+  "safe_area": [64, 54, 1792, 972],
+  "coordinates": "rect=[x,y,width,height]; text y is top of line box; convert to runtime baseline using actual font metrics",
+  "palette": {"primary":"#F0E6D9","secondary":"#B0A9A9","muted":"#706E80","filigree":"#D7C5B5","bg":"#080A14","outline":"#766C69","boss_hp":"#A92E4D","boss_lost":"#CBB2A0","lume":"#9EC6EA","map_discovered":"#41637D","map_outline":"#A1C5E0"},
+  "fonts": {"wordmark":"logotipo.png","heading":"cabecalho.trf","menu":"menu.trf","body":"dialogo.trf","small":"pequeno.trf","label":"rotulo.trf","prefer_cormorant_for_headers":true},
+  "shared": {
+    "header_center":[960,65], "header_text_px":76, "header_divider":{"id":"divisor_superior","center_x":960,"top":146,"width":600},
+    "footer_divider":{"id":"divisor_inferior","center_x":960,"top":943,"width":440},
+    "footer_text_center":[960,1000],
+    "corner_asset":"canto", "mirror_corners":true,
+    "focus_asset":"ponta_foco", "right_is_mirrored":true,
+    "focus_animation_ms":140, "fade_ms":180,
+    "no_full_screen_rectangular_card_grid":true
+  },
+  "screens": {
+    "title": {"background":"titulo","wordmark_rect":[190,215,820,150],"crest_center":[600,112],"crest_width":262,"divider_center":[600,337],"divider_width":490,"menu_center_x":600,"first_item_top":425,"row_step":74,"focus_half_width":153,"items":["continue","new_game","load_game","settings","credits","quit"],"enabled":"Use actual save validation, supported actions and platform capability. Hide unsupported actions."},
+    "hud": {
+      "medallion_box":[78,55,150,150],"portrait_box":[101,77,104,105],
+      "health":{"full":"pena_cheia","empty":"pena_vazia","initial":5,"capacity":8,"first_top_left":[245,66],"size_box":[45,72],"step":54,"source":"Vitality::hp, maximum, shownHP; do not change mechanics"},
+      "separator":{"from":[240,148],"to":[670,148],"end_rule":"end after last available health slot, preserve minimum width"},
+      "lume":{"full":"lume_cheio","empty":"lume_vazio","capacity":6,"cost_heal":2,"first_top_left":[248,165],"size_box":[30,40],"step":40,"pair_gap":10,"source":"Vitality::energy, shownEnergy, channel, healTicks"},
+      "contrast":"optional subtle local shadow, not a large opaque card. Outline and states must remain visible on bright or dark scenes."
+    },
+    "boss": {"name_center":[960,887],"name_font_px":44,"outer_rail":[425,959,1070,27],"fill_rect":[433,965,1054,15],"terminal_left_box":[330,938,155,70],"terminal_right_box":[1435,938,155,70],"footer_divider_center":[960,984],"show_only":"active real boss","loss_feedback":"preserve existing delayed damage display; no ordinary enemy bars","color_phase":"use subtle accent changes if meaningful; preserve base crimson approved in concept"},
+    "inventory": {"background":"menus","outer_corner_bounds":[136,205,1648,725],"category_first":[215,343],"category_step":102,"category_label_x":283,"grid_origin":[624,330],"slot_pitch":125,"slot_size":[103,103],"columns":4,"preview_rows":3,"detail_divider_x":1174,"detail_center_x":1450,"icon_box":[1355,273,190,190],"item_name_top":492,"detail_text_top":637,"rule":"slots and categories bind real item registry and ownership, no fake items or equipment system"},
+    "map": {"background":"menus","outer_corner_bounds":[165,220,1590,700],"map_viewport":[300,290,1020,570],"legend_origin":[1370,385],"legend_step":99,"markers":["marcador_viajante","banco","porta"],"rule":"derive room shape, discovery, links and markers from current LDtk/world data. Preview geometry is illustrative only. Future regions may use many rooms. Don't reveal undiscovered secrets."},
+    "abilities": {"background":"menus","graph_viewport":[250,285,800,550],"detail_divider_x":1080,"detail_center_x":1410,"art_top":295,"name_top":540,"body_top":693,"rule":"derive nodes, edges, unlocked/locked states from actual Stage 11 registry. Preview nodes are not prerequisites."},
+    "pause": {"background":"live_frozen_game","dim_alpha":208,"header_center":[960,92],"divider_center":[960,186],"first_item_top":300,"row_step":75,"menu_center_x":960,"items":["resume","map","inventory","abilities","journal","settings","return_title"],"footer_divider_center":[960,867]},
+    "saves": {"background":"menus","bounds":[270,245,1380,663],"first_row_top":300,"row_step":180,"slot_number_x":342,"thumbnail_box":[414,315,220,120],"name_x":684,"time_x_right":1540,"rule":"show actual supported saves. Thumbnail, elapsed time, slots and percentage only if real data exist. Mockup values are examples. Never overwrite existing saves without confirmation."},
+    "dialogue": {"panel_rect":[280,92,1360,283],"corner_bounds":[268,80,1384,308],"upper_divider_center":[960,62],"speaker_center":[960,143],"text_rect":[365,212,1195,104],"line_step":53,"continue_right":[1575,321],"placement":"prefer upper or lower safe area based on actual protagonist/NPC positions and camera; must not occlude action or characters"},
+    "settings": {"background":"menus","first_row_top":290,"row_step":94,"label_x":475,"value_right_x":1510,"slider_endpoints":[1040,1320],"items":["master_volume","music_volume","sfx_volume","subtitles","fullscreen_windows","controls"],"rule":"only working settings, no fake sliders"},
+    "journal":{"background":"menus","category_first":[300,330],"category_step":99,"detail_divider_x":780,"detail_center_x":1300,"source":"existing quests, entries and discoveries"},
+    "defeat":{"background":"live_frozen_game","dim_alpha":216,"heading_center":[960,450],"action_center":[960,676],"action":"existing retry/checkpoint"},
+    "victory":{"background":"live_game","dim_alpha":103,"heading_center":[960,330],"duration_ms":"preserve boss flow"},
+    "notification":{"title_center":[960,83],"divider_center":[960,160],"region_duration_ms":1800,"events":"actual discovery, quest, region, ability; do not spam or show room codes"}
+  },
+  "navigation":{"keyboard":"bind current key map","controller":"DualShock 4, actual button mapping","confirm":"Cross/Enter","back":"Circle/Esc","tabs":"L1/R1 where meaningful","focus":"one selected visible option; no auto-activate on entry; consume input before gameplay","modal":"pause only if current game state allows; release confirm/attack on open/close","motion":"fade focus and small movement; provide reduced motion","safe_area":"scale by logical view; letterbox; check 720p and 1080p"}
+}

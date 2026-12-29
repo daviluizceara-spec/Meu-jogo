@@ -202,7 +202,7 @@ struct GuardianArt {
     bool lastPhase=false,meterReady=false,reduce=false;
     void updateUi(const Guardian &b,double ms,bool restart,bool lessMotion){
         reduce=lessMotion;
-        const unsigned phase=b.second?0xbd6351:0x4dadb5;
+        const unsigned phase=b.second?0xbd3959:0xa92e4d;
         if(restart||!meterReady){
             health.reset(b.hp);
             color.set(UiAnim::rgb(phase));
@@ -229,25 +229,30 @@ struct GuardianArt {
         }
         float visibility=enter*(1-leave);
         if(visibility>0){
-            int a=int(visibility*255),y=970+int(24*(1-visibility));
+            int a=int(visibility*255);
+            if(!reduce)ui.dy=int(16*(1-visibility));
             float fill=!reduce&&b.state==Guardian::Arrival?reveal(b.age-291,79,Ease::InOut):1;
             float hp=meterReady&&health.target==b.hp?health.shown.get():float(b.hp);
             float trail=meterReady&&health.target==b.hp?health.loss.get():hp;
-            auto bar=trav_ui::bossWidths(true,hp*fill,trail*fill,Guardian::maximum);
-            ui.rect(418,y-2,1084,22,0xb89960,a);
-            ui.rect(419,y-1,1082,20,0x09101a,a);
-            ui.rect(420,y,bar.loss,18,0xe3ba71,a);
-            ui.rect(420,y,bar.fill,18,meterReady?rgb(color.value):b.second?0xbd6351:0x4dadb5,a);
-            ui.icon(Terminal,306,y-9,false,false,a);
-            ui.icon(Terminal,1499,y-9,true,false,a);
-            int name=int(255*visibility*(reduce||b.state!=Guardian::Arrival?1:reveal(b.age-288,48)));
-            ui.center(Label,y-22,"Guardião Ancestral",0x111321,name);
-            ui.center(Label,y-24,"Guardião Ancestral",0xefdfc0,name);
+            auto &box=UiV3::bossFill;
+            int lost=int(box[2]*limit(trail*fill/Guardian::maximum,0,1));
+            int actual=int(box[2]*limit(hp*fill/Guardian::maximum,0,1));
+            ui.rect(box[0],box[1],box[2],box[3],night,a);
+            ui.rect(box[0],box[1],lost,box[3],0xcbb2a0,a);
+            ui.rect(box[0],box[1],actual,box[3],meterReady?rgb(color.value):garnet,a);
+            ui.inBox(BossRail,UiV3::rail,a);
+            ui.inBox(Terminal,UiV3::bossLeft,a);
+            ui.inBox(Terminal,UiV3::bossRight,a,true);
+            ui.stamp(Filigree,960,1000,a);
+            ui.center(Menu,930,"GUARDIÃO ANCESTRAL",ivory,a);
+            ui.dy=0;
         }
         if(b.state==Guardian::Fall && b.age>170){
             int a=reduce?255:int(255*reveal(b.age-170,55));
-            ui.icon(Seal,920,273,false,false,a);
-            ui.center(Heading,437,"Guardião vencido",bright,a);
+            ui.rect(0,0,width,height,night,a*103/255);
+            ui.stamp(Crest,960,233,a);
+            ui.center(Heading,UiV3::victory[1]+45,"Guardião vencido",bright,a);
+            ui.stamp(Filigree,960,454,a);
         }
         if (b.state == Guardian::Arrival) {
             int band = reduce?0:int(86*(1-enter));

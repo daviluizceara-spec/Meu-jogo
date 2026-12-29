@@ -3,6 +3,7 @@
 #include "spring_stream.h"
 #include "ui/integracao/ui_font.h"
 #include "ui/integracao/hud_layout.h"
+#include "ui/v3/integracao/layout.h"
 
 namespace Interface {
 enum Face { Title, Heading, Menu, Body, Small, Label };
@@ -20,27 +21,34 @@ enum Image {
     Terminal,
     Focus,
     Emblem,
-    Filigree
+    Filigree, Wordmark, Medallion, Portrait, EmptyFeather, EmptyLume, BossRail,
+    Bench, Passage, Sword, Ring, DashArt, Flower, Crystal, Leaf, ArtCount
 };
-constexpr unsigned night=0x0b1119, slate=0x151f2b, iron=0x27353d, bronze=0xb99b65, seam=0x79684d;
-constexpr unsigned ivory=0xf5e6ca, muted=0xc0cbd0, gold=bronze, bright=0xffedc1, aqua=0x79dcce, garnet=0x9c4354;
-constexpr int safeX=96,safeY=56;
+constexpr unsigned night=0x080a14, slate=0x151928, iron=0x242637, bronze=0xd7c5b5, seam=0x766c69;
+constexpr unsigned ivory=0xf0e6d9, muted=0xb0a9a9, gold=bronze, bright=0xfff2df, aqua=0x9ec6ea, garnet=0xa92e4d;
+constexpr int safeX=UiV3::safe[0],safeY=UiV3::safe[1];
 struct Kit {
     struct Sprite {
         int w = 0, h = 0;
         std::vector<unsigned> pixels;
     };
-    Sprite art[14];
+    Sprite art[ArtCount];
     trav_ui::Font font[6];
-    // A half-resolution RGB copy fits beside the live region on the console.
-    std::vector<unsigned> background;
-    void paintTitle(unsigned *dst) const {
-        if(background.empty()){
-            std::fill_n(dst,width*height,0xff0b1119);
-            return;
-        }
-        paintHalf(dst,background);
+    std::vector<unsigned> background[2];
+#ifdef PS4
+    static constexpr int backgroundStep=2;
+#else
+    static constexpr int backgroundStep=1;
+#endif
+    void paintBackground(unsigned *dst,int index) const {
+        const auto &cached=background[index];
+        if(cached.empty()){
+            std::fill_n(dst,width*height,0xff080a14);
+        }else if(backgroundStep==1){
+            memcpy(dst,cached.data(),width*height*sizeof(unsigned));
+        }else paintHalf(dst,cached);
     }
+    void paintTitle(unsigned *dst) const {paintBackground(dst,0);}
     static void paintHalf(unsigned *dst,const std::vector<unsigned> &source) {
         for(int y=0;y<height;y+=2){
             const auto *src=source.data()+y*width/4;
@@ -64,33 +72,32 @@ struct Kit {
         Data f("assets/interface.bin");
 #endif
         char tag[4];
-        if (!f.read(tag, 4) || memcmp(tag, "TUI1", 4))
+        if (!f.read(tag, 4) || memcmp(tag, "TUI3", 4))
             return false;
         for (auto &a : art) {
-            if (!f.read(&a.w, 4) || !f.read(&a.h, 4) || a.w <= 0 || a.w > 512 || a.h <= 0 || a.h > 128)
+            if (!f.read(&a.w, 4) || !f.read(&a.h, 4) || a.w <= 0 || a.w > 1100 || a.h <= 0 || a.h > 256)
                 return false;
             a.pixels.resize(a.w * a.h);
             if (!f.read(a.pixels.data(), a.pixels.size() * 4))
                 return false;
         }
-        int n, w, h, c;
-        if (!f.read(&n, 4) || n <= 0 || n > 4000000)
-            return false;
-        std::vector<unsigned char> jpeg(n);
-        if (!f.read(jpeg.data(), n))
-            return false;
-        auto p = stbi_load_from_memory(jpeg.data(), n, &w, &h, &c, 4);
-        if (!p || w != width || h != height) {
-            stbi_image_free(p);
-            return false;
-        }
-        background.resize(width * height / 4);
-        for (int y=0;y<height;y+=2)
-            for(int x=0;x<width;x+=2){
-                auto i=p+4*(y*width+x);
-                background[y*width/4+x/2]=0xff000000|(i[0]<<16)|(i[1]<<8)|i[2];
+        for(auto &cached:background){
+            int n,w,h,c;
+            if(!f.read(&n,4)||n<=0||n>4000000)
+                return false;
+            std::vector<unsigned char> jpeg(n);
+            if(!f.read(jpeg.data(),n))
+                return false;
+            auto p=stbi_load_from_memory(jpeg.data(),n,&w,&h,&c,4);
+            constexpr int pitch=width/backgroundStep, rows=height/backgroundStep;
+            if(!p||w!=pitch||h!=rows){stbi_image_free(p);return false;}
+            cached.resize(pitch*rows);
+            for(int k=0;k<pitch*rows;++k){
+                auto q=p+4*k;
+                cached[k]=0xff000000|(q[0]<<16)|(q[1]<<8)|q[2];
             }
-        stbi_image_free(p);
+            stbi_image_free(p);
+        }
         for (auto &face : font)
             if (!face.read(f))
                 return false;
@@ -131,6 +138,7 @@ struct Canvas {
     }
     void icon(int id, int x, int y, bool flip = false, bool invert = false, int opacity = 256,
               int fill = 256,int echo=0,unsigned glow=0,int accent=0) const {
+        if(opacity<=0)return;
         x+=dx;y+=dy;
         auto &a = kit().art[id];
         for (int j = 0; j < a.h; j++) {
@@ -155,6 +163,31 @@ struct Canvas {
             }
         }
     }
+    void stamp(int id,int cx,int cy,int opacity=255,bool flip=false,bool invert=false) const {
+        const auto &sprite=kit().art[id];
+        icon(id,cx-sprite.w/2,cy-sprite.h/2,flip,invert,opacity);
+    }
+    void inBox(int id,const int *box,int opacity=255,bool flip=false) const {
+        stamp(id,box[0]+box[2]/2,box[1]+box[3]/2,opacity,flip);
+    }
+    void corners(int x,int y,int w,int h,int opacity=210) const {
+        const auto &corner=kit().art[Corner];
+        for(int side:{0,1})
+            for(int bottom:{0,1})
+                icon(Corner,x+side*(w-corner.w),y+bottom*(h-corner.h),side,bottom,opacity);
+    }
+    void pageHeading(const char *name,int alpha=255) const {
+        center(Heading,128,name,ivory,alpha);
+        stamp(Divider,960,201,alpha);
+    }
+    void footer(const char *help,int alpha=255) const {
+        stamp(Filigree,960,954,alpha);
+        center(Small,1012,help,muted,alpha);
+    }
+    void focus(int center,int y,int half,int opacity=255) const {
+        stamp(Pointer,center-half,y,opacity);
+        stamp(Pointer,center+half,y,opacity,true);
+    }
     void jewel(int x,int y,int r,unsigned color,int opacity=256) const {
         for(int i=-r;i<=r;i++){
             int span=r-abs(i);
@@ -169,17 +202,12 @@ struct Canvas {
         }
     }
     void selection(int x,int y,int w,int h,int intensity=255) const {
-        rect(x,y,w,h,iron,180+intensity/6);
-        rect(x,y,3,h,aqua);
-        rect(x+9,y+h-1,w-9,1,seam);
-        jewel(x+17,y+h/2,5,bright);
+        stamp(Pointer,x+18,y+h/2,intensity);
+        rect(x+42,y+h-4,w-54,1,bronze,std::max(20,intensity/3));
     }
     void banner(int baseline,const std::string &s,int opacity=255) const {
-        int span=std::min(width-2*safeX,measure(Label,s)+104);
-        int x=(width-span)/2;
-        rect(x,baseline-39,span,57,night,opacity);
-        rule(x,baseline+18,span,opacity);
-        center(Label,baseline,s,bright,opacity);
+        center(Menu,baseline,s,bright,opacity);
+        stamp(Filigree,960,baseline+49,opacity);
     }
     void hint(int centerX,int baseline,const char *key,const char *message) const {
         int keyW=key?measure(Small,key)+30:0;

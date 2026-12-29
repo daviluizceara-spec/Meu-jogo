@@ -34,8 +34,9 @@ print("NAS2",len(keep),"active layers,",len(stream),"decoded bytes")
 
 # Same bounded reader for the console interface and Guardian.
 for name in ('guardian','interface'):
-    source=Path('assets')/(name+'.bin')
-    with source.open('rb') as rawfile, source.with_suffix('.zbin').open('wb') as out:
+    source=Path('assets')/('interface-ps4.bin' if name=='interface' else name+'.bin')
+    target=Path('assets')/(name+'.zbin')
+    with source.open('rb') as rawfile, target.open('wb') as out:
         while True:
             raw=rawfile.read(256*1024)
             if not raw: break

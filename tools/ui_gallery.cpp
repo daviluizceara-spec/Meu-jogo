@@ -24,11 +24,7 @@ int main(){
     j.visits=0b1111111;
     c.life.reset(7);c.life.hp=5;c.life.energy=4;
     Menus menu(true,true);menu.pad=true;
-#ifndef TRAV_UI138
-    memcpy(frame,Interface::kit().background.data(),sizeof frame);
-#else
     Interface::kit().paintTitle(frame);
-#endif
     menu.draw(frame,j,m,scene.npcs,prefs,true);
     shot("menu");
     for(auto &e:{std::make_pair(Menus::Pause,"pausa"),std::make_pair(Menus::Map,"mapa"),

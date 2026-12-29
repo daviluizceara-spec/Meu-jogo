@@ -144,13 +144,13 @@ static void mouseMenus() {
     drag.back = true;
     pause.point(drag,{690,569},{},{690,569},cmd,dx,prefs,journal,*sound);
     assert(pause.input(cmd,dx,false,false,prefs,journal,*sound) == Menus::Stay && pause.page == Menus::Pause);
-    assert(click(pause,row(pause,6),row(pause,6)) == Menus::Stay && pause.page == Menus::Relics);
+    assert(click(pause,row(pause,2),row(pause,2)) == Menus::Stay && pause.page == Menus::Relics);
     assert(pause.relicCount() == 0);
     pause.page = Menus::Pause;
     journal.current.flags = Ruins::Limit-1;
     journal.current.format |= Abilities::legacy << 10;
-    assert(click(pause,row(pause,6),row(pause,6)) == Menus::Stay && pause.page == Menus::Relics);
-    assert(click(pause,row(pause,4),row(pause,4)) == Menus::Stay && pause.row == 4);
+    assert(click(pause,row(pause,2),row(pause,2)) == Menus::Stay && pause.page == Menus::Relics);
+    assert(click(pause,row(pause,1),row(pause,1)) == Menus::Stay && pause.row == 1);
     delete sound;
     puts("Mouse: disabled saves, same-row activation, volume drag, atlas drag, back, relic selection and letterbox OK");
 }

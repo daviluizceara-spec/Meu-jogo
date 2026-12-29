@@ -30,15 +30,17 @@ struct Hud {
     void draw(Ink ink,const Vitality &v,bool=false,const Motion * = nullptr,bool gamepad=false) {
         using namespace Interface;
         Canvas ui{ink.buf};
-        ui.icon(Crest,96,60);
+        ui.inBox(Medallion,UiV3::medal);
+        ui.inBox(Portrait,UiV3::portrait);
         bool live=ready&&life.target==v.hp;
         float hp=live?life.shown.get():float(v.hp);
         float old=live&&!life.recovering?life.loss.get():hp;
         float charge=lastEnergy==v.energy?energy.get():float(v.energy);
         float critical=v.hp==1&&!reduced
             ? UiAnim::reveal(std::min(lowTime,1440-lowTime),720,UiAnim::Ease::InOut):0;
-        for(int i=0;i<trav_ui::hpCount(v.maximum);i++){
-            auto r=trav_ui::hpSlot(i);
+        const auto &hpBox=UiV3::health;
+        for(int i=0;i<v.maximum;i++){
+            int box[]={hpBox[0]+i*hpBox[4],hpBox[1],hpBox[2],hpBox[3]};
             const float fill=trav_ui::slotFill(hp,i);
             const float ghost=std::max(0.f,trav_ui::slotFill(old,i)-fill);
             float pulse=0;
@@ -46,21 +48,35 @@ struct Hud {
             if(i==0&&critical>0)pulse=std::max(pulse,critical*.46f);
             unsigned color=live&&life.recovering?0x9ff3dd:v.hp==1?0xf37c77:0xffb385;
             int lift=!reduced&&live&&life.recovering?-int(3*pulse):0;
-            ui.icon(Feather,r.x,r.y+lift,false,false,256,int(256*fill),int(225*ghost),color,int(112*pulse));
+            box[1]+=lift;
+            ui.inBox(EmptyFeather,box);
+            if(ghost>0)ui.inBox(Feather,box,int(115*ghost));
+            if(fill>0){
+                auto &art=kit().art[Feather];
+                ui.icon(Feather,box[0]+(box[2]-art.w)/2,box[1]+(box[3]-art.h)/2,
+                        false,false,int(255*fill),256,0,color,int(112*pulse));
+            }
         }
+        ui.rect(240,148,std::max(170,v.maximum*hpBox[4]),1,seam,210);
+        const auto &lumeBox=UiV3::lume;
         for(int i=0;i<v.reserve;i++){
-            auto r=trav_ui::lumeSlot(i);
             int dy=!reduced&&v.channel&&i>=v.energy-v.cost&&i<v.energy?int(3*sinf(v.channel*.18f)):0;
-            ui.icon(Drop,r.x,r.y+dy,false,false,256,int(256*trav_ui::slotFill(charge,i)));
+            int box[]={lumeBox[0]+i*lumeBox[4]+(i/2)*lumeBox[5],lumeBox[1]+dy,lumeBox[2],lumeBox[3]};
+            ui.inBox(EmptyLume,box);
+            ui.inBox(Drop,box,int(255*trav_ui::slotFill(charge,i)));
         }
-        if(v.channel) ui.rect(188,176,166*v.channel/v.healTicks(),3,0x62d8cb);
+        if(v.channel)ui.rect(246,209,235*v.channel/v.healTicks(),2,aqua);
         if(!v.alive() && v.fallen>24){
             int a=reduced?255:int(255*UiAnim::reveal(v.fallen-24,50));
-            ui.rect(0,0,width,height,night,a*188/255);
-            ui.center(Small,430,"JORNADA INTERROMPIDA",bronze,a);
-            ui.center(Heading,517,"O silêncio permanece",ivory,a);
-            ui.rule(696,550,528,a);
-            if(v.fallen>62)ui.hint(960,642,gamepad?"Cruz":"Enter","Retornar ao descanso");
+            ui.rect(0,0,width,height,night,a*216/255);
+            ui.stamp(Crest,960,329,a);
+            ui.center(Heading,468,"O silêncio permanece",ivory,a);
+            ui.stamp(Filigree,960,546,a);
+            if(v.fallen>62){
+                ui.focus(960,672,220,a);
+                ui.center(Body,685,"Retornar ao descanso",bright,a);
+                ui.center(Small,755,gamepad?"Cruz · Confirmar":"Enter · Confirmar",muted,a);
+            }
         }
     }
     // Two spirals of petals converge at the brooch, then lift as the mask rises.

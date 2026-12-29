@@ -162,7 +162,7 @@ struct Room {
                 dst[k] = 0xff080814;
             return;
         }
-        draw(dst, m, &c, j.wait, j.book.record<0, &j);
+        draw(dst, m, &c, j.wait, !j.book.open(), &j);
         if (!j.book.open()) Scenery::overlay(dst, m, c, j,npcs.gamepad,reduceUi);
         npcs.overlay({dst,0,0,1},j,m,c,reduceUi);
         if(j.crossing){

@@ -40,22 +40,39 @@ inline void Gallery::pilotCompose(bool foreground) {
         plane(66,7340,2958,302,199);
         break;
     case Steps:
-        plane(FarAbyss,2870,3380,2720,175,.51f);
-        plane(54,1820,4100,-1140,119,.69f);
-        plane(55,4310,4770,1410,135,.71f);
-        plane(Escarpment,771,1190,1530,230);
-        plane(Escarpment,4770,1808,-1430,217,.89f);
-        plane(Escarpment,1540,3890,1240,206);
-        plane(Seam,520,4076,1420,209);
-        pier(110,1235,1616,814,758,238);
-        pier(111,4660,1808,-820,906,221);
-        pier(110,1270,2850,946,922,208);
-        pier(111,4625,3280,-696,1250,219);
-        pier(55,3520,3284,933,1190,156);
-        plane(Crystal,2480,1190,-405,220);
-        plane(Crystal,2670,3278,474,198);
-        plane(57,4690,4620,421,214);
-        plane(52,452,4078,-214,226);
+        // Far ribs and masonry barely cross the centre of the open shaft.
+        plane(FarAbyss,2920,3650,3070,208,.49f);
+        plane(FarAqueduct,2540,3050,-1610,91,.58f,820);
+        plane(54,3170,4470,1470,129,.64f);
+        plane(55,3720,5075,1150,108,.71f);
+        plane(Seam,642,4080,1284,218);
+        plane(Escarpment,1235,3392,1850,219,1,1810);
+        plane(Escarpment,4548,3376,-1910,219,1,1860);
+        plane(Escarpment,4730,4778,-1100,190);
+        // The bridges and shelves meet stone or a pair of recessed arches.
+        pier(113,2258,3653,1490,1055,226);
+        pier(113,3786,3867,-886,925,187);
+        pier(110,4065,3714,745,688,211);
+        pier(111,4862,3930,-890,1124,236);
+        pier(29,2820,1608,163,561,168);
+        pier(29,3030,1813,142,555,169);
+        pier(113,3450,2009,976,906,196);
+        // Bright clusters mark turns and landings. Leave the middle quiet.
+        plane(Crystal,2673,1184,-331,229);
+        plane(57,3085,1808,180,194);
+        plane(Crystal,2301,2448,257,221);
+        plane(57,3372,3472,-220,175);
+        plane(57,4326,3952,-203,241);
+        plane(52,4090,4832,-226,211);
+        plane(Seam,5620,5104,-584,217);
+        put(16,1110,1370,179,175,1,228,true);
+        put(16,3456,3472,-160,151,1,194,true);
+        put(16,4530,3962,-205,199,1,258,true);
+        put(53,2205,1375,470,223,1,253,true);
+        if(!reducedGraphics){
+            plane(98,3050,4420,1350,73,.78f);
+            plane(103,3050,3160,390,105);
+        }
         break;
     case Choir:
         plane(FarTower,1430,2430,-1830,144,.47f);

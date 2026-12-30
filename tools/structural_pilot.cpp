@@ -65,7 +65,12 @@ int main(int argc,char **argv){
     }
     for(int s=0;s<Count;++s){
         assert(level(s).blockout==(s==Canal||s==Steps||s==Choir));
-        graphs[s].build(level(s),0);
+        if(s==Steps){
+            auto abyss=level(Steps);
+            assert(abyss.count<Level::maxBlocks);
+            abyss.blocks[abyss.count++]=Special::hatch;
+            graphs[s].build(abyss,0);
+        }else graphs[s].build(level(s),0);
     }
     reachability(Canal,{{6240,3200}});
     reachability(Steps,{{2820,3280}});

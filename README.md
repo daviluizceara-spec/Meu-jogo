@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Reconstrução do Abismo 13.6.11A.5.1 · build 01.56
+
+[Windows x64 (.exe)](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.56-abismo-windows/docs/world-reconstruction/abismo-13611a51/Travessia-156-abismo.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.56-abismo-ps4/docs/world-reconstruction/abismo-13611a51/Travessia-156-abismo.pkg) · [Capturas e testes](docs/world-reconstruction/abismo-13611a51/)
+
 ## Transições naturais 13.6.10 · build 01.55
 
 [Windows x64 (.exe)](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.55-transicoes-windows/docs/world-reconstruction/transicoes-13610/Travessia-155-transicoes.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.55-transicoes-ps4/docs/world-reconstruction/transicoes-13610/Travessia-155-transicoes.pkg) · [Relatório e testes](docs/world-reconstruction/transicoes-13610/)

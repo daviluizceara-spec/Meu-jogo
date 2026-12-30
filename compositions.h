@@ -169,6 +169,16 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
         put(48,3190,1188,-500,207,1,545,true);
         put(51,2718,1642,440,178);
     }
+    if(site==Steps){
+        // Painted courses sit inside the solid foundation and below the walkable lip.
+        put(127,854,3384,1440,188,1,1176);
+        put(127,1096,2217,-988,103,1,742);
+        put(127,843,6400,1664,197,1,2096);
+        put(127,2704,6400,-1552,171,1,1648);
+        put(127,4944,6400,1550,175,1,1248);
+        put(127,4702,4538,-496,177,1,578);
+        put(112,4760,3965,438,187,1,324);
+    }
     if(!pilot && site==Choir) put(120,2656,2620,1520,160);
     if(site==Shrine && !m.sanctum) put(124,2096,1194,1408,186);
     // Overlap the wall face only on sides adjoining open air. Clip each
@@ -212,14 +222,14 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
             }
             if(next>x) {x=next; continue;}
             int span=end-x;
-            if(span>82) {
-                int count=1+span/(pilot?570:353);
+            if(span>(site==Steps?181:82)) {
+                int count=1+span/(site==Steps?910:pilot?570:353);
                 for(int i=0;i<count;i++) {
                     int w=span/count, at=x+w*i+w/2;
                     unsigned key=unsigned(at/24+y/16)+roomSeed(site)*13u;
                     int id=wild ? (site==Garden?16:key%3?53:19) : (key%2?25:26);
-                    int h=clamp(w/2,78,199);
-                    put(id,at,y-h/3,(w+26)*(key%2?-1:1),183,1,h,true);
+                    int h=clamp(w/2,78,site==Steps?169:199);
+                    put(id,at,y-h/3,(w+26)*(key%2?-1:1),site==Steps?150:183,1,h,true);
                     if(!scatter && key%3==0) put(site==Garden?72:16,at-24,y-20,109,176,1,156,true);
                 }
             }

@@ -20,10 +20,10 @@ inline void Gallery::landmarks(const Ruins::WorldEvents &events,int vision,int o
         break;
     }
     case Special::first[Special::Colosso]:
-        // The lower jaw is seated under the shelf. The dark break frames the
-        // entrance while the open chamber occupies the rock to its right.
-        put(146,4752,3968,1320);
-        put(147,4560,3952,630);
+        // The brow sits in the east bank; only the portal and the hand
+        // break the silhouette of the supported landing.
+        put(146,4740,3970,1390);
+        put(147,4534,3956,660);
         put(148,5352,3952,266);
         if(!events.count(Special::items[1].claimed)) put(149,5184,3883,32);
         if(!events.count(Special::shortcut) || opening)

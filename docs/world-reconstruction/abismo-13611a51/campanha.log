@@ -1,0 +1,19 @@
+CANAL: 8640 x 3840, 31 safe surfaces, 10 connected points
+ABISMO: 5760 x 6400, 49 safe surfaces, 15 connected points
+CORO: 7200 x 3840, 25 safe surfaces, 8 connected points
+1260 CANAL at 1920 318 hp=5 flags=0
+secret 3697 at 280 2496 flags 1024
+8026 ABISMO at 240 4080 hp=4 flags=1024
+10528 ABISMO at 1696 1184 hp=4 flags=1024
+flight 10663 at 2481 1184 flags 1536
+12650 CORO at 240 2560 hp=4 flags=1536
+17516 VIGILIA at 3984 1824 hp=1 flags=1568
+18476 VIGILIA at 2928 1152 hp=5 flags=1568
+1006 SANTUARIO at 1056 1824 hp=5 flags=1568
+Fresh save through Canal, Abismo and Coro; Glass, Fenda, Chorus, Vigil reload and Shrine gate OK
+1450 ATRIO at 240 1664 hp=5 flags=0
+2914 ARQUIVO at 1104 2784 hp=5 flags=0
+5206 ARQUIVO at 2624 752 hp=5 flags=64
+6543 PONTE at 960 318 hp=5 flags=64
+7971 SANTUARIO at 240 1184 hp=4 flags=64
+Fresh save through Atrio, Arquivo and Ponte; shrine gate with Clasp and without Chorus OK

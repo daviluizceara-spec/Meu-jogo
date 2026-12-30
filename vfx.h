@@ -128,16 +128,17 @@ struct System {
         }
     }
     void environment(const Motion &m,const Light::Config &lights){
-        const int b=Scatter::biome[Ruins::profileOf(site)];
-        constexpr unsigned tint[]={0x91e7ff,0xb9a4ec,0xe5f595,0xffd3ad,0xffba94};
+        const int profile=Ruins::profileOf(site);
+        const int b=profile==Ruins::Choir?3:profile==Ruins::Vigil?4:
+                    profile==Ruins::Bridge?1:Scatter::biome[profile];
+        constexpr unsigned tint[]={0x9acee5,0xbc9dda,0xc7e4a9,0xffcc9a,0xe8a4b4};
         float x=view.cx+rand01()*width/view.zoom,y=view.cy+rand01()*height/view.zoom;
-        if(clock%12==0){
-            if(b==2||site==Ruins::Bridge||site==Ruins::Choir)
-                emit(Leaf,x,y,23+sym()*32,89+sym()*38,0xffffff,b==2?1:.78f);
-            if(b==2)burst(Spore,3,x,y,Box,160,0,26);
+        if(clock%18==0){
+            if(b==2)emit(Leaf,x,y,23+sym()*32,89+sym()*38,tint[b],.84f);
+            if(b==2)burst(Spore,2,x,y,Box,160,0,26,tint[b]);
             else emit(b<2?Mineral:Mote,x,y,16*sym(),sym()*32,tint[b]);
         }
-        if(clock%30==0){
+        if(clock%44==0){
             // Find a visible ledge for ground mist or loose stone.
             for(auto a:m.layout())if(a.x<=x&&x<a.x+a.w&&near(x,a.y,0)){
                 if((b==1||b==3)&&a.ledge)emit(Chip,x,a.y+a.h+2,sym()*24,25,tint[b],.86f);
@@ -145,12 +146,14 @@ struct System {
                 break;
             }
         }
-        if(clock%6==0&&!m.sanctum){
+        if(clock%12==0&&!m.sanctum){
+            int sources=0;
             for(auto &l:lights.lights)if(l.site==site&&near(l.x,l.y,l.r)){
                 if(!near(l.x,l.y,65)||rand01()<(fabsf(l.x-m.x)>1300?.69f:.35f))continue;
                 burst(Mote,1,l.x,l.y,Box,l.r*.55f,0,18,l.color);
                 if((l.color>>16)>220&&l.bloom>.35f)
                     emit(Ember,l.x+sym()*17,l.y,21*sym(),-80-68*rand01());
+                if(++sources==2)break;
             }
         }
         if(!m.sanctum)for(auto &a:lights.pools)if(a.site==site&&near(a.x,a.y,430)){
@@ -159,8 +162,8 @@ struct System {
                 emit(Drop,a.x+sym()*a.r*.82f,a.y-.5f*d.gravity*d.life*d.life);
             }
             if(site==Ruins::Canal||(site==Ruins::Spring&&a.r<150)){
-                if(clock%4==0)burst(Spray,2,a.x+sym()*a.r*.62f,a.y,Fan,1,-pi/2,204);
-                if(clock%16==0)emit(Mist,a.x+sym()*72,a.y-32,sym()*57,-44);
+                if(clock%9==0)burst(Spray,2,a.x+sym()*a.r*.62f,a.y,Fan,1,-pi/2,204);
+                if(clock%28==0)emit(Mist,a.x+sym()*72,a.y-32,sym()*57,-44);
             }
         }
     }

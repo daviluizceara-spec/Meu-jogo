@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Luz e profundidade 13.6.8 · build 01.53
+
+[**Windows x64 (.exe)**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.53-luz-windows/docs/world-reconstruction/luz-1368/Travessia-153-luz.exe) · [**PS4 OpenOrbis (.pkg)**](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.53-luz-ps4/docs/world-reconstruction/luz-1368/Travessia-153-luz.pkg) · [Comparações e medidas](docs/world-reconstruction/luz-1368/)
+
 ## Piloto artístico 13.6.7 · build 01.52
 
 [**Windows x64 (.exe)**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.52-piloto-windows/docs/world-reconstruction/piloto-1367/Travessia-152-piloto.exe) · [**PS4 OpenOrbis (.pkg)**](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.52-piloto-ps4/docs/world-reconstruction/piloto-1367/Travessia-152-piloto.pkg) · [Capturas e testes](docs/world-reconstruction/piloto-1367/)

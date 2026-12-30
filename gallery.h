@@ -107,6 +107,8 @@ struct Gallery {
     int sx(int x,float speed=1) const { return view.project(x)-view.project(int(view.cx*speed)); }
     int sy(int y,float speed=1) const { return view.project(y)-view.project(int(view.cy*speed)); }
     unsigned tint=0xffffff;
+    unsigned airColor=0xffffff;
+    float depthFog=0;
     void background(unsigned color=0xffffff,int lift=0){
         const auto &t=*panorama;
         int x=clamp((t.w-width)/2+int((view.cx-(Ruins::level(site).w-2880)/2)*.12f),0,t.w-width);
@@ -149,6 +151,10 @@ struct Gallery {
         int top=hanging?4*h/t.h:t.ay*h/t.h;
         int left=X-(flip?t.w-t.ax:t.ax)*w/t.w, base=Y-top;
         if(left+w+32<=0 || left-32>=width || base+h<=0 || base>=height) return;
+        int haze=int(fmaxf(0,1-speed)*depthFog*123);
+        const unsigned pigment=haze && !reducedGraphics
+            ? Grading::modulate(tint,blend2(0xffffff,airColor,haze)) : tint;
+        if(reducedGraphics && haze) opacity=opacity*(256-haze)/256;
         int u[2048];
         int step=(t.w<<16)/w;
         for(int i=0;i<w;i++){
@@ -181,7 +187,7 @@ struct Gallery {
                 covered|=any>>24;
 #endif
                 auto p=_mm_set_epi32(d,c,b,a);
-                if(tint!=0xffffff) p=Light::grade(p,Light::gains(tint),zero);
+                if(pigment!=0xffffff) p=Light::grade(p,Light::gains(pigment),zero);
                 if(opacity!=256) {
                     auto lo=_mm_mullo_epi16(_mm_unpacklo_epi8(p,zero),gain);
                     auto hi=_mm_mullo_epi16(_mm_unpackhi_epi8(p,zero),gain);
@@ -200,7 +206,7 @@ struct Gallery {
 #endif
             for(;i<r;i++,dst++) {
                 unsigned p=src[u[i]];
-                if(tint!=0xffffff) p=Light::tint(p,tint);
+                if(pigment!=0xffffff) p=Light::tint(p,pigment);
                 if(!p) continue;
 #ifdef REGION_AUDIT
                 covered|=p>>24;

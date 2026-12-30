@@ -85,17 +85,20 @@ struct Shadows {
                 for(int i=std::max(0,int((center-r)/step));i<w&&i*step<center+r;i++){
                     float dx=(i*step-center)/r;
                     float stripes=.79f+.21f*noise((i*step-center)/49,113);
-                    field[j*w+i].shaft+=b.power*smooth(t*6)*(1-smooth(t))*smooth(1-dx*dx)*stripes;
+                    auto &sample=field[j*w+i];
+                    const float shade=cfg.shadow>0?occluded(b.x,b.y,i*step-b.x,j*step-b.y):0;
+                    const float through=(1-.7f*shade*cfg.shadow)*(1-.85f*sample.solid);
+                    sample.shaft+=b.power*smooth(t*6)*(1-smooth(t))*smooth(1-dx*dx)*stripes*through;
                 }
             }
         }
     }
 };
 struct Atmosphere {
-    static RGB haze(const Config &c,Cell cell){
+    static RGB haze(const Config &c,Cell cell,RGB air){
         float beam=c.rays*cell.shaft*(1-cell.shade*c.shadow);
         float darkness=cell.shade*c.shadow*9+cell.contact*c.ao*6;
-        return RGB{.78f,.94f,1}*(-darkness)+RGB{1,.97f,.91f}*(beam*63);
+        return RGB{.78f,.94f,1}*(-darkness)+(RGB{.55f,.55f,.55f}+air*.45f)*(beam*63);
     }
 };
 struct Reflection {
@@ -111,12 +114,12 @@ struct Reflection {
                 if(src<0)break;
                 float sway=sinf(time*2.4f+i*.56f)+.57f*sinf(i*1.26f-time*3);
                 int offset=int((2+6*t)*sway);
-                float strength=256*c.reflection*a.opacity*(1-t)*(.8f+.14f*sway);
+                float strength=256*c.reflection*a.opacity*(1-smooth(t))*(.8f+.14f*sway);
                 for(int k=std::max(0,x-r);k<std::min(width,x+r);k++){
                     if(unsigned(k+offset)>=width)continue;
                     float u=float(k-x)/r;
                     auto &out=view.buf[(y+i)*width+k];
-                    out=blend2(out,view.buf[src*width+k+offset],int(strength*(1-u*u)));
+                    out=blend2(out,view.buf[src*width+k+offset],int(strength*smooth(1-u*u)));
                 }
             }
         }
@@ -164,6 +167,7 @@ struct System {
     Ink view{};
     Palette pal;
     std::vector<RGB> grid;
+    std::vector<RGB> baked;
     struct Bias {short b,g,r,a;};
     std::vector<Bias> lines;
     void init(){cfg.load();}
@@ -175,7 +179,45 @@ struct System {
             cols=width/cell+1;rows=height/cell+1;
             grid.resize(cols*rows);lines.resize(rows*(width/4));
             cache.build(cfg,site,cell*3/2);
+            bake();
         }
+    }
+    bool moving(const Point &p) const {
+        return last==Ruins::Archive && p.x==1829 && p.y==1164;
+    }
+    float strength(const Point &p,float dx,float dy,float d2)const{
+        float f=1-d2;
+        float core=p.decay==2?f*f:powf(f,p.decay);
+        float halo=fmaxf(0,1-9*d2);
+        float bloom=cfg.quality>1?p.bloom*cfg.bloom*53*halo*halo:0;
+        float trans=1;
+        if(cfg.quality>1 && cfg.shadow>0 && d2>.02f)
+            trans-=cfg.shadow*cache.occluded(p.x,p.y,dx,dy)*smooth(d2*12);
+        return (core*43+bloom)*trans;
+    }
+    void bake(){
+        baked.resize(cache.field.size());
+        RGB air=rgb(pal.fog);
+        for(size_t k=0;k<baked.size();k++) baked[k]=Atmosphere::haze(cfg,cache.field[k],air);
+        // Static practicals share the geometry cache. Only moving sources trace
+        // rays during a frame. All falloff and bloom stay at grid resolution.
+        const int step=cache.step;
+        for(const auto &p:cfg.lights)if(p.site==last && p.power>0 && !moving(p)){
+            RGB color=rgb(p.color)*p.power;
+            float inv=1.f/(p.r*p.r);
+            int right=std::min(cache.w,(p.x+p.r)/step+1);
+            int bottom=std::min(cache.h,(p.y+p.r)/step+1);
+            for(int j=std::max(0,(p.y-p.r)/step);j<bottom;j++){
+                float dy=j*step-p.y;
+                for(int i=std::max(0,(p.x-p.r)/step);i<right;i++){
+                    float dx=i*step-p.x,d2=(dx*dx+dy*dy)*inv;
+                    if(d2<1) baked[j*cache.w+i]+=color*strength(p,dx,dy,d2);
+                }
+            }
+        }
+    }
+    RGB still(int x,int y) const {
+        return unsigned(x)<unsigned(cache.w)&&unsigned(y)<unsigned(cache.h)?baked[y*cache.w+x]:RGB{};
     }
     void point(const Point &p){
         float x=(p.x-view.cx)*view.zoom,y=(p.y-view.cy)*view.zoom,r=p.r*view.zoom;
@@ -191,28 +233,22 @@ struct System {
             for(int i=std::max(0,int((x-r)/cell));i<right;i++){
                 float dx=i*cell-x,d2=(dx*dx+dy*dy)*inv;
                 if(d2>=1)continue;
-                float f=1-d2;
-                float core=p.decay==2?f*f:powf(f,p.decay);
-                float bloom=cfg.quality>1?p.bloom*cfg.bloom*53*fmaxf(0,1-9*d2)*fmaxf(0,1-9*d2):0;
-                float trans=1;
-                if(cfg.quality>1 && cfg.shadow>0 && d2>.02f)
-                    trans-=cfg.shadow*cache.occluded(p.x,p.y,dx/view.zoom,dy/view.zoom)*smooth(d2*12);
-                grid[j*cols+i]+=color*((core*43+bloom)*trans);
+                grid[j*cols+i]+=color*strength(p,dx/view.zoom,dy/view.zoom,d2);
             }
         }
     }
     void field(const Motion &m, const Point *encounter,const Ruins::WorldEvents *events){
         RGB fog=rgb(pal.fog);
         float gx=float(view.cx)/cache.step,gy=float(view.cy)/cache.step;
+        float worldHeight=float(Ruins::level(last).h);
         int ix=int(floorf(gx)),iy=int(floorf(gy));
         float u=gx-ix,v=gy-iy;
-        auto sample=[&](Cell c){return Atmosphere::haze(cfg,c);};
         for(int j=0;j<rows;j++){
-            float t=float(j)/(rows-1);
+            float t=(view.cy+j*cache.step)/worldHeight;
             float air=1+.11f*noise(time*.43f+(j+gy)*.048f,25);
             RGB mist=fog*(cfg.mist*air*9*smooth(t*.9f+.1f));
             auto column=[&](int i){
-                return sample(cache.at(ix+i,iy+j))*(1-v)+sample(cache.at(ix+i,iy+j+1))*v;
+                return still(ix+i,iy+j)*(1-v)+still(ix+i,iy+j+1)*v;
             };
             RGB a=column(0);
             for(int i=0;i<cols;i++){
@@ -221,10 +257,14 @@ struct System {
                 a=b;
             }
         }
-        for(auto p:cfg.lights)if(p.site==last){
-            if(last==Ruins::Archive&&p.x==1829&&p.y==1164)
+        for(auto p:cfg.lights)if(p.site==last && p.power>0){
+            if(moving(p)){
                 p.x+=int(206*lampSwing(time));
-            point(p);
+                point(p);
+            }else if(p.x+p.r>view.cx && p.y+p.r>view.cy &&
+                     p.x-p.r<view.cx+width/view.zoom && p.y-p.r<view.cy+height/view.zoom){
+                ++visible;
+            }
         }
         // These sources follow the live LDtk anchors and disappear with their props.
         if(!m.sanctum){

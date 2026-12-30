@@ -265,6 +265,8 @@ struct Room {
                 }
                 lit=lighting.cfg.quality>0;
                 if(lit)lighting.begin(g.view,m.site,m.time,journey?1-Light::smooth(float(journey->blendTime())/(Journey::span-6)):1);
+                g.airColor=lighting.pal.fog;
+                g.depthFog=lit?lighting.cfg.mist:0;
                 unsigned distant=lit?lighting.pal.far:0xffffff;
                 if(curve)distant=Grading::modulate(distant,curve->distant);
                 g.background(distant,curve?curve->lift:0);

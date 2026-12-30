@@ -30,8 +30,19 @@ if [(r['id'],r['familia']) for r in rooms]!=list(zip('ABCDEFGHIJ',[families[i] f
     raise ValueError('Reconcile compositions.h with biome assignments')
 assets = [src/r['arquivo'] for r in rows]+[kit/r['arquivo'] for r in modules]
 rows=rows+modules
+pilot = root/'arte/expansao-piloto'
+pilot_manifest = pilot/'manifesto.json'
+pilot_rows = json.loads(pilot_manifest.read_text(encoding='utf8'))['assets']
+order = ('aqueduto_triplo escarpa_descendente galeria_do_arquivo muralha_cerimonial '
+         'transicao_calcario_xisto fonte_velada cristais_ancestrais campanario comporta_contrapeso '
+         'aqueduto_distante abismo_distante torre_sineira_distante rosacea_distante teto_silhueta').split()
+if [r['id'] for r in pilot_rows] != ['ruinas.expansao.' + name for name in order]:
+    raise ValueError('Reconcile the pilot composition asset IDs')
+for r in pilot_rows:
+    assets.append(pilot/r['path'])
+    rows.append(dict(r, largura_px=r['width'], altura_px=r['height'], tipo='recorte'))
 if target.exists() and target.stat().st_mtime > max(p.stat().st_mtime for p in
-        assets+[layout,kit/'manifesto.json',src/'manifesto.json',src/'composicao.json',Path(__file__)]):
+        assets+[pilot_manifest,layout,kit/'manifesto.json',src/'manifesto.json',src/'composicao.json',Path(__file__)]):
     raise SystemExit
 target.parent.mkdir(exist_ok=True)
 temp = target.resolve().with_suffix('.tmp')
@@ -43,7 +54,12 @@ with temp.open('wb') as out:
         im=Image.open(path)
         if im.size != (r['largura_px'],r['altura_px']) or ('A' in im.getbands()) != r.get('transparente',True):
             raise ValueError(path)
-        if r['tipo']=='fundo':
+        if i>=126:
+            ax,ay=(round(q*n) for q,n in zip(r['pivot_normalizado'],im.size))
+            x,y=ax,ay
+            red,g,b,a=im.convert('RGBa').split()
+            data=zlib.compress(Image.merge('RGBA',(b,g,red,a)).tobytes(),8)
+        elif r['tipo']=='fundo':
             # Overscan covers camera travel at 0.18x, even in Canal and Abismo.
             room=next(j for j,s in enumerate(manifest['salas']) if s['fundo_id']==r['id'])
             w,h=[(2090,1240),(2080,1240),(2300,1180),(2000,1510),(2240,1260),
@@ -91,4 +107,4 @@ with temp.open('wb') as out:
         out.write(struct.pack('<5i',*im.size,x,y,len(data)))
         out.write(data)
 temp.replace(target.resolve())
-print('126 assets validated, packed bytes',target.stat().st_size)
+print(len(rows), 'assets validated, packed bytes',target.stat().st_size)

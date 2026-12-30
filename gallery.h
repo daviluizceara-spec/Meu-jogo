@@ -10,12 +10,13 @@
 // RUI2 sprite entries stay shared. Panorama entries are indexed, then read
 // by the room worker only when requested.
 struct Gallery {
+    static constexpr int tileCount=140;
     struct Tile {
         int w,h,ax,ay,size;
         size_t offset=0;
         unsigned *pixels = nullptr;
         ~Tile(){free(pixels);}
-    } art[126];
+    } art[tileCount];
     struct Panorama {
         int w=0,h=0;
         unsigned *pixels=nullptr;
@@ -28,7 +29,7 @@ struct Gallery {
     float wind=0,bellAngle=0;
     const Motion *walker=nullptr;
 #ifdef REGION_AUDIT
-    bool visible[126] = {};
+    bool visible[tileCount] = {};
 #endif
     static int skyId(int site) { int profile = Ruins::profileOf(site); return profile ? profile-1 : 33; }
     static const char *archive(){
@@ -77,7 +78,7 @@ struct Gallery {
         size_t total=f.remaining(), offset=4;
         char tag[4];
         if (!f.read(tag,4) || memcmp(tag,"RUI2",4)) return false;
-        for(int i=0;i<126;i++){
+        for(int i=0;i<tileCount;i++){
             auto &t=art[i];
             int v[5];
             if(!f.read(v,sizeof v)) return false;
@@ -216,23 +217,29 @@ struct Gallery {
         Nascente::lightPool(view,sx(x),sy(y),radius,radius,color,52+int(6*sinf(seconds*3+x)));
     }
     void relief(const Motion &m);
+    void pilotCompose(bool foreground);
     void structures(const Motion &m);
     void terrain(const Motion &m,int softening=0,bool scatter=false);
     std::vector<unsigned> softenedMaterial;
-    int softSource=-1,softAmount=0;
-    const unsigned *material(int id,int amount){
+    int softSource=-1,softAmount=0,paintProfile=-1;
+    const unsigned *material(int id,int amount,int profile=-1){
         const auto &tile=art[id];
-        if(amount<=0)return tile.pixels;
-        if(id!=softSource||amount!=softAmount){
-            softSource=id; softAmount=amount;
+        if(amount<=0 && profile<0)return tile.pixels;
+        if(id!=softSource||amount!=softAmount||profile!=paintProfile){
+            softSource=id; softAmount=amount; paintProfile=profile;
             softenedMaterial.resize(tile.w*tile.h);
+            // Recess broad painted masses so their repeating grain does not compete
+            // with the ledges, rims or individually placed architectural pieces.
+            unsigned wash=profile==Ruins::Canal?0xff10212e:profile==Ruins::Steps?0xff191829:0xff261723;
+            int grain=profile==Ruins::Canal?117:profile==Ruins::Steps?154:184;
             for(int y=0;y<tile.h;y++)for(int x=0;x<tile.w;x++){
                 auto a=tile.pixels[y*tile.w+(x+tile.w-1)%tile.w];
                 auto b=tile.pixels[y*tile.w+(x+1)%tile.w];
                 auto c=tile.pixels[((y+tile.h-1)%tile.h)*tile.w+x];
                 auto d=tile.pixels[((y+1)%tile.h)*tile.w+x];
                 int k=y*tile.w+x;
-                softenedMaterial[k]=blend2(tile.pixels[k],blend2(blend2(a,b,128),blend2(c,d,128),128),amount);
+                auto paint=blend2(tile.pixels[k],blend2(blend2(a,b,128),blend2(c,d,128),128),amount);
+                softenedMaterial[k]=profile<0?paint:blend2(wash,paint,grain);
             }
         }
         return softenedMaterial.data();

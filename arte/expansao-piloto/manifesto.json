@@ -1,0 +1,321 @@
+{
+  "source": "Ruinas_Arte_Expansao_1364.zip",
+  "assets": [
+    {
+      "id": "ruinas.expansao.aqueduto_triplo",
+      "path": "aqueduto_triplo.png",
+      "family": "calcario",
+      "role": "estrutura",
+      "width": 490,
+      "height": 317,
+      "format": "RGBA8 PNG",
+      "sha256": "0eba00a038320afeee23fc9c5204f5482a069a69da196591f9aed202f259c04d",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 1.0,
+      "salas_candidatas": [
+        "A",
+        "F",
+        "K"
+      ],
+      "usage": "Aqueduto apoiado em pilares; alinhar piso superior ao IntGrid e ancorar base.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "recorte revisado; depende de teste em jogo"
+    },
+    {
+      "id": "ruinas.expansao.escarpa_descendente",
+      "path": "escarpa_descendente.png",
+      "family": "xisto",
+      "role": "estrutura",
+      "width": 483,
+      "height": 329,
+      "format": "RGBA8 PNG",
+      "sha256": "d67d8b19c0a5606d767b169d714cc457372a19e22a84f99cef89e84d76f33c7a",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 1.0,
+      "salas_candidatas": [
+        "C",
+        "D"
+      ],
+      "usage": "Massa de rocha lateral com degraus largos; não deduzir colisão pela silhueta da rampa.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "recorte revisado; depende de teste em jogo"
+    },
+    {
+      "id": "ruinas.expansao.galeria_do_arquivo",
+      "path": "galeria_do_arquivo.png",
+      "family": "ruinas",
+      "role": "intermediario",
+      "width": 488,
+      "height": 325,
+      "format": "RGBA8 PNG",
+      "sha256": "c2e966b888757c9a0cb02b35beb7079e19459987aeec89ff129b730e06b3d6cb",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 0.72,
+      "salas_candidatas": [
+        "B",
+        "E",
+        "H"
+      ],
+      "usage": "Parede de arquivo atrás da faixa jogável. Entrada desenhada não é passagem interativa.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "recorte revisado; depende de teste em jogo"
+    },
+    {
+      "id": "ruinas.expansao.muralha_cerimonial",
+      "path": "muralha_cerimonial.png",
+      "family": "santuario",
+      "role": "estrutura",
+      "width": 498,
+      "height": 268,
+      "format": "RGBA8 PNG",
+      "sha256": "bd71b99912df261d879054e47777b199f66af1355072b3646d4bd26cec38dadd",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 1.0,
+      "salas_candidatas": [
+        "H",
+        "I",
+        "J"
+      ],
+      "usage": "Embasamento maciço de arena ou cais; fixar ao terreno.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "recorte revisado; depende de teste em jogo"
+    },
+    {
+      "id": "ruinas.expansao.transicao_calcario_xisto",
+      "path": "transicao_calcario_xisto.png",
+      "family": "calcario+xisto",
+      "role": "estrutura",
+      "width": 496,
+      "height": 305,
+      "format": "RGBA8 PNG",
+      "sha256": "fbeaacc1d80af9660ab42e9c0c91e9067f3644e772e61383883fb43d01586b1a",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 1.0,
+      "salas_candidatas": [
+        "C",
+        "D",
+        "F"
+      ],
+      "usage": "Emenda de materiais sobre junção existente; não criar nova conexão por arte.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "recorte revisado; depende de teste em jogo"
+    },
+    {
+      "id": "ruinas.expansao.fonte_velada",
+      "path": "fonte_velada.png",
+      "family": "calcario",
+      "role": "marco",
+      "width": 512,
+      "height": 423,
+      "format": "RGBA8 PNG",
+      "sha256": "37cbc647c37648ba0e06efe7157371043f9ea426d791773f3c7348b7fd1cddcc",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 0.75,
+      "salas_candidatas": [
+        "A",
+        "F"
+      ],
+      "usage": "Peça focal da nascente. Canais da estátua podem receber o FX de água já existente, separado.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "recorte revisado; depende de teste em jogo"
+    },
+    {
+      "id": "ruinas.expansao.cristais_ancestrais",
+      "path": "cristais_ancestrais.png",
+      "family": "xisto",
+      "role": "marco",
+      "width": 435,
+      "height": 443,
+      "format": "RGBA8 PNG",
+      "sha256": "b01e37be4a6b80776a74b7e8f3e09407b2b376f24ad3b962a4a9cc557ec82f8b",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 0.75,
+      "salas_candidatas": [
+        "D"
+      ],
+      "usage": "Grupo mineral sobre base de rocha, ao fundo; não confundir com superfície colidível.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "recorte revisado; depende de teste em jogo"
+    },
+    {
+      "id": "ruinas.expansao.campanario",
+      "path": "campanario.png",
+      "family": "ruinas",
+      "role": "marco",
+      "width": 460,
+      "height": 462,
+      "format": "RGBA8 PNG",
+      "sha256": "b24faddba57ccef76350f136888a634606e3fc52860d7790f6c080bb51be70c0",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 0.72,
+      "salas_candidatas": [
+        "B",
+        "H"
+      ],
+      "usage": "Sino estático em estrutura sustentada. Usar apenas em plano decorativo; manter sino funcional separado.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "recorte revisado; depende de teste em jogo"
+    },
+    {
+      "id": "ruinas.expansao.comporta_contrapeso",
+      "path": "comporta_contrapeso.png",
+      "family": "calcario",
+      "role": "marco",
+      "width": 462,
+      "height": 487,
+      "format": "RGBA8 PNG",
+      "sha256": "3f7e5f8968ef3522f7b7d366bcaff8284e5df752be1db208445bb8beda116fa2",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 0.72,
+      "salas_candidatas": [
+        "F",
+        "K"
+      ],
+      "usage": "Comporta ilustrada fechada. Serve de referência de fronteira ou fundo; não substituir mecanismo ativo.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "recorte revisado; depende de teste em jogo"
+    },
+    {
+      "id": "ruinas.expansao.aqueduto_distante",
+      "path": "aqueduto_distante.png",
+      "family": "calcario",
+      "role": "fundo_distante",
+      "width": 487,
+      "height": 265,
+      "format": "RGBA8 PNG",
+      "sha256": "b690bab765367b0e6542aac70c43378ecf311df6e550d204cb5d7bfb7a10e0a4",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 0.22,
+      "salas_candidatas": [
+        "A",
+        "F",
+        "K"
+      ],
+      "usage": "Arcos distantes com névoa pintada; camada opcional, nunca colisão.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "candidato a fundo; revisar halos/névoa no jogo"
+    },
+    {
+      "id": "ruinas.expansao.abismo_distante",
+      "path": "abismo_distante.png",
+      "family": "xisto",
+      "role": "fundo_distante",
+      "width": 490,
+      "height": 357,
+      "format": "RGBA8 PNG",
+      "sha256": "a6f7759ebeacf2238e63105c6535eea680c37da8dfd8d9e3af3f1a29b2934061",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 0.2,
+      "salas_candidatas": [
+        "C",
+        "D"
+      ],
+      "usage": "Estratos e estalactites distantes; usar em conjunto, não como plataformas.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "candidato a fundo; revisar halos/névoa no jogo"
+    },
+    {
+      "id": "ruinas.expansao.torre_sineira_distante",
+      "path": "torre_sineira_distante.png",
+      "family": "ruinas",
+      "role": "fundo_distante",
+      "width": 483,
+      "height": 363,
+      "format": "RGBA8 PNG",
+      "sha256": "9149c3ca938d60806c2b741db2970fee4ea08069b83384afc2a08980146e9ca8",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 0.22,
+      "salas_candidatas": [
+        "B",
+        "E",
+        "H"
+      ],
+      "usage": "Arcada no horizonte e sino distante; não repetir perto do sino real.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "candidato a fundo; revisar halos/névoa no jogo"
+    },
+    {
+      "id": "ruinas.expansao.rosacea_distante",
+      "path": "rosacea_distante.png",
+      "family": "santuario",
+      "role": "fundo_distante",
+      "width": 490,
+      "height": 361,
+      "format": "RGBA8 PNG",
+      "sha256": "70c8136ba60c0d0de79f3645f0ab2d7cc26def84af341f924adafb402817c9a8",
+      "pivot_normalizado": [
+        0.5,
+        1
+      ],
+      "parallax_sugerido": 0.22,
+      "salas_candidatas": [
+        "H",
+        "J"
+      ],
+      "usage": "Rosácea e colunas em névoa pintada; contrastar com o terreno.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "candidato a fundo; revisar halos/névoa no jogo"
+    },
+    {
+      "id": "ruinas.expansao.teto_silhueta",
+      "path": "teto_silhueta.png",
+      "family": "comum",
+      "role": "primeiro_plano",
+      "width": 491,
+      "height": 358,
+      "format": "RGBA8 PNG",
+      "sha256": "7d2abd07870a46a4d4be98eb8b974cd6b96ba0e09460e191dc564e5436f87196",
+      "pivot_normalizado": [
+        0.5,
+        0
+      ],
+      "parallax_sugerido": 1.06,
+      "salas_candidatas": [
+        "A",
+        "C",
+        "D",
+        "F",
+        "G"
+      ],
+      "usage": "Moldura escura pendente no alto da câmera, não tapar personagem/saídas.",
+      "collision_source": "LDtk IntGrid existente/futuro; sprite nunca gera colisão",
+      "visual_status": "candidato a fundo; revisar halos/névoa no jogo"
+    }
+  ]
+}

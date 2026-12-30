@@ -99,10 +99,11 @@ inline void Gallery::structures(const Motion &m) {
 // Resolve the visible runs of each block, suppressing internal horizontal edges.
 inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
     using namespace Ruins;
+    const bool pilot=level(site).blockout;
     bool wild=site==Garden || site==Steps || site==Canal;
     int materialId=wild?22:21;
     auto &tile=art[materialId];
-    auto pixels=material(materialId,softening);
+    auto pixels=material(materialId,softening,pilot?site:-1);
     for(auto b:m.layout()) {
         if(b.ledge) continue;
         int l=sx(b.x),r=clamp(sx(b.x+b.w),0,width);
@@ -124,7 +125,7 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
     }
     // Local silhouette breaks. Ends are attached to the dark side of the
     // channel, not extra foliage suspended above the walkable silhouette.
-    if(!m.sanctum && scatter) {
+    if(!pilot && !m.sanctum && scatter) {
         if(site==Archive){
             put(9,1740,1869,154,163,1,526);
             put(62,1713,1349,163,207,1,292,true);
@@ -151,7 +152,7 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
     }
     // Embed the slate needles in the four otherwise rectangular solid cores.
     // Their shoulders fall away below the surface, leaving the actual lip intact.
-    if(site==Steps && !m.sanctum){
+    if(!pilot && site==Steps && !m.sanctum){
         put(110,1073,1345,312,232,1,333,true);
         put(111,1792,1954,386,220,1,298,true);
         put(110,1066,2657,354,221,1,220,true);
@@ -168,7 +169,7 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
         put(48,3190,1188,-500,207,1,545,true);
         put(51,2718,1642,440,178);
     }
-    if(site==Choir) put(120,2656,2620,1520,160);
+    if(!pilot && site==Choir) put(120,2656,2620,1520,160);
     if(site==Shrine && !m.sanctum) put(124,2096,1194,1408,186);
     // Overlap the wall face only on sides adjoining open air. Clip each
     // interval to the neighbouring blocks so pillars never cross a doorway.
@@ -188,7 +189,7 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
                 int h=stop-y;
                 if(h>=95){
                     int w=clamp(b.w+16,48,wild?120:86);
-                    int n=1+h/394;
+                    int n=1+h/(pilot?685:394);
                     for(int k=0;k<n;k++){
                         int base=y+h*(k+1)/n;
                         put(wild?30:29,x-d*(w/2-14),base+5,w*d,207,1,h/n+9);
@@ -212,7 +213,7 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
             if(next>x) {x=next; continue;}
             int span=end-x;
             if(span>82) {
-                int count=1+span/353;
+                int count=1+span/(pilot?570:353);
                 for(int i=0;i<count;i++) {
                     int w=span/count, at=x+w*i+w/2;
                     unsigned key=unsigned(at/24+y/16)+roomSeed(site)*13u;
@@ -229,7 +230,16 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
         int length=to-from,mid=(from+to)/2;
         if(length<1 || sx(to)<-210 || sx(from)>width+210 || sy(y)<-450 || sy(y)>height+280) return;
         unsigned key=(unsigned(from*13+y*29)+roomSeed(site)*111u)/16;
-        int n=(length+426)/427;
+        if(pilot && ledge){
+            const int h=clamp(length/5,42,116);
+            const int id=site==Steps?112:site==Choir?124:108;
+            for(int i=0,n=(length+959)/960;i<n;++i){
+                int a=from+length*i/n,b=from+length*(i+1)/n;
+                put(id,(a+b)/2,y,b-a+8,256,1,h);
+            }
+            return;
+        }
+        int n=pilot?(length+619)/620:(length+426)/427;
         for(int i=0;i<n;i++){
             int a=from+length*i/n, b=from+length*(i+1)/n;
             int id=ledge?(wild?24:27):(wild?24:23);
@@ -246,7 +256,7 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
                 put((key+i)%2?25:26,(key+i)%2?a+72:b-72,y+12,156,135,1,211);
             if(!scatter && ledge && wild && w>210 && (key+i)%2)
                 put(30,(key+i)%4==1?a+75:b-75,y+137,(key+i)%4==1?142:-142,158,1,126);
-            Nascente::lightPool(view,sx((a+b)/2),sy(y)+h/3,view.project(w)*2/3,h/2,0xff03071b,150);
+            if(!pilot) Nascente::lightPool(view,sx((a+b)/2),sy(y)+h/3,view.project(w)*2/3,h/2,0xff03071b,150);
             // The front fascia is always darker than the contact ridge.
             if(ledge && wild && scatter){
                 unsigned saved=tint;
@@ -267,7 +277,7 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
             }
             put(id,(a+b)/2,y,(i%2?-1:1)*(w+(id==27?10:14)),256,1,h);
         }
-        if(site==Shrine || length<145) return;
+        if(pilot || site==Shrine || length<145) return;
         if(!ledge && length>190 && key%4!=1) {
             int side=key%2?1:-1;
             put(wild?15:28,side==1?from+51:to-51,y+57,side*121,193,1,96,true);
@@ -300,9 +310,11 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
     }
 }
 
+#include "pilot_art.h"
 inline void Gallery::compose(const Motion &m, const Ruins::WorldEvents *events) {
     using namespace Ruins;
     auto &l=level(site);
+    if(l.blockout){pilotCompose(false);return;}
     structures(m);
     if(!m.sanctum) {
         unsigned saved=tint;
@@ -505,6 +517,7 @@ inline void Gallery::compose(const Motion &m, const Ruins::WorldEvents *events) 
 }
 
 inline void Gallery::foreground(const Motion &m) {
+    if(Ruins::level(site).blockout){pilotCompose(true);return;}
     using namespace Ruins;
     if(m.sanctum) return;
     if(site==Spring) {

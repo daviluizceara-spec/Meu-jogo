@@ -14,7 +14,7 @@ pkg="$bin/PkgTool.Core"
 "$pkg" sfo_new "$sfo"
 entry(){ "$pkg" sfo_setentry "$sfo" "$1" --type "$2" --maxsize "$3" --value "$4"; }
 entry APP_TYPE Integer 4 1
-entry APP_VER Utf8 8 01.51
+entry APP_VER Utf8 8 01.52
 entry ATTRIBUTE Integer 4 0
 entry CATEGORY Utf8 4 gd
 entry CONTENT_ID Utf8 48 "$cid"
@@ -22,7 +22,7 @@ entry DOWNLOAD_DATA_SIZE Integer 4 0
 entry SYSTEM_VER Integer 4 0
 entry TITLE Utf8 128 "Travessia"
 entry TITLE_ID Utf8 12 "$id"
-entry VERSION Utf8 8 01.51
+entry VERSION Utf8 8 01.52
 "${HOST_CXX:-g++}" -std=c++14 -O2 tools/ps4_terrain.cpp -o ./bake_terrain
 ./bake_terrain
 python3 tools/interface.py --console

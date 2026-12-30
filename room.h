@@ -231,7 +231,8 @@ struct Room {
             m.camY += amount * .63f * cosf(1.2f * t);
         }
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
-        const bool blockout = m.site >= 0 && !m.sanctum && Ruins::level(m.site).blockout;
+        const bool pilot = m.site >= 0 && !m.sanctum && Ruins::level(m.site).blockout;
+        const bool blockout = pilot && fight && fight->lab.boxes;
         bool lit=false;
         bool enhanced=fight && m.site>=0 && vfx.cfg.quality;
         if(fight)vfx.update({dst,cx,cy,zoom},m,*fight,lighting.cfg);
@@ -270,7 +271,7 @@ struct Room {
                 g.compose(m,journey ? &journey->journal.events : nullptr);
                 if(lit&&!m.sanctum)Light::Reflection::draw(lighting.cfg,g.view,m.site,m.time);
                 g.view=world;
-                if(!m.sanctum) decor.draw(g);
+                if(!m.sanctum && !pilot) decor.draw(g);
                 if (m.site==Ruins::Spring) {
                     spring->draw(world,m,stone,rest,true,enhanced);
                     if (!(m.flags & Ruins::Victory))

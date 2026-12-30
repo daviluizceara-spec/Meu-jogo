@@ -289,6 +289,8 @@ struct Room {
                     }
                     if (auto p=l.find(Ruins::Dock))
                         props.put(world,m.flags&Ruins::Ferry?"balsa_ativa":"balsa_travada",p->x,p->y);
+                    if(journey&&!m.sanctum)
+                        g.landmarks(journey->journal.events,journey->memory,journey->hatchOpening);
                     Scenery::markers(world,m);
                 }
             }
@@ -439,6 +441,11 @@ struct Room {
                 if (flare > .06f)
                     pulse = {m.site, int(boss.x + (boss.face * 74)), int(boss.y) - 285, 540,
                              boss.opening() > .4f ? 0xffa06cu : 0xa3eee6u, flare * .55f, 2, .36f};
+            }
+            if(journey && journey->memory && !m.sanctum){
+                float t=float(Special::duration-journey->memory)/Special::duration;
+                pulse={m.site,3440,2580,710,0xa9bcff,
+                       .46f*Motion::ease(t*7)*Motion::ease((1-t)*4),2.35f,.21f};
             }
             lighting.apply(m, reducedGraphics ? nullptr : curve, pulse.r ? &pulse : nullptr,journey ? &journey->journal.events : nullptr);
         } else if(curve&&!reducedGraphics) Light::System::gradeOnly(dst,*curve);

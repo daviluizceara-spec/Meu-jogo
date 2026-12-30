@@ -448,7 +448,6 @@ inline void Gallery::compose(const Motion &m, const Ruins::WorldEvents *events) 
         put(83,2928,1154,246); put(84,1821,931,152);
         put(85,435,1191,189); put(85,5472,1461,-205);
         put(87,1318,936,155); put(87,4922,1609,-180);
-        put(100,5120,1383,171); lamp(5120,1295,139);
         put(97,1546,948,411); far(98,3158,1701,1060);
         break;
     case Shrine:

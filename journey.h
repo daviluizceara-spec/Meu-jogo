@@ -4,6 +4,7 @@
 #include "passage.h"
 #include "story.h"
 #include "interativos.h"
+#include "special.h"
 #include <initializer_list>
 
 struct Journey {
@@ -18,6 +19,8 @@ struct Journey {
     int banner=0, bellKick=0, bellCooldown=0;
     int timer = 0, note = 0, toast = 0, toastSpan=300;
     bool airborne = false, dashed = false;
+    int specialSite=-1, memory=0, hatchOpening=0;
+    bool pilgrimGift=false, chamberAttempt=false;
     const char *message = nullptr;
     static constexpr int bellTime = 120 * 16, flightTime = 120 * 4;
     void announce(const char *text) {
@@ -139,7 +142,7 @@ struct Journey {
     int crossing=0, link=-1, departure=-1;
     Ruins::Side direction=Ruins::Inside;
     int blendTime()const {return crossing?0:fade;}
-    Block arena[Ruins::Level::maxBlocks + 1];
+    Block arena[Ruins::Level::maxBlocks + 2];
     void begin(Combat &c, Motion &m, const char *folder) {
         journal.open(folder);
         enterSaved(c,m);
@@ -180,6 +183,9 @@ struct Journey {
         banner=216;
         bellKick=bellCooldown=0;
         book.resetRoom();
+        specialSite=Special::group(id);
+        memory=hatchOpening=0;
+        pilgrimGift=chamberAttempt=false;
         auto life = c.life;
         auto &l = level(id);
         if (defeated.size() != world().levels.size()) defeated.resize(world().levels.size(), 0);
@@ -247,15 +253,42 @@ struct Journey {
         heroAnimation = {};
         m.flags = flags;
         interactives.enter(m,flags);
-        if(interactives.closed()){
-            std::copy_n(l.blocks,l.count,arena);
-            arena[l.count]=interactives.barrier();
-            m.terrain={l.count+1,arena};
-        }
+        barriers(m);
         abilities(c, m);
         timer = note = wait = 0;
         visits.insert(id);
         journal.visited=visits;
+    }
+    void barriers(Motion &m){
+        if(m.sanctum) return;
+        const auto &l=Ruins::level(m.site);
+        const bool wall=interactives.closed();
+        const bool hatch=specialSite==Special::Colosso && !journal.events.count(Special::shortcut);
+        m.terrain={l.count,l.blocks};
+        if(hatch || wall){
+            std::copy_n(l.blocks,l.count,arena);
+            int count=l.count;
+            if(wall) arena[count++]=interactives.barrier();
+            if(hatch) arena[count++]=Special::hatch;
+            m.terrain={count,arena};
+        }
+    }
+    bool remember(std::initializer_list<const char *> states){
+        const char *added[4]={};
+        int count=0;
+        for(auto state:states) if(journal.events.insert(state).second) added[count++]=state;
+        if(!count || journal.commit(checkpoint,flags,journal.current.story(),learned,journal.current.inactive()))
+            return true;
+        for(int i=0;i<count;++i) journal.events.erase(added[i]);
+        return false;
+    }
+    bool specialReward(int place){
+        const auto &item=Special::items[place];
+        bool success=place==Special::Peregrinos
+            ? remember({item.claimed,item.id,Special::conversation})
+            : remember({item.claimed,item.id});
+        if(success) announce(item.entry.name);
+        return success;
     }
     void store(Motion &m) {
         m.flags = flags;
@@ -344,22 +377,75 @@ struct Journey {
         }
         return best;
     }
-    int encounter(const Combat &c, const Motion &m) const {
-        if (fade || wait || timer || m.site<0 || m.sanctum || !m.grounded || m.stun || m.burst ||
-            c.lab.open || c.freeze || !c.life.alive() || c.life.channel || c.action.kind!=Cut::None || near(m))
-            return -1;
-        if ((c.foe.phase!=Vespera::Gone && hypotf(c.foe.x-m.x,c.foe.y-m.y+132)<750) ||
-            (c.pair && c.nacar.phase!=Nacar::Gone && hypotf(c.nacar.x-m.x,c.nacar.y-m.y+132)<750))
-            return -1;
-        return book.closest(m,journal.current.story());
+    bool canRead(const Combat &c,const Motion &m) const {
+        return !fade && !wait && !timer && m.site>=0 && !m.sanctum && m.grounded && !m.stun && !m.burst &&
+               !c.lab.open && !c.freeze && c.life.alive() && !c.life.channel && c.action.kind==Cut::None && !near(m) &&
+               (c.foe.phase==Vespera::Gone || hypotf(c.foe.x-m.x,c.foe.y-m.y+132)>=750) &&
+               (!c.pair || c.nacar.phase==Nacar::Gone || hypotf(c.nacar.x-m.x,c.nacar.y-m.y+132)>=750);
+    }
+    int encounter(const Combat &c,const Motion &m) const {
+        return canRead(c,m)?book.closest(m,journal.current.story()):-1;
+    }
+    Special::Action specialNear(const Combat &c,const Motion &m) const {
+        using namespace Special;
+        if(specialSite<0 || !canRead(c,m)) return None;
+        Special::Action pick=None;
+        float dist=101;
+        for(const auto &a:anchors){
+            if(a.place!=specialSite || fabsf(m.y-a.y)>5 ||
+               (a.action==Memory && (!journal.events.count(seen) || journal.events.count(items[Sino].claimed))) ||
+               (a.action==Winch && journal.events.count(shortcut)) ||
+               (a.action==Diary && !journal.events.count(conversation))) continue;
+            float dx=fabsf(m.x-a.x);
+            if(dx<dist && m.clearLine(m.x,m.y-96,a.x,a.y-96)){dist=dx;pick=a.action;}
+        }
+        return pick;
+    }
+    bool useSpecial(Special::Action target,Motion &m) {
+        using namespace Special;
+        switch(target){
+        case Inscription:
+            if(remember({seen})) {memory=duration; announce(present);}
+            else announce("Falha ao salvar. Tente novamente.");
+            return true;
+        case Memory:
+            if(!specialReward(Sino)) announce("Falha ao salvar. Tente novamente.");
+            return true;
+        case Relic:
+            if(!journal.events.count(items[Colosso].claimed)){
+                if(!specialReward(Colosso)) announce("Falha ao salvar. Tente novamente.");
+            }else book.startLocal(names[Colosso],inside,1);
+            return true;
+        case Winch:
+            if(remember({shortcut})){
+                barriers(m);
+                hatchOpening=96;
+                announce("A passagem inferior está aberta.");
+            }else announce("Falha ao salvar. Tente novamente.");
+            return true;
+        case Pilgrim:
+            pilgrimGift=!journal.events.count(conversation);
+            book.startLocal("Peregrino",pilgrim,pilgrimGift?4:3);
+            return true;
+        case Diary:
+            book.startLocal("Diário de viagem",diary,flags&Ruins::Victory?3:flags&(Ruins::Clasp|Ruins::Chorus)?2:1);
+            return true;
+        default: return false;
+        }
     }
     // Called once per input poll, not once per physics substep.
-    bool interact(const Combat &c,const Motion &m,Tale::Command cmd,bool use,int steps) {
+    bool interact(const Combat &c,Motion &m,Tale::Command cmd,bool use,int steps) {
         book.tick(steps);
         if (book.open()) {
             if(m.site<0 || fade || (book.npc>=0 && Tale::people[book.npc].site!=m.site))
                 cmd.cancel=true;
+            if(pilgrimGift && book.local && cmd.confirm && !cmd.cancel && !cmd.back && book.page+1==book.pages &&
+               !specialReward(Special::Peregrinos)){
+                book.failure=true;
+                return true;
+            }
             book.input(cmd,journal,checkpoint,flags);
+            if(!book.local) pilgrimGift=false;
             return true;
         }
         if(cmd.cancel) return false;
@@ -369,7 +455,7 @@ struct Journey {
         }
         if(!use) return false;
         int k=encounter(c,m);
-        if(k<0) return false;
+        if(k<0) return useSpecial(specialNear(c,m),m);
         book.start(k,journal,checkpoint,flags);
         return true;
     }
@@ -391,6 +477,8 @@ struct Journey {
         }
         abilities(c,m);
         if (discovery) --discovery;
+        if(memory && --memory==390) announce(Special::past);
+        if(hatchOpening) --hatchOpening;
         if(crossing && leaving){
             if(++fade<=Crossing::fadeOut)return;
             float vx=m.vx,vy=m.vy,clock=m.time;
@@ -452,8 +540,7 @@ struct Journey {
         c.step(m, in, cut);
         if(!frozen&&!book.open()&&!m.sanctum&&c.life.alive()&&interactives.step(m,c)){
             flags|=Discovered;
-            const auto &l=level(m.site);
-            m.terrain={l.count,l.blocks};
+            barriers(m);
             store(m);
         }
         if (!c.life.alive()) {
@@ -469,6 +556,14 @@ struct Journey {
                 travel(Shrine, p->x, p->y);
             }
             return;
+        }
+        if(specialSite==Special::Colosso && !chamberAttempt && m.grounded && m.x>5040 && m.x<5430 &&
+           fabsf(m.y-3952)<4){
+            chamberAttempt=true;
+            if(!journal.events.count(Special::chamber)){
+                if(remember({Special::chamber})) announce(Special::inside[0]);
+                else announce("Falha ao salvar. Tente novamente ao retornar.");
+            }
         }
         challenges(c, m);
         auto &dead = defeated[m.site];

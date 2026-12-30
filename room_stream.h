@@ -14,12 +14,13 @@ struct RoomStream {
         int sky=-1, npc=-1;
         std::array<char,97> external{};
         bool spring=false, boss=false, valid=false;
+        int local=-1;
         bool sameSky(const Key &other) const {
             return external==other.external && (external[0] || sky==other.sky);
         }
         bool operator==(const Key &other) const {
             return valid==other.valid && sameSky(other) && npc==other.npc &&
-                   spring==other.spring && boss==other.boss;
+                   spring==other.spring && boss==other.boss && local==other.local;
         }
     };
     struct Bundle {
@@ -28,9 +29,10 @@ struct RoomStream {
         std::shared_ptr<unsigned char> portrait;
         std::shared_ptr<Nascente> spring;
         std::shared_ptr<GuardianArt> boss;
+        std::shared_ptr<Gallery::LocalArt> local;
         size_t bytes(const NpcArt &npcs) const {
             return (sky?sky->bytes():0) + (portrait?size_t(npcs.banks[key.npc].size):0) +
-                   (spring?spring->residentBytes():0) + (boss?boss->residentBytes():0);
+                   (spring?spring->residentBytes():0) + (boss?boss->residentBytes():0) + (local?local->bytes():0);
         }
     };
 
@@ -50,6 +52,7 @@ struct RoomStream {
         if(site==-1) return {-1,-1,{},false,duel,true};
         if(!Ruins::world().contains(site)) return {};
         Key key{Gallery::skyId(site),Tale::resident(site),{},site==Ruins::Spring,site==Ruins::Shrine,true};
+        key.local=Special::group(site);
         const auto &external=Ruins::level(site).panorama;
         if(external.size()>=key.external.size()) return {};
         std::copy(external.begin(),external.end(),key.external.begin());
@@ -72,6 +75,7 @@ struct RoomStream {
             if(key.npc==from.key.npc && from.portrait) next.portrait=from.portrait;
             if(key.spring && from.spring) next.spring=from.spring;
             if(key.boss && from.boss) next.boss=from.boss;
+            if(key.local==from.key.local) next.local=from.local;
         };
         reuse(resident);
         if(status==Ready) reuse(staged);
@@ -89,7 +93,8 @@ struct RoomStream {
 
         const bool needSky=key.sky>=0 && !staged.sky;
         const bool needsRead=needSky || (key.npc>=0 && !staged.portrait) ||
-                             (key.spring && !staged.spring) || (key.boss && !staged.boss);
+                             (key.spring && !staged.spring) || (key.boss && !staged.boss) ||
+                             (key.local>=0 && !staged.local);
         if(!needsRead) return status=Ready;
         ++jobs;
         if(needSky) ++panoramaReads;
@@ -122,6 +127,7 @@ struct RoomStream {
         resident=std::move(staged);
         staged={};
         status=Failed;
+        gallery.local=resident.local.get();
         gallery.panorama=resident.sky.get();
         gallery.active=resident.key.external[0]?-1:resident.key.sky;
         npcs.active=resident.key.npc;
@@ -186,7 +192,8 @@ private:
         return (next.sky && next.sky!=resident.sky ? next.sky->bytes() : 0) +
                (next.portrait && next.portrait!=resident.portrait?size_t(npcs.banks[next.key.npc].size):0) +
                (next.spring && next.spring!=resident.spring?next.spring->residentBytes():0) +
-               (next.boss && next.boss!=resident.boss?next.boss->residentBytes():0);
+               (next.boss && next.boss!=resident.boss?next.boss->residentBytes():0) +
+               (next.local && next.local!=resident.local?next.local->bytes():0);
     }
     size_t workingBytes(const Bundle &next) const {
         constexpr size_t MiB=1024u*1024;
@@ -196,7 +203,8 @@ private:
             (next.key.sky>=0 && !next.sky?40*MiB:0)+
             (next.key.npc>=0 && !next.portrait?size_t(npcs.banks[next.key.npc].size):0)+
             (next.key.spring && !next.spring?112*MiB:0)+
-            (next.key.boss && !next.boss?28*MiB:0);
+            (next.key.boss && !next.boss?28*MiB:0)+
+            (next.key.local>=0 && !next.local?16*MiB:0);
     }
     bool complete(Bundle &b) const {
         if(b.key.sky>=0 && !b.sky){
@@ -215,6 +223,10 @@ private:
             b.boss=std::make_shared<GuardianArt>();
             if(!b.boss->load()) return false;
         }
+        if(b.key.local>=0 && !b.local){
+            b.local=std::make_shared<Gallery::LocalArt>();
+            if(!gallery.readLocal(b.key.local,*b.local)) return false;
+        }
         return true;
     }
     void loadCandidate(){
@@ -223,7 +235,7 @@ private:
         } catch(const std::bad_alloc &) {
             // Keep the currently presented room pinned on allocation failure.
         }
-        staged.sky.reset(); staged.portrait.reset(); staged.spring.reset(); staged.boss.reset();
+        staged.sky.reset(); staged.portrait.reset(); staged.spring.reset(); staged.boss.reset(); staged.local.reset();
         status=Failed;
     }
 };

@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Locais especiais 13.6.9.5 · build 01.54
+
+[**Windows x64 (.exe)**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.54-especiais-windows/docs/world-reconstruction/especiais-13695/Travessia-154-especiais.exe) · [**PS4 OpenOrbis (.pkg)**](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.54-especiais-ps4/docs/world-reconstruction/especiais-13695/Travessia-154-especiais.pkg) · [Capturas e testes](docs/world-reconstruction/especiais-13695/)
+
 ## Luz e profundidade 13.6.8 · build 01.53
 
 [**Windows x64 (.exe)**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.53-luz-windows/docs/world-reconstruction/luz-1368/Travessia-153-luz.exe) · [**PS4 OpenOrbis (.pkg)**](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.53-luz-ps4/docs/world-reconstruction/luz-1368/Travessia-153-luz.pkg) · [Comparações e medidas](docs/world-reconstruction/luz-1368/)

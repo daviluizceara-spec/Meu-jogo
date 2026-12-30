@@ -55,12 +55,19 @@ struct Book {
     int npc=-1,node=0,page=0,cursor=0,record=-1,age=0,notice=0,item=-1;
     int clock=0, gesture=0;
     bool failure=false;
-    bool open() const {return npc>=0 || record>=0;}
+    const char *localTitle=nullptr;
+    const char *const *local=nullptr;
+    int pages=0;
+    bool open() const {return npc>=0 || record>=0 || local;}
+    void startLocal(const char *title,const char *const *lines,int count){
+        localTitle=title; local=lines; pages=count;
+        page=age=0; failure=false;
+    }
     const Node &line() const {return people[npc].nodes[node];}
     bool last() const {return page+1==line().pages;}
     void close(){
         if(npc>=0) gesture=126;
-        npc=record=-1; failure=false; clock=0;
+        npc=record=-1; local=nullptr; failure=false; clock=0;
     }
     void resetRoom(){ *this=Book{}; }
     void tick(int steps){
@@ -104,6 +111,11 @@ struct Book {
     }
     void input(Command cmd,Journal &j,int rest,int flags){
         if(cmd.cancel){close();return;}
+        if(local){
+            if(cmd.back || (cmd.confirm && page+1==pages)) close();
+            else if(cmd.confirm){++page;age=0;}
+            return;
+        }
         if(record>=0){
             if(cmd.back || cmd.log) record=-1;
             else if(cmd.up || cmd.down) record=(record+(cmd.up?3:1))%4;

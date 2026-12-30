@@ -126,6 +126,7 @@ struct Menus {
         return site < Ruins::Count ? Ruins::campaignRooms[site].caption : Ruins::level(site).name;
     }
     Abilities::Mask relicMask=0;
+    unsigned landmarkRelics=0;
     int category=0, entry=-1;
     static bool diaryMatch(const Tale::Person &p,unsigned bits,int filter) {
         if(filter==2){
@@ -138,6 +139,8 @@ struct Menus {
     }
     void listRelics(const Journal &journal) {
         relicMask=Progression::earned(journal.current.region(),journal.current.powers());
+        landmarkRelics=0;
+        for(int i=0;i<3;++i) if(journal.events.count(Special::items[i].id)) landmarkRelics|=1u<<i;
     }
     static bool belongs(const Abilities::Definition &item,int cat) {
         return item.kind==(cat==0?Abilities::Charm:cat==1?Abilities::Lume:Abilities::Health);
@@ -155,15 +158,22 @@ struct Menus {
         default: return Feather;
         }
     }
+    static int landmarkIndex(const Abilities::Definition &entry) {
+        for(int i=0;i<3;++i) if(&entry==&Special::items[i].entry) return i;
+        return -1;
+    }
     const Abilities::Definition *relic(int index) const {
         for (const auto &item:Abilities::catalog)
             if(belongs(item,category) && (relicMask&item.power) && index--==0)return &item;
+        if(category==0) for(int i=0;i<3;++i)
+            if((landmarkRelics&(1u<<i)) && index--==0) return &Special::items[i].entry;
         return nullptr;
     }
     int relicCount() const {
         int n=0;
         for(const auto &item:Abilities::catalog)
             if(belongs(item,category)&&(relicMask&item.power))++n;
+        if(category==0) for(int i=0;i<3;++i) n+=bool(landmarkRelics&(1u<<i));
         return n;
     }
     static constexpr int skillCount=5;
@@ -205,7 +215,7 @@ struct Menus {
         switch (page) {
         case Home: return {294,UiV3::titleRows[1]+UiV3::titleRows[2]*k+offset,612,58};
         case Pause: return {670,UiV3::pauseRows[1]+UiV3::pauseRows[2]*k+offset,580,61};
-        case Relics: return relicMask&&relic(k)?SDL_Rect{UiV3::items[0]+k*125,UiV3::items[1]+offset,103,103}:SDL_Rect{};
+        case Relics: return relic(k)?SDL_Rect{UiV3::items[0]+k*125,UiV3::items[1]+offset,103,103}:SDL_Rect{};
         case Skills: return skillBox(k);
         case SettingsPage: return {427,270+64*k+offset,1096,55};
         case Load: return {270,302+offset,1380,124};
@@ -565,7 +575,7 @@ struct Menus {
         u.footer((std::string(mapHelp)+"    "+back).c_str());
     }
     void draw(unsigned *dst, const Journey &j, const Motion &m, const NpcArt &npc, const Preferences &prefs,
-              bool full) const {
+              bool full,const Gallery *art=nullptr) const {
         using namespace Interface;
         Canvas u{dst};
         const char *back = pad ? "Círculo · Voltar" : "Esc · Voltar";
@@ -637,10 +647,14 @@ struct Menus {
                 auto &item=*relic(i);
                 u.rect(r.x,y,r.w,r.h,night,126);
                 u.rect(r.x,y+r.h-1,r.w,1,i==row?ivory:seam,alpha);
-                u.stamp(itemArt(item),r.x+r.w/2,y+r.h/2,i==row?255:160);
+                int icon=landmarkIndex(item), a=i==row?255:160;
+                if(icon>=0 && art) art->relicIcon(dst,icon,r.x+r.w/2,y+r.h/2+u.dy,a);
+                else u.stamp(itemArt(item),r.x+r.w/2,y+r.h/2,a);
             }
             if(selected){
-                u.stamp(itemArt(*selected),1450,368,alpha);
+                int icon=landmarkIndex(*selected);
+                if(icon>=0 && art) art->relicIcon(dst,icon,1450,368+u.dy,alpha);
+                else u.stamp(itemArt(*selected),1450,368,alpha);
                 u.text(Menu,1450,526,selected->name,ivory,2,alpha);
                 u.stamp(Filigree,1450,578,alpha);
                 u.wrap(Body,1220,671,470,selected->description,ivory);

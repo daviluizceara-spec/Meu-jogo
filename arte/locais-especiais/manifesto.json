@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "stage": "13.6.9.4",
+  "region": "Ruínas do Silêncio",
+  "target_engine": "Travessia — C++/SDL2",
+  "total_new_png": 16,
+  "scope": "Três locais opcionais; não altera mapas ou sistemas. Letras são apenas referências de planejamento, resolver para IDs estáveis no registro atual.",
+  "art_direction": "Ilustração dark fantasy 2D autoral baseada no guia visual especial aprovado. Sem redimensionamento, com alpha original com limpeza de ruído (valores de 0 a 4 em 255 zerados) e margens de 4 px.",
+  "assets": [
+    {
+      "id": "ruinas.especial.sino.sino_rachado",
+      "path": "assets/sino/sino_rachado.png",
+      "familia": "sino",
+      "local": "Coro",
+      "sala_referencia_planejamento": "H",
+      "role": "marco",
+      "width": 393,
+      "height": 467,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.008565
+      ],
+      "sha256": "deec27de3baa977c190c162efd6746a7833ae3e38d3f1b39414624b18a91b643",
+      "usage": "Suspender pelo olhal central, com viga e correntes acima; evitar obstruir a rota principal.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        79,
+        36,
+        385,
+        459
+      ]
+    },
+    {
+      "id": "ruinas.especial.sino.viga_correntes",
+      "path": "assets/sino/viga_correntes.png",
+      "familia": "sino",
+      "local": "Coro",
+      "sala_referencia_planejamento": "H",
+      "role": "estrutura",
+      "width": 481,
+      "height": 296,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.013514
+      ],
+      "sha256": "624691b7607ae72a1446bf72b2ed8855049ea4eb1dd323e646726be2aec8a8ed",
+      "usage": "Ancorar a viga em paredes ou teto; alinhar o ponto de suspensão ao olhal do sino.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        531,
+        130,
+        473,
+        288
+      ]
+    },
+    {
+      "id": "ruinas.especial.sino.procissao_memoria",
+      "path": "assets/sino/procissao_memoria.png",
+      "familia": "sino",
+      "local": "Coro",
+      "sala_referencia_planejamento": "H",
+      "role": "vfx",
+      "width": 419,
+      "height": 317,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.987382
+      ],
+      "sha256": "f3b89c1e029c32157815d902ce0bcc16acb1466f86c12aedf65b6b34f78bd6e2",
+      "usage": "Grupo espectral estático; deslocamento suave e fade em camada não sólida; não são NPCs.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        1059,
+        149,
+        411,
+        309
+      ]
+    },
+    {
+      "id": "ruinas.especial.sino.inscricao_antiga",
+      "path": "assets/sino/inscricao_antiga.png",
+      "familia": "sino",
+      "local": "Coro",
+      "sala_referencia_planejamento": "H",
+      "role": "interativo",
+      "width": 297,
+      "height": 408,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.990196
+      ],
+      "sha256": "8dd90b2b4461c0373ac09680530d8f4d020771dadc1d356cb6a2bff07a65d787",
+      "usage": "Encostar em pedra ou embutir na parede; associar interação explícita para leitura.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        123,
+        563,
+        289,
+        400
+      ]
+    },
+    {
+      "id": "ruinas.especial.sino.fragmento_memoria",
+      "path": "assets/sino/fragmento_memoria.png",
+      "familia": "sino",
+      "local": "Coro",
+      "sala_referencia_planejamento": "H",
+      "role": "recompensa",
+      "width": 189,
+      "height": 406,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.5
+      ],
+      "sha256": "d988f30a87cba50a8d55f27b0f4ca8da0184bdb1bea6dff146c807b1e6009a5a",
+      "usage": "Ícone e coleta única; tamanho definido pelo sistema de itens.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        666,
+        554,
+        181,
+        398
+      ]
+    },
+    {
+      "id": "ruinas.especial.sino.ressonancia_interrompida",
+      "path": "assets/sino/ressonancia_interrompida.png",
+      "familia": "sino",
+      "local": "Coro",
+      "sala_referencia_planejamento": "H",
+      "role": "vfx",
+      "width": 376,
+      "height": 319,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.5
+      ],
+      "sha256": "c25d49393f9cd5c1047d5a941bb73e09e9bf59152bfa6266d8bcfda501f71c95",
+      "usage": "Sobrepor ao sino como uma textura de ressonância; animar escala e opacidade por código existente.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        1081,
+        585,
+        368,
+        311
+      ]
+    },
+    {
+      "id": "ruinas.especial.colosso.cabeca_partida",
+      "path": "assets/colosso/cabeca_partida.png",
+      "familia": "colosso",
+      "local": "Abismo",
+      "sala_referencia_planejamento": "D",
+      "role": "marco",
+      "width": 693,
+      "height": 489,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.99182
+      ],
+      "sha256": "0277c2ce6aeef59b3ade5d0e9ded7cc0927f93020435e7647164de11b989677a",
+      "usage": "Base sobre rocha; abertura deve coincidir com passagem realmente navegável definida no LDtk.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        40,
+        13,
+        685,
+        481
+      ]
+    },
+    {
+      "id": "ruinas.especial.colosso.mao_antebraco",
+      "path": "assets/colosso/mao_antebraco.png",
+      "familia": "colosso",
+      "local": "Abismo",
+      "sala_referencia_planejamento": "D",
+      "role": "estrutura",
+      "width": 683,
+      "height": 382,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.989529
+      ],
+      "sha256": "90f91793f78cfeb7b0980786a5a47ea7900bca5104df6fe2f8212311e29b0f6a",
+      "usage": "Apoiar nos estratos rochosos; parte do contorno do cenário, não plataforma solta.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        818,
+        111,
+        675,
+        374
+      ]
+    },
+    {
+      "id": "ruinas.especial.colosso.guincho_contrapeso",
+      "path": "assets/colosso/guincho_contrapeso.png",
+      "familia": "colosso",
+      "local": "Abismo",
+      "sala_referencia_planejamento": "D",
+      "role": "interativo",
+      "width": 667,
+      "height": 468,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.991453
+      ],
+      "sha256": "56f55b23efd3a65e1250c38432e65cd26f219db8921abac0e96288a2ee5e6a32",
+      "usage": "Arte estática composta para ambientação do mecanismo; não mover a imagem inteira.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        53,
+        534,
+        659,
+        460
+      ]
+    },
+    {
+      "id": "ruinas.especial.colosso.reliquia_ancestral",
+      "path": "assets/colosso/reliquia_ancestral.png",
+      "familia": "colosso",
+      "local": "Abismo",
+      "sala_referencia_planejamento": "D",
+      "role": "recompensa",
+      "width": 165,
+      "height": 439,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.5
+      ],
+      "sha256": "da5337b53f8558399151059dcd76a7a29d3afdc4d9ece7680d9aa6753bcddd85",
+      "usage": "Fragmento de relíquia, coleta única por ID.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        1074,
+        544,
+        157,
+        431
+      ]
+    },
+    {
+      "id": "ruinas.especial.peregrinos.abrigo_bordado",
+      "path": "assets/peregrinos/abrigo_bordado.png",
+      "familia": "peregrinos",
+      "local": "Vigília",
+      "sala_referencia_planejamento": "I",
+      "role": "estrutura",
+      "width": 440,
+      "height": 410,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.990244
+      ],
+      "sha256": "11b88cdc5eb36ee165d418e2e872fded807a0b5299a34afa81e5a41d344de49b",
+      "usage": "Apoiar os dois postes sobre piso contínuo; usar como abrigo e não como plataforma.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        66,
+        60,
+        432,
+        402
+      ]
+    },
+    {
+      "id": "ruinas.especial.peregrinos.peregrino_sentado",
+      "path": "assets/peregrinos/peregrino_sentado.png",
+      "familia": "peregrinos",
+      "local": "Vigília",
+      "sala_referencia_planejamento": "I",
+      "role": "npc",
+      "width": 355,
+      "height": 385,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.98961
+      ],
+      "sha256": "b92a384697f8abc55e73ee4fc59aba9909c2757b3251547bf90abc5914e2780e",
+      "usage": "Pose sentada com banco incorporado; interação pelo sistema existente; sem quadros de animação novos.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        596,
+        93,
+        347,
+        377
+      ]
+    },
+    {
+      "id": "ruinas.especial.peregrinos.altar_velas",
+      "path": "assets/peregrinos/altar_velas.png",
+      "familia": "peregrinos",
+      "local": "Vigília",
+      "sala_referencia_planejamento": "I",
+      "role": "marco",
+      "width": 379,
+      "height": 458,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.991266
+      ],
+      "sha256": "25494d3c5550530c05e7b570c0e19a7a8030da76c12f57dcf4aeb27b30ce6c42",
+      "usage": "Encostar à parede e usar luz pontual moderada; a base deve apoiar-se no chão.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        1102,
+        46,
+        371,
+        450
+      ]
+    },
+    {
+      "id": "ruinas.especial.peregrinos.diario_viagem",
+      "path": "assets/peregrinos/diario_viagem.png",
+      "familia": "peregrinos",
+      "local": "Vigília",
+      "sala_referencia_planejamento": "I",
+      "role": "interativo",
+      "width": 394,
+      "height": 305,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.986885
+      ],
+      "sha256": "099ecfda5c0d55b2454a9856ff8e9e5fe5e8425254bda4522e57a69a5840394e",
+      "usage": "Apoiar em mesa ou pedestal existentes; leitura por proximidade.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        75,
+        636,
+        386,
+        297
+      ]
+    },
+    {
+      "id": "ruinas.especial.peregrinos.amuleto_viajante",
+      "path": "assets/peregrinos/amuleto_viajante.png",
+      "familia": "peregrinos",
+      "local": "Vigília",
+      "sala_referencia_planejamento": "I",
+      "role": "recompensa",
+      "width": 283,
+      "height": 396,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.5
+      ],
+      "sha256": "ad41ef77e8a48b5f33367b4b752880b4b39e0c05434feb6e28a3a6e1ff4e2950",
+      "usage": "Ícone para item existente ou novo registro de item; não criar outro subsistema.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        634,
+        563,
+        275,
+        388
+      ]
+    },
+    {
+      "id": "ruinas.especial.peregrinos.lanterna_suporte",
+      "path": "assets/peregrinos/lanterna_suporte.png",
+      "familia": "peregrinos",
+      "local": "Vigília",
+      "sala_referencia_planejamento": "I",
+      "role": "luz",
+      "width": 253,
+      "height": 386,
+      "format": "RGBA8 PNG",
+      "pivot_normalizado": [
+        0.5,
+        0.989637
+      ],
+      "sha256": "88c63d60b13242be3e9671bb6f36fde12892eaaf4f9d9220e1f2f9c88c877cc3",
+      "usage": "Poste apoiado no piso; ponto de luz na chama, sem duplicar brilho já pintado.",
+      "collision_source": "LDtk / componentes existentes; nenhuma colisão inferida do PNG",
+      "animation": "static_frame",
+      "source_crop_px": [
+        1146,
+        562,
+        245,
+        378
+      ]
+    }
+  ]
+}

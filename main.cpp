@@ -412,7 +412,7 @@ struct Game {
             animationDirty|=nav.page==Menus::Home&&!room.reduceUi;
             if(dirty||keys.redraw||(animationDirty&&now-lastPaint>=animationInterval)){
                 if(nav.page==Menus::Pause) Interface::Kit::paintHalf(pixels(),still);
-                nav.draw(pixels(),j,m,room.npcs,prefs,windowFlags()&SDL_WINDOW_FULLSCREEN);
+                nav.draw(pixels(),j,m,room.npcs,prefs,windowFlags()&SDL_WINDOW_FULLSCREEN,&room.gallery);
                 menuFade.draw(pixels());
                 animationDirty=false;
                 lastPaint=now;

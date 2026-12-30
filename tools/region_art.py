@@ -41,20 +41,44 @@ if [r['id'] for r in pilot_rows] != ['ruinas.expansao.' + name for name in order
 for r in pilot_rows:
     assets.append(pilot/r['path'])
     rows.append(dict(r, largura_px=r['width'], altura_px=r['height'], tipo='recorte'))
+special = root/'arte/locais-especiais'
+special_manifest = special/'manifesto.json'
+special_rows = json.loads(special_manifest.read_text(encoding='utf8'))['assets']
+grouped = {
+    'sino': 'sino_rachado viga_correntes procissao_memoria inscricao_antiga fragmento_memoria ressonancia_interrompida',
+    'colosso': 'cabeca_partida mao_antebraco guincho_contrapeso reliquia_ancestral',
+    'peregrinos': 'abrigo_bordado peregrino_sentado altar_velas diario_viagem amuleto_viajante lanterna_suporte',
+}
+order = ['ruinas.especial.'+group+'.'+name for group,names in grouped.items() for name in names.split()]
+if [r['id'] for r in special_rows] != order:
+    raise ValueError('Reconcile special landmark IDs with their composition')
+for r in special_rows:
+    assets.append(special/r['path'])
+    rows.append(dict(r, largura_px=r['width'], altura_px=r['height']))
 if target.exists() and target.stat().st_mtime > max(p.stat().st_mtime for p in
-        assets+[pilot_manifest,layout,kit/'manifesto.json',src/'manifesto.json',src/'composicao.json',Path(__file__)]):
+        assets+[special_manifest,pilot_manifest,layout,kit/'manifesto.json',src/'manifesto.json',src/'composicao.json',Path(__file__)]):
     raise SystemExit
 target.parent.mkdir(exist_ok=True)
 temp = target.resolve().with_suffix('.tmp')
 with temp.open('wb') as out:
     out.write(b'RUI2')
-    for i,(r,path) in enumerate(zip(rows,assets)):
+    icons = [special / special_rows[i]['path'] for i in (4,9,14)]
+    for i,(r,path) in enumerate(zip(rows+[special_rows[i] for i in (4,9,14)],assets+icons)):
         if hashlib.sha256(path.read_bytes()).hexdigest()!=r['sha256']:
             raise ValueError(path)
         im=Image.open(path)
-        if im.size != (r['largura_px'],r['altura_px']) or ('A' in im.getbands()) != r.get('transparente',True):
+        if im.size != (r.get('largura_px',r.get('width')),r.get('altura_px',r.get('height'))) or ('A' in im.getbands()) != r.get('transparente',True):
             raise ValueError(path)
-        if i>=126:
+        if i>=140 and (im.mode!='RGBA' or max(im.size)>768 or
+                      any(not 0<=q<=1 for q in r['pivot_normalizado'])):
+            raise ValueError(path)
+        if i>=156:
+            im=im.convert('RGBa')
+            im.thumbnail((72,72),Image.Resampling.LANCZOS)
+            x,y=im.width//2,im.height//2
+            red,g,b,a=im.split()
+            data=zlib.compress(Image.merge('RGBA',(b,g,red,a)).tobytes(),8)
+        elif i>=126:
             ax,ay=(round(q*n) for q,n in zip(r['pivot_normalizado'],im.size))
             x,y=ax,ay
             red,g,b,a=im.convert('RGBa').split()

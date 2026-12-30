@@ -6,17 +6,28 @@
 #include "spring_stream.h"
 #include "arte/regiao/animacao/ambiente_animacao.h"
 #include <memory>
+#include "special.h"
 
 // RUI2 sprite entries stay shared. Panorama entries are indexed, then read
 // by the room worker only when requested.
 struct Gallery {
-    static constexpr int tileCount=140;
+    static constexpr int iconFirst=Special::first[3], tileCount=iconFirst+3;
     struct Tile {
         int w,h,ax,ay,size;
         size_t offset=0;
         unsigned *pixels = nullptr;
         ~Tile(){free(pixels);}
     } art[tileCount];
+    struct LocalArt {
+        Tile tiles[6];
+        int first=0,count=0;
+        size_t bytes() const {
+            size_t size=0;
+            for(int i=0;i<count;++i) size+=size_t(tiles[i].w)*tiles[i].h*4;
+            return size;
+        }
+    };
+    const LocalArt *local=nullptr;
     struct Panorama {
         int w=0,h=0;
         unsigned *pixels=nullptr;
@@ -85,21 +96,50 @@ struct Gallery {
             offset+=sizeof v;
             t.w=v[0]; t.h=v[1]; t.ax=v[2]; t.ay=v[3]; t.size=v[4]; t.offset=offset;
             bool sky=i<9 || i==33;
+            const int limit=i<Special::first[0]?540:768;
             if(t.size<=0 || t.size>4000000 || t.w<1 || t.h<1 || t.w>2600 || t.h>1600 ||
-               (sky && (t.w<width || t.h<height)) || (!sky && (t.w>540 || t.h>540))) return false;
+               (sky && (t.w<width || t.h<height)) || (!sky && (t.w>limit || t.h>limit))) return false;
             offset+=t.size;
             if(offset>total) return false;
-            if(sky) {if(!f.skip(t.size)) return false; continue;}
-            std::vector<char> packed(t.size);
-            if(!f.read(packed.data(),packed.size())) return false;
-            int expanded=t.w*t.h*4;
-            t.pixels=(unsigned*)malloc(expanded);
-            if(!t.pixels || stbi_zlib_decode_buffer((char*)t.pixels,expanded,packed.data(),t.size)!=expanded)
-                return false;
+            if(sky || (i>=Special::first[0] && i<iconFirst)) {if(!f.skip(t.size)) return false; continue;}
+            if(!decodeTile(f,t)) return false;
+        }
+        return true;
+    }
+    static bool decodeTile(Data &f,Tile &t) {
+        std::vector<char> packed(t.size);
+        if(!f.read(packed.data(),packed.size())) return false;
+        int expanded=t.w*t.h*4;
+        t.pixels=(unsigned*)malloc(expanded);
+        return t.pixels && stbi_zlib_decode_buffer((char*)t.pixels,expanded,packed.data(),t.size)==expanded;
+    }
+    bool readLocal(int group,LocalArt &pack) const {
+        pack.first=Special::first[group];
+        pack.count=Special::first[group+1]-pack.first;
+        Data f(archive());
+        if(!f.skip(art[pack.first].offset)) return false;
+        for(int i=0;i<pack.count;++i) {
+            auto &t=pack.tiles[i];
+            const auto &record=art[pack.first+i];
+            t.w=record.w; t.h=record.h; t.ax=record.ax; t.ay=record.ay; t.size=record.size;
+            if((i && !f.skip(5*sizeof(int))) || !decodeTile(f,t)) return false;
         }
         return true;
     }
 
+    void relicIcon(unsigned *dst,int index,int x,int y,int alpha) const {
+        const auto &t=art[iconFirst+index];
+        x-=t.ax; y-=t.ay;
+        for(int j=0;j<t.h;++j) for(int i=0;i<t.w;++i) {
+            if(x+i<0 || x+i>=width || y+j<0 || y+j>=height) continue;
+            unsigned p=t.pixels[j*t.w+i];
+            if(!p) continue;
+            auto &pixel=dst[(y+j)*width+x+i];
+            const unsigned rb=(((p&0xff00ff)*alpha)>>8)&0xff00ff;
+            const unsigned g=(((p&0xff00)*alpha)>>8)&0xff00;
+            pixel=blend2(pixel,0xff000000,int((p>>24)*alpha/256)) + rb + g;
+        }
+    }
     Ink view{};
     float seconds=0;
     int site=0;
@@ -121,7 +161,12 @@ struct Gallery {
     // World-space widths, signed for reflection. Manifest anchors stay fixed
     // through animation. A hanging override registers a cutout by its top.
     void put(int id,int x,int y,int size,int opacity=256,float speed=1,int tall=0,bool hanging=false) {
-        Tile &t=art[id];
+        const Tile *tile=&art[id];
+        if(id>=Special::first[0]){
+            if(!local || id<local->first || id>=local->first+local->count) return;
+            tile=&local->tiles[id-local->first];
+        }
+        const Tile &t=*tile;
         bool flip=size<0;
         int w=view.project(abs(size)), h=tall?view.project(tall):w*t.h/t.w;
         int X=sx(x,speed),Y=sy(y,speed);
@@ -252,6 +297,9 @@ struct Gallery {
     }
     void compose(const Motion &m, const Ruins::WorldEvents *events=nullptr);
     void foreground(const Motion &m);
+    void landmarks(const Ruins::WorldEvents &events,int vision,int opening);
 };
 #include "relief.h"
 #include "compositions.h"
+
+#include "special_art.h"

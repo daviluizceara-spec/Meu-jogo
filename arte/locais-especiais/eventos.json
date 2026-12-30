@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "stage": "13.6.9.4",
+  "kind": "integration_contract",
+  "region": "Ruínas do Silêncio",
+  "rules": {
+    "all_optional": true,
+    "one_location_per_event": true,
+    "resolve_room_by_registry": true,
+    "reuse_existing_systems": true,
+    "no_new_abilities": true,
+    "no_new_runtime_dependency": true
+  },
+  "events": [
+    {
+      "id": "ruinas.especial.sino",
+      "location_name": "Coro",
+      "planning_room_ref": "H",
+      "label": "O Sino que Esqueceu",
+      "assets_prefix": "ruinas.especial.sino.",
+      "trigger": "interact_inscription",
+      "states": [
+        "unseen",
+        "memory_seen",
+        "reward_claimed"
+      ],
+      "persistent_flags": [
+        "ruinas.sino.memory_seen",
+        "ruinas.sino.reward_claimed"
+      ],
+      "sequence": [
+        "read_present_inscription",
+        "show_replayable_memory",
+        "read_past_clue",
+        "inspect_existing_accessible_niche",
+        "grant_once"
+      ],
+      "memory_visual_seconds_suggested": 7,
+      "player_control_preserved": true,
+      "reward": {
+        "id": "ruinas.item.fragmento_memoria",
+        "grant_once": true,
+        "source_asset": "ruinas.especial.sino.fragmento_memoria"
+      },
+      "requirements": [
+        "plausible suspended monument",
+        "accessible niche",
+        "existing discovery/item support"
+      ]
+    },
+    {
+      "id": "ruinas.especial.colosso",
+      "location_name": "Abismo",
+      "planning_room_ref": "D",
+      "label": "O Colosso Partido",
+      "assets_prefix": "ruinas.especial.colosso.",
+      "trigger": "physical_exploration",
+      "persistent_flags": [
+        "ruinas.colosso.chamber_discovered",
+        "ruinas.colosso.reward_claimed",
+        "ruinas.colosso.shortcut_open"
+      ],
+      "sequence": [
+        "traverse_grounded_remains",
+        "enter_chamber_via_physical_passage",
+        "inspect_relic",
+        "grant_once",
+        "optional_existing_mechanism_opens_shortcut"
+      ],
+      "reward": {
+        "id": "ruinas.item.fragmento_reliquia_ancestral",
+        "grant_once": true,
+        "source_asset": "ruinas.especial.colosso.reliquia_ancestral"
+      },
+      "shortcut": {
+        "optional": true,
+        "required_existing_geometry_and_movable_piece": true,
+        "persistent": true,
+        "do_not_trap_player": true,
+        "if_unsupported": "defer_and_document"
+      },
+      "requirements": [
+        "LDtk-aligned physical chamber",
+        "existing collision and passage registry",
+        "existing item support"
+      ]
+    },
+    {
+      "id": "ruinas.especial.peregrinos",
+      "location_name": "Vigília",
+      "planning_room_ref": "I",
+      "label": "Santuário dos Peregrinos",
+      "assets_prefix": "ruinas.especial.peregrinos.",
+      "trigger": "optional_dialogue",
+      "persistent_flags": [
+        "ruinas.peregrinos.first_conversation",
+        "ruinas.peregrinos.reward_claimed"
+      ],
+      "sequence": [
+        "enter_rest_area",
+        "optional_first_dialogue",
+        "grant_once",
+        "read_journal",
+        "return_after_approved_story_milestones"
+      ],
+      "reward": {
+        "id": "ruinas.item.amuleto_viajante",
+        "grant_once": true,
+        "source_asset": "ruinas.especial.peregrinos.amuleto_viajante",
+        "effect_candidate": {
+          "resource": "Lume",
+          "action": "heal",
+          "discount_fraction": 0.1,
+          "stackable": false,
+          "requires_existing_equipment_and_cost_model": true,
+          "requires_positive_cost_floor": true,
+          "status": "pending_balance_validation"
+        }
+      },
+      "journal": {
+        "entry_count": 3,
+        "unlock_rule": "map_to_existing_story_milestones",
+        "texts": "integracao/EVENTOS_E_DIALOGOS.md"
+      },
+      "visitors": {
+        "optional": true,
+        "max_additional_at_once": 2,
+        "use_existing_compatible_npcs": true,
+        "progress_flags": "resolve_existing_milestones"
+      },
+      "requirements": [
+        "existing dialogue and item systems",
+        "safe optional space"
+      ],
+      "art_limitations": [
+        "seated NPC and bench are one static PNG"
+      ]
+    }
+  ],
+  "reserved_for_future_regions": [
+    {
+      "label": "Biblioteca Submersa",
+      "region": "Delta das Comportas"
+    },
+    {
+      "label": "Jardim da Última Memória",
+      "region": "Bosque das Campânulas"
+    }
+  ]
+}

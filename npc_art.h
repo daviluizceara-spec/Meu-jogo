@@ -158,10 +158,9 @@ struct NpcArt {
         if(m.site<0||m.sanctum||j.fade||c.lab.open)return;
         unsigned bits=j.journal.current.story();
         if(b.record>=0){diary(ui.buf,bits,b.record);return;}
-        if(b.npc>=0 && b.npc==active){
-            auto &p=Tale::people[active];
-            auto &n=b.line();
-            int rows=b.last()?n.count:0;
+        if(b.local || (b.npc>=0 && b.npc==active)){
+            const auto *n=b.local?nullptr:&b.line();
+            int rows=n && b.last()?n->count:0;
             const auto &box=UiV3::dialog;
             const int x=box[0],w=box[2],height=box[3]+rows*43;
             const int screenY=int((m.y-m.camY-138)*(2.f/3));
@@ -171,12 +170,12 @@ struct NpcArt {
             u.rect(x,y,w,height,night,a*242/255);
             u.corners(x-12,y-12,w+24,height+24,a);
             u.stamp(Filigree,960,y-29,a);
-            u.center(Menu,y+63,p.name,ivory,a);
-            int spoken=u.wrap(Body,x+85,y+123,w-170,n.line[b.page],ivory);
+            u.center(Menu,y+63,b.local?b.localTitle:Tale::people[active].name,ivory,a);
+            int spoken=u.wrap(Body,x+85,y+123,w-170,b.local?b.local[b.page]:n->line[b.page],ivory);
             int first=y+126+std::max(2,spoken)*43;
             for(int k=0;k<rows;++k){
                 if(k==b.cursor)u.stamp(Pointer,x+88,first-10);
-                u.text(Label,x+123,first,n.choices[k].text,k==b.cursor?bright:muted);
+                u.text(Label,x+123,first,n->choices[k].text,k==b.cursor?bright:muted);
                 first+=43;
             }
             const char *help=rows?(gamepad?"Direcional · Escolher    Cruz · Responder":"Setas · Escolher    Enter · Responder"):
@@ -186,9 +185,14 @@ struct NpcArt {
             return;
         }
         int k=j.encounter(c,m);
+        const auto target=k<0?j.specialNear(c,m):Special::None;
         if(k>=0){
             bool person=Tale::anchors[k].goal<0;
             u.hint(960,960,gamepad?"Cima":"E",person?"Conversar":"Examinar");
+        }else if(target!=Special::None){
+            const char *label=target==Special::Pilgrim?"Conversar":target==Special::Winch?"Operar guincho":
+                              target==Special::Diary||target==Special::Inscription?"Ler":"Examinar";
+            u.hint(960,960,gamepad?"Cima":"E",label);
         }
         if(b.notice>0 && !j.toast){
             const char *label=b.failure?"Falha ao salvar. Tente novamente.":"Missão aceita";

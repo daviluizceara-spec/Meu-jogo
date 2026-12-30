@@ -8,6 +8,7 @@
 #include "cinema.h"
 #include "menus.h"
 #include "motion_range.h"
+#include "hero_review.h"
 #include "simulation_clock.h"
 #ifdef PS4
 #include <orbis/libkernel.h>
@@ -319,7 +320,9 @@ struct Game {
     }
     bool movementRange(Controls &keys,bool &done){
         MovementRange::Trial trial;
+        HeroAnimation::Review review;
         trial.reset();
+        bool reviewing=false;
         auto frequency=SDL_GetPerformanceFrequency();
         if(!frequency) return false;
         SimulationClock clock{SDL_GetPerformanceCounter(),frequency};
@@ -334,6 +337,21 @@ struct Game {
             leaveReady|=!keys.menu;
             if(done || (keys.menu && leaveReady)) break;
             if(keys.lost) {input={};trial.releaseJump=true;}
+            if(keys.animation && !keys.lost){
+                reviewing=!reviewing;
+                if(reviewing)review.restart();
+                else trial.releaseJump=true;
+            }
+            if(reviewing){
+                if(!keys.lost && keys.horizontal)review.select(keys.horizontal);
+                else if(!keys.lost && keys.reset)review.restart();
+                while(steps--)review.step();
+                if(lastFrame==clock.frame(now))continue;
+                lastFrame=clock.frame(now);
+                review.draw(room,pixels(),keys.padMode);
+                if(!present())return false;
+                continue;
+            }
             if(keys.talk.log && !keys.lost){
                 trial.tuning=!trial.tuning;
                 trial.releaseJump=true;

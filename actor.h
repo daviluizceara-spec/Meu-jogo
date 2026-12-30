@@ -61,7 +61,7 @@ struct Piece {
         return blend2(blend2(p[0], p[1], f), blend2(p[pitch], p[pitch + 1], f), g);
     }
     template <bool supersample = true>
-    void paint(unsigned *fb, const Joint &bone, int face, int top = 0, int bottom = 320, int shade = 256) {
+    void paint(unsigned *fb, const Joint &bone, int face, int top = 0, int bottom = 320, int shade = 256, int floor = height) {
         int y0 = top > t ? top : t, y1 = bottom < t + h ? bottom : t + h;
         float xmin = 1e5, ymin = 1e5, xmax = -1e5, ymax = -1e5;
         for (int i = 0; i < 4; ++i) {
@@ -80,7 +80,7 @@ struct Piece {
         }
         int first = int(floorf(xmin));
         for (int y = int(ymin); y <= ymax; ++y) {
-            if (y < 0 || y >= height)
+            if (y < 0 || y >= floor)
                 continue;
             float dx = first / zoom - bone.point.x, dy = y / zoom - bone.point.y;
             float u = bone.pivot.x + (dx * bone.c + dy * bone.s) / span - l;
@@ -395,10 +395,14 @@ struct Actor {
         float wave = 2 * pi * m.phase;
         auto pose = stance(m, cut, x, y);
         float tilt = pose.tilt + authored[Authored::Spine], hip = pose.hip + authored[Authored::HipY];
+        const bool fallen=usePose && animation->state==HeroAnimation::Death && m.grounded;
+        const int floor=fallen?int(limit(y*zoom*scale+1,0,height)):height;
+        if(fallen) hip=fminf(y-17,hip);
         Joint trunk = usePose ? Joint(tilt, pose.trunk.pivot, {pose.trunk.point.x + authored[Authored::HipX], hip})
                               : pose.trunk;
         if (usePose) {
-            Vec shoulder = trunk.at(pose.arm.pivot.x, pose.arm.pivot.y);
+            Vec shoulder=trunk.at(pose.arm.pivot.x+authored[Authored::ShoulderX],
+                                  pose.arm.pivot.y+authored[Authored::ShoulderY]);
             pose.arm = Joint(atan2f(pose.arm.s, pose.arm.c) + authored[Authored::Sword],
                              pose.arm.pivot, shoulder);
         }
@@ -414,8 +418,8 @@ struct Actor {
             foot += tuck * (j ? -15 : 10) + swing * legGesture * (j ? -.83f : .83f);
             float ankle = y - 6.5f - f.lift - tuck * (j ? 6 : 20) - swing * fmaxf(0,legGesture * .55f);
             float pitch = f.pitch;
-            if (usePose && !f.planted) {
-                float free = m.grounded ? Motion::ease(f.lift / 8.f) : 1.f;
+            if(usePose && (!f.planted || fallen)){
+                float free=fallen?Motion::ease(m.collapse):m.grounded?Motion::ease(f.lift/8.f):1.f;
                 foot += free * authored[j ? Authored::RearX : Authored::FrontX];
                 ankle = fminf(y - 6.5f, ankle - free * authored[j ? Authored::RearLift : Authored::FrontLift]);
                 pitch += free * authored[j ? Authored::RearPitch : Authored::FrontPitch];
@@ -436,12 +440,12 @@ struct Actor {
             float thigh = atan2f(root.x - knee.x, knee.y - root.y);
             auto &leg = piece[Leg];
             int shade = j ? 160 : 256;
-            leg.paint(fb, Joint(thigh, {182, 269}, knee), m.face, 232, 272, shade);
-            leg.paint(fb, Joint(shin, {182, 300}, {foot, ankle}), m.face, 262, 301, shade);
-            leg.paint(fb, Joint(pitch, {182, 300}, {foot, ankle}), m.face, 296, 315, shade);
+            leg.paint(fb, Joint(thigh, {182, 269}, knee), m.face, 232, 272, shade,floor);
+            leg.paint(fb, Joint(shin, {182, 300}, {foot, ankle}), m.face, 262, 301, shade,floor);
+            leg.paint(fb, Joint(pitch, {182, 300}, {foot, ankle}), m.face, 296, 315, shade,floor);
         }
         auto layer = [&](int part, float px, float py, float offset) {
-            piece[part].paint(fb, Joint(tilt + offset, {px, py}, trunk.at(px, py)), m.face);
+            piece[part].paint(fb, Joint(tilt + offset, {px, py}, trunk.at(px, py)),m.face,0,320,256,floor);
         };
         float flutter = .013f + .034f * fabsf(m.wind);
         float beat = m.time * 5;
@@ -459,13 +463,32 @@ struct Actor {
         layer(Rear, 146, 155,
               gust + authored[Authored::Hem] + gesture.hem + wavelet(4) + .33f * cut.weight() * (1 - cut.sweep()) + .085f * m.wind +
                   flutter * sinf(beat - .4f));
+        // The other sleeve stays behind the mantle and emerges only on
+        // authored reaching poses. The wrapped sword arm bends at the elbow.
+        float reach=authored[Authored::Reach];
+        if(reach>.025f){
+            Vec shoulder=trunk.at(174+reach*9,167-reach*6);
+            piece[Arm].paint(fb,Joint(tilt-.31f-1.61f*reach,{157,173},shoulder),
+                             m.face,163,205,161,floor);
+        }
+        auto swordArm=[&](){
+            float bend=authored[Authored::Elbow];
+            if(fabsf(bend)<.009f){
+                piece[Arm].paint(fb,pose.arm,m.face,0,320,256,floor);
+                return;
+            }
+            Vec elbow=pose.arm.at(151,190);
+            Joint lower(atan2f(pose.arm.s,pose.arm.c)+bend,{151,190},elbow);
+            piece[Arm].paint(fb,pose.arm,m.face,0,193,256,floor);
+            piece[Arm].paint(fb,lower,m.face,188,320,256,floor);
+        };
         layer(Body, 164, 185,
               .45f * m.hurtPose + .21f * m.wallPose + .25f * cut.weight() * (1 - cut.sweep()));
         layer(Mantle, 166, 151,
               gust * .67f + authored[Authored::Mantle] + gesture.mantle + wavelet(1) + .29f * cut.weight() * (1 - cut.sweep()) + .060f * m.lag +
                   flutter * .5f * sinf(beat));
-        if (cut.kind != Cut::Up && m.focus < .55f)
-            piece[Arm].paint(fb, pose.arm, m.face);
+        if(usePose || (cut.kind!=Cut::Up && m.focus<.55f))
+            swordArm();
         layer(Head, 185, 125,
               .26f * m.focus + .36f * m.collapse - .17f * m.dashPose - .12f * m.kickPose + .16f * m.wallPose -
                   .19f * m.hurtPose +
@@ -473,7 +496,7 @@ struct Actor {
                                   : cut.kind == Cut::Down ? .13f
                                                           : .035f) -
                   .50f * tilt + authored[Authored::Head] + gesture.head + .052f * (falling - rising) + .009f * step * cosf(2 * wave));
-        if (cut.kind == Cut::Up || m.focus >= .55f)
-            piece[Arm].paint(fb, pose.arm, m.face);
+        if(!usePose && (cut.kind==Cut::Up || m.focus>=.55f))
+            swordArm();
     }
 };

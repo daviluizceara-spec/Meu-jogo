@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Animação do protagonista · build 01.58
+
+[Windows x64 (.exe)](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.58-animacao-windows/docs/animacao-158/Travessia-158-animacao.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.58-animacao-ps4/docs/animacao-158/Travessia-158-animacao.pkg) · [Visor e revisão](docs/animacao-158/)
+
 ## Movimentação · build 01.57
 
 [Windows x64 (.exe)](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.57-movimento-windows/docs/movimento-157/Travessia-157-movimento.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.57-movimento-ps4/docs/movimento-157/Travessia-157-movimento.pkg) · [Pista e testes](docs/movimento-157/)

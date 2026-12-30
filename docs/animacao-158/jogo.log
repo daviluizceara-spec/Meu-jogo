@@ -1,0 +1,23 @@
+idle 755 ticks
+walk 119 ticks
+run 124 ticks
+stop 75 ticks
+takeoff 30 ticks
+rise 138 ticks
+apex 113 ticks
+fall 132 ticks
+brace 59 ticks
+land 139 ticks
+ground dash 40 ticks
+air dash 80 ticks
+wall slide 97 ticks
+wall jump 64 ticks
+heal 83 ticks
+hurt 78 ticks
+death 149 ticks
+interact 45 ticks
+attack 161 ticks
+heal release 23 ticks
+dodge (review only) 0 ticks
+Attack pixels identical on 161 simulation ticks, grounded supports 279, capture 0 frames
+Actor atlas 320 x 354, controller 236 bytes

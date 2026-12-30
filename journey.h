@@ -454,6 +454,8 @@ struct Journey {
             }
             book.input(cmd,journal,checkpoint,flags);
             if(!book.local) pilgrimGift=false;
+            for(int i=0;i<steps && (heroAnimation.state==HeroAnimation::Interact || heroAnimation.weave);++i)
+                heroAnimation.advance(m,c,{},false,true);
             return true;
         }
         if(cmd.cancel) return false;
@@ -463,8 +465,10 @@ struct Journey {
         }
         if(!use) return false;
         int k=encounter(c,m);
-        if(k<0) return useSpecial(specialNear(c,m),m);
-        book.start(k,journal,checkpoint,flags);
+        if(k<0){
+            if(!useSpecial(specialNear(c,m),m)) return false;
+        }else book.start(k,journal,checkpoint,flags);
+        heroAnimation.advance(m,c,{},true,true);
         return true;
     }
     void step(Combat &c, Motion &m, Input in, Cut cut, bool use) {

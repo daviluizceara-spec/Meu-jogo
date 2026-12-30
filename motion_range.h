@@ -91,8 +91,8 @@ struct Trial {
                  motion.vx,motion.vy,motion.launches,motion.grounded?"Chão":"Ar");
         ui.rect(76,906,1768,111,night,230);
         ui.text(Small,110,948,values,ivory);
-        ui.text(Small,110,990,pad?"Direcional / analógico · mover     Cruz · saltar     L3 · reiniciar     R3 · trecho     R2 · ajustes     Touchpad · sair":
-                                 "A/D ou setas · mover     Espaço · saltar     R · reiniciar     F4 · trecho     Tab · ajustes     Esc · sair",muted);
+        ui.text(Small,110,990,pad?"Direcional / analógico · mover     Cruz · saltar     L3 · reiniciar     R3 · trecho     R2 · ajustes     Triângulo · animações     Touchpad · sair":
+                                 "A/D ou setas · mover     Espaço · saltar     R · reiniciar     F4 · trecho     Tab · ajustes     F1 · animações     Esc · sair",muted);
         if(!tuning)return;
         ui.rect(1080,111,740,753,night,247);
         ui.text(Menu,1125,175,"Ajustes da pista",ivory);

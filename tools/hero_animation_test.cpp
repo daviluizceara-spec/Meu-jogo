@@ -149,10 +149,10 @@ int main(int argc, char **argv) {
         assert(m.launches == 2 && j.heroAnimation.serial[HeroAnimation::Launch] == 2);
     }
     const char *names[] = {"idle","walk","run","stop","takeoff","rise","apex","fall","brace","land",
-                           "ground dash","air dash","wall slide","wall jump","heal","hurt","death","interact","attack"};
+                           "ground dash","air dash","wall slide","wall jump","heal","hurt","death","interact","attack","heal release","dodge (review only)"};
     for (int i = 0; i < StateCount; ++i) {
         fprintf(stderr, "%s %u ticks\n", names[i], visits[i]);
-        assert(visits[i]);
+        if(i==Dodge)assert(!visits[i]);else assert(visits[i]);
     }
     for (unsigned n : events) assert(n);
     fprintf(stderr,"Attack pixels identical on %d simulation ticks, grounded supports %d, capture %d frames\n",

@@ -9,7 +9,7 @@ struct LabButtons {
     Tale::Command talk;
     bool redraw=false,enter=false,mapKey=false,padMode=false;
     int horizontal=0;
-    bool modal=false, jumpDown=false, escape=false, lost=false, tab=false;
+    bool modal=false, jumpDown=false, escape=false, lost=false, tab=false, animation=false;
 
     enum {
         Attack = 1,
@@ -33,6 +33,7 @@ struct LabButtons {
         unsigned pressed = buttons & ~prev;
         prev = buttons;
         horizontal=int(bool(pressed&Right))-int(bool(pressed&Left));
+        animation=(pressed&Panel)!=0;
         talk={bool(enter || (pressed&Use) || (in.jump && !jumpDown) || in.tap),
               bool(escape || (pressed&Hurt) || in.hurt),bool(pressed&Up),bool(pressed&Down),
               bool(tab || (pressed&Diary) || (modal && (pressed&Panel))),lost};
@@ -86,6 +87,7 @@ struct Controls : LabButtons {
     }
     Input poll(bool &show, bool &done, Settings *lab = nullptr) {
         redraw=false;
+        animation=false;
         reset = swap = use = false;
         request = Cut::None;
         menu = captions = false;

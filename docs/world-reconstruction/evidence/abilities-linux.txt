@@ -1,0 +1,4 @@
+Fresh save: base movement/jump/cut/healing, locked dash and wall, one-way ability gate, transient debug powers
+Downward hit remains valid when pogo is locked; unlocked rebound fires once
+Migrated v15 record with story, rooms, equipment, feathers and Lume; restart clears new ownership
+Pure basic movement reaches the Nascente discovery; dash works on first input and persists on reload

@@ -1,0 +1,24 @@
+Embedded and external collisions match, truncated map rejected
+108240 reachable room, ability and quest states: home, boss, sealed chamber and all rewards remain reachable
+NASCENTE 18 surfaces, 0 missing paths
+ATRIO 21 surfaces, 0 missing paths
+PONTE 23 surfaces, 0 missing paths
+ABISMO 48 surfaces, 0 missing paths
+ARQUIVO 41 surfaces, 0 missing paths
+CANAL 38 surfaces, 0 missing paths
+JARDIM 29 surfaces, 0 missing paths
+CORO 22 surfaces, 0 missing paths
+VIGILIA 23 surfaces, 0 missing paths
+SANTUARIO 6 surfaces, 0 missing paths
+upper OK
+lower OK
+Detour, hidden path, shortcut persistence, spring, sixth feather and alternate ascent OK
+Stone plume before Garden feather OK
+01.12 migration, unique Plume, one/two air dashes, recharge, 60-tick heal and no phantom Echo OK
+Post-victory Coro, all 13 flags saved, return via all three shortcuts OK
+Both trials failed, retried and won. Ferry both ways, glass, echo, Garden, victory, lift, 7 HP and reload OK
+29 directed portal transfers, 9 locked or one-way checks OK
+dash landing 2519 1184
+Ground dash, air dash, wall slide and kick OK
+Three rests, two records, fallback, invalid saves, unavailable storage and death return OK
+269 surfaces verified

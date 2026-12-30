@@ -1,0 +1,26 @@
+desktop
+map and room asset startup 280.84 ms
+A NASCENTE median 11.86 ms p95 14.11 ms max 27.86 ms late 1/180 synchronous select 0.00 ms
+B ATRIO median 12.70 ms p95 16.66 ms max 28.16 ms late 9/180 synchronous select 26.52 ms
+C PONTE median 15.11 ms p95 18.11 ms max 28.44 ms late 22/180 synchronous select 21.01 ms
+D ABISMO median 12.03 ms p95 16.94 ms max 28.67 ms late 11/180 synchronous select 23.76 ms
+E ARQUIVO median 11.80 ms p95 13.82 ms max 35.80 ms late 2/180 synchronous select 27.09 ms
+F CANAL median 12.30 ms p95 16.51 ms max 21.85 ms late 8/180 synchronous select 21.62 ms
+G JARDIM median 15.56 ms p95 21.95 ms max 31.56 ms late 36/180 synchronous select 18.20 ms
+H CORO median 15.56 ms p95 18.67 ms max 33.30 ms late 32/180 synchronous select 30.12 ms
+I VIGILIA median 9.46 ms p95 11.38 ms max 15.99 ms late 0/180 synchronous select 21.93 ms
+J SANTUARIO median 9.36 ms p95 10.97 ms max 15.97 ms late 0/180 synchronous select 14.36 ms
+peak RSS 172928 KiB
+reduced
+map and room asset startup 205.12 ms
+A NASCENTE median 8.68 ms p95 11.12 ms max 14.13 ms late 0/180 synchronous select 0.00 ms
+B ATRIO median 8.57 ms p95 10.36 ms max 13.74 ms late 0/180 synchronous select 32.13 ms
+C PONTE median 11.45 ms p95 16.47 ms max 21.59 ms late 7/180 synchronous select 19.80 ms
+D ABISMO median 9.42 ms p95 12.24 ms max 16.09 ms late 0/180 synchronous select 28.38 ms
+E ARQUIVO median 10.13 ms p95 13.82 ms max 20.79 ms late 3/180 synchronous select 18.84 ms
+F CANAL median 9.31 ms p95 12.02 ms max 20.54 ms late 1/180 synchronous select 27.08 ms
+G JARDIM median 13.45 ms p95 20.27 ms max 58.11 ms late 30/180 synchronous select 18.93 ms
+H CORO median 13.17 ms p95 18.02 ms max 21.77 ms late 34/180 synchronous select 22.35 ms
+I VIGILIA median 9.20 ms p95 11.82 ms max 16.08 ms late 0/180 synchronous select 18.07 ms
+J SANTUARIO median 8.59 ms p95 10.23 ms max 12.81 ms late 0/180 synchronous select 16.72 ms
+peak RSS 172556 KiB

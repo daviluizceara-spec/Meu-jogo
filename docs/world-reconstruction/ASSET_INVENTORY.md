@@ -1,0 +1,29 @@
+# Inventário artístico para a região piloto
+
+A referência visual desta auditoria é a [captura das dez salas](ROOM_INVENTORY.md#evidência-visual), com a [colisão do editor](evidence/intgrid-atual.png) separada. O lote de trabalho abaixo distingue reaproveitamento, melhoria de composição e produção dedicada. Os totais são de manifestos ou bancos de dados específicos; existem referências e versões sobrepostas.
+
+| Banco | O que existe | Reutilização e limites |
+|---|---|---|
+| [Arte regional](../../arte/regiao/manifesto.json) | 106 PNGs conferidos, sendo 10 fundos e 96 sprites. São dez composições e doze definições de efeito no manifesto; efeito não conta como PNG adicional. | Reutilizar fundos distantes, marcos, arcos, lâmpadas, pranchas de água e saliências em escala controlada. Cada JPEG distante é decorativo. Nunca inferir piso pelo fundo. |
+| [Biomas estruturais](../../arte/biomas/manifesto.json) | 20 módulos presentes. Quatro por família de calcário, xisto, jardim, ruínas e santuário. | Base para paredes, margens, arcos, fundações e portas. Contornos não são tiles contínuos, e as referências de ancoragem não são colisões. Evitar replicar o mesmo módulo lado a lado como cobertura de sala. |
+| [Nascente V2](../../arte/nascente_v2/manifesto.json) | 106 entradas, 104 PNGs de implementação presentes. As duas pranchas de referência listadas não estão no diretório. O banco atual NAS2 tem 255 registros de folhas/camadas, um conjunto integrado de mais de uma origem. | Preservar a silhueta fria da Nascente, a fonte, a água, a vegetação clara e a leitura da margem. Catálogo de bordas, pedras, encaixes e arcos já cobre muitos detalhes. Revisitar apoios independentes e os encontros parede–água. |
+| [Interativos](../../arte/interativos/manifesto.json) | Nove perfis de decoração interativa declarados, com vasaria, vegetação, paredes e fragmentos. O motor reutiliza arte e estados e tem paredes de passagem no Arquivo/Jardim. | Preservar pivô, região física, pistas, estados intacto/atingido/quebrado, partículas e sonorização. Em futuras portas, produzir estados correspondentes antes de alterar geometria. |
+| [NPCs](../../npc/manifesto.json), personagens e [interface V3](../../ui/v3/manifesto.json) | Quatro NPCs, Nácar, Véspera, Guardião, arte do herói e elementos da interface aprovados. São bancos dedicados. | Usar como referência de escala e contraste local. Ajustes futuros de ambiente devem preservar poses de diálogo, pés, silhueta de combate, tipografia e o HUD aprovado. |
+| [Ambiente](../../arte/regiao/animacao/ambiente_animacao.h), [luz](../../lighting.cfg), [cor](../../grading.cfg) e [áudio](../../audio.cfg) | Animação de água, respingos, vegetação e luz; iluminação por sala; cinco perfis de gradação e zonas acústicas. | Reusar os parâmetros e a estrutura atual. Separar contribuição de primeiro plano, plano jogável e fundo. Aumentar densidade de elementos translúcidos só após medir o custo. |
+
+## Trabalho de arte indicado por família
+
+| Família · salas | Reutilizar primeiro | Melhorar ou produzir apenas se faltar |
+|---|---|---|
+| Calcário · A/F | Fonte, dreno, cascata, bicas, margens, comporta e módulos minerais. | **Alta em F**: duas terminações erodidas de aqueduto e ligação rocha–comporta. Melhorar recorte do teto diagonal em F. **Média em A**: variações de ligação parede–água e lajes conectadas ao vertedouro. Preservar o marco da margem inicial. |
+| Xisto · C/D | Pilares da Ponte, tabuleiro e arco, veios e massas violeta. | **Alta em D**: três terminações assimétricas de xisto com ligação a paredão, reentrância recuperável e placa quebrada longa. **Média em C**: escada lateral degradada, intradorso e selagem entre material rochoso e alvenaria. |
+| Ruínas/Ecos · B/E e parte de C/H/I | Sino, consoles, colunas, estantes, lanternas, plataformas arquitetônicas. | **Alta em E**: estante transitável com frente escura e galeria distante com menos contraste. Retirar repetição por composição antes de substituir. **Média em B/I**: encontros de escada inclinada com parede e margem de embarque com silhueta própria. |
+| Raízes · G | Folhas, flores, arco coberto e grandes raízes existentes. | **Alta**: junção raiz–rocha e terminação que chegue ao paredão ou solo. Suavizar nitidez e densidade atrás do protagonista. Folhagem de frente deve enquadrar rotas sem cobrir pés e alvos. |
+| Cerimonial · H/J, estrutura de I | Rosácea, vitral da pena, braseiros, tubos, bancos e molduras. | **Média**: degraus laterais e entrada ritual específicos de H. Em J, preservar o recorte atual e verificar legibilidade em ambas as fases. Evitar luz ampla atrás de inimigos ou colecionar novos ornamentos antes de testar a cena. |
+
+## Critérios para avaliar substituições
+
+1. **Contato e escala.** Exportar PNG RGBA com pivô e linha de pé explícita. Em Krita guardar fonte em camadas, margem, lado de ancoragem e variante de ponta. Testar em tamanho de jogo com caixa de 94 × 272 u. Bordas suaves, plantas e molduras não mudam hitbox.
+2. **Tratamento dos planos.** Fundo opaco e distante com brancos contidos. No meio plano, arquitetura com contraste menor que as superfícies reais. Primeiro plano com silhueta reservada às bordas da leitura. Comparar uma imagem sem movimento com quadros de ida/volta para separar descontinuidade verdadeira de costura do panorama.
+3. **Identidade e desgaste.** Variar silhueta e desgaste localizado antes de acrescentar resolução ou granulação. Os fundos são ilustrados com alto detalhe e volumes suaves; o risco de aparência realista vem de textura repetida e nitidez parecida entre planos. Não atribuir método de autoria pelas capturas.
+4. **Custo e origem.** Registrar dimensões, bytes decodificados, recorte alfa, uso real por sala e licença quando aplicável. Usar os ativos aprovados primeiro. Reaproveitamento de candidatos externos ainda depende de verificação de permissão. No piloto, variações novas só entram se resolverem um problema visível.

@@ -1,0 +1,7 @@
+Ceiling corner correction on either edge, blocked seam, disabled setting OK
+480 identical physics ticks and camera at 30, 60 and 144 FPS
+Jump heights (px) tap 59.0 / 100 ms 170.0 / held 295.3; no auto-repeat
+Walk, sprint, braking, dead zone OK
+Coyote time and jump buffer, valid and expired OK
+Room boundaries, raised blocks, platform ascent, landing and underside OK
+120000 deterministic ticks, 1200 launches, 1042 landings; max feet y=973.3, top overshoot=0.0

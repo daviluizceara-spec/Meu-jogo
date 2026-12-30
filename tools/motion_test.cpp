@@ -1,5 +1,6 @@
 #include <initializer_list>
 #include "../motion.h"
+#include "../simulation_clock.h"
 #include <cassert>
 #include <cstdio>
 #include <cmath>
@@ -17,7 +18,61 @@ static void advance(Motion &m, int ticks, float x = 0) {
     for (int k = 0; k < ticks; k++)
         m.step({x, false, false});
 }
+
+static void corners(){
+    constexpr Block overhang[]={{240,400,250,32,false}};
+    constexpr Block joined[]={{0,400,240,32,false},{240,400,250,32,false}};
+    auto rising=[](float x,Motion::Layout layout){
+        Motion m;
+        m.x=x; m.y=709; m.vy=-950;
+        m.grounded=false; m.held=true; m.terrain=layout;
+        return m;
+    };
+    auto left=rising(204,{1,overhang});
+    left.step({0,true,false});
+    auto right=rising(523,{1,overhang});
+    right.step({0,true,false});
+    assert(left.x==193 && right.x==537 && left.vy<0 && right.vy<0);
+    auto seam=rising(204,{2,joined});
+    seam.step({0,true,false});
+    assert(seam.x==204 && seam.y==704 && seam.vy==0);
+    Tuning zero;
+    zero.movement.corner=0;
+    auto off=rising(204,{1,overhang});
+    off.step({0,true,false},zero);
+    assert(off.x==204 && off.y==704 && off.vy==0);
+    puts("Ceiling corner correction on either edge, blocked seam, disabled setting OK");
+}
+
+static Motion paced(int fps){
+    constexpr unsigned frequency=7200;
+    SimulationClock timer{0,frequency};
+    Motion motion;
+    unsigned ticks=0;
+    for(unsigned frame=1;frame<=4*unsigned(fps);++frame){
+        auto n=timer.take(frame*frequency/fps);
+        while(n--){
+            const unsigned t=ticks++;
+            bool held=(t%120)<21;
+            motion.step({t<210?1.f:-1.f,held,t%120==0});
+        }
+    }
+    assert(ticks==480);
+    return motion;
+}
+static void cadence(){
+    auto a=paced(30), b=paced(60), c=paced(144);
+    assert(a.x==b.x && b.x==c.x && a.y==b.y && b.y==c.y);
+    assert(a.cam==b.cam && b.cam==c.cam && a.camY==b.camY && b.camY==c.camY);
+    assert(a.launches==b.launches && b.launches==c.launches);
+    SimulationClock clock{0,1200};
+    assert(clock.take(2400)==12 && clock.take(2410)==1);
+    puts("480 identical physics ticks and camera at 30, 60 and 144 FPS");
+}
+
 int main() {
+    corners();
+    cadence();
     float tap = heightFor(0), medium = heightFor(12), full = heightFor(180);
     assert(tap > 50 && tap < medium && medium < full && full > 280 && full < 300);
     printf("Jump heights (px) tap %.1f / 100 ms %.1f / held %.1f; no auto-repeat\n", tap, medium, full);

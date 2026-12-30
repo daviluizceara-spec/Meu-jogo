@@ -7,6 +7,8 @@
 #include <new>
 #include "cinema.h"
 #include "menus.h"
+#include "motion_range.h"
+#include "simulation_clock.h"
 #ifdef PS4
 #include <orbis/libkernel.h>
 #include "console_frame.h"
@@ -315,6 +317,45 @@ struct Game {
         SDL_free(from);
         SDL_free(to);
     }
+    bool movementRange(Controls &keys,bool &done){
+        MovementRange::Trial trial;
+        trial.reset();
+        auto frequency=SDL_GetPerformanceFrequency();
+        if(!frequency) return false;
+        SimulationClock clock{SDL_GetPerformanceCounter(),frequency};
+        uint64_t lastFrame=uint64_t(-1);
+        bool show=false, leaveReady=false;
+        keys.modal=false;
+        while(!done){
+            auto now=SDL_GetPerformanceCounter();
+            unsigned steps=clock.take(now);
+            if(!steps){SDL_Delay(1);continue;}
+            auto input=poll(keys,show,done);
+            leaveReady|=!keys.menu;
+            if(done || (keys.menu && leaveReady)) break;
+            if(keys.lost) {input={};trial.releaseJump=true;}
+            if(keys.talk.log && !keys.lost){
+                trial.tuning=!trial.tuning;
+                trial.releaseJump=true;
+            }else if(!keys.lost && trial.tuning){
+                if(keys.reset) trial.tune.movement={};
+                else trial.choose(int(keys.talk.down)-int(keys.talk.up),keys.horizontal);
+            }else if(!keys.lost && (keys.reset || keys.swap)){
+                if(keys.swap)trial.station=(trial.station+1)%trial.count;
+                trial.reset();
+                input={};
+            }
+            while(steps--){
+                trial.step(input);
+                input.tap=input.dash=false;
+            }
+            if(lastFrame==clock.frame(now))continue;
+            lastFrame=clock.frame(now);
+            trial.draw(room,pixels(),keys.padMode);
+            if(!present()) return false;
+        }
+        return true;
+    }
     Menus::Action navigate(Controls &keys, Journey &j, const Motion &m, bool &done, bool title, bool direct=false) {
         menuFade.cancel();
         Menus nav(title,j.journal.current.revision!=0,direct);
@@ -595,6 +636,13 @@ struct Game {
         applyEffects();
         room.live=true;
         while(!done){
+            if(choice==Menus::MovementTrial){
+                if(!movementRange(controls,done)) return false;
+                if(done) return true;
+                choice=navigate(controls,journey,m,done,true);
+                if(done||choice==Menus::Quit)return true;
+                continue;
+            }
             bool ready=choice==Menus::New ? newAdventure(journey,combat,m,controls,done) :
                 awaitRoom(m.site,m.sanctum,controls,done) && room.stream.activate(m.site,m.sanctum);
             if(ready)break;
@@ -614,7 +662,9 @@ struct Game {
         auto freq = SDL_GetPerformanceFrequency();
         if (!freq)
             return false;
-        Uint64 start = SDL_GetPerformanceCounter(), mark = start, next = 0;
+        Uint64 start = SDL_GetPerformanceCounter(), mark = start;
+        SimulationClock clock{start,freq};
+        uint64_t lastFrame=uint64_t(-1);
         int rate = 0, frames = 0;
         Uint64 lastUiFrame=start;
 #ifdef TRAV_SERIAL_BOOT
@@ -629,8 +679,8 @@ struct Game {
 #endif
         while (!done) {
             auto now = SDL_GetPerformanceCounter();
-            auto tick = (now - start) * 60 / freq;
-            if (tick < next) {
+            unsigned steps=clock.take(now);
+            if(!steps){
 #ifdef PS4
                 sceKernelUsleep(400);
 #else
@@ -638,8 +688,6 @@ struct Game {
 #endif
                 continue;
             }
-            unsigned steps = tick - next >= 5 ? 12 : 2 * unsigned(tick - next + 1);
-            next = tick + 1;
             controls.modal=journey.book.open();
             auto input = poll(controls, show, done, &combat.lab);
             room.npcs.gamepad=controls.padMode;
@@ -676,7 +724,9 @@ struct Game {
                     dissolve(controls, done, m, combat, journey, false);
                 }
                 start = mark = SDL_GetPerformanceCounter();
-                next = frames = 0;
+                frames=0;
+                clock.reset(start);
+                lastFrame=uint64_t(-1);
                 lastUiFrame=start;
 #ifdef PS4
                 logicTotal=drawTotal=presentTotal=samples=0;
@@ -707,6 +757,8 @@ struct Game {
                 controls.request = Cut::None;
                 input.tap = input.dash = input.hurt = false;
             }
+            if(lastFrame==clock.frame(now))continue;
+            lastFrame=clock.frame(now);
             sound.update(m, combat, journey);
             combat.sounds = 0;
 #ifdef TRAV_SERIAL_BOOT

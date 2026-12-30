@@ -96,6 +96,16 @@ int main(int argc,char **argv){
     a.flight();
     capture(a,"abismo-fenda");
 
+    // Spend the available Lume on the safe side of the chasm before the duel.
+    for(int n=0;n<20;++n) a.tick();
+    while(a.c.life.hp<a.c.life.maximum && a.c.life.energy>=Vitality::cost) {
+        const int life=a.c.life.hp;
+        Input heal={};
+        heal.heal=true;
+        for(int n=0;n<a.c.life.healTicks();++n) a.tick(heal);
+        assert(a.c.life.hp==life+1);
+        a.tick();
+    }
     a.cross(8);
     assert(a.m.site==Choir && a.c.foe.alive() && a.c.nacar.alive());
     a.go(1780,2784);

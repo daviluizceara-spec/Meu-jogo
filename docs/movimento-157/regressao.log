@@ -1,0 +1,37 @@
+Simultaneous jump and dash preserve takeoff OK
+dir -1 | dash 290.5 px, cooldown, air limit and landing recharge, wall stop, slide and grace jump OK
+dir +1 | dash 290.5 px, cooldown, air limit and landing recharge, wall stop, slide and grace jump OK
+Damage interrupt, invulnerability, recovery and dash input during hitstop OK
+Demo: 2 ground, 4 air, 2 slides, 2 kicks, 3 reactions
+200000 advanced ticks at minimum and maximum lab values, solid collision and finite state OK
+Queued attack keeps the direction at button press OK
+24 cases OK: ground/air, left/right, 3 arcs, hit and miss, sound cues, single contact, freeze length
+Ascending blade misses target 310 px above initial foot position during descent, both sides OK
+Queued jump during hitstop, chained attack, motion and camera with hitstop off OK
+Lab toggles, parameter limits and attack edge detection OK
+31 audio events at 48 kHz, playback and mute OK
+Fresh save: base movement/jump/cut/healing, locked dash and wall, one-way ability gate, transient debug powers
+Downward hit remains valid when pogo is locked; unlocked rebound fires once
+Reloaded named campaign record with story, rooms, equipment, feathers and Lume; restart clears new ownership
+Pure basic movement reaches the Nascente discovery; dash works on first input and persists on reload
+idle 778 ticks
+walk 119 ticks
+run 126 ticks
+stop 75 ticks
+takeoff 30 ticks
+rise 138 ticks
+apex 113 ticks
+fall 132 ticks
+brace 59 ticks
+land 139 ticks
+ground dash 40 ticks
+air dash 80 ticks
+wall slide 97 ticks
+wall jump 64 ticks
+heal 83 ticks
+hurt 78 ticks
+death 149 ticks
+interact 43 ticks
+attack 161 ticks
+Attack pixels identical on 161 simulation ticks, grounded supports 279, capture 0 frames
+Actor atlas 320 x 354, controller 204 bytes

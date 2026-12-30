@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Movimentação · build 01.57
+
+[Windows x64 (.exe)](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.57-movimento-windows/docs/movimento-157/Travessia-157-movimento.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.57-movimento-ps4/docs/movimento-157/Travessia-157-movimento.pkg) · [Pista e testes](docs/movimento-157/)
+
 ## Reconstrução do Abismo 13.6.11A.5.1 · build 01.56
 
 [Windows x64 (.exe)](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.56-abismo-windows/docs/world-reconstruction/abismo-13611a51/Travessia-156-abismo.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.56-abismo-ps4/docs/world-reconstruction/abismo-13611a51/Travessia-156-abismo.pkg) · [Capturas e testes](docs/world-reconstruction/abismo-13611a51/)

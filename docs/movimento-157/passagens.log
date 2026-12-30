@@ -1,0 +1,39 @@
+cold panorama B 20.29 ms
+cold panorama C 20.35 ms
+cold panorama D 38.26 ms
+cold panorama E 22.86 ms
+cold panorama F 19.68 ms
+cold panorama G 20.22 ms
+cold panorama H 26.64 ms
+cold panorama I 27.81 ms
+cold panorama J 26.46 ms
+01 A -> B handoff 21.34 ms max 21.34 ms extra lead 0.47 ms OK
+02 A -> F handoff 15.83 ms max 36.35 ms extra lead 0.58 ms OK
+01 B -> A handoff 16.38 ms max 22.66 ms extra lead 0.01 ms OK
+03 B -> E handoff 15.11 ms max 15.11 ms extra lead 0.00 ms OK
+05 B -> D handoff 20.10 ms max 64.03 ms extra lead 0.00 ms OK
+14 B -> C handoff 19.97 ms max 20.15 ms extra lead 0.00 ms OK
+04 C -> E handoff 22.82 ms max 22.82 ms extra lead 0.00 ms OK
+07 C -> D handoff 13.02 ms max 18.32 ms extra lead 0.00 ms OK
+11 C -> J handoff 13.68 ms max 16.76 ms extra lead 0.00 ms OK
+14 C -> B handoff 18.31 ms max 20.89 ms extra lead 0.00 ms OK
+15 C -> G handoff 19.99 ms max 19.99 ms extra lead 0.00 ms OK
+06 D -> F handoff 13.41 ms max 13.41 ms extra lead 0.01 ms OK
+07 D -> C handoff 20.46 ms max 36.12 ms extra lead 0.01 ms OK
+08 D -> H handoff 13.68 ms max 13.68 ms extra lead 0.01 ms OK
+10 D -> I handoff 14.96 ms max 14.96 ms extra lead 0.01 ms OK
+03 E -> B handoff 14.03 ms max 17.84 ms extra lead 0.01 ms OK
+04 E -> C handoff 17.28 ms max 17.28 ms extra lead 0.01 ms OK
+13 E -> G handoff 18.54 ms max 18.54 ms extra lead 0.01 ms OK
+02 F -> A handoff 17.41 ms max 17.78 ms extra lead 38.74 ms OK
+06 F -> D handoff 16.64 ms max 16.64 ms extra lead 0.00 ms OK
+13 G -> E handoff 15.67 ms max 15.67 ms extra lead 0.01 ms OK
+15 G -> C handoff 18.64 ms max 68.64 ms extra lead 0.01 ms OK
+08 H -> D handoff 19.22 ms max 19.22 ms extra lead 0.01 ms OK
+09 H -> I handoff 17.31 ms max 17.31 ms extra lead 0.01 ms OK
+09 I -> H handoff 12.96 ms max 12.96 ms extra lead 0.01 ms OK
+10 I -> D handoff 14.63 ms max 14.63 ms extra lead 0.01 ms OK
+12 I -> J handoff 12.01 ms max 14.50 ms extra lead 0.01 ms OK
+11 J -> C handoff 18.31 ms max 18.31 ms extra lead 0.01 ms OK
+12 J -> I handoff 14.66 ms max 14.66 ms extra lead 0.01 ms OK
+464 frames 50 late p50 12.68 p95 18.78 ms peak panoramas 22936000 bytes

@@ -51,7 +51,7 @@ inline SDL_Point menuPoint(int x, int y, int windowW, int windowH, int surfaceW,
 
 struct Menus {
     enum Page { Home, Pause, SettingsPage, Guide, Credits, Confirm, Map, Diary, Relics, Skills, Load };
-    enum Action { Stay, Resume, LoadSaved, New, Replay, Quit, Display };
+    enum Action { Stay, Resume, LoadSaved, New, Replay, Quit, Display, MovementTrial };
     bool deferRestart=false;
     Page page, root;
     int row = 0, previous = 0;
@@ -111,9 +111,9 @@ struct Menus {
     }
     bool resumeAllowed, pad = false, failed = false, direct = false, edited = false;
 #ifdef PS4
-    static constexpr int homeRows=5;
-#else
     static constexpr int homeRows=6;
+#else
+    static constexpr int homeRows=7;
 #endif
 #ifdef _WIN32
     static constexpr int motionRow=5;
@@ -402,6 +402,8 @@ struct Menus {
                 open(SettingsPage);
             else if (row == 4)
                 open(Credits);
+            else if (row == 5)
+                return MovementTrial;
             else
                 return Quit;
             break;
@@ -610,7 +612,7 @@ struct Menus {
             u.inBox(Wordmark,UiV3::wordmark,alpha);
             u.stamp(Crest,UiV3::titleCrest[0],UiV3::titleCrest[1]+33,alpha);
             u.stamp(Filigree,UiV3::titleRule[0],UiV3::titleRule[1]+52,alpha);
-            const char *items[]={"Continuar","Novo jogo","Carregar jogo","Configurações","Créditos","Sair"};
+            const char *items[]={"Continuar","Novo jogo","Carregar jogo","Configurações","Créditos","Pista de movimento","Sair"};
             for(int k=0;k<homeRows;++k)option(items[k],k,(k!=0&&k!=2)||resumeAllowed);
             u.text(Small,600,965,help,muted,2,alpha);
             return;

@@ -1,5 +1,6 @@
 #pragma once
 #include <math.h>
+#include <initializer_list>
 #include "abilities.h"
 inline float limit(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
 inline float mix(float a, float b, float u) { return a + (b - a) * u; }
@@ -22,7 +23,15 @@ struct Input {
     bool tap;
     bool dash = false, hurt = false, heal = false, down = false;
 };
+struct Locomotion {
+    int speed=600, groundAccel=7800, groundBrake=9200, groundTurn=12000;
+    int airAccel=7600, airBrake=4800, airTurn=10000;
+    int jumpSpeed=1250, jumpCut=565, gravityUp=2600, gravityDown=3030, fallSpeed=1580;
+    int coyote=12, jumpBuffer=14, corner=22;
+    int cameraLead=228, cameraFollow=15, cameraDrop=20;
+};
 struct Tuning {
+    Locomotion movement;
     int rush = 1800, flight = 1650, slide = 185, kick = 1120, recoil = 650;
 };
 struct Motion {
@@ -42,13 +51,31 @@ struct Motion {
     bool knows(Abilities::Mask power) const {return (powers & power) == power;}
     int mapW = 0, mapH = 0;
     static constexpr int viewW = 2880, viewH = 1620;
-    void followMap(bool snap) {
-        float tx = limit(x - viewW * .5f + lookAhead, 0, fmaxf(0, mapW - viewW));
-        float ty = limit(y - viewH * .61f + limit(vy * (vy>0?.185f:.105f), -90, 305), 0, fmaxf(0, mapH - viewH));
-        followX = snap ? tx : mix(followX, tx, .095f);
-        followY = snap ? ty : mix(followY, ty, .106f);
-        cam = snap ? tx : mix(cam, followX, .088f);
-        camY = snap ? ty : mix(camY, followY, .115f);
+    void followMap(bool snap,const Locomotion &tune={}) {
+        float tx=x-viewW*.5f+lookAhead;
+        float ty=y-viewH*.61f;
+        if(!snap){
+            tx=cam+softZone(tx-cam,34);
+            ty=camY+softZone(ty+fallLead()-camY,grounded?36:82);
+        }else ty+=fallLead();
+        tx=limit(tx,0,fmaxf(0,mapW-viewW));
+        ty=limit(ty,0,fmaxf(0,mapH-viewH));
+        cam=followX=snap?tx:mix(cam,tx,tune.cameraFollow*.01f);
+        camY=followY=snap?ty:mix(camY,ty,(vy>0?tune.cameraDrop:tune.cameraFollow)*.01f);
+    }
+    static float softZone(float delta,float radius) {
+        return delta-limit(delta,-radius,radius);
+    }
+    float fallLead() const {
+        if(vy<=0) return limit(vy*.065f,-82,0);
+        float lead=limit(vy*.205f,0,300);
+        for(auto b:layout()){
+            float drop=b.y-y;
+            if(drop<0 || drop>=lead) continue;
+            float at=x+vx*drop/vy;
+            if(at+half>b.x && at-half<b.x+b.w)lead=drop;
+        }
+        return lead;
     }
     bool clearLine(float ax, float ay, float bx, float by) const {
         if (!mapW)
@@ -78,7 +105,7 @@ struct Motion {
         return {arena ? 3 : int(sizeof(blocks) / sizeof(Block))};
     }
     bool grounded = true, held = false;
-    int face = 1, grace = 12, buffer = 0;
+    int face = 1, grace = 0, buffer = 0;
     float force = 0, phase = .66f, time = 0, stride = 0, sprint = 0, air = 0, fall = 0, impact = 0, wind = 0,
           windV = 0;
     float lag = 0, lagV = 0;
@@ -131,7 +158,8 @@ struct Motion {
                                     1.5f + 3.1f * randomUnit()};
         }
     }
-    void animate(float speed, float oldVelocity, int previousFace, bool landed) {
+    void animate(float speed, float oldVelocity, int previousFace, bool landed,
+                 float direction,const Locomotion &tune) {
         for (auto &p : dust)
             if (p.life > 0) {
                 p.life -= dt;
@@ -245,9 +273,10 @@ struct Motion {
             f.planted = support;
         }
         // Filter the lead separately so braking does not snap the view backwards.
-        lookAhead = mix(lookAhead, limit(vx, -600, 600) * .32f, .041f);
+        float lead=limit(vx/tune.speed,-1,1)*.76f+direction*.24f;
+        lookAhead=mix(lookAhead,lead*tune.cameraLead,.086f);
         if (mapW) {
-            followMap(false);
+            followMap(false,tune);
             return;
         }
         followX = mix(followX, limit(x - width * .5f + lookAhead, -148, room - width + 148), .092f);
@@ -268,11 +297,47 @@ struct Motion {
             camY = bound + 64 * s * s;
         }
     }
-    bool overlap(const Block &b) const { return x + half > b.x && x - half < b.x + b.w; }
-    void launch() {
+    static bool overlaps(float at,const Block &b) {return at+half>b.x && at-half<b.x+b.w;}
+    bool overlap(const Block &b) const { return overlaps(x,b); }
+    float sweepX(float target) const {
+        for(auto b:layout()){
+            if(b.ledge || y<=b.y || y-tall>=b.y+b.h) continue;
+            if(x+half<=b.x && target+half>b.x) target=b.x-half;
+            if(x-half>=b.x+b.w && target-half<b.x+b.w) target=b.x+b.w+half;
+        }
+        return target;
+    }
+    float ceiling(float at,float target) const {
+        for(auto b:layout()){
+            if(!b.ledge && overlaps(at,b) && y-tall>=b.y+b.h)
+                target=fmaxf(target,b.y+b.h+tall);
+        }
+        return target;
+    }
+    bool clearCorner(float ny,int reach,float direction) {
+        // Try only the edges of the solids reached in this tick. Both legs
+        // of the correction are swept, so an adjoining block still stops it.
+        float best=reach+.01f, chosen=x;
+        const int prefer=fabsf(direction)>.08f?(direction>0?1:-1):face;
+        for(auto b:layout()){
+            if(b.ledge || !overlap(b) || y-tall<b.y+b.h || ny-tall>=b.y+b.h) continue;
+            for(int side:{prefer,-prefer}){
+                float edge=side<0?b.x-half:b.x+b.w+half;
+                float distance=fabsf(edge-x);
+                if(distance<=reach && distance<best && sweepX(edge)==edge && ceiling(edge,ny)==ny){
+                    chosen=edge;
+                    best=distance;
+                }
+            }
+        }
+        if(chosen==x) return false;
+        x=chosen;
+        return true;
+    }
+    void launch(int speed) {
         takeoff = 6;
         grounded = false;
-        vy = -1250;
+        vy = -speed;
         grace = buffer = 0;
         impact = 0;
         ++launches;
@@ -305,6 +370,7 @@ struct Motion {
         grounded = false;
     }
     void step(Input input, const Tuning &tune = {}) {
+        const auto &feel=tune.movement;
         const bool was = grounded;
         float oldVelocity = vx;
         int previousFace = face;
@@ -335,7 +401,7 @@ struct Motion {
         if (input.dash) dashBuffer = 10;
         if (!knows(Abilities::Wall)) wallGrace = 0;
         if (input.tap || (input.jump && !held))
-            buffer = 14;
+            buffer = feel.jumpBuffer;
         held = input.jump;
         int side = beside();
         if (knows(Abilities::Wall) && !grounded && side && !kickAge && !stun && input.axis * side > .15f) {
@@ -343,14 +409,14 @@ struct Motion {
             lastWall = side;
         }
         if (grounded)
-            grace = 12;
-        if (!stun && buffer && (grace || wallGrace)) {
+            grace = feel.coyote;
+        if (!stun && buffer && (grounded || grace || wallGrace)) {
             if (burst) {
                 vx = dashFace * 480;
                 burst = 0;
             }
-            bool push = !grace;
-            launch();
+            bool push = !grounded && !grace;
+            launch(feel.jumpSpeed);
             if (push) {
                 kicked = true;
                 kickX = x + lastWall * half;
@@ -361,8 +427,8 @@ struct Motion {
             }
             wallGrace = 0;
         }
-        if (!stun && !kickAge && !held && vy < -580)
-            vy = -580;
+        if (!stun && !kickAge && !held && vy < -feel.jumpCut)
+            vy = -feel.jumpCut;
         if (!stun && !cooldown && !takeoff && dashBuffer && (grounded || !airUsed || (twinDash && !secondUsed))) {
             dashFace = fabsf(input.axis) > .15f ? (input.axis > 0 ? 1 : -1) : face;
             if (side != dashFace) {
@@ -384,52 +450,46 @@ struct Motion {
             vx = dashFace * (airDash ? tune.flight : tune.rush) * (1.16f - .67f * ease((u - .45f) / .55f));
             vy = 0;
         } else if (kickAge <= 18) {
-            float aim = input.axis * 600;
-            float accel = aim * vx < 0 ? 9000 : aim == 0 ? (grounded ? 6000 : 3400) : 5200;
+            float aim = input.axis * feel.speed;
+            float accel = aim*vx<0 ? (grounded?feel.groundTurn:feel.airTurn)
+                         : aim==0 ? (grounded?feel.groundBrake:feel.airBrake)
+                                  : (grounded?feel.groundAccel:feel.airAccel);
             vx = approach(vx, aim, accel * dt);
         }
         if (!stun && fabsf(vx) > 5)
             face = vx > 0 ? 1 : -1;
-        float nx = x + vx * dt;
-        for (auto b : layout()) {
-            if (b.ledge || y <= b.y || y - tall >= b.y + b.h)
-                continue;
-            if (x + half <= b.x && nx + half > b.x) {
-                nx = b.x - half;
-                vx = 0;
-            }
-            if (x - half >= b.x + b.w && nx - half < b.x + b.w) {
-                nx = b.x + b.w + half;
-                vx = 0;
-            }
-        }
-        float speed = fabsf(nx - x) / dt;
-        x = nx;
+        float oldX=x, target=x+vx*dt;
+        x=sweepX(target);
+        if(x!=target) vx=0;
+        float speed=fabsf(x-oldX)/dt;
         side = beside();
         if (side && burst && !vx)
             burst = 0;
         wall = (knows(Abilities::Wall) && !stun && !grounded && side && input.axis * side > .15f && vy >= 0) ? side : 0;
-        if (!burst)
-            vy = limit(vy + 2650 * dt, -1300, 1580);
+        if (!burst){
+            float gravity=stun||kickAge?2650.f:vy<0?feel.gravityUp:feel.gravityDown;
+            vy=limit(vy+gravity*dt,-fmaxf(1300,feel.jumpSpeed),stun||kickAge?1580:feel.fallSpeed);
+        }
         if (wall) {
             face = wall;
             vy = fminf(vy, tune.slide);
             wallGrace = 8;
             lastWall = wall;
         }
-        float ny = y + vy * dt;
-        grounded = false;
-        for (auto b : layout())
-            if (overlap(b)) {
-                if (y <= b.y && ny >= b.y) {
-                    ny = b.y;
-                    grounded = true;
-                }
-                if (!b.ledge && y - tall >= b.y + b.h && ny - tall < b.y + b.h) {
-                    ny = b.y + b.h + tall;
-                    vy = 0;
-                }
+        float ny=y+vy*dt;
+        grounded=false;
+        if(vy<0){
+            float blocked=ceiling(x,ny);
+            if(blocked!=ny && (stun || kickAge || !feel.corner || !clearCorner(ny,feel.corner,input.axis))){
+                ny=blocked;
+                vy=0;
             }
+        }else{
+            for(auto b:layout()) if(overlap(b) && y<=b.y && ny>=b.y){
+                ny=b.y;
+                grounded=true;
+            }
+        }
         y = ny;
         impact = approach(impact, 0, dt * 5.4f);
         if (grounded) {
@@ -443,7 +503,7 @@ struct Motion {
             }
             vy = 0;
             if (buffer && !stun)
-                launch();
+                launch(feel.jumpSpeed);
         }
         if (grace && !grounded)
             --grace;
@@ -459,7 +519,7 @@ struct Motion {
         kickPose = ease((32 - kickAge) / 5.f) * ease(kickAge / 22.f);
         hurtPose = ease((26 - stun) / 4.f) * ease(stun / 18.f);
         time += dt;
-        animate(speed, oldVelocity, previousFace, !was && grounded);
+        animate(speed, oldVelocity, previousFace, !was && grounded, input.axis, feel);
     }
 };
 inline float stickAxis(float value) {

@@ -208,7 +208,7 @@ struct Journey {
             m.x = x;
             m.y = y;
             m.face = x > l.w - 500 ? -1 : 1;
-            m.followMap(true);
+            m.followMap(true,c.lab.movement);
             unsigned dead = defeated[id];
             if (id == Choir && (flags & Chorus))
                 dead = 3;
@@ -519,7 +519,7 @@ struct Journey {
                 if(lift>0){m.y-=lift;m.grounded=false;m.vy=vy;}
             }
             m.lookAhead=limit(vx*.15f,-125,125);
-            m.followMap(true);
+            m.followMap(true,c.lab.movement);
             // Align the cross-axis with the departure view, limited to nearby
             // framing and the valid camera bounds of the destination.
             if(direction==Left||direction==Right)

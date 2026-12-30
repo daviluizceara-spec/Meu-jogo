@@ -143,7 +143,7 @@ def target(r):
     return tuple(math.ceil(r[d] * ratio) for d in ("largura", "altura"))
 
 
-def catalog(rooms):
+def catalog(rooms=None):
     with (DOC / "catalogo.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     ids = set()
@@ -156,7 +156,7 @@ def catalog(rooms):
         )
         ids.add(key)
         require(r["grupo"] in GROUPS and r["formato"] in MODES and r["camada"] in LAYERS, key)
-        require(r["salas"] and set(r["salas"]) <= set(rooms) and r["px_por_u"] in ("1", "2", "8/9"), key)
+        require(r["salas"] and set(r["salas"]) <= set(NAMES) and r["px_por_u"] in ("1", "2", "8/9"), key)
         require(
             1 <= r["variacoes"] <= 99
             and 1 <= r["frames"] <= 999
@@ -165,6 +165,10 @@ def catalog(rooms):
         )
         for d, axis in (("largura", "x"), ("altura", "y")):
             require(0 < r[d] <= 8192 and 0 <= r["pivo_" + axis] <= r[d], "Pivô ou dimensão: " + key)
+        # Material banks use the asset metadata independently of room geometry.
+        if rooms is None:
+            continue
+        require(set(r["salas"]) <= set(rooms), key)
         for name in r["salas"]:
             room = rooms[name]
             room["recursos"].append(key)
@@ -183,7 +187,7 @@ def catalog(rooms):
                 require(matched, f"{key}: falta {link} em {name}")
                 for a in matched:
                     a["recursos"].append(key)
-    for name, room in rooms.items():
+    for name, room in (rooms or {}).items():
         for a in room["pontos"]:
             require(a["recursos"] or a["ponto"] in SPECIAL, f"Sem cobertura em {name}: {a['ponto']}")
         for z in [0, 10]:

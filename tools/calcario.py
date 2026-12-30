@@ -25,7 +25,7 @@ SCHIST = {
 def pack(material=CONTACT, name="calcario"):
     source = arte.ROOT / "arte/ruinas"
     output = arte.ROOT / "assets" / (name + ".bin")
-    rows = {r["recurso"]: r for r in arte.catalog(arte.read_map())}
+    rows = {r["recurso"]: r for r in arte.catalog()}
     files = []
     for key, anchors in material.items():
         row = rows[key]

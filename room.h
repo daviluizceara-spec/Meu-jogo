@@ -165,6 +165,18 @@ struct Room {
             for (int i = x; i < x1; i++)
                 dst[j * width + i] = col | 0xff000000;
     }
+    static void graybox(unsigned *dst, const Motion &m, int cx, int cy) {
+        std::fill_n(dst, width * height, 0xff202935);
+        for (int x = -cx % 240; x < Motion::viewW; x += 240)
+            box(dst, x, 0, 2, Motion::viewH, 0x283543);
+        for (int y = -cy % 240; y < Motion::viewH; y += 240)
+            box(dst, 0, y, Motion::viewW, 2, 0x283543);
+        for (const auto &b : m.layout()) {
+            int x = b.x - cx, y = b.y - cy;
+            box(dst, x, y, b.w, b.h, b.ledge ? 0xa07746 : 0x556573);
+            box(dst, x, y, b.w, 4, b.ledge ? 0xeac28d : 0x95a5ad);
+        }
+    }
     void explore(unsigned *dst, const Motion &m, const Combat &c, const Journey &j,double uiMs=-1) {
         if (!stream.showing(m.site,m.sanctum) && (live || !stream.prime(m.site,m.sanctum))) return;
         bool restart=uiSite!=m.site||uiSanctum!=m.sanctum||m.time<uiTime;
@@ -219,6 +231,7 @@ struct Room {
             m.camY += amount * .63f * cosf(1.2f * t);
         }
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
+        const bool blockout = m.site >= 0 && !m.sanctum && Ruins::level(m.site).blockout;
         bool lit=false;
         bool enhanced=fight && m.site>=0 && vfx.cfg.quality;
         if(fight)vfx.update({dst,cx,cy,zoom},m,*fight,lighting.cfg);
@@ -228,7 +241,11 @@ struct Room {
         gallery.walker=enhanced ? &m : nullptr;
         if(enhanced)m.wind+=.0028f*vfx.wind;
         const auto *curve=grading.select(m.site,journey?journey->blendTime():0,Journey::span-6,journey&&journey->leaving);
-        if (m.site >= 0) {
+        if (blockout) {
+            curve = nullptr;
+            graybox(dst,m,cx,cy);
+            Scenery::markers({dst,cx,cy,zoom},m);
+        } else if (m.site >= 0) {
             if (sky) {
                 free(sky);
                 free(dusk);
@@ -410,7 +427,7 @@ struct Room {
                 vfx.burst(Vfx::Lume,9,m.x,m.y-150,Vfx::Ring,88,0,117,0x90ffe3);
             }
         }
-        if(enhanced)vfx.draw(m,*fight,false,0xffffff);
+        if(enhanced&&!blockout)vfx.draw(m,*fight,false,0xffffff);
         if(lit) {
             Light::Point pulse{};
             if (m.sanctum && fight && !reducedGraphics) {
@@ -463,7 +480,7 @@ struct Room {
         gallery.tint=lit?lighting.pal.near:0xffffff;
         if(curve)gallery.tint=Grading::modulate(gallery.tint,curve->foreground);
         if(m.site==Ruins::Spring&&!m.sanctum) spring->foreground(ink,gallery.tint);
-        if(inRegion) gallery.foreground(m);
+        if(inRegion&&!blockout) gallery.foreground(m);
         gallery.tint=0xffffff;
         gallery.walker=nullptr;
         ink.debug(m, *fight);

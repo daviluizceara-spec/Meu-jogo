@@ -16,7 +16,7 @@ def pack():
     calcario.pack(calcario.SCHIST, "xisto")
     source = arte.ROOT / "arte/ruinas"
     output = arte.ROOT / "assets/nascente.bin"
-    rows = arte.catalog(arte.read_map())
+    rows = arte.catalog()
     families = [r for r in rows if "A" in r["salas"] and
                 (r["grupo"] == "interativos" or r["recurso"] == "luz_banco")]
     selected = [name for row in families for name, _, _ in arte.names(row)]

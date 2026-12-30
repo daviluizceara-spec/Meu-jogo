@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Piloto estrutural 13.6.5 · build 01.51
+
+[**Windows x64 (.exe)**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.51-piloto/docs/world-reconstruction/piloto-1365/Travessia-151-piloto.exe) · [**PS4 OpenOrbis (.pkg)**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.51-piloto/docs/world-reconstruction/piloto-1365/Travessia-151-piloto.pkg) · [Mapa, capturas e testes](docs/world-reconstruction/piloto-1365/)
+
 ## Travessia 01.50
 
 [**Baixar Windows x64**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.50-build/docs/world-reconstruction/architecture/Travessia-150.exe) · [**Baixar PKG para PS4**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.50-build/docs/world-reconstruction/architecture/Travessia-150.pkg) · [Streaming regional e testes](docs/world-reconstruction/architecture/REGIONAL_STREAMING.md)

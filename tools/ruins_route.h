@@ -19,13 +19,20 @@ struct SurfaceGraph {
     };
     std::vector<Surface> rows;
     int find(float x, float y) const {
+        // Full grid samples sit one unit inside the 47-unit wall contact.
+        constexpr float contact = 1.01f;
         for (int i = 0; i < (int)rows.size(); ++i)
-            if (rows[i].y == y && rows[i].left <= x + .1f && rows[i].right >= x - .1f)
+            if (rows[i].y == y && rows[i].left <= x + contact && rows[i].right >= x - contact)
                 return i;
         return -1;
     }
     void build(const Level &l, Abilities::Mask powers = Abilities::moves) {
-        for (int y = 272; y < l.h; y += 16) {
+        std::vector<int> heights;
+        for (int i=0;i<l.count;++i)
+            if (l.blocks[i].y>=272 && l.blocks[i].y<l.h) heights.push_back(l.blocks[i].y);
+        std::sort(heights.begin(),heights.end());
+        heights.erase(std::unique(heights.begin(),heights.end()),heights.end());
+        for (int y : heights) {
             int start = -1;
             for (int x = 48; x <= l.w; x += 16) {
                 if (x <= l.w - 48 && l.supports(x, y)) {
@@ -267,7 +274,9 @@ struct Expedition {
         assert(j.flags & bit);
     }
     void choir() {
-        go(2200, 2608);
+        const auto *foe=level(m.site).find(Moth);
+        assert(foe);
+        go(foe->x+88,foe->y);
         for (int k = 0; k < 2100 && !(j.flags & Chorus); ++k) {
             bool pick = c.foe.alive();
             float d = (pick ? c.foe.x : c.nacar.x) - m.x;

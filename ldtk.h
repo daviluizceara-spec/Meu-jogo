@@ -207,6 +207,8 @@ inline bool populate(World &map, V root) {
         auto &l = map.levels[slot];
         if (!l.key.empty()) return false;
         l.key = key;
+        auto blockout = ldt.field("Blockout");
+        l.blockout = blockout.is(JSMN_PRIMITIVE) && blockout.len() == 4 && !memcmp(blockout.text(), "true", 4);
         l.panorama = ldt.field("Panorama").str();
         if (!l.panorama.empty() && !validKey(l.panorama)) return false;
         l.region = source.region;

@@ -35,9 +35,9 @@ struct Anchor { int site,x,y,person,goal; };
 using namespace Ruins;
 constexpr Anchor anchors[]={
     {Spring,432,1456,0,-1},{Archive,1616,2080,1,-1},{Garden,2180,2128,2,-1},{Vigil,1300,928,3,-1},
-    {Archive,2064,2080,0,0},{Bell,2752,1184,1,0},{Bridge,4936,1184,1,1},{Choir,5152,1600,1,2},
-    {Spring,2536,1504,2,0},{Canal,780,2336,2,1},{Garden,1456,1024,2,2},
-    {Bridge,1856,1616,3,0},{Canal,5496,2432,3,1}
+    {Archive,2064,2080,0,0},{Bell,2752,1184,1,0},{Bridge,4936,1184,1,1},{Choir,5536,1744,1,2},
+    {Spring,2536,1504,2,0},{Canal,780,2496,2,1},{Garden,1456,1024,2,2},
+    {Bridge,1856,1616,3,0},{Canal,6944,2336,3,1}
 };
 inline int resident(int site) {
     for(int i=0;i<4;i++) if(people[i].site==site) return i;

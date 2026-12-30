@@ -2,7 +2,7 @@
 
 ## Piloto artístico 13.6.7 · build 01.52
 
-[**Windows x64 (.exe)**](https://github.com/daviluizceara-spec/Meu-jogo/releases/download/v01.52-piloto/Travessia-152-piloto.exe) · [**PS4 OpenOrbis (.pkg)**](https://github.com/daviluizceara-spec/Meu-jogo/releases/download/v01.52-piloto/Travessia-152-piloto.pkg) · [Capturas e testes](docs/world-reconstruction/piloto-1367/)
+[**Windows x64 (.exe)**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.52-piloto-windows/docs/world-reconstruction/piloto-1367/Travessia-152-piloto.exe) · [**PS4 OpenOrbis (.pkg)**](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.52-piloto-ps4/docs/world-reconstruction/piloto-1367/Travessia-152-piloto.pkg) · [Capturas e testes](docs/world-reconstruction/piloto-1367/)
 
 ## Piloto estrutural 13.6.5 · build 01.51
 

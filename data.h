@@ -65,6 +65,7 @@ struct Data {
             return;
         }
     }
+    size_t remaining() const { return left; }
     bool skip(size_t n) {
         if (n > left)
             return false;
@@ -86,6 +87,13 @@ struct Data {
     ~Data() {
         if (file)
             fclose(file);
+    }
+    size_t remaining() const {
+        if (!file) return 0;
+        long here = ftell(file);
+        if (here < 0 || fseek(file, 0, SEEK_END)) return 0;
+        long end = ftell(file);
+        return fseek(file, here, SEEK_SET) || end < here ? 0 : size_t(end - here);
     }
     bool skip(size_t n) { return file && fseek(file, n, SEEK_CUR) == 0; }
     bool read(void *dst, size_t size) { return file && fread(dst, 1, size, file) == size; }

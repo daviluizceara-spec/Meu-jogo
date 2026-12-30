@@ -21,12 +21,13 @@ inline bool crosses(const Point &p,const Motion &m,float lastY,Input in){
         (lastY<p.y-4 || in.down);
     return false;
 }
-inline const Point *approach(const Motion &m,int flags,const WorldEvents *events=nullptr){
+inline const Point *approach(const Motion &m,int flags,const WorldEvents *events=nullptr,int blocked=-1){
     if(m.site<0||m.sanctum)return nullptr;
     auto &l=level(m.site);
     const Point *out=nullptr;
     float best=660;
     for(int i=0;i<l.n;++i){
+        if(i==blocked) continue;
         auto &p=l.points[i];
         if(!available(p,flags,m.powers,events))continue;
         float d=fabsf(m.x+m.vx*.16f-p.x)+fabsf(m.y+m.vy*.12f-p.y);

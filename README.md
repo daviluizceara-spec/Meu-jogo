@@ -1,6 +1,12 @@
 # Meu jogo · Travessia
 
-## Versão mais recente: Travessia 01.49
+## Travessia 01.50
+
+[**Baixar Windows x64**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.50-build/docs/world-reconstruction/architecture/Travessia-150.exe) · [**Baixar PKG para PS4**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.50-build/docs/world-reconstruction/architecture/Travessia-150.pkg) · [Streaming regional e testes](docs/world-reconstruction/architecture/REGIONAL_STREAMING.md)
+
+O executável Windows é portátil. A versão 01.50 usa os saves da 01.49. O PKG foi validado com OpenOrbis e aguarda teste no PS4 físico.
+
+## Travessia 01.49
 
 [**Baixar Windows x64**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.49-build/docs/world-reconstruction/architecture/Travessia-149.exe) · [**Baixar PKG para PS4**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.49-build/docs/world-reconstruction/architecture/Travessia-149.pkg) · [Ver arquitetura e testes](docs/world-reconstruction/architecture/IDENTITY_AND_REGISTRY.md)
 

@@ -1,6 +1,7 @@
 """Generate isolated LDtk registry tests. Files belong in a temporary directory."""
 import copy
 import json
+import struct
 import sys
 from pathlib import Path
 
@@ -54,7 +55,7 @@ def make_level(index):
     }
 
 
-def generate(directory):
+def generate(directory, streaming=False):
     directory.mkdir(parents=True, exist_ok=True)
     project = {
         "jsonVersion": "1.5.3", "levels": [],
@@ -72,6 +73,26 @@ def generate(directory):
         (directory / (name + ".ldtk")).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     write("world", project)
+    if streaming:
+        (directory / "streaming-saves").mkdir(exist_ok=True)
+        assets = Path("assets").resolve()
+        bank = directory / "assets"
+        rooms = bank / "regions"
+        rooms.mkdir(parents=True, exist_ok=True)
+        for source in assets.glob("*.bin"):
+            link = bank / source.name
+            if not link.is_symlink():
+                link.symlink_to(source)
+        with (assets / "region.bin").open("rb") as source:
+            if source.read(4) != b"RUI2":
+                raise ValueError("Invalid RUI2")
+            *_, size = struct.unpack("<5i", source.read(20))
+            (rooms / "fixture.streaming.test.jpg").write_bytes(source.read(size))
+        (rooms / "corrupt.streaming.test.jpg").write_bytes(b"This is not a JPEG.")
+        authored = copy.deepcopy(project)
+        for level in authored["worlds"][0]["levels"][:2]:
+            level["fieldInstances"].append({"__identifier": "Panorama", "__value": "fixture.streaming.test"})
+        write("streaming", authored)
     reordered = copy.deepcopy(project)
     reordered["worlds"].reverse()
     for world in reordered["worlds"]:
@@ -97,4 +118,4 @@ def generate(directory):
 
 
 if __name__ == "__main__":
-    generate(Path(sys.argv[1]))
+    generate(Path(sys.argv[1]), "--streaming" in sys.argv[2:])

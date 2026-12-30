@@ -101,6 +101,6 @@ int main(int argc,char **){
     j.enter(c,m,Garden,450,1664,true);
     assert(!props.closed());
     puts("20-byte save reopened; existing discovery opens both sides");
-    scene.gallery.join();
+    scene.stream.join();
     SDL_Quit();
 }

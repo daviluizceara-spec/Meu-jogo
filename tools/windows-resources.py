@@ -4,8 +4,9 @@ import zlib
 
 paths = [
     "assets/interativos.bin", "assets/npc.bin", "assets/vespera.bin", "assets/interface.bin", "assets/nacar.bin", "assets/motion.bin",
-    "assets/guardian.bin", "assets/calcario.bin", "assets/xisto.bin", "assets/region.bin", "assets/nascente.bin", "audio/whoosh.pcm", "audio/impact.pcm", "ldtk/Ruinas-do-Silencio.ldtk",
+    "assets/guardian.bin", "assets/calcario.bin", "assets/xisto.bin", "assets/region.bin", "assets/spring-props.bin", "assets/nascente.bin", "audio/whoosh.pcm", "audio/impact.pcm", "ldtk/Ruinas-do-Silencio.ldtk",
 ]
+paths.extend(p.as_posix() for p in sorted(Path("assets/regions").glob("*.jpg")))
 tracks = sorted(Path("audio/nascente/efeitos").glob("*.wav"))
 if len(tracks) != 12:
     raise ValueError("Incomplete original Travessia effects bank")
@@ -25,7 +26,7 @@ rows = []
 with output.open("wb") as out:
     for name in paths:
         raw = Path(name).read_bytes()
-        mapped = name == "audio/runtime/score.pcm"
+        mapped = name in ("audio/runtime/score.pcm", "assets/region.bin") or name.endswith(".jpg")
         packed = raw if mapped else zlib.compress(raw, 9)
         rows.append(
             f'    {{"{name}", {out.tell()}, {len(packed)}, {len(raw)}, {zlib.adler32(raw)}u, {str(mapped).lower()}}},'

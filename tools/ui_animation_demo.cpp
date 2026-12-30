@@ -54,6 +54,6 @@ int main(){
         scene.explore(frame,m,c,j,ms);
         output();
     }
-    scene.gallery.join();
+    scene.stream.join();
     SDL_Quit();
 }

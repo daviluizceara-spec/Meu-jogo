@@ -52,6 +52,7 @@ inline SDL_Point menuPoint(int x, int y, int windowW, int windowH, int surfaceW,
 struct Menus {
     enum Page { Home, Pause, SettingsPage, Guide, Credits, Confirm, Map, Diary, Relics, Skills, Load };
     enum Action { Stay, Resume, LoadSaved, New, Replay, Quit, Display };
+    bool deferRestart=false;
     Page page, root;
     int row = 0, previous = 0;
     int zoom = 0, panX = 0, panY = 0;
@@ -401,7 +402,7 @@ struct Menus {
         case Confirm:
             if (!row)
                 open(Home, 1);
-            else if (journal.restart())
+            else if (deferRestart || journal.restart())
                 return New;
             else
                 failed = true;

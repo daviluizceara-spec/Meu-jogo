@@ -186,6 +186,6 @@ int main(int argc,char **argv) {
             labSamples,lab[labSamples/2],lab[int(labSamples*.95f)],
             regionSamples,region[regionSamples/2],region[int(regionSamples*.95f)],frames);
     if (audio) assert(!fclose(audio));
-    scene.gallery.join();
+    scene.stream.join();
     SDL_Quit();
 }

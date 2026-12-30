@@ -155,8 +155,7 @@ struct Game {
 #else
         const char *path = "assets/motion.bin";
 #endif
-        return scene.init(path) && (!Ruins::world().contains(Ruins::Spring) ||
-                                    scene.spring.prepare(Ruins::level(Ruins::Spring)));
+        return scene.init(path);
     }
     static double seconds() { return double(SDL_GetPerformanceCounter()) / SDL_GetPerformanceFrequency(); }
     void movie(Sound &sound, Controls &keys, bool &done) {
@@ -319,6 +318,7 @@ struct Game {
     Menus::Action navigate(Controls &keys, Journey &j, const Motion &m, bool &done, bool title, bool direct=false) {
         menuFade.cancel();
         Menus nav(title,j.journal.current.revision!=0,direct);
+        nav.deferRestart=true;
         std::vector<unsigned> still;
         if(!title)Interface::Kit::captureHalf(pixels(),still);
         keys.modal=true;
@@ -438,10 +438,31 @@ struct Game {
         movie(sound,keys,done);
         if(prefs.captions!=before)prefs.store(j.journal,true);
     }
-    void newAdventure(Journey &j,Combat &c,Motion &m,Controls &keys,bool &done){
+    bool awaitRoom(int site,bool duel,Controls &keys,bool &done) {
+        const auto begin=SDL_GetTicks();
+        while(!done){
+            const auto state=room.stream.request(site,duel);
+            if(state==RoomStream::Ready)return true;
+            if(state==RoomStream::Failed || SDL_GetTicks()-begin>=2000)break;
+            bool show=false;
+            poll(keys,show,done);
+            if(keys.talk.back)break;
+            SDL_Delay(2);
+        }
+        room.stream.abandon();
+        SDL_Log("Unable to prepare room %d",site);
+        return false;
+    }
+    bool newAdventure(Journey &j,Combat &c,Motion &m,Controls &keys,bool &done){
+        int start=Ruins::world().start;
+        if(!awaitRoom(start,false,keys,done))return false;
+        if(j.journal.current.valid() && !j.journal.restart()){
+            j.announce("FALHA AO SALVAR A NOVA JORNADA");
+            return false;
+        }
+        if(!room.stream.activate(start))return false;
         Journal saved=j.journal;
         j=Journey{};j.journal=saved;c=Combat{};m=Motion{};
-        int start=Ruins::world().start;
         auto p=Ruins::level(start).find(Ruins::Start);
         j.enter(c,m,start,p->x,p->y,true);
         SDL_FillRect(buffer,nullptr,0);
@@ -450,11 +471,12 @@ struct Game {
         checkpoint("First scene");
         j.fade=Journey::span;
         muteJump=true;
-        return;
-#endif
+#else
         opening(keys,done,j);
         sound.update(m,c,j);
         dissolve(keys,done,m,c,j,true);
+#endif
+        return true;
     }
     bool openWindow(int viewWidth, int viewHeight) {
 #ifdef PS4
@@ -544,9 +566,7 @@ struct Game {
 #else
         const char *motionPath="assets/motion.bin";
 #endif
-        if(!room.loadRegion(motionPath,progress) ||
-           (Ruins::world().contains(Ruins::Spring) &&
-            (progress("08   Terreno pré-carregado"),!room.spring.prepare(Ruins::level(Ruins::Spring))))) {
+        if(!room.loadRegion(motionPath,progress)) {
             checkpoint("Asset failure");
             Interface::Canvas{pixels()}.text(Interface::Menu,160,520,"Falha de leitura");
             present();
@@ -573,7 +593,24 @@ struct Game {
         platformEffects=room.vfx.cfg.quality;
         room.reduceUi=prefs.reduceMotion;
         applyEffects();
-        if(choice==Menus::New)newAdventure(journey,combat,m,controls,done);
+        room.live=true;
+        while(!done){
+            bool ready=choice==Menus::New ? newAdventure(journey,combat,m,controls,done) :
+                awaitRoom(m.site,m.sanctum,controls,done) && room.stream.activate(m.site,m.sanctum);
+            if(ready)break;
+            if(done)return true;
+            SDL_FillRect(buffer,nullptr,0xff101522);
+            Interface::Canvas{pixels()}.center(Interface::Body,480,"Não foi possível abrir a sala inicial.");
+            present();
+            while(!done){
+                poll(controls,show,done);
+                if(controls.talk.back || controls.talk.confirm)break;
+                SDL_Delay(8);
+            }
+            if(done)return true;
+            choice=navigate(controls,journey,m,done,true);
+            if(done||choice==Menus::Quit)return true;
+        }
         auto freq = SDL_GetPerformanceFrequency();
         if (!freq)
             return false;
@@ -622,12 +659,17 @@ struct Game {
                 room.draw(pixels(),m,&combat,journey.wait,true,&journey);
                 auto result=navigate(controls,journey,m,done,false,map);
                 if(result==Menus::Quit)done=true;
-                if(!done && result==Menus::New)newAdventure(journey,combat,m,controls,done);
+                if(!done && result==Menus::New &&
+                   !newAdventure(journey,combat,m,controls,done) && !done && !journey.toast)
+                    journey.announce("NÃO FOI POSSÍVEL ABRIR A SALA");
                 if(!done && result==Menus::LoadSaved){
-                    auto saved=journey.journal;
-                    journey=Journey{};
-                    journey.journal=saved;
-                    journey.enterSaved(combat,m);
+                    int target=journey.journal.current.rest;
+                    if(awaitRoom(target,false,controls,done) && room.stream.activate(target)){
+                        auto saved=journey.journal;
+                        journey=Journey{};
+                        journey.journal=saved;
+                        journey.enterSaved(combat,m);
+                    }else if(!done)journey.announce("NÃO FOI POSSÍVEL ABRIR A SALA");
                 }
                 if(!done && result==Menus::Replay) {
                     opening(controls,done,journey);
@@ -648,16 +690,18 @@ struct Game {
             if(!combat.life.alive() && controls.talk.confirm && !reading && combat.life.fallen>62)
                 controls.reset=true;
             if (controls.reset || controls.swap) {
-                if (controls.swap)
-                    journey.training(combat, m);
-                else
-                    journey.retry(combat, m);
+                if (controls.swap) {
+                    int target=m.site<0 && !m.arena?journey.checkpoint:-1;
+                    bool labBoss=m.site>=0;
+                    if(awaitRoom(target,labBoss,controls,done) && room.stream.activate(target,labBoss))
+                        journey.training(combat,m);
+                    else if(!done)journey.announce("NÃO FOI POSSÍVEL ABRIR O TREINO");
+                } else journey.retry(combat, m);
                 controls.request = Cut::None;
                 input = {};
             }
             while (steps--) {
-                if(journey.crossing && journey.leaving && journey.fade==Crossing::fadeOut &&
-                   !room.gallery.ready(journey.destination))break;
+                if(!room.admit(journey))break;
                 journey.step(combat, m, input, controls.request, controls.use);
                 controls.use = false;
                 controls.request = Cut::None;

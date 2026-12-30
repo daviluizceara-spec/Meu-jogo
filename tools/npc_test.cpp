@@ -80,7 +80,7 @@ static void testController(){
 int main(){
     assert(world().load(nullptr));
     auto start=std::chrono::steady_clock::now();
-    assert(scene.init("assets/motion.bin") && scene.spring.prepare(level(Spring)));
+    assert(scene.init("assets/motion.bin") && scene.stream.prime(Spring));
     printf("Scene init %.1f ms\n",std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
     const char *dir="saves";
     remove("saves/mundo-0.sav");remove("saves/mundo-1.sav");
@@ -115,15 +115,16 @@ int main(){
         at(i,i==0?-144:144);
         assert(j.encounter(c,m)==i);
         auto &art=scene.npcs;
-        art.select(-1);
+        assert(scene.stream.prime(-1));
         auto begin=std::chrono::steady_clock::now();
-        assert(art.select(m.site));
+        assert(scene.stream.prime(m.site));
         double t=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-begin).count();
         int bytes=art.banks[4].size+art.banks[i].size;
         for(int k=0;k<4;k++){
-            assert(bool(art.banks[k].data)==(i==k));
+            assert(!art.banks[k].data);
             bytes+=art.banks[k].packed;
         }
+        assert(art.active==i && art.portrait);
         snapshot(i,"world");
         auto profile=[&](){
             auto start=std::chrono::steady_clock::now();

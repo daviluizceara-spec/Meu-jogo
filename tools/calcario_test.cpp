@@ -27,8 +27,8 @@ static void checkRun(const Motion &m, int x, int y, int end, bool ledge) {
     // Validate the actual V2 contact strip separately from the external-map fallback.
     for (int sx = Room::screen(x); sx < Room::screen(end); ++sx) {
         int first = 99;
-        for (int i = 0; i < scene.spring.n; ++i) {
-            auto &t = scene.spring.sheets[i];
+        for (int i = 0; i < (*scene.stream.resident.spring).n; ++i) {
+            auto &t = (*scene.stream.resident.spring).sheets[i];
             if (t.layer != 40 || sx < t.x || sx >= t.x+t.w)
                 continue;
             for (int dy = 0; dy <= 5; ++dy) {
@@ -42,7 +42,7 @@ static void checkRun(const Motion &m, int x, int y, int end, bool ledge) {
         ++deckPixels;
     }
     // Regression coverage for the limestone fallback.
-    const auto &stone = y >= 1856 ? scene.spring.xisto : scene.stone;
+    const auto &stone = y >= 1856 ? (*scene.stream.resident.spring).xisto : scene.stone;
     auto &used = variants[stone.schist];
     for (int dx = 0; dx < 3; ++dx)
         for (int dy = 0; dy < 3; ++dy) {
@@ -92,7 +92,7 @@ static void checkRun(const Motion &m, int x, int y, int end, bool ledge) {
 static void inspect(const Motion &m) {
     assert(m.site == Spring && Room::zoom == 2.f / 3);
     int count[3] = {};
-    for (auto set : {&scene.stone, &scene.spring.xisto})
+    for (auto set : {&scene.stone, &(*scene.stream.resident.spring).xisto})
         for (auto &p : set->pieces) {
             assert((p.w <= 43 && p.h == 43) || (p.w > 90 && p.w <= 171 && (p.h == 43 || p.h == 64)));
             bool clear = false, solid = false, partial = false;
@@ -161,8 +161,8 @@ int main(int argc, char **argv) {
         pcm = fopen(audioOnly ? "build/nas/spring.pcm" : "build/nas/preview.pcm", "wb");
         assert(pcm && sound.load());
     }
-    assert(scene.spring.prepare(level(Spring)));
-    auto &spring = scene.spring;
+    assert(scene.stream.prime(Spring));
+    auto &spring = (*scene.stream.resident.spring);
     int bytes = spring.wallPixels * 4 + spring.runCount * sizeof(Nascente::Run);
     for (int i = 0; i < spring.n; i++) {
         auto &t = spring.sheets[i];
@@ -252,7 +252,7 @@ int main(int argc, char **argv) {
     }
     for (int i = 0; i < spring.n; i++) {
         auto &t = spring.sheets[i];
-        assert(t.selected == (1u << t.count) - 1);
+        if(t.data) assert(t.selected == (1u << t.count) - 1);
     }
     fprintf(
         stderr,

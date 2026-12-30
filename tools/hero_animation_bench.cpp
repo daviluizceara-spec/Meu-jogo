@@ -32,5 +32,5 @@ int main() {
         printf("Run %d | %dx%d | frame CPU median %.3f ms p95 %.3f ms | physics+visual update median %.3f us p95 %.3f us\n",
                run+1,width,height,draws[run][120],draws[run][227],ticks[run][240],ticks[run][455]);
     }
-    scene.gallery.join();
+    scene.stream.join();
 }

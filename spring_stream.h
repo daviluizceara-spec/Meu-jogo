@@ -43,6 +43,7 @@ struct SpringStream {
         end = raw;
         return true;
     }
+    bool skip(size_t length) { return read(nullptr, length); }
     bool read(void *out, size_t length) {
         auto *dst = (unsigned char *)out;
         while (length) {
@@ -51,9 +52,8 @@ struct SpringStream {
             size_t n = end - cursor;
             if (n > length)
                 n = length;
-            memcpy(dst, buffer + cursor, n);
+            if (dst) { memcpy(dst, buffer + cursor, n); dst += n; }
             cursor += n;
-            dst += n;
             length -= n;
         }
         return true;

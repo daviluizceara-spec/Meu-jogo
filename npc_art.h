@@ -24,6 +24,7 @@ struct NpcArt {
         }
     } banks[5];
     int active=-1;
+    const unsigned char *portrait=nullptr;
     bool gamepad=false;
     bool load(){
 #ifdef PS4
@@ -41,16 +42,15 @@ struct NpcArt {
         auto &shared=banks[4];
         if(!shared.expand()) return false;
         free(shared.source);shared.source=nullptr;
-        return shared.size==88*88*4*8 && select(Ruins::Spring);
+        return shared.size==88*88*4*8;
     }
-    bool select(int site){
-        int id=Tale::resident(site);
-        if(id==active) return true;
-        if(active>=0) banks[active].release();
-        active=-1;
-        if(id>=0 && !banks[id].expand()) return false;
-        active=id;
-        return true;
+    unsigned char *decodePortrait(int id) const {
+        const auto &b=banks[id];
+        auto *rgba=static_cast<unsigned char*>(malloc(b.size));
+        if (rgba && stbi_zlib_decode_buffer(reinterpret_cast<char*>(rgba),b.size,b.source,b.packed)==b.size)
+            return rgba;
+        free(rgba);
+        return nullptr;
     }
     static void blit(Ink ui,const unsigned *src,int x,int y,int w,int h,unsigned color=0xffffff,unsigned opacity=256){
         for(int j=y<0?-y:0;j<h && y+j<height;j++){
@@ -66,7 +66,7 @@ struct NpcArt {
         blit(ui,(unsigned*)banks[4].data+id*88*88,x-44,y-44,88,88,0xffffff,opacity);
     }
     void world(Ink ink,const Motion &m,const Journey *j,unsigned color=0xffffff) {
-        if(!select(m.site) || m.site<0 || m.sanctum) return;
+        if(m.site<0 || m.sanctum) return;
         Tale::Book idle;
         const auto &b=j?j->book:idle;
         if(active>=0){
@@ -77,7 +77,7 @@ struct NpcArt {
             auto pose=ruins_npc::sample(b.npc==active?S::Talk:b.gesture?S::Interact:S::Idle,
                                          uint64_t(b.clock)*1000/120);
             Nascente::lightPool(ink,x,y,w/3,11,0xff050811,197);
-            auto src=(unsigned*)banks[active].data+pose.frame*w*w;
+            auto src=reinterpret_cast<const unsigned*>(portrait)+pose.frame*w*w;
             blit(ink,src,x-w/2,y-(w*430+224)/448,w,w,color);
         }
         if(!j) return;

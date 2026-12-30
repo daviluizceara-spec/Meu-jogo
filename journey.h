@@ -136,7 +136,7 @@ struct Journey {
     bool failed = false, restoring = false, leaving = false, duel = false;
     static constexpr int span = 30;
     float exitHeight=0;
-    int crossing=0, link=-1;
+    int crossing=0, link=-1, departure=-1;
     Ruins::Side direction=Ruins::Inside;
     int blendTime()const {return crossing?0:fade;}
     Block arena[Ruins::Level::maxBlocks + 1];
@@ -263,7 +263,7 @@ struct Journey {
         notice = failed ? 360 : 124;
     }
     void travel(int id, int x, int y, bool refill = false, bool battle = false) {
-        crossing=0; link=-1;
+        crossing=0; link=departure=-1;
         destination = id;
         entrance = x;
         elevation = y;
@@ -271,6 +271,18 @@ struct Journey {
         leaving = true;
         duel = battle;
         fade = 1;
+    }
+    bool arrivalDue() const {
+        return leaving && fade >= (crossing ? Crossing::fadeOut : span-1);
+    }
+    void cancelTravel() {
+        destination=-1;
+        leaving=false;
+        link=departure;
+        departure=-1;
+        if(crossing) {fade=0;crossing=Crossing::fadeIn;}
+        else fade=span;
+        announce("NÃO FOI POSSÍVEL ABRIR A PASSAGEM");
     }
     void retry(Combat &c, Motion &m) {
         using namespace Ruins;
@@ -287,7 +299,7 @@ struct Journey {
     }
     void training(Combat &c, Motion &m) {
         using namespace Ruins;
-        crossing=0; link=-1;
+        crossing=0; link=departure=-1;
         fade = notice = wait = 0;
         leaving = false;
         if (m.site >= 0)
@@ -384,8 +396,14 @@ struct Journey {
             float vx=m.vx,vy=m.vy,clock=m.time;
             int face=m.face,burst=m.burst,cool=m.cooldown,immune=m.immunity;
             bool air=m.airDash,held=m.held;
+            const auto *gate=departure>=0 ? &level(m.site).points[departure] : nullptr;
             enter(c,m,destination,entrance,elevation,false);
-            fade=0; leaving=false;
+            fade=0; leaving=false; departure=-1;
+            if(gate && !gate->visible(flags,&journal.events)){
+                if(gate->id>0) flags|=Discovered;
+                else journal.events.insert("descoberta."+gate->key);
+                store(m);
+            }
             m.time=clock; m.face=face; m.held=held; m.immunity=immune;
             m.vx=vx; m.cooldown=cool;
             if(direction==Bottom){
@@ -488,13 +506,8 @@ struct Journey {
                     continue;
                 }
                 if (!Crossing::available(d,flags,m.powers,&journal.events)) continue;
-                if (!d.visible(flags, &journal.events)) {
-                    if (d.id > 0) flags |= Discovered;
-                    else journal.events.insert("descoberta." + d.key);
-                    store(m);
-                }
                 travel(d.target,d.spawn,d.elevation);
-                direction=d.side; link=d.partner; exitHeight=d.y-m.y;
+                departure=i; direction=d.side; link=d.partner; exitHeight=d.y-m.y;
                 crossing=Crossing::fadeIn;
                 return;
             }

@@ -24,9 +24,9 @@ int main(int argc,char**){
     assert(SDL_Init(0)==0 && world().load(nullptr) && scene.init("assets/motion.bin"));
     for(int i=1;i<Count;i++){
         auto begin=Clock::now();
-        scene.gallery.preload(i);
-        scene.gallery.join();
-        assert(scene.gallery.art[Gallery::skyId(i)].pixels);
+        scene.stream.request(i);
+        scene.stream.join();
+        assert(scene.stream.activate(i));
         printf("cold panorama %c %.2f ms\n",'A'+i,ms(begin));
     }
     int directions=0,blocked=0,frames=0,late=0,peak=0;
@@ -80,9 +80,10 @@ int main(int argc,char**){
                         times.push_back(dt);late+=dt>1000./60;frames++;
                         if(argc>1 && i==Spring && (t==0||t==22||t==48))capture(i,p.id,t);
                     }
-                    if(!variant && t==Crossing::fadeOut-1){
+                    if(j.arrivalDue()){
                         auto start=Clock::now();
-                        while(!scene.gallery.ready(j.destination)){
+                        while(!scene.admit(j)){
+                            assert(j.leaving);
                             SDL_Delay(1);
                             scene.explore(pixels,m,c,j);
                             assert(ms(start)<2000);
@@ -103,12 +104,7 @@ int main(int argc,char**){
                 if(variant)continue;
                 auto &g=scene.gallery;
                 assert(g.active==Gallery::skyId(p.target));
-                int bytes=0,count=0;
-                for(int r=0;r<Count;r++){
-                    auto &a=g.art[Gallery::skyId(r)];
-                    if(a.pixels){bytes+=4*a.w*a.h;count++;}
-                }
-                assert(count<=2);peak=std::max(peak,bytes);
+                peak=std::max(peak,int(scene.stream.panoramaBytes()));
                 printf("%02d %c -> %c handoff %.2f ms max %.2f ms extra lead %.2f ms OK\n",p.id,'A'+i,'A'+p.target,handoff,worst,wait);
                 directions++;
             }
@@ -118,5 +114,5 @@ int main(int argc,char**){
     std::sort(times.begin(),times.end());
     printf("%d frames %d late p50 %.2f p95 %.2f ms peak panoramas %d bytes\n",
            frames,late,times[frames/2],times[frames*95/100],peak);
-    scene.gallery.join();SDL_Quit();
+    scene.stream.join();SDL_Quit();
 }

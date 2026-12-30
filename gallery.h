@@ -5,117 +5,98 @@
 #include "nascente.h"
 #include "spring_stream.h"
 #include "arte/regiao/animacao/ambiente_animacao.h"
+#include <memory>
 
-// Compact premultiplied sprites are shared. Only the active panorama and an
-// incoming panorama can be expanded. The JPEG source stays compressed.
+// RUI2 sprite entries stay shared. Panorama entries are indexed, then read
+// by the room worker only when requested.
 struct Gallery {
     struct Tile {
         int w,h,ax,ay,size;
+        size_t offset=0;
         unsigned *pixels = nullptr;
-        unsigned char *jpeg = nullptr;
-        ~Tile(){free(pixels); free(jpeg);}
+        ~Tile(){free(pixels);}
     } art[126];
+    struct Panorama {
+        int w=0,h=0;
+        unsigned *pixels=nullptr;
+        ~Panorama(){stbi_image_free(pixels);}
+        size_t bytes() const {return size_t(w)*h*4;}
+    };
+    const Panorama *panorama=nullptr;
+    int active=-1;
     bool reducedGraphics=false;
     float wind=0,bellAngle=0;
     const Motion *walker=nullptr;
-    int active = -1, incoming = -1;
-#ifdef SDL_MAJOR_VERSION
-    SDL_Thread *loader = nullptr;
-    SDL_atomic_t decoding{};
-    static int SDLCALL loadNext(void *ptr){
-        Gallery &g=*static_cast<Gallery*>(ptr);
-        int result=decode(&g.art[g.incoming]);
-        SDL_AtomicSet(&g.decoding,0);
-        return result;
-    }
-#endif
 #ifdef REGION_AUDIT
     bool visible[126] = {};
 #endif
     static int skyId(int site) { int profile = Ruins::profileOf(site); return profile ? profile-1 : 33; }
-    static int decode(void *ptr) {
-        Tile &t = *static_cast<Tile*>(ptr);
-        int w,h,n;
-        auto data = stbi_load_from_memory(t.jpeg,t.size,&w,&h,&n,4);
-        if (!data || w!=t.w || h!=t.h) { stbi_image_free(data); return 0; }
-        for (int i=0;i<w*h;i++) {
-            auto p=data+4*i;
-            unsigned char r=p[0]; p[0]=p[2]; p[2]=r;
+    static const char *archive(){
+#ifdef PS4
+        return "/app0/assets/region.bin";
+#else
+        return "assets/region.bin";
+#endif
+    }
+    bool readPanorama(int builtin,const char *external,Panorama &image) const {
+        std::string path=archive();
+        bool custom=*external;
+        if (custom) {
+#ifdef PS4
+            path="/app0/assets/regions/";
+#else
+            path="assets/regions/";
+#endif
+            path+=external;
+            path+=".jpg";
         }
-        t.pixels=(unsigned*)data;
-        return 1;
-    }
-    void join() {
-#ifdef SDL_MAJOR_VERSION
-        if (loader) SDL_WaitThread(loader,nullptr);
-        loader=nullptr;
-#endif
-    }
-    ~Gallery(){join();}
-    void release(int id) {
-        if (id>=0) {free(art[id].pixels); art[id].pixels=nullptr;}
-    }
-    void preload(int site) {
-        if (!Ruins::world().contains(site)) return;
-        int id=skyId(site);
-        if (id==active || id==incoming) return;
-#ifdef SDL_MAJOR_VERSION
-        if(SDL_AtomicGet(&decoding))return; // never wait on a speculative request
-#endif
-        join();
-        release(incoming);
-        incoming=id;
-#ifdef SDL_MAJOR_VERSION
-        SDL_AtomicSet(&decoding,1);
-        loader=SDL_CreateThread(loadNext,"Panorama",this);
-        if (loader) return;
-        SDL_AtomicSet(&decoding,0);
-#endif
-        decode(&art[id]);
-    }
-    bool ready(int site){
-        preload(site);
-#ifdef SDL_MAJOR_VERSION
-        if(SDL_AtomicGet(&decoding))return false;
-#endif
-        return active==skyId(site)||incoming==skyId(site);
-    }
-    bool select(int site) {
-        int id=skyId(site);
-        if (active==id) return true;
-        if (id!=incoming) {join(); release(incoming); incoming=id; decode(&art[id]);}
-        join();
-        incoming=active;
-        if (!art[id].pixels) {incoming=-1;return false;}
-        active=id;
+        Data resource(path.c_str());
+        const auto &record=art[builtin];
+        size_t size=custom?resource.remaining():size_t(record.size);
+        if (!size || size>4000000 || (!custom && !resource.skip(record.offset))) return false;
+        std::vector<unsigned char> source(size);
+        if (!resource.read(source.data(),size)) return false;
+        int w,h,n;
+        if (!stbi_info_from_memory(source.data(),int(size),&w,&h,&n) ||
+            w<width || h<height || w>2600 || h>1600 ||
+            (!custom && (w!=record.w || h!=record.h))) return false;
+        auto data=stbi_load_from_memory(source.data(),int(size),&w,&h,&n,4);
+        if (!data) return false;
+        for (int i=0;i<w*h;i++) std::swap(data[4*i],data[4*i+2]);
+        image.w=w; image.h=h;
+        image.pixels=reinterpret_cast<unsigned*>(data);
         return true;
     }
+    size_t sharedBytes() const {
+        size_t bytes=0;
+        for (const auto &t : art) if (t.pixels) bytes+=size_t(t.w)*t.h*4;
+        return bytes;
+    }
     bool load() {
-#ifdef PS4
-        Data f("/app0/assets/region.bin");
-#else
-        Data f("assets/region.bin");
-#endif
+        Data f(archive());
+        size_t total=f.remaining(), offset=4;
         char tag[4];
         if (!f.read(tag,4) || memcmp(tag,"RUI2",4)) return false;
         for(int i=0;i<126;i++){
-            Tile &t=art[i];
+            auto &t=art[i];
             int v[5];
             if(!f.read(v,sizeof v)) return false;
-            t.w=v[0]; t.h=v[1]; t.ax=v[2]; t.ay=v[3]; t.size=v[4];
+            offset+=sizeof v;
+            t.w=v[0]; t.h=v[1]; t.ax=v[2]; t.ay=v[3]; t.size=v[4]; t.offset=offset;
             bool sky=i<9 || i==33;
             if(t.size<=0 || t.size>4000000 || t.w<1 || t.h<1 || t.w>2600 || t.h>1600 ||
                (sky && (t.w<width || t.h<height)) || (!sky && (t.w>540 || t.h>540))) return false;
-            auto bytes=(unsigned char*)malloc(t.size);
-            if (!bytes || !f.read(bytes,t.size)) { free(bytes); return false; }
-            if(sky) {t.jpeg=bytes; continue;}
-            int total=t.w*t.h*4;
-            t.pixels=(unsigned*)malloc(total);
-            bool ok=t.pixels && stbi_zlib_decode_buffer((char*)t.pixels,total,(char*)bytes,t.size)==total;
-            free(bytes);
-            if(!ok) return false;
+            offset+=t.size;
+            if(offset>total) return false;
+            if(sky) {if(!f.skip(t.size)) return false; continue;}
+            std::vector<char> packed(t.size);
+            if(!f.read(packed.data(),packed.size())) return false;
+            int expanded=t.w*t.h*4;
+            t.pixels=(unsigned*)malloc(expanded);
+            if(!t.pixels || stbi_zlib_decode_buffer((char*)t.pixels,expanded,packed.data(),t.size)!=expanded)
+                return false;
         }
-        return select(Ruins::world().start);
+        return true;
     }
 
     Ink view{};
@@ -126,12 +107,12 @@ struct Gallery {
     int sy(int y,float speed=1) const { return view.project(y)-view.project(int(view.cy*speed)); }
     unsigned tint=0xffffff;
     void background(unsigned color=0xffffff,int lift=0){
-        auto &t=art[active];
+        const auto &t=*panorama;
         int x=clamp((t.w-width)/2+int((view.cx-(Ruins::level(site).w-2880)/2)*.12f),0,t.w-width);
         int y=clamp((t.h-height)/2+int((view.cy-(Ruins::level(site).h-1620)/2)*.12f),0,t.h-height);
         for(int j=0;j<height;j++) Light::backdrop(view.buf+j*width,t.pixels+(y+j)*t.w+x,color,lift);
 #ifdef REGION_AUDIT
-        visible[active]=true;
+        if(active>=0) visible[active]=true;
 #endif
     }
     // World-space widths, signed for reflection. Manifest anchors stay fixed

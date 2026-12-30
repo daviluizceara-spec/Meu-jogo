@@ -158,6 +158,6 @@ int main(int argc, char **argv) {
     fprintf(stderr,"Attack pixels identical on %d simulation ticks, grounded supports %d, capture %d frames\n",
             attackFrames, contacts, rendered);
     fprintf(stderr,"Actor atlas %d x %d, controller %zu bytes\n", Actor::atlasWidth, scene.actor.atlasHeight, sizeof(Player));
-    scene.gallery.join();
+    scene.stream.join();
     SDL_Quit();
 }

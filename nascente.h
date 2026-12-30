@@ -15,7 +15,8 @@ struct Nascente {
         int w, h, x, y, layer, count;
         unsigned *data = nullptr;
         ~Art() { free(data); }
-        template <typename Reader> bool read(Reader &f) {
+        size_t bytes() const { return size_t(w) * h * count * (layer == 45 ? 1 : 4); }
+        template <typename Reader> bool read(Reader &f, size_t &allowance, const Nascente *props) {
             int v[6];
             if (!f.read(name, sizeof name) || name[31] || !f.read(v, sizeof v))
                 return false;
@@ -28,7 +29,10 @@ struct Nascente {
             if (w < 1 || w > 2500 || h < 1 || h > 1800 || x < -2500 || x > 3000 || y < -1800 || y > 2100 ||
                 count < 1 || count > 16)
                 return false;
-            size_t n = size_t(w) * h * count * (layer == 45 ? 1 : 4);
+            size_t n = bytes();
+            if (props && props->find(name)) return f.skip(n);
+            if (n > allowance) return false;
+            allowance -= n;
             data = (unsigned *)malloc(n);
             return data && f.read(data, n);
         }
@@ -48,6 +52,8 @@ struct Nascente {
     int n = 0;
     Calcario xisto;
     unsigned *walls = nullptr;
+    size_t wallBytes = 0;
+    const Nascente *sharedProps = nullptr;
     int ww = 0, wh = 0;
     struct Run {
         int x, y, length, offset;
@@ -58,27 +64,58 @@ struct Nascente {
         free(walls);
         free(runs);
     }
-    const Art &get(const char *name) const {
+    const Art *find(const char *name) const {
         for (int i = 0; i < n; ++i)
-            if (!strcmp(name, sheets[i].name))
-                return sheets[i];
-        abort(); // The inventory is verified at pack time.
+            if (sheets[i].data && !strcmp(name, sheets[i].name)) return &sheets[i];
+        return sharedProps ? sharedProps->find(name) : nullptr;
     }
-    bool load() {
-        if (!xisto.load(true))
-            return false;
+    const Art &get(const char *name) const {
+        if (auto item = find(name)) return *item;
+        abort(); // The stream checks the required art before publishing this bank.
+    }
+    size_t residentBytes() const {
+        size_t bytes = wallBytes + size_t(runCount) * sizeof(Run);
+        for (int i = 0; i < n; ++i)
+            if (sheets[i].data) bytes += sheets[i].bytes();
+        for (const auto &p : xisto.pieces)
+            if (p.pixels) bytes += size_t(p.w) * p.h * 4;
+        return bytes;
+    }
+    template<class Reader> bool loadSheets(Reader &f, const char *magic, size_t budget, const Nascente *props) {
+        char tag[4];
+        if (!f.read(tag, 4) || memcmp(tag, magic, 4) || !f.read(&n, 4) || n < 1 || n > 320) return false;
+        // Repeated names are valid placements in NAS2. Keep their order.
+        for (int i = 0; i < n; ++i)
+            if (!sheets[i].read(f,budget,props)) return false;
+        return true;
+    }
+    bool loadProps() {
+#ifdef PS4
+        Data f("/app0/assets/spring-props.bin");
+#else
+        Data f("assets/spring-props.bin");
+#endif
+        return loadSheets(f,"PRP1",2u*1024*1024,nullptr) && n == 4 &&
+               find("luz_banco") && find("banco_a") && find("balsa_ativa") && find("balsa_travada");
+    }
+    bool load(const Nascente *props = nullptr) {
+        if (!xisto.load(true)) return false;
+        sharedProps = props;
 #ifdef PS4
         SpringStream f("/app0/assets/nascente.zbin");
 #else
         Data f("assets/nascente.bin");
 #endif
-        char magic[4];
-        if (!f.read(magic, 4) || memcmp(magic, "NAS2", 4) || !f.read(&n, 4) || n < 1 || n > 320)
-            return false;
-        for (int i = 0; i < n; i++)
-            if (!sheets[i].read(f))
-                return false;
-        return f.read(approved, sizeof approved);
+        if (!loadSheets(f,"NAS2",64u*1024*1024,props) || !f.read(approved,sizeof approved)) return false;
+        const char *required[] = {
+            "luz_banco","banco_a","balsa_ativa","balsa_travada",
+#ifndef PS4
+            "fundo_0","fundo_1","fundo_2","fundo_3","fundo_4","fundo_5",
+#endif
+            "pulso_banco","guincho_travado","guincho_ativo","retorno","pluma"
+        };
+        for (const char *key : required) if (!find(key)) return false;
+        return true;
     }
     static unsigned over(unsigned dest, unsigned src) {
         unsigned a = src >> 24;
@@ -228,7 +265,7 @@ struct Nascente {
             pos+=n;
         }
         ww=w;wh=h;originalGrid=header[5];runCount=rows;wallPixels=pixels;
-        runs=lines;walls=data;
+        runs=lines;walls=data;wallBytes=size_t(pixels)*4;
         return true;
     }
     // Build the masonry once from the loaded IntGrid. The mask excludes one-way platforms.
@@ -241,7 +278,9 @@ struct Nascente {
             return runs != nullptr;
         ww = px(level.w);
         wh = px(level.h);
-        walls = (unsigned *)calloc(size_t(ww) * wh, 4);
+        wallBytes = size_t(ww) * wh * 4;
+        if (wallBytes > 32u * 1024 * 1024) return false;
+        walls = (unsigned *)calloc(1, wallBytes);
         if (!walls)
             return false;
         auto grid = (unsigned char *)calloc(cols * rows, 1);
@@ -321,8 +360,7 @@ struct Nascente {
                 wallPixels += x - a;
             }
         auto compact = (unsigned *)realloc(walls, wallPixels * 4);
-        if (compact)
-            walls = compact;
+        if (compact) { walls = compact; wallBytes = size_t(wallPixels) * 4; }
         for (int i = 0; i < n; i++)
             if (sheets[i].layer == 30) {
                 free(sheets[i].data);

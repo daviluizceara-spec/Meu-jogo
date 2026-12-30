@@ -100,7 +100,7 @@ struct Level {
     int w, h, count, n;
     int mapX, mapY;
     char name[64];
-    std::string key;
+    std::string key, panorama;
     int region, profile;
     const Point *find(Feature kind, int number = 0) const {
         for (int i = 0; i < n; ++i)

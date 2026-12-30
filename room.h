@@ -10,13 +10,14 @@
 #include "scatter.h"
 #include "vfx.h"
 #include "interativos_art.h"
+#include "room_stream.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
     unsigned *sky = nullptr;
     Actor actor;
     Calcario stone;
-    Nascente spring;
+    Nascente props;
     Gallery gallery;
     Scatter::Garden decor;
     Vfx::System vfx;
@@ -38,7 +39,29 @@ struct Room {
     MothArt moth;
     Hud hud;
     NacarArt jelly;
-    GuardianArt guardian;
+    RoomStream stream{gallery,npcs,props};
+    bool live=false;
+    bool waiting=false;
+#ifdef SDL_MAJOR_VERSION
+    Uint32 waitStart=0;
+#endif
+    // Called immediately before the simulation step which commits the room.
+    bool admit(Journey &j) {
+        if(!j.arrivalDue()){waiting=false;return true;}
+        auto ready=j.destination<0?RoomStream::Failed:stream.request(j.destination,j.duel);
+        if(ready==RoomStream::Ready && stream.activate(j.destination,j.duel)){
+            waiting=false;return true;
+        }
+#ifdef SDL_MAJOR_VERSION
+        if(!waiting) waitStart=SDL_GetTicks();
+        if(SDL_GetTicks()-waitStart>=2000) ready=RoomStream::Failed;
+#endif
+        waiting=true;
+        if(ready==RoomStream::Failed){
+            stream.abandon(); j.cancelTravel(); waiting=false;
+        }
+        return false;
+    }
 
     unsigned *dusk = nullptr;
     ~Room() {
@@ -57,12 +80,10 @@ struct Room {
         progress("03   Panoramas");
         if (!gallery.load() || !interactiveArt.load())return false;
         progress("04   Nascente");
-        if (!stone.load() || !spring.load())return false;
+        if (!stone.load() || !props.loadProps())return false;
         progress("05   Protagonista");
         if (!actor.load(path) || !moth.load() || !hud.load() || !jelly.load())return false;
-        progress("06   Guardião");
-        if (!guardian.load())return false;
-        progress("07   Vegetação e efeitos");
+        progress("06   Vegetação e efeitos");
         decor.build(gallery);
         vfx.init(gallery);
 #ifdef PS4
@@ -145,19 +166,20 @@ struct Room {
                 dst[j * width + i] = col | 0xff000000;
     }
     void explore(unsigned *dst, const Motion &m, const Combat &c, const Journey &j,double uiMs=-1) {
+        if (!stream.showing(m.site,m.sanctum) && (live || !stream.prime(m.site,m.sanctum))) return;
         bool restart=uiSite!=m.site||uiSanctum!=m.sanctum||m.time<uiTime;
         double elapsed=uiMs>=0?uiMs:(!restart?(m.time-uiTime)*1000.0:0.);
         uiSite=m.site;uiSanctum=m.sanctum;uiTime=m.time;
         if(!m.sanctum||!c.boss.locked())hud.update(c.life,elapsed,restart,reduceUi);
         else hud.ready=false;
-        if(m.sanctum&&c.boss.state!=Guardian::Gone)guardian.updateUi(c.boss,elapsed,restart,reduceUi);
-        if (j.leaving) gallery.preload(j.destination);
+        if(m.sanctum&&c.boss.state!=Guardian::Gone&&stream.resident.boss)
+            stream.resident.boss->updateUi(c.boss,elapsed,restart,reduceUi);
+        if (j.leaving) stream.request(j.destination,j.duel);
         else if(!j.fade && !j.crossing){
-            if(auto p=Crossing::approach(m,j.flags,&j.journal.events)) gallery.preload(p->target);
+            if(auto p=Crossing::approach(m,j.flags,&j.journal.events,j.link)) stream.request(p->target);
+            else stream.abandon();
         }
         if (m.site >= 0 && j.fade >= Journey::span - 6) {
-            npcs.select(j.leaving ? j.destination : m.site);
-
             for (int k = 0; k < width * height; ++k)
                 dst[k] = 0xff080814;
             return;
@@ -175,7 +197,12 @@ struct Room {
         }
     }
     void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr, int rest = 0, bool showHud = true, const Journey *journey=nullptr) {
+        if (!stream.showing(source.site,source.sanctum)) {
+            if (live || !stream.prime(source.site,source.sanctum)) return;
+        }
         Motion m = source;
+        auto *spring=stream.resident.spring.get();
+        auto *guardian=stream.resident.boss.get();
         // Widen the view while retaining the original damped follow and room boundaries.
         if (m.site < 0) {
             m.cam = -148 + (m.cam + 148) * (room + 296 - width / zoom) / (room + 296 - width);
@@ -209,7 +236,7 @@ struct Room {
             }
             Ink world{dst,cx,cy,zoom};
             auto &g=gallery;
-            if (g.select(m.site)) {
+            {
                 g.view=world;
                 g.site=m.site;
                 g.seconds=m.time;
@@ -228,7 +255,7 @@ struct Room {
                 g.view=world;
                 if(!m.sanctum) decor.draw(g);
                 if (m.site==Ruins::Spring) {
-                    spring.draw(world,m,stone,rest,true,enhanced);
+                    spring->draw(world,m,stone,rest,true,enhanced);
                     if (!(m.flags & Ruins::Victory))
                         if(auto p=Ruins::level(m.site).find(Ruins::Lift))
                             g.put(35,p->x,p->y,226);
@@ -237,17 +264,17 @@ struct Room {
                     g.terrain(m,curve?grading.rooms[Ruins::profileOf(m.site)].soften:0,decor.enabled && !m.sanctum);
                     auto &l=Ruins::level(m.site);
                     if (auto p=l.find(Ruins::Seat)) {
-                        spring.glow(world,p->x,p->y,rest?155:73);
-                        if(m.site!=Ruins::Vigil) spring.put(world,"banco_a",p->x,p->y);
+                        props.glow(world,p->x,p->y,rest?155:73);
+                        if(m.site!=Ruins::Vigil) props.put(world,"banco_a",p->x,p->y);
                     }
                     if (auto p=l.find(Ruins::Dock))
-                        spring.put(world,m.flags&Ruins::Ferry?"balsa_ativa":"balsa_travada",p->x,p->y);
+                        props.put(world,m.flags&Ruins::Ferry?"balsa_ativa":"balsa_travada",p->x,p->y);
                     Scenery::markers(world,m);
                 }
-            } else Scenery::draw(world,m);
+            }
         } else if (m.sanctum && fight) {
             Ink hall{dst, 0, 0, 1};
-            guardian.background(hall, fight->boss);
+            guardian->background(hall, fight->boss);
         } else {
             if (!sky && !labArt()) {
                 memset(dst, 0, width * height * 4);
@@ -403,8 +430,8 @@ struct Room {
         }
         Ink ink{dst, cx, cy, zoom};
         if (m.sanctum) {
-            for(auto &part:guardian.p) part.ambient=ambient;
-            guardian.draw(ink, fight->boss, fight->lab.boxes);
+            for(auto &part:guardian->p) part.ambient=ambient;
+            guardian->draw(ink, fight->boss, fight->lab.boxes);
         }
         else if (m.arena) {
             for (auto &part:moth.parts) {part.cool=m.site>=0;part.ambient=ambient;}
@@ -426,7 +453,7 @@ struct Room {
             float actorScale = Attacks::visualScale(m.site);
             ink.trail(*fight);
             if (inRegion && m.grounded)
-                spring.lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
+                Nascente::lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
             actor.draw(dst, m, fight->action, zoom, actorScale, ambient, journey ? &journey->heroAnimation : nullptr, source.face);
             Hud::petals(ink, m, fight->life);
             ink.recoil(m);
@@ -435,14 +462,14 @@ struct Room {
         }
         gallery.tint=lit?lighting.pal.near:0xffffff;
         if(curve)gallery.tint=Grading::modulate(gallery.tint,curve->foreground);
-        if(m.site==Ruins::Spring&&!m.sanctum) spring.foreground(ink,gallery.tint);
-        if(inRegion && gallery.active==Gallery::skyId(m.site)) gallery.foreground(m);
+        if(m.site==Ruins::Spring&&!m.sanctum) spring->foreground(ink,gallery.tint);
+        if(inRegion) gallery.foreground(m);
         gallery.tint=0xffffff;
         gallery.walker=nullptr;
         ink.debug(m, *fight);
         ink.zoom = 1;
         if (m.sanctum)
-            guardian.overlay(ink, fight->boss);
+            guardian->overlay(ink, fight->boss);
         if (m.site < 0 && m.arena && (m.sanctum ? fight->boss.state == Guardian::Gone : fight->cleared())) {
 #ifdef PS4
             ink.text(825, 60, "L3 - REINICIAR", 0xffefbe);

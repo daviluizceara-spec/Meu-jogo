@@ -25,6 +25,11 @@ struct GuardianArt {
         return scene && data.read(scene,width*height*4);
 #endif
     }
+    size_t residentBytes() const {
+        size_t total=scene?size_t(width)*height*4:0;
+        for (const auto &part : p) if (part.pixels) total+=size_t(part.w)*part.h*4;
+        return total;
+    }
     void background(Ink &i, const Guardian &b) {
         if(!scene){memset(i.buf,0,width*height*4);return;}
         memcpy(i.buf, scene, width * height * 4);

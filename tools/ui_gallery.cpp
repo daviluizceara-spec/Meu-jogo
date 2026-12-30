@@ -59,6 +59,6 @@ int main(){
     b.state=Guardian::Fracture;b.age=152;b.hp=7;b.second=true;
     scene.explore(frame,m,c,j);
     shot("guardiao");
-    scene.gallery.join();
+    scene.stream.join();
     SDL_Quit();
 }

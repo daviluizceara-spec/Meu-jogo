@@ -166,5 +166,5 @@ int main(int argc,char **argv){
     assert(!SDL_Init(0)&&world().load(nullptr)&&scene.init("assets/motion.bin"));
     if(argc>1&&strcmp(argv[1],"film")==0)film();
     else{individual();if(argc==1)isolate();bench(argc>1);}
-    scene.gallery.join();SDL_Quit();
+    scene.stream.join();SDL_Quit();
 }

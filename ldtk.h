@@ -207,6 +207,8 @@ inline bool populate(World &map, V root) {
         auto &l = map.levels[slot];
         if (!l.key.empty()) return false;
         l.key = key;
+        l.panorama = ldt.field("Panorama").str();
+        if (!l.panorama.empty() && !validKey(l.panorama)) return false;
         l.region = source.region;
         l.profile = role >= 0 ? role : Bell;
         auto profile = ldt.field("Perfil").str();

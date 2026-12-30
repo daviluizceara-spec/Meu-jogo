@@ -89,6 +89,6 @@ int main(){
                    level.name,mode?"PS4":"base",timings[45],timings[85],static_cast<unsigned long long>(hash));
         }
     }
-    scene.gallery.join();
+    scene.stream.join();
     SDL_Quit();
 }

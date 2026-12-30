@@ -92,8 +92,12 @@ struct Ink {
         constexpr unsigned pigments[][3] = {
             {0x27676c,0x69d2c4,0xfff4ce}, {0x315e69,0x57c4b9,0xf4f5d2},
             {0x325379,0x75b5ce,0xe9f5ec}, {0x31677e,0x75c8cc,0xf6f7dd},
-            {0x76505c,0xd59a78,0xffedc6}, {0x685452,0xcba579,0xfff0cd}
+            {0x76505c,0xd59a78,0xffedc6}, {0x685452,0xcba579,0xfff0cd},
+            {0x5e4e69,0xbd9a98,0xffe8ca}, {0x735745,0xd9ab79,0xffefcb},
+            {0x3e586f,0x93bacb,0xe5f6ef}, {0x8a644f,0xe7b983,0xffefbe},
+            {0x446b69,0xa4dbce,0xfff5d3}
         };
+        static_assert(sizeof pigments / sizeof *pigments == Attacks::Styles,"A pigment set per sword style");
         constexpr float dryEdge[] = {.64f,.58f,.61f,.55f,.51f,.54f,.49f,.47f,.52f,.48f,.51f,.46f};
         constexpr float glaze[] = {.79f,.75f,.78f,.74f,.72f,.75f,.72f,.69f,.73f,.72f,.75f,.70f};
         const auto &tones = pigments[cut.style()];
@@ -145,6 +149,17 @@ struct Ink {
             fill(a.blade,b.blade,mix(.92f,glaze[ai],feather),aedge,
                  mix(.92f,glaze[bi],feather),bedge,tones[1],int(185*feather*coverage));
             fill(a.blade,b.blade,aedge-.046f,aedge,bedge-.045f,bedge,tones[2],int(228*feather*coverage));
+        }
+    }
+    void perfectStep(const Motion &m, const Combat &fight) {
+        if (!fight.evadeFlash) return;
+        const int age=16-fight.evadeFlash;
+        const int x=int(m.x)-cx, y=int(m.y)-cy;
+        for (int i=0;i<4;++i) {
+            int dx=-fight.dodgeFace*(34+i*14+age*2);
+            int dy=-95+i*26-age;
+            line(x+dx,y+dy,x+dx-fight.dodgeFace*(23-i*4),y+dy+5,
+                 i%2?0xaadbd0:0xeadabc,11*fight.evadeFlash,1);
         }
     }
     void debug(const Motion &m, const Combat &fight) {

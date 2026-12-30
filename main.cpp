@@ -7,7 +7,7 @@
 #include <new>
 #include "cinema.h"
 #include "menus.h"
-#include "motion_range.h"
+#include "combat_range.h"
 #include "hero_review.h"
 #include "simulation_clock.h"
 #ifdef PS4
@@ -321,8 +321,9 @@ struct Game {
     bool movementRange(Controls &keys,bool &done){
         MovementRange::Trial trial;
         HeroAnimation::Review review;
+        CombatRange::Trial sparring;
         trial.reset();
-        bool reviewing=false;
+        bool reviewing=false, fighting=false;
         auto frequency=SDL_GetPerformanceFrequency();
         if(!frequency) return false;
         SimulationClock clock{SDL_GetPerformanceCounter(),frequency};
@@ -333,10 +334,41 @@ struct Game {
             auto now=SDL_GetPerformanceCounter();
             unsigned steps=clock.take(now);
             if(!steps){SDL_Delay(1);continue;}
-            auto input=poll(keys,show,done);
+            auto input=poll(keys,show,done,fighting?&sparring.combat.lab:nullptr);
             leaveReady|=!keys.menu;
             if(done || (keys.menu && leaveReady)) break;
             if(keys.lost) {input={};trial.releaseJump=true;}
+            if (keys.combatPractice && !keys.lost) {
+                fighting=!fighting;
+                reviewing=false;
+                if (fighting) sparring.reset();
+                else trial.releaseJump=true;
+                input={};
+            }
+            if (fighting) {
+                auto &c=sparring.combat;
+                c.lab.open=false;
+                if (keys.lost) c.clearIntents();
+                if (keys.talk.log) c.lab.boxes=!c.lab.boxes;
+                if (keys.reset || keys.swap) {
+                    if (keys.swap) sparring.advanced=!sparring.advanced;
+                    sparring.reset();
+                    input={};
+                }
+                while(steps--) {
+                    sparring.step(input,keys.request,keys.use);
+                    input.tap=input.dash=input.evade=false;
+                    keys.request=Cut::None;
+                    keys.use=false;
+                }
+                sound.trigger(c.sounds,c.lab.volume);
+                c.sounds=0;
+                if (lastFrame==clock.frame(now)) continue;
+                lastFrame=clock.frame(now);
+                sparring.draw(room,pixels(),keys.padMode);
+                if (!present()) return false;
+                continue;
+            }
             if(keys.animation && !keys.lost){
                 reviewing=!reviewing;
                 if(reviewing)review.restart();
@@ -712,6 +744,7 @@ struct Game {
             if(controls.modal && (done || controls.menu)) controls.talk.cancel=true;
             bool reading=journey.interact(combat,m,controls.talk,
                 controls.use && controls.request==Cut::None && !controls.reset && !controls.swap,steps);
+            if (reading || controls.lost) combat.clearIntents();
             if(reading){
                 controls.reset=controls.swap=false;
                 muteJump=true;
@@ -721,6 +754,7 @@ struct Game {
             menuDown = controls.menu;
             bool map=controls.mapKey && m.site>=0 && !m.sanctum;
             if ((menu || map) && !reading && !done) {
+                combat.clearIntents();
                 // Freeze the world without displaying stale interaction prompts.
                 room.draw(pixels(),m,&combat,journey.wait,true,&journey);
                 auto result=navigate(controls,journey,m,done,false,map);
@@ -773,7 +807,7 @@ struct Game {
                 journey.step(combat, m, input, controls.request, controls.use);
                 controls.use = false;
                 controls.request = Cut::None;
-                input.tap = input.dash = input.hurt = false;
+                input.tap = input.dash = input.hurt = input.evade = false;
             }
             if(lastFrame==clock.frame(now))continue;
             lastFrame=clock.frame(now);

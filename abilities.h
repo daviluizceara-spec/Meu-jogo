@@ -19,8 +19,8 @@ struct Definition {
     const char *name, *description;
 };
 constexpr Definition catalog[] = {
-    {Dash,0,Movement,-1,"Passo da Corrente","Impulso no chão e no ar. Atravesse a fenda para a Vigília."},
-    {Vertical,0,Blade,-1,"Cortes da Presilha","Segure cima ou baixo ao atacar. O corte alto alcança o Ressonador."},
+    {Dash,0,Movement,-1,"Passo da Corrente","Impulso no chão e no ar. Libera a esquiva e o segundo corte aéreo."},
+    {Vertical,0,Blade,-1,"Cortes da Presilha","Libera cortes direcionais, sequência terrestre e ataque carregado."},
     {Wall,0,Movement,-1,"Âncora do Sino","Encoste numa parede em queda. Salte de novo para se afastar."},
     {Pogo,Vertical,Blade,-1,"Retorno do Eco","Acerte um alvo abaixo durante a queda para ganhar altura."},
     {DoubleDash,Dash,Movement,-1,"Selo do Guardião","Um segundo impulso aéreo antes de tocar o chão."},

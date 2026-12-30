@@ -133,7 +133,7 @@ struct Piece {
     }
 };
 struct Skeleton {
-    float tilt, hip;
+    float tilt, hip, elbow;
     Joint trunk, arm;
 };
 inline Skeleton stance(const Motion &m, const Action &cut, float x, float y) {
@@ -186,19 +186,25 @@ inline Skeleton stance(const Motion &m, const Action &cut, float x, float y) {
     rest = mix(rest, -.40f, down);
     const float pivot=157 + (cut.kind == Cut::Up ? 11.f : 0.f) * w;
     float expressive=1;
-    if(cut.kind!=Cut::None&&cut.rebound<=1) {
+    if(cut.kind!=Cut::None && cut.style()<Attacks::Return && cut.rebound<=1) {
         const auto &phase=cut.timing();
         const float blend=Attacks::contactBlend;
         expressive=1-Motion::ease((cut.tick-phase.first+blend)/blend) *
                      (1-Motion::ease((cut.tick-phase.last)/blend));
     }
     Vec anchor=contact.at(pivot,173), marked=trunk.at(pivot + gesture.handX,173 + gesture.handY);
-    return {tilt, hip, trunk,
+    return {tilt, hip, gesture.elbow, trunk,
             Joint(mix(rest,cut.angle(),w) + gesture.sword * expressive, {157,173},
                   {mix(anchor.x,marked.x,expressive),mix(anchor.y,marked.y,expressive)})};
 }
+inline Joint forearm(Joint upper,float bend) {
+    if (fabsf(bend)<.009f) return upper;
+    constexpr Vec pivot{151,190};
+    return Joint(atan2f(upper.s,upper.c)+bend,pivot,upper.at(pivot.x,pivot.y));
+}
 inline Blade weapon(const Motion &m, const Action &cut) {
-    auto arm = stance(m, cut, m.x * cut.direction, m.y).arm;
+    auto pose = stance(m, cut, m.x * cut.direction, m.y);
+    auto arm = forearm(pose.arm,pose.elbow);
     const float scale = Attacks::visualScale(m.site);
     auto world = [&](Vec p) {
         return Point2{mix(m.x,p.x * cut.direction,scale), mix(m.y,p.y,scale)};
@@ -231,24 +237,50 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     if (m.sanctum && boss.locked()) {
         input = {};
         request = Cut::None;
-        queue = 0;
-        jumpQueued = dashQueued = hurtQueued = false;
+        clearIntents();
+        dodgeAge = 0;
     }
-    if ((request == Cut::Up || request == Cut::Down) && !m.knows(Abilities::Vertical)) request = Cut::Across;
-    if (!m.knows(Abilities::Dash)) input.dash = dashQueued = false;
+    const bool advancedBlade = m.knows(Abilities::Vertical);
+    const bool advancedStep = m.knows(Abilities::Dash);
+    if ((request == Cut::Up || request == Cut::Down) && !advancedBlade) request = Cut::Across;
+    const int aim = fabsf(input.axis) > .3f ? (input.axis > 0 ? 1 : -1) : m.face;
+    if (advancedStep && input.evade) dodgeQueued = Attacks::inputWindow;
+    if (advancedStep && input.dash) dashQueued = Attacks::inputWindow;
     if (request != Cut::None) {
         pending = request;
-        pendingFace = fabsf(input.axis) > .3f ? (input.axis > 0 ? 1 : -1) : m.face;
+        pendingFace = aim;
+        pendingCharge = false;
         queue = Attacks::inputWindow;
+        charging = advancedBlade && m.grounded && !m.stun && !m.burst &&
+                   !evading() && !dodgeQueued && request == Cut::Across && input.attackHeld;
+        chargeTicks = 0;
+    }
+    if (charging) {
+        if (!m.grounded || m.stun || m.burst || evading() || input.dash || input.evade ||
+            input.heal || input.jump || input.tap) {
+            charging = false;
+            chargeTicks = 0;
+        } else if (!input.attackHeld) {
+            if (chargeTicks >= Attacks::chargeHold) {
+                pending = Cut::Across;
+                pendingFace = aim;
+                pendingCharge = true;
+                queue = Attacks::inputWindow;
+            }
+            charging = false;
+            chargeTicks = 0;
+        } else if (!freeze && chargeTicks < Attacks::chargeHold) {
+            ++chargeTicks;
+        }
     }
     if (freeze) {
         --freeze;
-        dashQueued |= input.dash;
         hurtQueued |= input.hurt;
         jumpQueued |= input.tap || (input.jump && !m.held);
         return;
     }
     life.tick();
+    if (evadeFlash) --evadeFlash;
     if (flash)
         --flash;
     for (auto &t : targets)
@@ -262,12 +294,46 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
             s.vx *= .965f;
             s.vy = s.vy * .97f + 6;
         }
-    input.tap |= jumpQueued;
-    jumpQueued = false;
-    input.dash |= dashQueued;
+    if (dodgeCooldown) --dodgeCooldown;
+    if (riposte) --riposte;
+    if (comboTime && !--comboTime) groundCombo = 0;
+    if (action.kind != Cut::None) {
+        if (action.rebound) ++action.rebound;
+        if (++action.tick >= action.duration()) {
+            action = {};
+            trail.clear();
+        }
+    }
+    if (dodgeAge && ++dodgeAge > Attacks::dodgeLength) dodgeAge = 0;
+    if (dodgeQueued && advancedStep && !dodgeCooldown && !m.burst && !m.stun && m.grounded && action.canCancel()) {
+        dodgeFace = aim;
+        dodgeAge = 1;
+        dodgeCooldown = Attacks::dodgeCooldown;
+        perfect = false;
+        action = {};
+        trail.clear();
+        clearIntents();
+    }
+    if (dodgeQueued) --dodgeQueued;
+    if (evading() && dodgeAge < 16) {
+        input.evadeVelocity = dodgeFace * mix(880,420,Motion::ease((dodgeAge-2)/14.f));
+        m.buffer = m.dashBuffer = 0;
+        jumpQueued |= input.tap || (input.jump && !m.held);
+        input.tap = false;
+        m.held = input.jump;
+    } else {
+        input.tap |= jumpQueued;
+        jumpQueued = false;
+    }
+    if (!action.canCancel()) m.dashBuffer = 0;
+    input.dash = dashQueued && advancedStep && !evading() && action.canCancel();
+    if (dashQueued && (input.dash || !advancedStep || evading())) dashQueued = 0;
+    if (dashQueued) --dashQueued;
     input.hurt |= hurtQueued;
-    dashQueued = hurtQueued = false;
+    hurtQueued = false;
     m.step(input, lab);
+    if (m.grounded) airCombo = 0;
+    else groundCombo = comboTime = 0;
     if (m.struck) {
         receive();
         if (!life.alive())
@@ -276,32 +342,51 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     if (m.started) {
         action = {};
         trail.clear();
+        clearIntents();
         sounds |= 16;
     }
     if (m.kicked)
         sounds |= 64;
-    if (action.kind != Cut::None) {
-        if (action.rebound) ++action.rebound;
-        if (++action.tick >= action.duration()) {
-            action = {};
-            trail.clear();
-        }
-    }
     if (queue) {
-        bool canChain = action.kind == Cut::None || action.tick >= action.timing().chain;
-        if (canChain && !m.stun && !m.burst) {
+        const bool canChain = action.kind == Cut::None || action.tick >= action.timing().chain;
+        const bool counter = riposte && pending == Cut::Across && !pendingCharge && m.grounded;
+        const bool fromDodge = !evading() || (counter && dodgeAge >= Attacks::evadeLast + 1);
+        const bool airLimit = !m.grounded && pending == Cut::Across &&
+                              airCombo >= (advancedStep ? 2 : 1);
+        if (canChain && fromDodge && !airLimit && !m.stun && !m.burst) {
             foe.tagged = nacar.tagged = boss.tagged = false;
             action = {pending, pendingFace, 1, !m.grounded};
             action.sanctumCadence = m.sanctum;
-            if (m.grounded && (fabsf(m.vx) >= Attacks::movingSpeed || fabsf(input.axis) >= Attacks::movingIntent))
-                action.variant = Attacks::Moving;
+            if (counter) {
+                action.variant = Attacks::Counter;
+                riposte = dodgeAge = groundCombo = comboTime = 0;
+                charging = false;
+                chargeTicks = 0;
+            } else if (pending == Cut::Across && !m.grounded) {
+                if (airCombo) action.variant = Attacks::AirReturn;
+                ++airCombo;
+            } else if (pendingCharge && m.grounded && advancedBlade) {
+                action.variant = Attacks::Charged;
+                groundCombo = comboTime = 0;
+            } else if (pending == Cut::Across) {
+                if (groundCombo == 1 && advancedBlade) action.variant = Attacks::Return;
+                else if (groundCombo == 2 && advancedBlade) action.variant = Attacks::Finish;
+                else if (fabsf(m.vx) >= Attacks::movingSpeed || fabsf(input.axis) >= Attacks::movingIntent)
+                    action.variant = Attacks::Moving;
+                groundCombo = action.variant == Attacks::Finish ? 0 : groundCombo + 1;
+                if (!advancedBlade) groundCombo = 0;
+                comboTime = action.duration() + Attacks::comboGrace;
+            } else {
+                groundCombo = comboTime = 0;
+            }
             trail.clear();
             ++swingSerial;
             for (auto &t : targets)
                 t.struck = false;
             queue = 0;
-        } else
+        } else {
             --queue;
+        }
     }
     // Turn the plunging arc into a low finish as the feet approach a landing.
     if (action.kind == Cut::Down && action.aerial)
@@ -324,8 +409,9 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         m.vy = -Attacks::pogoSpeed;
         m.buffer = m.grace = 0;
         action.rebound = 1;
+        airCombo = 0;
     }
-    sounds |= life.heal(input, m, action.kind != Cut::None || queue || freeze);
+    sounds |= life.heal(input, m, action.kind != Cut::None || queue || freeze || evading());
 }
 struct Actor {
     enum { Head, Ribbon, Arm, Rear, Mantle, Body, Leg };
@@ -465,20 +551,19 @@ struct Actor {
                   flutter * sinf(beat - .4f));
         // The other sleeve stays behind the mantle and emerges only on
         // authored reaching poses. The wrapped sword arm bends at the elbow.
-        float reach=authored[Authored::Reach];
+        float reach=authored[Authored::Reach]+gesture.reach;
         if(reach>.025f){
             Vec shoulder=trunk.at(174+reach*9,167-reach*6);
             piece[Arm].paint(fb,Joint(tilt-.31f-1.61f*reach,{157,173},shoulder),
                              m.face,163,205,161,floor);
         }
         auto swordArm=[&](){
-            float bend=authored[Authored::Elbow];
+            float bend=authored[Authored::Elbow]+pose.elbow;
             if(fabsf(bend)<.009f){
                 piece[Arm].paint(fb,pose.arm,m.face,0,320,256,floor);
                 return;
             }
-            Vec elbow=pose.arm.at(151,190);
-            Joint lower(atan2f(pose.arm.s,pose.arm.c)+bend,{151,190},elbow);
+            Joint lower=forearm(pose.arm,bend);
             piece[Arm].paint(fb,pose.arm,m.face,0,193,256,floor);
             piece[Arm].paint(fb,lower,m.face,188,320,256,floor);
         };

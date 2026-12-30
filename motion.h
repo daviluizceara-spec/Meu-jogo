@@ -22,6 +22,8 @@ struct Input {
     bool jump;
     bool tap;
     bool dash = false, hurt = false, heal = false, down = false;
+    bool attackHeld = false, evade = false;
+    float evadeVelocity = 0;
 };
 struct Locomotion {
     int speed=600, groundAccel=7800, groundBrake=9200, groundTurn=12000;
@@ -449,6 +451,8 @@ struct Motion {
             float u = (20 - burst) / 19.f;
             vx = dashFace * (airDash ? tune.flight : tune.rush) * (1.16f - .67f * ease((u - .45f) / .55f));
             vy = 0;
+        } else if (input.evadeVelocity) {
+            vx = input.evadeVelocity;
         } else if (kickAge <= 18) {
             float aim = input.axis * feel.speed;
             float accel = aim*vx<0 ? (grounded?feel.groundTurn:feel.airTurn)

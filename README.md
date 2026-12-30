@@ -184,7 +184,7 @@ A versão 01.09 abre no treino contra as duas espécies. Observe o olho turquesa
 
 **Travessia 01.08 · Vida e Lume** · [Windows x64 portátil](docs/sobrevivencia/Travessia-108.exe) · [PS4 OpenOrbis](docs/sobrevivencia/Travessia-108.pkg) · [Gameplay 1080p60 com som](docs/sobrevivencia/travessia-108.mp4)
 
-As penas vermelhas mostram a vida. Cada par turquesa completo vale uma cura. Fique parado no chão e segure **Q** ou **L2** por 0,7 s. Solte e pressione de novo para outra cura. Para testar logo na entrada, use **H** ou **Círculo** para simular um golpe e espere o protagonista se firmar no chão.
+As penas vermelhas mostram a vida. Cada par turquesa completo vale uma cura. Fique parado no chão e segure **Q** ou **L2** por 0,7 s. Solte e pressione de novo para outra cura. Para treinar a cura após um golpe, use o ataque simulado da Pista de combate. No painel de depuração, **H** ou **Círculo** ainda simulam dano.
 
 ![Cura durante o duelo](docs/sobrevivencia/cura.png)
 
@@ -219,7 +219,7 @@ No Windows, baixe o executável pelo botão de download do GitHub e abra-o diret
 | Deslizar ao cair junto à parede | Segurar em direção à parede | A ou D em direção à parede |
 | Saltar da parede | Cruz durante o contato | Espaço durante o contato |
 | Curar, segurar por 0,7 s | L2 | Q |
-| Simular dano | Círculo | H |
+| Esquivar (simular dano quando o painel de depuração está aberto) | Círculo | H |
 | Corte horizontal | Quadrado | J |
 | Corte ascendente ou descendente | Cima ou baixo + Quadrado | W ou S + J ou setas verticais + J |
 | Alternar áreas de colisão | L1 | F2 |
@@ -227,6 +227,14 @@ No Windows, baixe o executável pelo botão de download do GitHub e abra-o diret
 | Alternar contador de FPS | Options | F3 |
 
 Solte cedo para encurtar o salto. Esc fecha a versão de computador. No PS4 a leitura usa scePad. No computador usa SDL GameController. O deslocamento usa aceleração, frenagem e mudança de sentido com física a 120 Hz e meta de apresentação a 60 Hz. A janela após sair da borda é de 12 passos (100 ms). O comando de salto fica guardado por 14 passos (cerca de 117 ms). As plataformas suspensas permitem a passagem por baixo. Os blocos e as extremidades são sólidos. A colisão usa o corpo, sem incluir manto, chifres ou espada.
+
+### Pista de combate
+
+No menu principal, abra **Pista de movimento** e pressione **F2** ou **L1**.
+**J** ou **Quadrado** atacam. Com a Presilha, encadeie três toques durante a recuperação, segure por cerca de meio segundo e solte para o carregado, ou combine o ataque com cima/baixo.
+Com o Passo da Corrente, use **H** ou **Círculo** para esquivar no chão. Se a ameaça cruzar o corpo no início dos quadros invulneráveis, o próximo ataque pode virar um contra-ataque. O Passo também libera o segundo corte aéreo.
+
+Use **E** ou **Cima** para acionar a ameaça da pista, **F4** ou **R3** para alternar entre as habilidades de treino e as de um novo jogo, e **Tab** ou **R2** para mostrar colisões. A pista tem estado próprio.
 
 ## Etapa 8 · Nácar
 

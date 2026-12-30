@@ -484,6 +484,8 @@ struct Room {
                 ink.gong(t);
         if (fight->action.kind != Cut::None)
             m.face = fight->action.direction;
+        else if (fight->evading())
+            m.face = fight->dodgeFace;
         bool inRegion = m.site >= 0;
         {
             ink.spectral(m);
@@ -494,6 +496,7 @@ struct Room {
             actor.draw(dst, m, fight->action, zoom, actorScale, ambient, journey ? &journey->heroAnimation : nullptr, source.face);
             Hud::petals(ink, m, fight->life);
             ink.recoil(m);
+            ink.perfectStep(m,*fight);
             ink.effects(*fight,enhanced);
             if(enhanced)vfx.draw(m,*fight,true,ambient);
         }

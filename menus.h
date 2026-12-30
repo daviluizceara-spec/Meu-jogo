@@ -742,11 +742,11 @@ struct Menus {
             footer(std::string(help)+"    "+back);
         }else if(page==Guide){
             u.pageHeading("Controles",alpha);
-            const char *actions[]={"Mover","Saltar","Dash","Atacar","Curar","Interagir","Diário","Pausa","Confirmar","Voltar"};
-            const char *kb[]={"A / D","Espaço","K","J","Q","E","Tab","P / Esc","Enter","Esc"};
-            const char *ds[]={"Direcional / analógico","Cruz","R1","Quadrado","L2","Cima","R2","Touchpad","Cruz","Círculo"};
-            for(int k=0;k<10;k++){
-                int y=321+k*58;
+            const char *actions[]={"Mover","Saltar","Dash","Atacar","Esquivar","Curar","Interagir","Diário","Pausa","Confirmar","Voltar"};
+            const char *kb[]={"A / D","Espaço","K","J","H","Q","E","Tab","P / Esc","Enter","Esc"};
+            const char *ds[]={"Direcional / analógico","Cruz","R1","Quadrado","Círculo","L2","Cima","R2","Touchpad","Cruz","Círculo"};
+            for(int k=0;k<11;k++){
+                int y=309+k*53;
                 u.text(Body,405,y,actions[k],ivory,0,alpha);
 #ifndef PS4
                 u.text(Small,934,y,kb[k],muted,2,alpha);

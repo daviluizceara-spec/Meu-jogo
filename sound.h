@@ -331,7 +331,7 @@ struct Sound {
         lastNotice=j.book.notice;
         characters(j);
     }
-    void cues(int mask,float scalar,const Motion *m=nullptr,const Combat *c=nullptr){
+    void cues(unsigned mask,float scalar,const Motion *m=nullptr,const Combat *c=nullptr){
         if(!mask)
             return;
         using namespace Audio;
@@ -345,6 +345,8 @@ struct Sound {
                                   {7, 106, 99},  {12, 236, 75}, {13, 244, 68}, {14, 347, 81}, {15, 350, 66},
                                   {15, 126, 83}, {16, 83, 81},  {17, 143, 70}, {18, 185, 83}, {19, 98, 82},
                                   {20, 75, 93}};
+        if (mask & ::Combat::PerfectCue)
+            play(Pickup,CombatFx,.34f,.79f,225,{},2);
         for(int i=0;i<31;++i){
             if(!(mask&(1<<i)))
                 continue;
@@ -362,7 +364,18 @@ struct Sound {
             int important=(i==3 || i==5 || i==19 || i>=26)?2:0;
             if(i<=2 && m){
                 auto pan=location(nullptr,m->x+113*m->face,m->y-160+(i==1?-95:i==2?113:0),1580);
-                play(Slash,CombatFx,.77f,i==0?1.f:i==1?1.17f:.88f,420,pan,1);
+                float pitch = i==0?1.f:i==1?1.17f:.88f;
+                if (c && i==0 && c->action.kind != Cut::None) {
+                    switch (c->action.style()) {
+                    case Attacks::Return: pitch=1.13f; break;
+                    case Attacks::Finish: pitch=.89f; break;
+                    case Attacks::AirReturn: pitch=1.21f; break;
+                    case Attacks::Charged: pitch=.74f; break;
+                    case Attacks::Counter: pitch=1.32f; break;
+                    default: break;
+                    }
+                }
+                play(Slash,CombatFx,.77f,pitch,420,pan,1);
             }else if(i==3 && c && m){
                 Clip impact=c->material==::Combat::Pearl?Flying:c->material==::Combat::Armour?Stone:Hit;
                 play(impact,CombatFx,.72f,c->material==::Combat::Shell?.89f:1.03f,490,p,2);
@@ -378,7 +391,7 @@ struct Sound {
             }
         }
     }
-    void trigger(int mask,int volume){
+    void trigger(unsigned mask,int volume){
         lock();
         cues(mask,limit(volume*.01f,0,1));
         unlock();

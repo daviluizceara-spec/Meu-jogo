@@ -148,11 +148,27 @@ int main(int argc, char **argv) {
         }
         assert(m.launches == 2 && j.heroAnimation.serial[HeroAnimation::Launch] == 2);
     }
+    // Charge and dodge use the authored rig in the same simulation as the campaign.
+    {
+        Motion m;
+        Combat c;
+        Player p;
+        for (int i = 0; i < 150; ++i) {
+            Input in{};
+            in.attackHeld = i < 70;
+            in.evade = i == 124;
+            c.step(m,in,i==0 ? Cut::Across : Cut::None);
+            p.advance(m,c,in,false);
+            inspect(m,c,p);
+            if (i == 55) assert(p.state == Charge);
+            if (i == 130) assert(p.state == Dodge);
+        }
+    }
     const char *names[] = {"idle","walk","run","stop","takeoff","rise","apex","fall","brace","land",
-                           "ground dash","air dash","wall slide","wall jump","heal","hurt","death","interact","attack","heal release","dodge (review only)"};
+                           "ground dash","air dash","wall slide","wall jump","heal","hurt","death","interact","attack","heal release","dodge","charge"};
     for (int i = 0; i < StateCount; ++i) {
         fprintf(stderr, "%s %u ticks\n", names[i], visits[i]);
-        if(i==Dodge)assert(!visits[i]);else assert(visits[i]);
+        assert(visits[i]);
     }
     for (unsigned n : events) assert(n);
     fprintf(stderr,"Attack pixels identical on %d simulation ticks, grounded supports %d, capture %d frames\n",

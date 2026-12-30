@@ -15,11 +15,12 @@ struct Action {
     Attacks::Style style() const {
         if (kind == Cut::Up) return Attacks::Rising;
         if (kind == Cut::Down) return aerial ? Attacks::Plunge : Attacks::Low;
-        return aerial ? Attacks::Aerial : variant;
+        return aerial && variant != Attacks::AirReturn ? Attacks::Aerial : variant;
     }
     const Attacks::Timing &timing() const { return Attacks::timing[style()]; }
-    int duration() const { return sanctumCadence ? Attacks::duelRecovery : timing().length; }
+    int duration() const { return sanctumCadence && timing().length < Attacks::duelRecovery ? Attacks::duelRecovery : timing().length; }
     bool active() const { return kind != Cut::None && rebound <= 1 && tick >= timing().first && tick <= timing().last; }
+    bool canCancel() const { return kind == Cut::None || tick >= timing().cancel; }
     float sweep() const { return Motion::ease((tick - timing().first + 1.f) / (timing().last - timing().first + 2)); }
     Attacks::Pose gesture() const {
         if (kind == Cut::None) return {};
@@ -65,7 +66,14 @@ struct Action {
             return mix(-1.36f, aerial ? mix(-.25f, .86f, clearance) : -.15f, sweep());
         if (kind == Cut::Up)
             return mix(-.31f, -2.39f, sweep());
-        return mix(-1.72f, -.61f, sweep());
+        switch (style()) {
+        case Attacks::Return:    return mix(-.31f, -1.77f, sweep());
+        case Attacks::Finish:    return mix(-2.03f, -.53f, sweep());
+        case Attacks::AirReturn: return mix(-1.98f, -.29f, sweep());
+        case Attacks::Charged:   return mix(-1.85f, -.65f, sweep());
+        case Attacks::Counter:   return mix(-.38f, -1.72f, sweep());
+        default:                 return mix(-1.72f, -.61f, sweep());
+        }
     }
 
 };
@@ -140,7 +148,8 @@ struct Combat {
         sounds |= life.hit();
         action = {};
         trail.clear();
-        queue = 0;
+        clearIntents();
+        dodgeAge = 0;
         shakeLife = Attacks::shakeTicks;
         shakeWeight = .88f;
     }
@@ -169,9 +178,36 @@ struct Combat {
     int freeze = 0, shakeLife = 0, queue = 0;
     int pendingFace = 1;
     Cut pending = Cut::None;
-    bool jumpQueued = false, dashQueued = false, hurtQueued = false;
+    bool jumpQueued = false, hurtQueued = false;
+    int dashQueued = 0, dodgeQueued = 0, dodgeAge = 0, dodgeCooldown = 0, dodgeFace = 1, riposte = 0;
+    int groundCombo = 0, comboTime = 0, airCombo = 0, chargeTicks = 0;
+    bool charging = false, pendingCharge = false, perfect = false;
+    bool evading() const { return dodgeAge > 0; }
+    void clearIntents() {
+        queue = jumpQueued = hurtQueued = dashQueued = dodgeQueued = riposte = 0;
+        comboTime = groundCombo = chargeTicks = 0;
+        charging = pendingCharge = false;
+    }
+    void defend(Motion &m, int direction) {
+        if (!life.alive() || m.immunity) return;
+        if (dodgeAge >= Attacks::evadeFirst && dodgeAge <= Attacks::evadeLast) {
+            if (!perfect && dodgeAge <= Attacks::perfectLast) {
+                perfect = true;
+                riposte = Attacks::riposteWindow;
+                evadeFlash = 16;
+                freeze = 3;
+                sounds |= PerfectCue;
+            }
+            return;
+        }
+        m.recoil(direction,lab);
+        receive();
+        freeze = lab.stop;
+    }
     unsigned seed = 41;
-    int sounds = 0;
+    static constexpr unsigned PerfectCue = 1u << 31;
+    unsigned sounds = 0;
+    int evadeFlash = 0;
     Blade blade{};
     enum Material {Practice, Shell, Pearl, Armour};
     Material material=Practice;
@@ -326,9 +362,7 @@ template <class Enemy> inline void Combat::incoming(Enemy &target, Motion &m, fl
                 !m.clearLine(contact.grip.x, contact.grip.y, contact.tip.x, contact.tip.y))
                 continue;
             target.spent = true;
-            m.recoil(target.face, lab);
-            receive();
-            freeze = lab.stop;
+            defend(m,target.face);
             break;
         }
     }
@@ -349,12 +383,9 @@ inline void Combat::battle(Motion &m, Blade next) {
         boss.hazards([&](Blade b, float r) {
             if (!boss.spent && touches(b, m, r)) {
                 boss.spent = true;
-                m.recoil(boss.move == Guardian::Rush || boss.move == Guardian::Reap ? boss.face
-                         : m.x > boss.x                                             ? 1
-                                                                                    : -1,
-                         lab);
-                receive();
-                freeze = lab.stop;
+                int dir = boss.move == Guardian::Rush || boss.move == Guardian::Reap ? boss.face
+                                                                            : (m.x > boss.x ? 1 : -1);
+                defend(m,dir);
             }
         });
 }

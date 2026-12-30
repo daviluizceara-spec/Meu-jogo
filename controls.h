@@ -9,7 +9,7 @@ struct LabButtons {
     Tale::Command talk;
     bool redraw=false,enter=false,mapKey=false,padMode=false;
     int horizontal=0;
-    bool modal=false, jumpDown=false, escape=false, lost=false, tab=false, animation=false;
+    bool modal=false, jumpDown=false, escape=false, lost=false, tab=false, animation=false, combatPractice=false;
 
     enum {
         Attack = 1,
@@ -34,6 +34,7 @@ struct LabButtons {
         prev = buttons;
         horizontal=int(bool(pressed&Right))-int(bool(pressed&Left));
         animation=(pressed&Panel)!=0;
+        combatPractice=(pressed&Debug)!=0;
         talk={bool(enter || (pressed&Use) || (in.jump && !jumpDown) || in.tap),
               bool(escape || (pressed&Hurt) || in.hurt),bool(pressed&Up),bool(pressed&Down),
               bool(tab || (pressed&Diary) || (modal && (pressed&Panel))),lost};
@@ -49,6 +50,7 @@ struct LabButtons {
             lab->boxes = !lab->boxes;
         in.dash |= bool(pressed & Dash);
         in.hurt |= bool(pressed & Hurt);
+        in.attackHeld = (buttons & Attack) != 0;
         in.heal |= bool(buttons & Heal);
         if (lab->open) {
             if ((pressed & Attack) || quick)
@@ -64,6 +66,8 @@ struct LabButtons {
             in.axis = 0;
             return in;
         }
+        in.evade = in.hurt;
+        in.hurt = false;
         use = (pressed & Use) || ((pressed & Up) && !(buttons & Attack) && !quick);
         if (pressed & Attack || quick)
             request = buttons & Up ? Cut::Up : buttons & Down ? Cut::Down : Cut::Across;

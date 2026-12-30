@@ -4,7 +4,7 @@
 
 namespace HeroAnimation {
 enum State { Idle, Walk, Run, Stop, Takeoff, Rise, Apex, Fall, Brace, Land,
-             GroundDash, AirDash, WallSlide, WallJump, Heal, Hurt, Death, Interact, Attack, HealEnd, Dodge, StateCount };
+             GroundDash, AirDash, WallSlide, WallJump, Heal, Hurt, Death, Interact, Attack, HealEnd, Dodge, Charge, StateCount };
 enum Event { PlantFront, PlantRear, Launch, Contact, Burst, Recoil, Mend, Touch, EventCount };
 
 // Offsets in rig pixels and radians. Feet are relative to the existing physical rig targets.
@@ -185,7 +185,7 @@ constexpr Key interact[] = {
     {33,body({{-1,2,-.005f,.037f,-.027f,.019f,.060f,.081f}},1,0,.11f,.12f)},
     {44,{}}
 };
-// Visual study only. No additional move, input, invulnerability or ability.
+// Lower the guard through the evasive step, then recover the feet before the cloak.
 constexpr Key dodge[] = {
     {0,body({{-8,10,-.083f,.051f,.087f,.02f,.062f,.111f}},-3,3,.24f)},
     {5,body({{3,20,.130f,-.067f,-.185f,-.119f,-.120f,-.09f,10,6,.11f,-13,6,-.16f}},1,1,.52f,.31f)},
@@ -194,12 +194,17 @@ constexpr Key dodge[] = {
     {31,body({{-3,9,.066f,.025f,.044f,.113f,.149f,.155f}},0,1,.21f)},
     {45,{}}
 };
+constexpr Key charge[] = {
+    {0,{}},
+    {10,body({{-5,6,-.083f,.038f,-.049f,-.068f,-.06f,-.074f}},-6,7,.24f,.27f)},
+    {26,body({{-10,11,-.139f,.061f,-.132f,-.095f,-.133f,-.154f,3,2,.01f,3,1,.021f}},-10,9,.34f,.41f)}
+};
 constexpr Clip clips[] = {
     clip(idle,10,Clip::Loop), clip(walk,8,Clip::Stride), clip(run,8,Clip::Stride), clip(stop,5),
     clip(takeoff,3), clip(rise,6), clip(apex,8), clip(fall,9), clip(brace,4), clip(land,4),
     clip(groundDash,3), clip(airDash,3), clip(wallSlide,6,Clip::Loop), clip(wallJump,3),
     clip(heal,7,Clip::Channel), clip(hurt,3), clip(death,4), clip(interact,6), clip(idle,0),
-    clip(healEnd,4), clip(dodge,0)
+    clip(healEnd,4), clip(dodge,0), clip(charge,3)
 };
 static_assert(sizeof(clips) / sizeof(*clips) == StateCount, "Each hero state needs a clip");
 
@@ -217,11 +222,13 @@ struct Player {
     State choose(const Motion &m, const Combat &c, Input in) const {
         if (!c.life.alive()) return Death;
         if (m.stun) return Hurt;
+        if (c.evading()) return Dodge;
         if (c.action.kind != Cut::None) return Attack;
         if (c.life.channel) return Heal;
         if (m.burst) return m.airDash ? AirDash : GroundDash;
         if (m.kickAge) return WallJump;
         if (m.wall) return WallSlide;
+        if (m.grounded && c.chargeTicks >= 27) return Charge;
         if (!m.grounded) {
             if (m.takeoff) return Takeoff;
             if (m.vy < -240) return Rise;
@@ -286,6 +293,7 @@ struct Player {
         case Clip::Stride: sample = m.phase * end; break;
         case Clip::Channel: sample = end * float(c.life.channel) / c.life.healTicks(); break;
         }
+        if (state == Dodge) sample = 45.f*c.dodgeAge/Attacks::dodgeLength;
         if (state == Attack) {
             pose = {};
             return;

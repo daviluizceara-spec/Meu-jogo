@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title detail" width="1280" height="1090" viewBox="0 0 1280 1090">
+<title id="title">Ruínas do Silêncio · piloto com 15 salas</title><desc id="detail">As dez salas existentes A–J mantêm as passagens 01–15. As cinco salas propostas K–O acrescentam 16–24. A balsa A–I e as fronteiras K e M estão indicadas.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f4c679"/></marker></defs>
+<rect width="1280" height="1090" fill="#111922"/>
+<text x="45" y="49" fill="#edf4ff" font-size="33" font-family="Arial, sans-serif" font-weight="bold">Ruínas do Silêncio · planta de ligações</text>
+<text x="45" y="81" fill="#adc0d5" font-size="17" font-family="Arial, sans-serif">A–J e 01–15 são atuais. K–O e 16–24 são propostas. Cotas indicativas, sem escala de câmera.</text>
+<path id="p01" d="M129 492L220 390" fill="none" stroke="#66b9b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p02" d="M136 547L240 690" fill="none" stroke="#66b9b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p03" d="M240 338L346 258" fill="none" stroke="#66b9b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p04" d="M444 244L544 340" fill="none" stroke="#66b9b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p05" d="M302 390L501 585" fill="none" stroke="#f4c679" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path id="p06" d="M331 713L496 617" fill="none" stroke="#66b9b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p07" d="M549 391V586" fill="none" stroke="#66b9b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p08" d="M570 638L697 816" fill="none" stroke="#66b9b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p09" d="M796 822L897 733" fill="none" stroke="#66b9b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p10" d="M622 612L883 695" fill="none" stroke="#f4c679" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="p11" d="M619 340Q679 292 733 284L982 275" fill="none" stroke="#f4c679" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="p12" d="M977 682Q1007 628 1007 586V335Q1007 319 1024 301" fill="none" stroke="#f4c679" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="p13" d="M474 227L563 182" fill="none" stroke="#f4c679" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="p14" d="M304 366H493" fill="none" stroke="#f4c679" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="p15" d="M632 197V311L592 340" fill="none" stroke="#f4c679" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="p16" d="M306 740L417 816" fill="none" stroke="#a8b9fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p17" d="M466 816L540 638" fill="none" stroke="#a8b9fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="p18" d="M619 366H735" fill="none" stroke="#a8b9fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p19" d="M780 391Q772 460 720 505L607 587" fill="none" stroke="#a8b9fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="p20" d="M1009 695Q1090 681 1090 628V508" fill="none" stroke="#a8b9fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p21" d="M1090 301V457" fill="none" stroke="#a8b9fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="p22" d="M683 171H796" fill="none" stroke="#a8b9fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p23" d="M227 739L168 816" fill="none" stroke="#a8b9fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="p24" d="M206 843H386" fill="none" stroke="#a8b9fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="ferry" d="M82 546H45V916Q45 936 65 936H926Q950 936 950 910V733" fill="none" stroke="#658198" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 7"/>
+<path id="T01" d="M452 870V903" fill="none" stroke="#f4c679" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path id="T02" d="M1153 480H1209" fill="none" stroke="#f4c679" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<rect x="160.0" y="432" width="32" height="25" rx="7" fill="#111922" stroke="#66b9b6" stroke-width="1.3"/><text x="176" y="449" fill="#66b9b6" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">01</text>
+<rect x="172.0" y="604" width="32" height="25" rx="7" fill="#111922" stroke="#66b9b6" stroke-width="1.3"/><text x="188" y="621" fill="#66b9b6" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">02</text>
+<rect x="273.0" y="285" width="32" height="25" rx="7" fill="#111922" stroke="#66b9b6" stroke-width="1.3"/><text x="289" y="302" fill="#66b9b6" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">03</text>
+<rect x="484.0" y="288" width="32" height="25" rx="7" fill="#111922" stroke="#66b9b6" stroke-width="1.3"/><text x="500" y="305" fill="#66b9b6" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">04</text>
+<rect x="377.0" y="480" width="32" height="25" rx="7" fill="#111922" stroke="#f4c679" stroke-width="1.3"/><text x="393" y="497" fill="#f4c679" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">05</text>
+<rect x="386.0" y="658" width="32" height="25" rx="7" fill="#111922" stroke="#66b9b6" stroke-width="1.3"/><text x="402" y="675" fill="#66b9b6" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">06</text>
+<rect x="533.0" y="472" width="32" height="25" rx="7" fill="#111922" stroke="#66b9b6" stroke-width="1.3"/><text x="549" y="489" fill="#66b9b6" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">07</text>
+<rect x="639.0" y="743" width="32" height="25" rx="7" fill="#111922" stroke="#66b9b6" stroke-width="1.3"/><text x="655" y="760" fill="#66b9b6" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">08</text>
+<rect x="830.0" y="760" width="32" height="25" rx="7" fill="#111922" stroke="#66b9b6" stroke-width="1.3"/><text x="846" y="777" fill="#66b9b6" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">09</text>
+<rect x="736.0" y="639" width="32" height="25" rx="7" fill="#111922" stroke="#f4c679" stroke-width="1.3"/><text x="752" y="656" fill="#f4c679" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">10</text>
+<rect x="807.0" y="267" width="32" height="25" rx="7" fill="#111922" stroke="#f4c679" stroke-width="1.3"/><text x="823" y="284" fill="#f4c679" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">11</text>
+<rect x="991.0" y="561" width="32" height="25" rx="7" fill="#111922" stroke="#f4c679" stroke-width="1.3"/><text x="1007" y="578" fill="#f4c679" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">12</text>
+<rect x="501.0" y="193" width="32" height="25" rx="7" fill="#111922" stroke="#f4c679" stroke-width="1.3"/><text x="517" y="210" fill="#f4c679" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">13</text>
+<rect x="374.0" y="353" width="32" height="25" rx="7" fill="#111922" stroke="#f4c679" stroke-width="1.3"/><text x="390" y="370" fill="#f4c679" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">14</text>
+<rect x="616.0" y="233" width="32" height="25" rx="7" fill="#111922" stroke="#f4c679" stroke-width="1.3"/><text x="632" y="250" fill="#f4c679" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">15</text>
+<rect x="339.0" y="763" width="32" height="25" rx="7" fill="#111922" stroke="#a8b9fa" stroke-width="1.3"/><text x="355" y="780" fill="#a8b9fa" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">16</text>
+<rect x="489.0" y="704" width="32" height="25" rx="7" fill="#111922" stroke="#a8b9fa" stroke-width="1.3"/><text x="505" y="721" fill="#a8b9fa" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">17</text>
+<rect x="667.0" y="353" width="32" height="25" rx="7" fill="#111922" stroke="#a8b9fa" stroke-width="1.3"/><text x="683" y="370" fill="#a8b9fa" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">18</text>
+<rect x="700.0" y="496" width="32" height="25" rx="7" fill="#111922" stroke="#a8b9fa" stroke-width="1.3"/><text x="716" y="513" fill="#a8b9fa" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">19</text>
+<rect x="1074.0" y="591" width="32" height="25" rx="7" fill="#111922" stroke="#a8b9fa" stroke-width="1.3"/><text x="1090" y="608" fill="#a8b9fa" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">20</text>
+<rect x="1074.0" y="392" width="32" height="25" rx="7" fill="#111922" stroke="#a8b9fa" stroke-width="1.3"/><text x="1090" y="409" fill="#a8b9fa" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">21</text>
+<rect x="721.0" y="158" width="32" height="25" rx="7" fill="#111922" stroke="#a8b9fa" stroke-width="1.3"/><text x="737" y="175" fill="#a8b9fa" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">22</text>
+<rect x="182.0" y="762" width="32" height="25" rx="7" fill="#111922" stroke="#a8b9fa" stroke-width="1.3"/><text x="198" y="779" fill="#a8b9fa" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">23</text>
+<rect x="284.0" y="830" width="32" height="25" rx="7" fill="#111922" stroke="#a8b9fa" stroke-width="1.3"/><text x="300" y="847" fill="#a8b9fa" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">24</text>
+<rect x="211.5" y="923" width="123" height="25" rx="7" fill="#111922" stroke="#658198" stroke-width="1.3"/><text x="273" y="940" fill="#658198" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Balsa A ↔ I</text>
+<rect x="425.0" y="890" width="54" height="25" rx="7" fill="#111922" stroke="#f4c679" stroke-width="1.3"/><text x="452" y="907" fill="#f4c679" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">T01</text>
+<rect x="1177.0" y="467" width="54" height="25" rx="7" fill="#111922" stroke="#f4c679" stroke-width="1.3"/><text x="1204" y="484" fill="#f4c679" font-size="14" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">T02</text>
+<rect x="72" y="492" width="126" height="52" rx="13" fill="#202e3e" stroke="#66b9b6" stroke-width="2"/>
+<text x="135.0" y="524" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">A  Nascente</text>
+<rect x="178" y="338" width="126" height="52" rx="13" fill="#202e3e" stroke="#66b9b6" stroke-width="2"/>
+<text x="241.0" y="370" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">B  Átrio</text>
+<rect x="493" y="340" width="126" height="52" rx="13" fill="#202e3e" stroke="#66b9b6" stroke-width="2"/>
+<text x="556.0" y="372" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">C  Ponte</text>
+<rect x="496" y="586" width="126" height="52" rx="13" fill="#202e3e" stroke="#66b9b6" stroke-width="2"/>
+<text x="559.0" y="618" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">D  Abismo</text>
+<rect x="346" y="206" width="128" height="52" rx="13" fill="#202e3e" stroke="#66b9b6" stroke-width="2"/>
+<text x="410.0" y="238" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">E  Arquivo</text>
+<rect x="205" y="689" width="126" height="52" rx="13" fill="#202e3e" stroke="#66b9b6" stroke-width="2"/>
+<text x="268.0" y="721" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">F  Canal</text>
+<rect x="563" y="146" width="120" height="52" rx="13" fill="#202e3e" stroke="#66b9b6" stroke-width="2"/>
+<text x="623.0" y="178" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">G  Jardim</text>
+<rect x="670" y="816" width="126" height="52" rx="13" fill="#202e3e" stroke="#66b9b6" stroke-width="2"/>
+<text x="733.0" y="848" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">H  Coro</text>
+<rect x="883" y="681" width="126" height="52" rx="13" fill="#202e3e" stroke="#66b9b6" stroke-width="2"/>
+<text x="946.0" y="713" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">I  Vigília</text>
+<rect x="982" y="249" width="165" height="52" rx="13" fill="#202e3e" stroke="#66b9b6" stroke-width="2"/>
+<text x="1064.5" y="281" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">J  Santuário</text>
+<rect x="386" y="816" width="132" height="52" rx="13" fill="#202e3e" stroke="#a8b9fa" stroke-width="2"/>
+<text x="452.0" y="848" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">K  Adução</text>
+<rect x="735" y="340" width="151" height="52" rx="13" fill="#202e3e" stroke="#a8b9fa" stroke-width="2"/>
+<text x="810.5" y="372" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">L  Contraforte</text>
+<rect x="1027" y="456" width="126" height="52" rx="13" fill="#202e3e" stroke="#a8b9fa" stroke-width="2"/>
+<text x="1090.0" y="488" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">M  Terraços</text>
+<rect x="796" y="146" width="138" height="52" rx="13" fill="#202e3e" stroke="#a8b9fa" stroke-width="2"/>
+<text x="865.0" y="178" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">N  Sementes</text>
+<rect x="73" y="816" width="133" height="52" rx="13" fill="#202e3e" stroke="#a8b9fa" stroke-width="2"/>
+<text x="139.5" y="848" fill="#edf4ff" font-size="17" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">O  Cisterna</text>
+<text x="46" y="986" fill="#adc0d5" font-size="16" font-family="Arial, sans-serif">Azul esverdeado  ·  ligação atual livre  |  Âmbar  ·  condição atual ou saída do bioma  |  Violeta  ·  nova ligação</text>
+<text x="46" y="1017" fill="#adc0d5" font-size="16" font-family="Arial, sans-serif">05  ·  apenas B → D  |  10  ·  Dash só D → I  |  Tracejado  ·  condição ou serviço  |  T01  ·  Delta  |  T02  ·  Bosque</text>
+<text x="46" y="1048" fill="#f4c679" font-size="16" font-family="Arial, sans-serif">11/12  ·  abertura do Santuário  |  13  ·  parede secreta  |  14/15/17/19/24  ·  alavanca  |  21/T01/T02  ·  Vitória</text>
+</svg>

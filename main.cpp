@@ -155,7 +155,8 @@ struct Game {
 #else
         const char *path = "assets/motion.bin";
 #endif
-        return scene.init(path) && scene.spring.prepare(Ruins::level(Ruins::Spring));
+        return scene.init(path) && (!Ruins::world().contains(Ruins::Spring) ||
+                                    scene.spring.prepare(Ruins::level(Ruins::Spring)));
     }
     static double seconds() { return double(SDL_GetPerformanceCounter()) / SDL_GetPerformanceFrequency(); }
     void movie(Sound &sound, Controls &keys, bool &done) {
@@ -440,8 +441,9 @@ struct Game {
     void newAdventure(Journey &j,Combat &c,Motion &m,Controls &keys,bool &done){
         Journal saved=j.journal;
         j=Journey{};j.journal=saved;c=Combat{};m=Motion{};
-        auto p=Ruins::level(Ruins::Spring).find(Ruins::Start);
-        j.enter(c,m,Ruins::Spring,p->x,p->y,true);
+        int start=Ruins::world().start;
+        auto p=Ruins::level(start).find(Ruins::Start);
+        j.enter(c,m,start,p->x,p->y,true);
         SDL_FillRect(buffer,nullptr,0);
 #ifdef TRAV_SERIAL_BOOT
         // Diagnostic build. Replay remains available from the pause menu.
@@ -543,7 +545,8 @@ struct Game {
         const char *motionPath="assets/motion.bin";
 #endif
         if(!room.loadRegion(motionPath,progress) ||
-           (progress("08   Terreno pré-carregado"),!room.spring.prepare(Ruins::level(Ruins::Spring)))) {
+           (Ruins::world().contains(Ruins::Spring) &&
+            (progress("08   Terreno pré-carregado"),!room.spring.prepare(Ruins::level(Ruins::Spring))))) {
             checkpoint("Asset failure");
             Interface::Canvas{pixels()}.text(Interface::Menu,160,520,"Falha de leitura");
             present();

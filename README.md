@@ -1,6 +1,12 @@
 # Meu jogo · Travessia
 
-## Versão mais recente: Travessia 01.48
+## Versão mais recente: Travessia 01.49
+
+[**Baixar Windows x64**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.49-build/docs/world-reconstruction/architecture/Travessia-149.exe) · [**Baixar PKG para PS4**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.49-build/docs/world-reconstruction/architecture/Travessia-149.pkg) · [Ver arquitetura e testes](docs/world-reconstruction/architecture/IDENTITY_AND_REGISTRY.md)
+
+A 01.49 usa um formato novo de save e começa uma campanha nova. Os arquivos anteriores ficam no disco. A instalação e o desempenho do PKG ainda precisam de teste no PS4 físico.
+
+## Travessia 01.48
 
 [**Baixar Windows x64**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/ui/animacoes/Travessia-148.exe) · [**Baixar PKG para PS4**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/heads/main/docs/ui/animacoes/Travessia-148.pkg) · [Ver prévia e testes](docs/ui/animacoes/)
 

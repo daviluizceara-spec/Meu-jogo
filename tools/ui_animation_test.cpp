@@ -148,7 +148,7 @@ static void mouseMenus() {
     assert(pause.relicCount() == 0);
     pause.page = Menus::Pause;
     journal.current.flags = Ruins::Limit-1;
-    journal.current.format |= Abilities::legacy << 10;
+    journal.current.techniques = Abilities::legacy;
     assert(click(pause,row(pause,2),row(pause,2)) == Menus::Stay && pause.page == Menus::Relics);
     assert(click(pause,row(pause,1),row(pause,1)) == Menus::Stay && pause.row == 1);
     delete sound;

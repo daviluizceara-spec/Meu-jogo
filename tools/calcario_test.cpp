@@ -176,8 +176,8 @@ int main(int argc, char **argv) {
     assert(bytes < 48 * 1024 * 1024);
     graphs[Spring].build(level(Spring));
     const char *dir = "build/nas/saves";
-    remove("build/nas/saves/ruinas-0.sav");
-    remove("build/nas/saves/ruinas-1.sav");
+    remove("build/nas/saves/mundo-0.sav");
+    remove("build/nas/saves/mundo-1.sav");
     Expedition a(graphs, dir);
     assert(spring.originalGrid);
     inspect(a.m);

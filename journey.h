@@ -11,8 +11,10 @@ struct Journey {
     Tale::Book book;
     HeroAnimation::Player heroAnimation;
     Interactive::State interactives;
-    int checkpoint = Ruins::Spring, flags = 0, visits = 0;
-    unsigned defeated = 0;
+    int checkpoint = Ruins::Spring, flags = 0;
+    std::set<int> visits;
+    std::vector<unsigned char> defeated;
+    bool visited(int id) const { return visits.count(id) != 0; }
     int banner=0, bellKick=0, bellCooldown=0;
     int timer = 0, note = 0, toast = 0, toastSpan=300;
     bool airborne = false, dashed = false;
@@ -144,7 +146,9 @@ struct Journey {
     }
     void enterSaved(Combat &c, Motion &m) {
         using namespace Ruins;
-        visits=journal.current.rooms();
+        visits=journal.current.visited;
+        journal.events=journal.current.events;
+        defeated.clear();
         flags = journal.current.region();
         learned = journal.current.powers();
         checkpoint = journal.current.rest;
@@ -178,6 +182,7 @@ struct Journey {
         book.resetRoom();
         auto life = c.life;
         auto &l = level(id);
+        if (defeated.size() != world().levels.size()) defeated.resize(world().levels.size(), 0);
         auto v = l.find(Moth), n = l.find(Jelly);
         if (battle)
             fight(c, m, l);
@@ -190,7 +195,7 @@ struct Journey {
             m.y = y;
             m.face = x > l.w - 500 ? -1 : 1;
             m.followMap(true);
-            unsigned dead = (defeated >> (2 * id)) & 3;
+            unsigned dead = defeated[id];
             if (id == Choir && (flags & Chorus))
                 dead = 3;
             if (v && !(dead & 1)) {
@@ -249,7 +254,7 @@ struct Journey {
         }
         abilities(c, m);
         timer = note = wait = 0;
-        visits |= 1 << id;
+        visits.insert(id);
         journal.visited=visits;
     }
     void store(Motion &m) {
@@ -273,7 +278,7 @@ struct Journey {
             c.resetRoom(m);
             return;
         }
-        defeated = 0;
+        std::fill(defeated.begin(), defeated.end(), 0);
         notice = 0;
         wait = 0;
         int site = m.sanctum ? Shrine : checkpoint;
@@ -302,7 +307,7 @@ struct Journey {
         float dist = 10000;
         for (int i = 0; i < l.n; i++) {
             auto &p = l.points[i];
-            if (p.kind == Exit)
+            if (p.kind == Exit || (!p.state.empty() && journal.events.count(p.state)))
                 continue;
             if (p.kind == Objective && (p.lock == Chorus || (flags & p.lock)))
                 continue;
@@ -359,9 +364,10 @@ struct Journey {
     void step(Combat &c, Motion &m, Input in, Cut cut, bool use) {
         const int oldWait = wait, oldFlags = flags, oldTimer = timer, oldEnergy = c.life.energy;
         const auto oldLearned = learned;
+        const auto oldEvents = journal.events.size();
         const bool oldLeaving = leaving;
         stepWorld(c,m,in,cut,use);
-        bool used = use && (wait > oldWait || flags != oldFlags || learned != oldLearned || timer > oldTimer ||
+        bool used = use && (wait > oldWait || flags != oldFlags || learned != oldLearned || journal.events.size() != oldEvents || timer > oldTimer ||
                             c.life.energy > oldEnergy || (leaving && !oldLeaving && !crossing));
         heroAnimation.advance(m,c,in,used);
     }
@@ -447,13 +453,12 @@ struct Journey {
             return;
         }
         challenges(c, m);
-        auto before = defeated;
-        if (c.foe.phase == Vespera::Gone)
-            defeated |= 1u << (m.site * 2);
-        if (c.nacar.phase == Nacar::Gone)
-            defeated |= 2u << (m.site * 2);
+        auto &dead = defeated[m.site];
+        const unsigned before = dead;
+        if (c.foe.phase == Vespera::Gone) dead |= 1;
+        if (c.nacar.phase == Nacar::Gone) dead |= 2;
         if (m.knows(Abilities::Echo)) {
-            unsigned changed = (before ^ defeated) >> (2 * m.site);
+            unsigned changed = before ^ dead;
             if ((changed & 1) && mothPresent)
                 c.life.add(2);
             if ((changed & 2) && jellyPresent)
@@ -468,13 +473,13 @@ struct Journey {
             for(int i=0;i<l.n;i++){
                 auto &d=l.points[i];
                 if(d.kind!=Exit)continue;
-                if(link==d.id){
+                if(link==i){
                     if(!crossing && (fabsf(m.x-d.x)>d.w*.5f+55 || fabsf(m.y-d.y)>310 ||
                         (d.side==Top && m.grounded && !in.down && !in.jump && fabsf(in.axis)<.1f)))link=-1;
                     else continue;
                 }
                 if (crossing || interactives.blocks(d) || !Crossing::crosses(d,m,lastY,in)) continue;
-                if (!m.knows(Progression::required(m.site,d.id))) {
+                if (!m.knows(d.need)) {
                     // Keep the player on the ledge when the directional gate is sealed.
                     if (d.side == Left || d.side == Right) {
                         m.x = d.x + (d.side == Left ? Motion::half : -Motion::half);
@@ -482,10 +487,14 @@ struct Journey {
                     }
                     continue;
                 }
-                if (!Crossing::available(d,flags,m.site,m.powers)) continue;
-                if(d.hidden && !(flags&Discovered)){flags|=Discovered;store(m);}
+                if (!Crossing::available(d,flags,m.powers,&journal.events)) continue;
+                if (!d.visible(flags, &journal.events)) {
+                    if (d.id > 0) flags |= Discovered;
+                    else journal.events.insert("descoberta." + d.key);
+                    store(m);
+                }
                 travel(d.target,d.spawn,d.elevation);
-                direction=d.side; link=d.id; exitHeight=d.y-m.y;
+                direction=d.side; link=d.partner; exitHeight=d.y-m.y;
                 crossing=Crossing::fadeIn;
                 return;
             }
@@ -533,7 +542,7 @@ struct Journey {
             wait = 96;
             m.vx = 0;
             checkpoint = m.site;
-            defeated = 0;
+            std::fill(defeated.begin(), defeated.end(), 0);
             c.life.reset(c.lab.capacity);
             abilities(c, m);
             c.life.add(m.knows(Abilities::Well) ? c.life.reserve : 2);
@@ -555,6 +564,12 @@ struct Journey {
             break;
         case Lever:
         case Objective:
+            if (!p->state.empty()) {
+                journal.events.insert(p->state);
+                c.sounds |= Vitality::Gather;
+                store(m);
+                break;
+            }
             reward(c, m, p->lock,
                    p->lock == Clasp  ? "PRESILHA   SANTUARIO ABERTO"
                    : p->lock == Gate ? "ESCADA   ATRIO E PONTE"

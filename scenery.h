@@ -24,7 +24,7 @@ struct Scenery {
         unsigned *fb = ink.buf;
         const unsigned palettes[] = {0x446677, 0x595576, 0x496175, 0x36475f, 0x715965,
                                      0x316571, 0x446956, 0x714956, 0x645976, 0x54455f};
-        unsigned tint = palettes[m.site] | 0xff000000;
+        unsigned tint = palettes[profileOf(m.site)] | 0xff000000;
         int cx = ink.cx, cy = ink.cy;
         auto box = [&](int x, int y, int w, int h, unsigned c) {
             int u=ink.project(x),v=ink.project(y);
@@ -310,7 +310,7 @@ struct Scenery {
                 int a=int(255*UiAnim::envelope(j.banner,216,46,48,reduced));
                 Interface::Canvas u{dst};
                 u.dy=reduced?0:int((255-a)*.042f);
-                u.banner(115,m.site==Spring&&j.visits==(1<<Spring)?"Ruínas do Silêncio":l.name,a);
+                u.banner(115,m.site==world().start&&j.visits.size()==1?world().regions[l.region].name.c_str():l.name,a);
             }
             if (j.timer) {
                 bool bells = l.find(Chimes);

@@ -23,13 +23,6 @@ constexpr Discovery discoveries[] = {
     {Steps,Launch,0,Abilities::Dash,"Inspecionar o impulso"},
     {Steps,Hint,1,Abilities::Vertical,"Ler a marca do calcário"}
 };
-struct Gate { Site site; int link; Abilities::Power power; };
-constexpr Gate gates[] = {{Steps,10,Abilities::Dash}};
-inline Abilities::Mask required(int site, int link) {
-    for (auto g : gates)
-        if (g.site == site && g.link == link) return g.power;
-    return 0;
-}
 struct Reward { Flag condition; Abilities::Mask powers; };
 constexpr Reward rewards[] = {
     {Clasp,Abilities::Vertical}, {Chime,Abilities::Wall | Abilities::Well},

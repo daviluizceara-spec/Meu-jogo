@@ -32,7 +32,7 @@ struct Gallery {
 #ifdef REGION_AUDIT
     bool visible[126] = {};
 #endif
-    static int skyId(int site) { return site ? site-1 : 33; }
+    static int skyId(int site) { int profile = Ruins::profileOf(site); return profile ? profile-1 : 33; }
     static int decode(void *ptr) {
         Tile &t = *static_cast<Tile*>(ptr);
         int w,h,n;
@@ -56,7 +56,7 @@ struct Gallery {
         if (id>=0) {free(art[id].pixels); art[id].pixels=nullptr;}
     }
     void preload(int site) {
-        if (site<0 || site>=Ruins::Count) return;
+        if (!Ruins::world().contains(site)) return;
         int id=skyId(site);
         if (id==active || id==incoming) return;
 #ifdef SDL_MAJOR_VERSION
@@ -115,7 +115,7 @@ struct Gallery {
             free(bytes);
             if(!ok) return false;
         }
-        return select(Ruins::Spring);
+        return select(Ruins::world().start);
     }
 
     Ink view{};
@@ -256,7 +256,7 @@ struct Gallery {
         }
         return softenedMaterial.data();
     }
-    void compose(const Motion &m);
+    void compose(const Motion &m, const Ruins::WorldEvents *events=nullptr);
     void foreground(const Motion &m);
 };
 #include "relief.h"

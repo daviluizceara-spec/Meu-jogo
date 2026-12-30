@@ -153,7 +153,7 @@ struct Room {
         if(m.sanctum&&c.boss.state!=Guardian::Gone)guardian.updateUi(c.boss,elapsed,restart,reduceUi);
         if (j.leaving) gallery.preload(j.destination);
         else if(!j.fade && !j.crossing){
-            if(auto p=Crossing::approach(m,j.flags)) gallery.preload(p->target);
+            if(auto p=Crossing::approach(m,j.flags,&j.journal.events)) gallery.preload(p->target);
         }
         if (m.site >= 0 && j.fade >= Journey::span - 6) {
             npcs.select(j.leaving ? j.destination : m.site);
@@ -223,7 +223,7 @@ struct Room {
                 unsigned distant=lit?lighting.pal.far:0xffffff;
                 if(curve)distant=Grading::modulate(distant,curve->distant);
                 g.background(distant,curve?curve->lift:0);
-                g.compose(m);
+                g.compose(m,journey ? &journey->journal.events : nullptr);
                 if(lit&&!m.sanctum)Light::Reflection::draw(lighting.cfg,g.view,m.site,m.time);
                 g.view=world;
                 if(!m.sanctum) decor.draw(g);
@@ -234,7 +234,7 @@ struct Room {
                             g.put(35,p->x,p->y,226);
                 }
                 else {
-                    g.terrain(m,curve?grading.rooms[m.site].soften:0,decor.enabled && !m.sanctum);
+                    g.terrain(m,curve?grading.rooms[Ruins::profileOf(m.site)].soften:0,decor.enabled && !m.sanctum);
                     auto &l=Ruins::level(m.site);
                     if (auto p=l.find(Ruins::Seat)) {
                         spring.glow(world,p->x,p->y,rest?155:73);
@@ -393,7 +393,7 @@ struct Room {
                     pulse = {m.site, int(boss.x + (boss.face * 74)), int(boss.y) - 285, 540,
                              boss.opening() > .4f ? 0xffa06cu : 0xa3eee6u, flare * .55f, 2, .36f};
             }
-            lighting.apply(m, reducedGraphics ? nullptr : curve, pulse.r ? &pulse : nullptr);
+            lighting.apply(m, reducedGraphics ? nullptr : curve, pulse.r ? &pulse : nullptr,journey ? &journey->journal.events : nullptr);
         } else if(curve&&!reducedGraphics) Light::System::gradeOnly(dst,*curve);
         unsigned ambient=curve?curve->character:0xffffff;
         npcs.world({dst,cx,cy,zoom},m,journey,ambient);

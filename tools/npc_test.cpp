@@ -83,12 +83,10 @@ int main(){
     assert(scene.init("assets/motion.bin") && scene.spring.prepare(level(Spring)));
     printf("Scene init %.1f ms\n",std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
     const char *dir="saves";
-    remove("saves/ruinas-0.sav");remove("saves/ruinas-1.sav");
+    remove("saves/mundo-0.sav");remove("saves/mundo-1.sav");
     Journal old;
     assert(old.open(dir));
-    Journal::Record prior;
-    prior.format=0x13555254;prior.rest=Bell;prior.flags=Ferry|Gate;prior.revision=1;prior.check=prior.sum();
-    assert(old.transfer(prior,1,true));
+    assert(old.commit(Bell,Ferry|Gate));
     j.begin(c,m,dir);
     assert(!j.journal.current.story() && j.flags==(Ferry|Gate) && j.checkpoint==Bell);
     testController();
@@ -199,5 +197,5 @@ int main(){
     assert(j.flags&Victory && j.journal.current.story()==131071);
     for(int i=0;i<4;i++) {visit(i);check("post");choose();}
 
-    printf("44 nodes, %d pages; 13 anchors; legacy save, all 17 bits, victory OK\n",pages);
+    printf("44 nodes, %d pages; 13 anchors; named save, all 17 quest states, victory OK\n",pages);
 }

@@ -7,7 +7,7 @@ struct Environment {
     struct Profile { float cavern, breeze, fire, body, detail; Clip floor; };
     static int biome(int site) {
         constexpr int types[]={0,3,3,1,3,0,2,4,3,4};
-        return site>=0 && site<Ruins::Count ? types[site] : 3;
+        return types[Ruins::profileOf(site)];
     }
     static Profile climate(int type) {
         constexpr Profile profiles[]={

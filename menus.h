@@ -12,12 +12,12 @@ struct Preferences {
     bool store(Journal &j, bool write) {
         if (!j.available)
             return false;
-        Journal::Record r;
+        PreferenceRecord r;
         r.format = 0x55493130;
         r.revision = 1;
         r.flags = gain[0] | (gain[1] << 8) | (gain[2] << 16) | (int(captions) << 24) | (int(reduceMotion) << 25) | (effectMode << 26);
         r.check = r.sum();
-        if (!j.transfer(r, 2, write) || r.format != 0x55493130 || r.check != r.sum() || r.flags >> 26 > 2)
+        if (!j.preferences(r, write) || r.format != 0x55493130 || r.check != r.sum() || r.flags >> 26 > 2)
             return false;
         for (int i = 0; i < 3; i++)
             if (((r.flags >> (8 * i)) & 255) > 100)
@@ -121,9 +121,8 @@ struct Menus {
 #endif
     static constexpr int effectsRow=motionRow+1, guideRow=effectsRow+1, pauseSettings=5;
     static const char *roomName(int site){
-        static const char *names[]={"Nascente","Átrio do Sino","Ponte","Abismo","Arquivo",
-                                    "Canal","Jardim","Coro","Vigília","Santuário"};
-        return unsigned(site)<Ruins::Count?names[site]:"Ruínas do Silêncio";
+        if (!Ruins::world().contains(site)) return "Ruínas do Silêncio";
+        return site < Ruins::Count ? Ruins::campaignRooms[site].caption : Ruins::level(site).name;
     }
     Abilities::Mask relicMask=0;
     int category=0, entry=-1;
@@ -485,7 +484,7 @@ struct Menus {
         constexpr int left=UiV3::atlas[0],top=UiV3::atlas[1],
                       right=left+UiV3::atlas[2],bottom=top+UiV3::atlas[3];
         int x0=1000001,x1=-1000001,y0=x0,y1=x1,discovered=0;
-        for(int i=0;i<Count;i++)if(j.visits&(1<<i)){
+        for(int i : j.visits){
             auto &l=level(i);
             x0=std::min(x0,l.mapX); x1=std::max(x1,l.mapX+l.w);
             y0=std::min(y0,l.mapY); y1=std::max(y1,l.mapY+l.h);
@@ -505,7 +504,7 @@ struct Menus {
                 int a=std::max(left,x),b=std::max(top,y);
                 u.rect(a,b,std::min(right,x+w)-a,std::min(bottom,y+h)-b,color);
             };
-            for(int i=0;i<Count;i++)if(j.visits&(1<<i)){
+            for(int i : j.visits){
                 auto a=pos(i);auto &l=level(i);
                 unsigned tone=i==m.site?0xb8d7f0:0x7ba1bf;
                 paint(a.x+4,a.y+4,a.w-8,a.h-8,tone);
@@ -513,7 +512,7 @@ struct Menus {
                 // Preserve discovery rules even when showing the silhouette of the traversable space.
                 bool conceals=false;
                 for(int k=0;k<l.n;++k)
-                    conceals|=l.points[k].hidden&&!(j.flags&Discovered);
+                    conceals|=!l.points[k].visible(j.flags,&j.journal.events);
                 if(!conceals)
                     for(int k=0;k<l.count;++k){
                         const auto &b=l.blocks[k];
@@ -536,14 +535,13 @@ struct Menus {
                     if(x>=left+16&&x<right-16&&y>=top+16&&y<bottom-16)u.stamp(Chart,x,y);
                 }
             }
-            for(int i=0;i<Count;i++)if(j.visits&(1<<i)){
+            for(int i : j.visits){
                 auto &l=level(i);auto a=pos(i);
                 for(int k=0;k<l.n;k++){
                     auto &p=l.points[k];
-                    if(p.kind!=Exit || !Crossing::available(p,j.flags,i,m.powers) || !(j.visits&(1<<p.target)) ||
-                       (p.hidden&&!(j.flags&Discovered)))continue;
-                    auto to=level(p.target).find(Exit,p.id);
-                    if(to&&to->hidden&&!(j.flags&Discovered))continue;
+                    if(p.kind!=Exit || !Crossing::available(p,j.flags,m.powers,&j.journal.events) || !j.visited(p.target) ||
+                       !p.visible(j.flags,&j.journal.events))continue;
+                    if(p.partner>=0 && !level(p.target).points[p.partner].visible(j.flags,&j.journal.events))continue;
                     int x=a.x+int(p.x*scale),y=a.y+int(p.y*scale);
                     if(p.side==Left||p.side==Right)paint((p.side==Left?a.x:a.x+a.w)-9,y-3,18,6,bright);
                     if(p.side==Top||p.side==Bottom)paint(x-3,(p.side==Top?a.y:a.y+a.h)-9,6,18,bright);
@@ -557,7 +555,7 @@ struct Menus {
             u.stamp(icons[k],x,y+k*99);
             u.text(Body,x+39,y+10+k*99,labels[k],ivory);
         }
-        if(discovered && (j.visits&(1<<std::max(0,m.site))))
+        if(discovered && j.visited(m.site))
             u.text(Small,810,905,roomName(m.site),muted,2);
         const char *mapHelp=pad?"Direcional · Mover    Cruz · Zoom":"Setas · Mover    Enter · Zoom";
 #ifndef PS4
@@ -714,9 +712,7 @@ struct Menus {
                 u.stamp(Pointer,344,368,alpha);
                 u.stamp(Book,509,368,alpha);
                 u.text(Body,684,357,roomName(record.rest),ivory,0,alpha);
-                unsigned visited=record.rooms();
-                int explored=0;
-                for(;visited;visited>>=1)explored+=visited&1;
+                auto explored=record.visited.size();
                 u.text(Small,684,407,std::to_string(explored)+(explored==1?" sala registrada":" salas registradas"),muted,0,alpha);
                 u.rect(397,451,1140,1,seam,170);
             }else u.text(Body,684,382,"Nenhuma jornada gravada",muted,0,alpha);

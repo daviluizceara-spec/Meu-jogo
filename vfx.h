@@ -128,7 +128,7 @@ struct System {
         }
     }
     void environment(const Motion &m,const Light::Config &lights){
-        const int b=Scatter::biome[site];
+        const int b=Scatter::biome[Ruins::profileOf(site)];
         constexpr unsigned tint[]={0x91e7ff,0xb9a4ec,0xe5f595,0xffd3ad,0xffba94};
         float x=view.cx+rand01()*width/view.zoom,y=view.cy+rand01()*height/view.zoom;
         if(clock%12==0){
@@ -208,7 +208,7 @@ struct System {
     }
     void feedback(const Motion &m,const Combat &c,const Light::Config &lights,float elapsed){
         unsigned soil[]={0xabe0ff,0xb8a1d7,0xc5ea82,0xf7c687,0xffb992};
-        unsigned hue=soil[Scatter::biome[site]];
+        unsigned hue=soil[Scatter::biome[Ruins::profileOf(site)]];
         if(site==Ruins::Spring){
             if(m.y>=1856)hue=0xb4a2cc;
             for(auto kind:{Ruins::Dock,Ruins::Lift}){
@@ -287,11 +287,11 @@ struct System {
     void update(Ink screen,const Motion &m,const Combat &c,const Light::Config &lights){
         view=screen;
         if(!cfg.quality||m.site<0){site=-2;count=0;return;}
-        cap=cfg.cap[m.site]*(cfg.quality==2?2:1)/2;
+        cap=cfg.cap[Ruins::profileOf(m.site)]*(cfg.quality==2?2:1)/2;
         if(count>cap)count=cap;
         wind=22*breeze(m.x,m.time);
         if(site!=m.site||boss!=m.sanctum||time>m.time||m.time-time>.5f){
-            count=0;site=m.site;boss=m.sanctum;seed=11939+site;
+            count=0;site=m.site;boss=m.sanctum;seed=11939+Ruins::roomSeed(site);
             mothPhase=jellyPhase=guardianPhase=-1;
             guardianAccent=false;
             time=m.time;land=m.landings;steps=m.emitted;hits=c.nextSpark;energy=c.life.energy;bloom=c.life.bloom;

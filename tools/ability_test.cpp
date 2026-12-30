@@ -41,9 +41,9 @@ static void inputGates() {
 
     const auto *pass = level(Steps).find(Exit,10);
     assert(pass && pass->open(0));
-    assert(!Crossing::available(*pass,0,Steps,0));
-    assert(Crossing::available(*pass,0,Steps,Abilities::Dash));
-    assert(Crossing::available(*level(Vigil).find(Exit,10),0,Vigil,0));
+    assert(!Crossing::available(*pass,0,0));
+    assert(Crossing::available(*pass,0,Abilities::Dash));
+    assert(Crossing::available(*level(Vigil).find(Exit,10),0,0));
 
     game.enter(combat,hero,Steps,pass->x-145,pass->y,true);
     for (int i=0;i<130;++i) {
@@ -91,20 +91,15 @@ static void pogo() {
 static void saveAndCharms(const char *dir) {
     Journal journal;
     assert(journal.open(dir));
-    Journal::Record v15;
-    v15.format = 0x15555000 | (1 << Archive) | (1 << Spring);
-    v15.revision = journal.current.revision+1;
-    v15.rest = Spring;
-    v15.flags = (1u << 26) | Glass | Echo | Feather;
-    v15.check = v15.sum();
-    assert(journal.transfer(v15,v15.revision&1,true));
+    journal.visited = {Archive, Spring};
+    assert(journal.commit(Spring, Glass | Echo | Feather, 1u << 13, Abilities::legacy, 0));
 
     Journey game;
     Combat combat;
     Motion hero;
     game.begin(combat,hero,dir);
     assert(game.journal.current.story() == (1u << 13));
-    assert(game.visits == ((1 << Archive) | (1 << Spring)));
+    assert((game.visits == std::set<int>{Archive, Spring}));
     assert(hero.knows(Abilities::Dash | Abilities::Vertical | Abilities::Wall | Abilities::Pogo));
     assert(combat.life.maximum == 6 && combat.life.reserve == 6 && combat.life.quick);
 
@@ -120,14 +115,14 @@ static void saveAndCharms(const char *dir) {
     Tale::Command confirm{};
     confirm.confirm = true;
     assert(nav.input(confirm,0,false,false,prefs,game.journal,*sound) == Menus::Stay);
-    assert(!nav.failed && game.journal.current.progression() && game.journal.current.inactive() == 2);
+    assert(!nav.failed && game.journal.current.valid() && game.journal.current.inactive() == 2);
     game.enterSaved(combat,hero);
     assert(!combat.life.quick && hero.knows(Abilities::Echo));
     Journal again;
     assert(again.open(dir) && again.current.inactive() == 2 && again.current.story() == (1u << 13));
     assert(again.restart() && again.current.inactive() == 0 && again.current.powers() == 0);
     delete sound;
-    puts("Migrated v15 record with story, rooms, equipment, feathers and Lume; restart clears new ownership");
+    puts("Reloaded named campaign record with story, rooms, equipment, feathers and Lume; restart clears new ownership");
 }
 
 static void trueDiscovery(const char *dir, const char *image) {

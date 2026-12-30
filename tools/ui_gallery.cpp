@@ -21,7 +21,7 @@ int main(){
     static Journey j; Motion m; Combat c; Preferences prefs;
     j.enter(c,m,Spring,2672,1664,true);
     j.checkpoint=Spring;j.flags=Feather|Plume|Wind|Chime;
-    j.visits=0b1111111;
+    j.visits={Spring,Bell,Bridge,Steps,Archive,Canal,Garden};
     c.life.reset(7);c.life.hp=5;c.life.energy=4;
     Menus menu(true,true);menu.pad=true;
     Interface::kit().paintTitle(frame);

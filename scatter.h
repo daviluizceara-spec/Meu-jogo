@@ -88,13 +88,14 @@ inline bool supported(const Block &b,const Stamp &p){
 }
 struct Garden {
     bool enabled=true;
-    std::vector<Stamp> rooms[Ruins::Count];
+    std::vector<std::vector<Stamp>> rooms;
     void build(const Gallery &g,unsigned seed=0x7149ab){
-        for(int s=0;s<Ruins::Count;s++){
+        rooms.resize(Ruins::world().levels.size());
+        for(int s : Ruins::world().rooms){
             auto &l=Ruins::level(s);
             auto &out=rooms[s]; out.clear();
-            auto &cfg=profiles[biome[s]];
-            unsigned key=mix(seed+s);
+            auto &cfg=profiles[biome[Ruins::profileOf(s)]];
+            unsigned key=mix(seed+Ruins::roomSeed(s));
             auto add=[&](int id,int x,int y,int w,Face f,unsigned tint){
                 auto &sprite=g.art[id];
                 Stamp p{id,x,y,w,abs(w)*sprite.h/sprite.w,f,tint};

@@ -171,7 +171,7 @@ struct System {
         view=v;time=seconds;fade=visibility;visible=0;
         int size=cfg.quality==3?8:cfg.quality==2?12:20;
         if(last!=site||cell!=size){
-            cell=size;last=site;pal=cfg.rooms[site];
+            cell=size;last=site;pal=cfg.rooms[Ruins::profileOf(site)];
             cols=width/cell+1;rows=height/cell+1;
             grid.resize(cols*rows);lines.resize(rows*(width/4));
             cache.build(cfg,site,cell*3/2);
@@ -201,7 +201,7 @@ struct System {
             }
         }
     }
-    void field(const Motion &m, const Point *encounter){
+    void field(const Motion &m, const Point *encounter,const Ruins::WorldEvents *events){
         RGB fog=rgb(pal.fog);
         float gx=float(view.cx)/cache.step,gy=float(view.cy)/cache.step;
         int ix=int(floorf(gx)),iy=int(floorf(gy));
@@ -240,7 +240,7 @@ struct System {
                     point({last,p.x,p.y-325,313,0xbf8bff,.55f,2,1});
                 if(p.kind==Ruins::Exit && p.target>=0 && (!p.hidden||(m.flags&Ruins::Discovered)) &&
                    (p.side==Ruins::Left||p.side==Ruins::Right))
-                    point({last,p.x,p.y-254,252,p.open(m.flags)?0x7cead8u:0xeb8955u,.41f,2,.6f});
+                    point({last,p.x,p.y-254,252,p.open(m.flags,events)?0x7cead8u:0xeb8955u,.41f,2,.6f});
             }
         }
         Point hero=cfg.bounce;
@@ -263,8 +263,8 @@ struct System {
     }
     // Interpolate samples before expanding to the opaque world. One bias per
     // four display pixels, full-resolution original artwork and alpha.
-    void apply(const Motion &m,const Grading::Curve *curve=nullptr, const Point *encounter=nullptr){
-        field(m, encounter);
+    void apply(const Motion &m,const Grading::Curve *curve=nullptr, const Point *encounter=nullptr,const Ruins::WorldEvents *events=nullptr){
+        field(m, encounter,events);
 #if defined(__SSE2__) && !defined(TRAV_SCALAR)
         const auto factor=curve?curve->factor():_mm_setzero_si128();
 #endif

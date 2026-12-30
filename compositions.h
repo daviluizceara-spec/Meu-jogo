@@ -4,7 +4,7 @@
 inline void Gallery::structures(const Motion &m) {
     using namespace Ruins;
     static constexpr int kit[]={0,3,1,1,3,0,2,3,4,4};
-    int first=106+4*kit[site], widthRoom=level(site).w;
+    int first=106+4*kit[profileOf(site)], widthRoom=level(site).w;
     // Rear supports end inside the lower course. They never become solid.
     auto support=[&](int id,int x,int top,int bottom,int w,int alpha=155){
         put(id,x,bottom+24,w,alpha,1,bottom-top+34);
@@ -215,7 +215,7 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
                 int count=1+span/353;
                 for(int i=0;i<count;i++) {
                     int w=span/count, at=x+w*i+w/2;
-                    unsigned key=unsigned(at/24+site*13+y/16);
+                    unsigned key=unsigned(at/24+y/16)+roomSeed(site)*13u;
                     int id=wild ? (site==Garden?16:key%3?53:19) : (key%2?25:26);
                     int h=clamp(w/2,78,199);
                     put(id,at,y-h/3,(w+26)*(key%2?-1:1),183,1,h,true);
@@ -228,7 +228,7 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
     auto edge=[&](int from,int to,int y,bool ledge) {
         int length=to-from,mid=(from+to)/2;
         if(length<1 || sx(to)<-210 || sx(from)>width+210 || sy(y)<-450 || sy(y)>height+280) return;
-        unsigned key=unsigned(from*13+y*29+site*111)/16;
+        unsigned key=(unsigned(from*13+y*29)+roomSeed(site)*111u)/16;
         int n=(length+426)/427;
         for(int i=0;i<n;i++){
             int a=from+length*i/n, b=from+length*(i+1)/n;
@@ -300,7 +300,7 @@ inline void Gallery::terrain(const Motion &m,int softening,bool scatter) {
     }
 }
 
-inline void Gallery::compose(const Motion &m) {
+inline void Gallery::compose(const Motion &m, const Ruins::WorldEvents *events) {
     using namespace Ruins;
     auto &l=level(site);
     structures(m);
@@ -459,7 +459,7 @@ inline void Gallery::compose(const Motion &m) {
         if(p.kind!=Exit || p.target<0)continue;
         if(sx(p.x)<-400 || sx(p.x)>width+400 || sy(p.y)<-180 || sy(p.y)>height+500)continue;
         int inside=p.side==Right?-1:1;
-        if(p.hidden && !(m.flags&Discovered)){
+        if(!p.visible(m.flags,events)){
             if(p.id==Interactive::concealedDoor && (site==Archive||site==Garden))continue;
             put(16,p.x+inside*57,p.y-431,inside*235,215);
             put(103,p.x+inside*69,p.y-78,109,149);
@@ -472,9 +472,10 @@ inline void Gallery::compose(const Motion &m) {
         bool vertical=p.side==Top||p.side==Bottom;
         int rim=vertical?p.w/2+38:109;
         int lightY=p.y-(p.side==Bottom?42:212);
-        if(p.open(m.flags)){
-            lamp(p.x,lightY,239,0xff000000|haze[p.target]);
-            put(motif[p.target],p.x+inside*rim,p.y+9,inside*136,222);
+        if(p.open(m.flags,events)){
+            const int targetProfile=profileOf(p.target);
+            lamp(p.x,lightY,239,0xff000000|haze[targetProfile]);
+            put(motif[targetProfile],p.x+inside*rim,p.y+9,inside*136,222);
             put(103,p.x+inside*41,lightY+62,174,184);
         }else{
             if(vertical)put(56,p.x,p.y-94,p.w,248,1,146,true);
@@ -492,7 +493,7 @@ inline void Gallery::compose(const Motion &m) {
         } else if(site!=Spring && (p.side==Left || p.side==Right)) {
             put(10,p.x,p.y+8,p.side==Left?414:-414,205);
             hang(12,p.x,p.y-378,68);
-            lamp(p.x,p.y-254,93,p.open(m.flags)?0xff7cead8:0xffeb8955);
+            lamp(p.x,p.y-254,93,p.open(m.flags,events)?0xff7cead8:0xffeb8955);
         }
     }
     // Stagger airborne details independently of tile boundaries.

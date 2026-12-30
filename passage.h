@@ -4,9 +4,9 @@
 // LDtk coordinates are feet, including the top and bottom landing strips.
 namespace Crossing {
 using namespace Ruins;
-inline bool available(const Point &p,int flags,int site=-1,Abilities::Mask powers=Abilities::moves){
-    const auto need=Progression::required(site,p.id);
-    return p.kind==Exit && p.open(flags) && (powers & need) == need;
+inline bool available(const Point &p,int flags,Abilities::Mask powers=Abilities::moves,
+                      const WorldEvents *events=nullptr){
+    return p.kind==Exit && p.open(flags,events) && (powers & p.need) == p.need;
 }
 inline bool crosses(const Point &p,const Motion &m,float lastY,Input in){
     float dx=m.x-p.x;
@@ -21,14 +21,14 @@ inline bool crosses(const Point &p,const Motion &m,float lastY,Input in){
         (lastY<p.y-4 || in.down);
     return false;
 }
-inline const Point *approach(const Motion &m,int flags){
+inline const Point *approach(const Motion &m,int flags,const WorldEvents *events=nullptr){
     if(m.site<0||m.sanctum)return nullptr;
     auto &l=level(m.site);
     const Point *out=nullptr;
     float best=660;
     for(int i=0;i<l.n;++i){
         auto &p=l.points[i];
-        if(!available(p,flags,m.site,m.powers))continue;
+        if(!available(p,flags,m.powers,events))continue;
         float d=fabsf(m.x+m.vx*.16f-p.x)+fabsf(m.y+m.vy*.12f-p.y);
         if(d<best){best=d;out=&p;}
     }

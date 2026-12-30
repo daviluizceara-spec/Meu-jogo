@@ -7,24 +7,18 @@ static const char *dir = "build/test-save";
 void clear() {
     for (int i = 0; i <= 1; i++) {
         char path[90];
-        snprintf(path, sizeof path, "%s/ruinas-%d.sav", dir, i);
+        snprintf(path, sizeof path, "%s/mundo-%d.sav", dir, i);
         std::remove(path);
     }
 }
 void powers() {
     clear();
-    // The previous build's two-slot records are still valid after expanding the mask.
     Journal j;
     assert(j.open(dir));
-    Journal::Record old;
-    old.format = 0x12555254;
-    old.flags = Victory | Feather | Clasp;
-    old.revision = 1;
-    old.check = old.sum();
-    assert(j.transfer(old, 1, true));
-    Expedition legacy(graphs, dir);
-    assert(legacy.m.twinDash && legacy.c.life.maximum == 6 && !legacy.m.swift && !legacy.c.life.quick);
-    auto &a = legacy;
+    assert(j.commit(Spring, Victory | Feather | Clasp, 0, Abilities::legacy, 0));
+    Expedition resumed(graphs, dir);
+    assert(resumed.m.twinDash && resumed.c.life.maximum == 6 && !resumed.m.swift && !resumed.c.life.quick);
+    auto &a = resumed;
     a.use(Lift);
     a.use(Crest);
     assert(a.c.life.maximum == 7);
@@ -93,7 +87,7 @@ void powers() {
     game.enter(c, m, Choir, 240, 2144, false);
     game.step(c, m, {}, Cut::None, false);
     assert(c.life.energy == 2);
-    puts("01.12 migration, unique Plume, one/two air dashes, recharge, 60-tick heal and no phantom Echo OK");
+    puts("New save, unique Plume, one/two air dashes, recharge, 60-tick heal and no phantom Echo OK");
 }
 void optional() {
     clear();
@@ -195,7 +189,7 @@ void saves() {
     assert(j.commit(Vigil, Chorus | Clasp));
     Expedition latest(graphs, dir);
     assert(latest.m.site == Vigil && latest.j.flags == (Chorus | Clasp));
-    FILE *f = fopen("build/test-save/ruinas-0.sav", "wb");
+    FILE *f = fopen("build/test-save/mundo-0.sav", "wb");
     assert(f);
     fputs("short", f);
     fclose(f);
@@ -272,7 +266,7 @@ void progression() {
                 edge(site, p.lock);
                 break;
             case Exit:
-                if (Crossing::available(p,flags,site,learned))
+                if (Crossing::available(p,flags,learned))
                     edge(p.target, p.hidden ? Discovered : 0);
                 break;
             case Dock:

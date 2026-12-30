@@ -43,6 +43,16 @@ static void checkInput() {
     poll();
     assert(nav.row == 1 && keys.pad);
     auto down = SDL_CONTROLLER_BUTTON_DPAD_DOWN, ok = SDL_CONTROLLER_BUTTON_A, back = SDL_CONTROLLER_BUTTON_B;
+    auto readSave = [](const char *name) {
+        auto f = fopen(name,"rb");
+        assert(f);
+        std::string bytes;
+        for (int ch; (ch=fgetc(f))!=EOF;) bytes.push_back(char(ch));
+        assert(!ferror(f) && !fclose(f));
+        return bytes;
+    };
+    auto latest = readSave(j.journal.current.revision & 1 ?
+                           "build/test-save/mundo-1.sav" : "build/test-save/mundo-0.sav");
     assert(press(ok) == Menus::New);
     press(down);
     assert(nav.row==3); // Without a save, skip both unavailable entries.
@@ -138,9 +148,7 @@ static void checkInput() {
     assert(nav.failed && j.journal.current.region() == Ruins::Ferry);
     j.journal.available = true;
     assert(press(ok) == Menus::New && j.journal.current.region() == 0 && !j.journal.current.story());
-    Journal::Record old;
-    assert(j.journal.transfer(old, 3, false) && old.valid() && old.region() == Ruins::Ferry &&
-           old.story() == 515);
+    assert(readSave("build/test-save/antes-do-reinicio.mundo") == latest);
     assert(check.store(j.journal, false) && check.gain[0] == 95);
     SDL_JoystickClose(pad);
     SDL_JoystickDetachVirtual(id);
@@ -190,18 +198,18 @@ int main(int argc,char **argv) {
     using namespace Ruins;
     assert(world().load(nullptr));
     const char *dir = "build/test-save";
-    remove("build/test-save/ruinas-0.sav");
-    remove("build/test-save/ruinas-1.sav");
+    remove("build/test-save/mundo-0.sav");
+    remove("build/test-save/mundo-1.sav");
     auto &journal = j.journal;
     assert(journal.open(dir));
-    Journal::Record bad;
-    bad.revision = 10;
-    bad.check = 0;
-    assert(journal.transfer(bad, 0, true));
+    auto bad = fopen("build/test-save/mundo-0.sav","wb");
+    assert(bad);
+    fputs("incompatible record", bad);
+    assert(!fclose(bad));
     assert(journal.open(dir) && !journal.current.revision);
-    j.visits = journal.visited = (1 << Bell) | (1 << Spring);
+    j.visits = journal.visited = {Bell, Spring};
     assert(journal.commit(Bell, Ferry, 515) && journal.open(dir));
-    assert(journal.current.rooms() == 3 && journal.current.story() == 515);
+    assert(journal.current.visited.size() == 2 && journal.current.story() == 515);
     checkInput();
     checkMixer();
     auto start = std::chrono::steady_clock::now();
@@ -273,7 +281,7 @@ int main(int argc,char **argv) {
     screen.explore(pixels,m,c,j);
     save("region.bgra");
     j.flags = Limit - 1;
-    j.visits = (1 << Count) - 1;
+    j.visits = std::set<int>(world().rooms.begin(),world().rooms.end());
     Menus menu(false, true, true);
     menu.draw(pixels, j, m, screen.npcs, prefs, true);
     save("map.bgra");

@@ -192,7 +192,7 @@ struct State {
             current=site;
             weight=-1;
         }
-        const auto &next=rooms[site];
+        const auto &next=rooms[Ruins::profileOf(site)];
         if(previous<0||fade<=0||leaving){
             if(!fade)previous=-1;
             return &next;
@@ -200,7 +200,7 @@ struct State {
         int u=256-int(256*Motion::ease(float(fade)/duration));
         if(u!=weight){
             weight=u;
-            const auto &old=rooms[previous];
+            const auto &old=rooms[Ruins::profileOf(previous)];
             auto lerp=[&](int a,int b) {return (a*(256-u)+b*u)/256;};
             active.saturation=lerp(old.saturation,next.saturation);
             active.distant=blend2(old.distant,next.distant,u)&0xffffff;

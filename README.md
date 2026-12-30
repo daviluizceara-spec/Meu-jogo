@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Transições naturais 13.6.10 · build 01.55
+
+[Windows x64 (.exe)](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.55-transicoes-windows/docs/world-reconstruction/transicoes-13610/Travessia-155-transicoes.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.55-transicoes-ps4/docs/world-reconstruction/transicoes-13610/Travessia-155-transicoes.pkg) · [Relatório e testes](docs/world-reconstruction/transicoes-13610/)
+
 ## Locais especiais 13.6.9.5 · build 01.54
 
 [**Windows x64 (.exe)**](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.54-especiais-windows/docs/world-reconstruction/especiais-13695/Travessia-154-especiais.exe) · [**PS4 OpenOrbis (.pkg)**](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.54-especiais-ps4/docs/world-reconstruction/especiais-13695/Travessia-154-especiais.pkg) · [Capturas e testes](docs/world-reconstruction/especiais-13695/)

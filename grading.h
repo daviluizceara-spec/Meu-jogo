@@ -180,12 +180,12 @@ struct Curve {
 struct State {
     Settings settings;
     Curve rooms[Ruins::Count], active;
-    int previous=-1, current=-1, weight=-1;
+    int previous=-1, current=-1, weight=-1, tintedFrom=-1;
     void init(){
         settings.load();
         for(int i=0;i<Ruins::Count;i++)rooms[i].build(settings.rooms[i]);
     }
-    const Curve *select(int site,int fade,int duration,bool leaving){
+    const Curve *select(int site,int fade,int duration,bool leaving,int neighbor=-1,int amount=0){
         if(!settings.enabled||site<0) { previous=current=-1; return nullptr; }
         if(current!=site){
             previous=current;
@@ -193,14 +193,16 @@ struct State {
             weight=-1;
         }
         const auto &next=rooms[Ruins::profileOf(site)];
-        if(previous<0||fade<=0||leaving){
-            if(!fade)previous=-1;
-            return &next;
-        }
-        int u=256-int(256*Motion::ease(float(fade)/duration));
-        if(u!=weight){
+        if(!fade) previous=-1;
+        int from=neighbor>=0?neighbor:previous;
+        int u=neighbor>=0?256-amount:256-int(256*Motion::ease(float(fade)/duration));
+        if(from<0 || u>=256 || (neighbor<0 && leaving) ||
+           Ruins::profileOf(from)==Ruins::profileOf(site)) return &next;
+        int profile=Ruins::profileOf(from);
+        if(u!=weight || tintedFrom!=profile){
             weight=u;
-            const auto &old=rooms[Ruins::profileOf(previous)];
+            tintedFrom=profile;
+            const auto &old=rooms[profile];
             auto lerp=[&](int a,int b) {return (a*(256-u)+b*u)/256;};
             active.saturation=lerp(old.saturation,next.saturation);
             active.distant=blend2(old.distant,next.distant,u)&0xffffff;

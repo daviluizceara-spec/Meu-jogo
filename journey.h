@@ -139,7 +139,15 @@ struct Journey {
     bool failed = false, restoring = false, leaving = false, duel = false;
     static constexpr int span = 30;
     float exitHeight=0;
-    int crossing=0, link=-1, departure=-1;
+    int crossing=0, link=-1, departure=-1, origin=-1;
+    struct Edge {int site=-1, weight=0;const Ruins::Point *point=nullptr;};
+    Edge edge(const Motion &m) const {
+        if(crossing && !leaving && origin>=0)
+            return {origin,int(128*Motion::ease(float(crossing)/Crossing::fadeIn)),nullptr};
+        if(auto p=Crossing::approach(m,flags,&journal.events,-1,false))
+            return {p->target,Crossing::influence(*p,m),p};
+        return {};
+    }
     Ruins::Side direction=Ruins::Inside;
     int blendTime()const {return crossing?0:fade;}
     Block arena[Ruins::Level::maxBlocks + 2];
@@ -296,7 +304,7 @@ struct Journey {
         notice = failed ? 360 : 124;
     }
     void travel(int id, int x, int y, bool refill = false, bool battle = false) {
-        crossing=0; link=departure=-1;
+        crossing=0; link=departure=origin=-1;
         destination = id;
         entrance = x;
         elevation = y;
@@ -308,14 +316,14 @@ struct Journey {
     bool arrivalDue() const {
         return leaving && fade >= (crossing ? Crossing::fadeOut : span-1);
     }
-    void cancelTravel() {
+    void cancelTravel(bool notify=true) {
         destination=-1;
         leaving=false;
         link=departure;
         departure=-1;
         if(crossing) {fade=0;crossing=Crossing::fadeIn;}
         else fade=span;
-        announce("NÃO FOI POSSÍVEL ABRIR A PASSAGEM");
+        if(notify) announce("NÃO FOI POSSÍVEL ABRIR A PASSAGEM");
     }
     void retry(Combat &c, Motion &m) {
         using namespace Ruins;
@@ -332,7 +340,7 @@ struct Journey {
     }
     void training(Combat &c, Motion &m) {
         using namespace Ruins;
-        crossing=0; link=departure=-1;
+        crossing=0; link=departure=origin=-1;
         fade = notice = wait = 0;
         leaving = false;
         if (m.site >= 0)
@@ -482,6 +490,9 @@ struct Journey {
         if(crossing && leaving){
             if(++fade<=Crossing::fadeOut)return;
             float vx=m.vx,vy=m.vy,clock=m.time;
+            float screenX=m.x-m.cam,screenY=m.y-m.camY;
+            auto animation=heroAnimation;
+            origin=m.site;
             int face=m.face,burst=m.burst,cool=m.cooldown,immune=m.immunity;
             bool air=m.airDash,held=m.held;
             const auto *gate=departure>=0 ? &level(m.site).points[departure] : nullptr;
@@ -494,6 +505,7 @@ struct Journey {
             }
             m.time=clock; m.face=face; m.held=held; m.immunity=immune;
             m.vx=vx; m.cooldown=cool;
+            heroAnimation=animation;
             if(direction==Bottom){
                 m.y-=130; m.vy=limit(vy,320,1100); m.grounded=false;
             }else if(direction==Top){
@@ -508,9 +520,15 @@ struct Journey {
             }
             m.lookAhead=limit(vx*.15f,-125,125);
             m.followMap(true);
+            // Align the cross-axis with the departure view, limited to nearby
+            // framing and the valid camera bounds of the destination.
+            if(direction==Left||direction==Right)
+                m.camY=m.followY=limit(limit(m.y-screenY,m.camY-190,m.camY+190),0,fmaxf(0,m.mapH-Motion::viewH));
+            else
+                m.cam=m.followX=limit(limit(m.x-screenX,m.cam-190,m.cam+190),0,fmaxf(0,m.mapW-Motion::viewW));
             return;
         }
-        if(crossing)--crossing;
+        if(crossing && !--crossing) origin=-1;
         if (fade) {
             if (leaving) {
                 if (++fade >= span) {

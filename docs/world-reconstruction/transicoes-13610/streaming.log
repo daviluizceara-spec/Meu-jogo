@@ -1,0 +1,8 @@
+lap 1 returning RSS 142635008 bytes, regional residency 10316800 bytes
+lap 2 returning RSS 142643200 bytes, regional residency 10316800 bytes
+lap 3 returning RSS 142643200 bytes, regional residency 10316800 bytes
+218 crossings (18 inter-region), 24 decode jobs, 24 panorama reads
+boundary wait >= 1 ms: 1, max 24.183 ms; peak regional residency 24091200 bytes; shared RUI2 sprites 38321080 bytes
+cold request n=17 p50=26.197 p95=49.660 max=89.830 ms
+warm/same-bank request n=200 p50=0.001 p95=0.001 max=0.078 ms
+offscreen render, source/fade/destination n=665 p50=11.603 p95=18.288 max=70.077 ms

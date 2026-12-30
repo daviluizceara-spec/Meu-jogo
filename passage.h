@@ -21,20 +21,34 @@ inline bool crosses(const Point &p,const Motion &m,float lastY,Input in){
         (lastY<p.y-4 || in.down);
     return false;
 }
-inline const Point *approach(const Motion &m,int flags,const WorldEvents *events=nullptr,int blocked=-1){
+inline const Point *approach(const Motion &m,int flags,const WorldEvents *events=nullptr,
+                             int blocked=-1,bool predict=true){
     if(m.site<0||m.sanctum)return nullptr;
     auto &l=level(m.site);
     const Point *out=nullptr;
-    float best=660;
+    float best=predict?1080.f:920.f;
     for(int i=0;i<l.n;++i){
         if(i==blocked) continue;
-        auto &p=l.points[i];
+        const auto &p=l.points[i];
         if(!available(p,flags,m.powers,events))continue;
-        float d=fabsf(m.x+m.vx*.16f-p.x)+fabsf(m.y+m.vy*.12f-p.y);
+        if(!predict && !p.visible(flags,events))continue;
+        const bool shaft=p.side==Top||p.side==Bottom;
+        float x=m.x+(predict?limit(m.vx*.27f,-475,475):0);
+        float y=m.y+(predict?limit(m.vy*.23f,-390,390):0);
+        float dx=shaft?fmaxf(0,fabsf(x-p.x)-p.w*.42f):fabsf(x-p.x);
+        float dy=shaft?fabsf(y-p.y):fmaxf(0,fmaxf(y-p.y,p.y-p.h+Motion::tall-y));
+        float d=dx+dy;
         if(d<best){best=d;out=&p;}
     }
     return out;
 }
-// 120 Hz simulation. Nearest integral ticks to 180 and 220 ms.
-constexpr int fadeOut=22, fadeIn=26;
+inline int influence(const Point &p,const Motion &m){
+    bool shaft=p.side==Top||p.side==Bottom;
+    float dx=shaft?fmaxf(0,fabsf(m.x-p.x)-p.w*.42f):fabsf(m.x-p.x);
+    float dy=shaft?fabsf(m.y-p.y):fmaxf(0,fmaxf(m.y-p.y,p.y-p.h+Motion::tall-m.y));
+    return int(128*Motion::ease(1-(dx+dy)/920.f));
+}
+// 120 Hz: 100 ms out and 150 ms in. Streaming starts before this veil.
+constexpr int fadeOut=12, fadeIn=18;
+constexpr unsigned maxWaitMs=1200;
 }

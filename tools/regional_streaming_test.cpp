@@ -86,7 +86,8 @@ static void cross(Journey &j, Combat &c, Motion &m, Side side, bool expect=true,
     while(!j.arrivalDue()) j.step(c,m,{},Cut::None,false);
     assert(m.site==source && scene.stream.resident.sky.get()==oldSky);
     frame(m,c,j);
-    for(auto pixel:pixels) assert(pixel==0xff000000);
+    assert(std::any_of(pixels,pixels+width*height,
+        [](unsigned pixel){return (pixel&0xffffff)>0x202020;}));
     auto boundary=Clock::now();
     while(!scene.admit(j) && j.leaving){
         assert(scene.stream.resident.sky.get()==oldSky && m.site==source && elapsed(boundary)<2150);

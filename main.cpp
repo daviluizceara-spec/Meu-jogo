@@ -701,7 +701,7 @@ struct Game {
                 input = {};
             }
             while (steps--) {
-                if(!room.admit(journey))break;
+                if(!room.admit(journey,input))break;
                 journey.step(combat, m, input, controls.request, controls.use);
                 controls.use = false;
                 controls.request = Cut::None;

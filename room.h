@@ -46,7 +46,7 @@ struct Room {
     Uint32 waitStart=0;
 #endif
     // Called immediately before the simulation step which commits the room.
-    bool admit(Journey &j) {
+    bool admit(Journey &j,Input in={}) {
         if(!j.arrivalDue()){waiting=false;return true;}
         auto ready=j.destination<0?RoomStream::Failed:stream.request(j.destination,j.duel);
         if(ready==RoomStream::Ready && stream.activate(j.destination,j.duel)){
@@ -54,11 +54,14 @@ struct Room {
         }
 #ifdef SDL_MAJOR_VERSION
         if(!waiting) waitStart=SDL_GetTicks();
-        if(SDL_GetTicks()-waitStart>=2000) ready=RoomStream::Failed;
+        if(SDL_GetTicks()-waitStart>=Crossing::maxWaitMs) ready=RoomStream::Failed;
 #endif
         waiting=true;
-        if(ready==RoomStream::Failed){
-            stream.abandon(); j.cancelTravel(); waiting=false;
+        bool retreat=j.crossing && ((j.direction==Ruins::Left && in.axis>.3f) ||
+                                    (j.direction==Ruins::Right && in.axis<-.3f) ||
+                                    (j.direction==Ruins::Top && in.down));
+        if(retreat || ready==RoomStream::Failed){
+            stream.abandon(); j.cancelTravel(!retreat); waiting=false;
         }
         return false;
     }
@@ -203,9 +206,13 @@ struct Room {
             // Composite last so neither the HUD nor prompts flash at the cut.
             float u=j.leaving ? float(j.fade-1)/(Crossing::fadeOut-1)
                               : float(j.crossing)/Crossing::fadeIn;
-            unsigned alpha=unsigned(256*Motion::ease(u)+.5f);
+            unsigned alpha=unsigned(184*Motion::ease(u)+.5f);
+            unsigned air=lighting.cfg.rooms[Ruins::profileOf(m.site)].fog;
+            int other=j.leaving?j.destination:j.origin;
+            if(other>=0) air=blend2(air,lighting.cfg.rooms[Ruins::profileOf(other)].fog,128);
+            const unsigned veil=blend2(0xff000000,air|0xff000000,34);
             for(int k=0;k<width*height;++k)
-                dst[k]=blend2(dst[k],0xff000000,alpha);
+                dst[k]=blend2(dst[k],veil,alpha);
         }
     }
     void draw(unsigned *dst, const Motion &source, const Combat *fight = nullptr, int rest = 0, bool showHud = true, const Journey *journey=nullptr) {
@@ -241,7 +248,9 @@ struct Room {
         gallery.bellAngle=.20944f*bell*bell*sinf((1-bell)*19.f);
         gallery.walker=enhanced ? &m : nullptr;
         if(enhanced)m.wind+=.0028f*vfx.wind;
-        const auto *curve=grading.select(m.site,journey?journey->blendTime():0,Journey::span-6,journey&&journey->leaving);
+        const auto edge=journey?journey->edge(m):Journey::Edge{};
+        const auto *curve=grading.select(m.site,journey?journey->blendTime():0,Journey::span-6,
+                                         journey&&journey->leaving,edge.site,edge.weight);
         if (blockout) {
             curve = nullptr;
             graybox(dst,m,cx,cy);
@@ -264,7 +273,8 @@ struct Room {
                     g.view.cy+=l.find(Ruins::Floor)->y-900;
                 }
                 lit=lighting.cfg.quality>0;
-                if(lit)lighting.begin(g.view,m.site,m.time,journey?1-Light::smooth(float(journey->blendTime())/(Journey::span-6)):1);
+                if(lit)lighting.begin(g.view,m.site,m.time,journey?1-Light::smooth(float(journey->blendTime())/(Journey::span-6)):1,
+                                       edge.site,edge.weight);
                 g.airColor=lighting.pal.fog;
                 g.depthFog=lit?lighting.cfg.mist:0;
                 unsigned distant=lit?lighting.pal.far:0xffffff;

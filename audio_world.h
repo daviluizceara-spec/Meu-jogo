@@ -54,13 +54,27 @@ struct Environment {
         updateTime=m.time;
         previousX=m.x;previousY=m.y;
         int type=biome(site);
-        const auto p=climate(type);
+        auto p=climate(type);
         auto position=[&](float sx,float sy,float reach) {
             return pan(sx-m.x,sy-(m.y-110),reach,!m.clearLine(m.x,m.y-110,sx,sy)).gain;
         };
         auto room=cfg.zone(type,site,m.x,m.y);
         if(site<0)
             room={.12f,.46f,.31f};
+        const auto edge=j.edge(m);
+        if(edge.site>=0 && edge.weight){
+            auto next=climate(biome(edge.site));
+            auto nextRoom=edge.point?cfg.zone(biome(edge.site),edge.site,edge.point->spawn,edge.point->elevation)
+                                    :cfg.rooms[biome(edge.site)];
+            float t=edge.weight/256.f;
+            p.cavern=::mix(p.cavern,next.cavern,t);
+            p.breeze=::mix(p.breeze,next.breeze,t);
+            p.fire=::mix(p.fire,next.fire,t);
+            p.body=::mix(p.body,next.body,t);
+            p.detail=::mix(p.detail,next.detail,t);
+            room={::mix(room.wet,nextRoom.wet,t),::mix(room.decay,nextRoom.decay,t),
+                  ::mix(room.damping,nextRoom.damping,t)};
+        }
         mix.room.target=room;
         float damp=j.crossing?1.f:1-.50f*limit(float(j.fade)/Journey::span,0,1);
         float amount=site>=0?damp*limit(c.lab.volume*.01f,0,1):0;

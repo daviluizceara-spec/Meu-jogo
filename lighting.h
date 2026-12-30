@@ -171,15 +171,21 @@ struct System {
     struct Bias {short b,g,r,a;};
     std::vector<Bias> lines;
     void init(){cfg.load();}
-    void begin(Ink v,int site,float seconds,float visibility){
+    void begin(Ink v,int site,float seconds,float visibility,int neighbor=-1,int weight=0){
         view=v;time=seconds;fade=visibility;visible=0;
         int size=cfg.quality==3?8:cfg.quality==2?12:20;
+        pal=cfg.rooms[Ruins::profileOf(site)];
         if(last!=site||cell!=size){
-            cell=size;last=site;pal=cfg.rooms[Ruins::profileOf(site)];
+            cell=size;last=site;
             cols=width/cell+1;rows=height/cell+1;
             grid.resize(cols*rows);lines.resize(rows*(width/4));
             cache.build(cfg,site,cell*3/2);
             bake();
+        }
+        if(neighbor>=0 && weight){
+            const auto &other=cfg.rooms[Ruins::profileOf(neighbor)];
+            pal={blend2(pal.far,other.far,weight),blend2(pal.ground,other.ground,weight),
+                 blend2(pal.near,other.near,weight),blend2(pal.fog,other.fog,weight)};
         }
     }
     bool moving(const Point &p) const {

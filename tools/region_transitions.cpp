@@ -74,11 +74,12 @@ int main(int argc,char**){
                         auto dt=ms(start);
                         if(t==Crossing::fadeOut){
                             handoff=dt;
-                            for(auto pixel:pixels)assert(pixel==0xff000000);
+                            assert(std::any_of(pixels,pixels+width*height,
+                                [](unsigned pixel){return (pixel&0xffffff)>0x202020;}));
                         }
                         worst=std::max(worst,dt);
                         times.push_back(dt);late+=dt>1000./60;frames++;
-                        if(argc>1 && i==Spring && (t==0||t==22||t==48))capture(i,p.id,t);
+                        if(argc>1 && i==Spring && (t==0||t==Crossing::fadeOut||t==Crossing::fadeOut+Crossing::fadeIn))capture(i,p.id,t);
                     }
                     if(j.arrivalDue()){
                         auto start=Clock::now();
@@ -111,6 +112,21 @@ int main(int argc,char**){
         }
     }
     assert(directions==29&&blocked==9);
+    // A failed preload must retain the old room and leave its passage usable.
+    const auto &level=Ruins::level(Spring);
+    auto &p=*level.find(Exit,1);
+    Journey j;
+    Combat c;
+    Motion m;
+    j.flags=Limit-1;
+    j.enter(c,m,Spring,p.x-100,p.y,true);
+    assert(scene.stream.prime(Spring));
+    scene.stream.budget=0;
+    for(int t=0;t<90&&!j.leaving;++t) j.step(c,m,outward(p),Cut::None,false);
+    assert(j.leaving);
+    while(!j.arrivalDue()) j.step(c,m,{},Cut::None,false);
+    assert(!scene.admit(j) && !j.leaving && m.site==Spring && scene.stream.showing(Spring,false));
+    assert(j.crossing==Crossing::fadeIn);
     std::sort(times.begin(),times.end());
     printf("%d frames %d late p50 %.2f p95 %.2f ms peak panoramas %d bytes\n",
            frames,late,times[frames/2],times[frames*95/100],peak);

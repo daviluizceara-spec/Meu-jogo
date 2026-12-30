@@ -483,11 +483,19 @@ inline void Gallery::compose(const Motion &m, const Ruins::WorldEvents *events) 
         bool vertical=p.side==Top||p.side==Bottom;
         int rim=vertical?p.w/2+38:109;
         int lightY=p.y-(p.side==Bottom?42:212);
-        if(p.open(m.flags,events)){
-            const int targetProfile=profileOf(p.target);
-            lamp(p.x,lightY,239,0xff000000|haze[targetProfile]);
-            put(motif[targetProfile],p.x+inside*rim,p.y+9,inside*136,222);
-            put(103,p.x+inside*41,lightY+62,174,184);
+        const int localProfile=profileOf(site), targetProfile=profileOf(p.target);
+        const bool open=p.open(m.flags,events) && (!walker || walker->knows(p.need));
+        const unsigned seam=blend2(haze[localProfile],haze[targetProfile],128)|0xff000000;
+        if(open){
+            lamp(p.x,lightY,249,seam);
+            if(vertical){
+                for(int side:{-1,1})
+                    put(motif[targetProfile],p.x+side*rim,p.y+(p.side==Bottom?-17:106),side*117,171);
+            }else{
+                put(motif[localProfile],p.x+inside*500,p.y+6,inside*164,181);
+                put(motif[targetProfile],p.x+inside*rim,p.y+6,inside*140,212);
+            }
+            put(103,p.x+inside*41,lightY+62,174,133);
         }else{
             if(vertical)put(56,p.x,p.y-94,p.w,248,1,146,true);
             else put(65,p.x,p.y+9,inside*298,245,1,406);
@@ -496,7 +504,8 @@ inline void Gallery::compose(const Motion &m, const Ruins::WorldEvents *events) 
             // Frame the joint without drawing a false sill across the opening.
             int dir=p.side==Top?1:-1;
             int foot=p.y+(dir==1?9:101);
-            int stone=site==Garden?115:site==Canal||site==Spring?107:site==Steps?111:123;
+            static constexpr int jamb[]={107,119,111,111,119,107,115,119,123,123};
+            int stone=jamb[open?std::min(localProfile,targetProfile):localProfile];
             for(int side:{-1,1}){
                 int x=p.x+side*(p.w/2+51);
                 put(stone,x,foot-(dir==1?426:209),side*297,158,1,dir==1?451:252,true);
@@ -504,7 +513,7 @@ inline void Gallery::compose(const Motion &m, const Ruins::WorldEvents *events) 
         } else if(site!=Spring && (p.side==Left || p.side==Right)) {
             put(10,p.x,p.y+8,p.side==Left?414:-414,205);
             hang(12,p.x,p.y-378,68);
-            lamp(p.x,p.y-254,93,p.open(m.flags,events)?0xff7cead8:0xffeb8955);
+            lamp(p.x,p.y-254,93,open?seam:0xffeb8955);
         }
     }
     // Stagger airborne details independently of tile boundaries.

@@ -1,0 +1,11 @@
+No idle or airborne footfalls, three surfaces, one landing, three slashes at animation tick 4
+Rest, ferry, lift, Lume, one narration trigger per page and combat-independent ducking
+Loop 0 seam 97/32768
+Loop 1 seam 124/32768
+Loop 2 seam 49/32768
+Loop 3 seam 64/32768
+Position, distance, occlusion, configurable reverb and four ambient seams
+Audio-clock continuity in one biome, crossfade across biomes, boss phases and intentional gap
+Clipping stress peak 28753/32768; cached effects and beds 12090240 bytes; Sound state 982944 bytes
+Mixer 512 stereo frames: median 0.037 ms, p95 0.060 ms on this host
+Live SDL streaming and crossfade on a worker: no underruns

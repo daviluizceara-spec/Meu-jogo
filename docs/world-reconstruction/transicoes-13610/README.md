@@ -18,3 +18,4 @@ Passagens usam os IDs e destinos já registrados no LDtk. O motor aplica a mesma
 - Mundo de teste: 218 travessias em 36 salas, incluindo 18 cruzamentos entre regiões. Houve uma espera acima de 1 ms, de 24,2 ms, com a pré-carga do ensaio. O desenho em 1080p no host teve mediana de 11,6 ms e P95 de 18,3 ms. Esses tempos incluem somente o desenho fora da tela.
 - Os testes dos três locais especiais passaram novamente. O PKG compilou com OpenOrbis e passou nas 28 verificações do pacote. Execução e desempenho em console físico aguardam teste.
 - [Travessias da campanha](rotas.log) · [Streaming entre regiões](streaming.log) · [Locais especiais](locais.log)
+- O áudio manteve a faixa entre salas do mesmo perfil, fez crossfade ao trocar de perfil e rodou em SDL sem interrupções no ensaio. O executável Windows abriu o menu via Wine. [Teste de áudio](audio.log) · [Inicialização do executável Windows](windows-menu.jpg)

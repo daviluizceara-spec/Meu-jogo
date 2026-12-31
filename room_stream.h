@@ -203,7 +203,7 @@ private:
             (next.key.sky>=0 && !next.sky?40*MiB:0)+
             (next.key.npc>=0 && !next.portrait?size_t(npcs.banks[next.key.npc].size):0)+
             (next.key.spring && !next.spring?112*MiB:0)+
-            (next.key.boss && !next.boss?28*MiB:0)+
+            (next.key.boss && !next.boss?35*MiB:0)+
             (next.key.local>=0 && !next.local?16*MiB:0);
     }
     bool complete(Bundle &b) const {

@@ -5,6 +5,7 @@ inline Input bossRoute(const Combat &c, const Motion &m, Cut &cut) {
     using G = Guardian;
     Input cmd{};
     float d = b.x - m.x, dist = fabsf(d), dir = d > 0 ? 1 : -1;
+    if(b.waiting){cmd.axis=1;return cmd;}
     if (b.locked())
         return cmd;
     bool tell = b.state == G::Tell, strike = b.state == G::Strike;
@@ -12,16 +13,16 @@ inline Input bossRoute(const Combat &c, const Motion &m, Cut &cut) {
     if (b.state == G::Fracture)
         target = b.x - dir * 480;
     if (tell || strike) {
-        if (b.move == G::Spires) {
+        if (b.move == G::Spires || b.move == G::Area) {
             float s = b.lock > b.x ? 1 : -1;
-            target = b.lock + s * 243;
+            target = b.lock + s * (b.move==G::Area?318:188);
         }
         if (b.move == G::Vault) {
             target = b.dest + (b.dest > b.from ? 1 : -1) * 260;
             cmd.jump = strike && b.age >= 39 && b.age < 100;
         }
         if (b.move == G::Reap || b.move == G::Rush) {
-            cmd.jump = !(b.hp == 16 && b.count == 1) && (tell ? b.windup - b.age < 30 : b.age < 43);
+            cmd.jump = (tell ? b.attackClip().active - b.age < 30 : b.age < 43);
             if (b.move == G::Rush)
                 target = b.dest - b.face * 228;
             else

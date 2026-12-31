@@ -1,257 +1,190 @@
 #pragma once
 #include "vespera.h"
+#include "forgotten_data.h"
 
 struct Guardian {
-    enum State { Arrival, Stalk, Tell, Strike, Rest, Fracture, Fall, Gone };
-    enum Move { Rush, Reap, Vault, Spires };
+    enum State { Arrival, Stalk, Tell, Strike, Rest, Fracture, Fall, Gone, Hurt };
+    enum Move { Rush, Reap, Vault, Spires, Missile, Area };
     enum Cue { Toll = 1 << 26, Grind = 1 << 27, Impact = 1 << 28, Ignite = 1 << 29, Farewell = 1 << 30 };
-    static constexpr int maximum = 16, intro = 372, change = 228, ending = 348;
-    State state = Arrival;
-    Move move = Rush;
-    int hp = maximum, age = 0, face = -1, count = 0, windup = 0, active = 0, recovery = 0, recoil = 0;
-    float x = 1930, y = 900, clock = 0, stride = 0, pace = 0, from = 0, dest = 0, lock = 0;
-    bool second = false, spent = false, tagged = false, stagedSpires = false;
-    const Encounter::AttackProfile &timing() const { return Encounter::guardianMoves[move]; }
-    static Move preferred(bool broken, int slot) {
-        return Move((broken ? Encounter::brokenOrder : Encounter::firstOrder)[slot]);
+    static constexpr int maximum=26, intro=Forgotten::entryEnd, change=Forgotten::phase_changeEnd, ending=Forgotten::victoryEnd;
+    static constexpr const char *core="nucleo_da_nascente";
+    static constexpr const char *defeated="boss.guardiao_esquecido.vencido";
+    static constexpr const char *seen="boss.guardiao_esquecido.entrada";
+    State state=Arrival;
+    Move move=Rush;
+    int hp=maximum,age=0,face=-1,count=0,recoil=0,staggerCooldown=0,shotLife=0,saveRetry=0;
+    float x=1930,y=900,clock=0,from=0,dest=0,lock=0,coreX=1930;
+    bool second=false,spent=false,tagged=false,waiting=true,shortIntro=false,walking=false,coreTaken=false;
+    Point2 shot{},shotOld{},velocity{};
+    const Forgotten::Clip &attackClip() const {
+        using namespace Forgotten;
+        switch(move) {
+        case Rush:return investida; case Reap:return arco; case Vault:return vertical;
+        case Spires:return raiz; case Missile:return projetil; case Area:return area;
+        }
+        return arco;
     }
-    bool alive() const { return hp > 0; }
-    bool vulnerable() const { return state == Stalk || state == Tell || state == Strike || state == Rest; }
-    bool locked() const { return state == Arrival || state == Fall || state == Gone; }
-    float progress(int span) const { return Motion::ease(float(age) / span); }
-    float reveal() const { return state == Arrival ? Motion::ease((age - 84) / 178.f) : 1; }
-    float opening() const { return state == Fracture ? Motion::ease((age - 59) / 75.f) : second ? 1 : 0; }
-    float dying() const { return state == Fall ? Motion::ease((age - 24) / 133.f) : state == Gone ? 1 : 0; }
-    float fold() const { return 1 - reveal() + dying(); }
-    float recoilPose() const { return sinf(pi * recoil / 22.f); }
-    float charge() const {
-        if (state == Tell)
-            return Motion::ease(age / (windup * .78f));
-        if (state == Strike)
-            return 1 - progress(move == Vault ? 53 : move == Spires ? 16 : 13);
+    int introAge() const {return shortIntro?age*4:age;}
+    const Forgotten::Clip &clip() const {
+        using namespace Forgotten;
+        switch(state) {
+        case Arrival:return entrada;
+        case Tell:case Strike:case Rest:return attackClip();
+        case Fracture:return transicao;
+        case Fall:case Gone:return derrota;
+        case Hurt:return second?fase2_hurt:fase1_hurt;
+        default:return second?(walking?fase2_walk:fase2_idle):(walking?fase1_walk:fase1_idle);
+        }
+    }
+    int frame() const {
+        using namespace Forgotten;
+        if(state==Arrival) {
+            int t=introAge();
+            if(t<entry4)return img_fase1_dormant;
+            if(t<entry5)return img_fase1_rise_mid;
+            if(t<entry6)return img_fase1_rise;
+        }
+        auto &c=clip();
+        int t=state==Arrival?introAge():age;
+        if(state==Strike)t+=c.active;
+        if(state==Rest)t+=c.recover;
+        if(state==Gone)t=ending;
+        if(c.loop)t%=c.ends[c.n-1];
+        for(int i=0;i<c.n-1;++i) if(t<c.ends[i])return c.frames[i];
+        return c.frames[c.n-1];
+    }
+    bool alive() const {return hp>0;}
+    bool vulnerable() const {return state==Stalk||state==Tell||state==Strike||state==Rest||state==Hurt;}
+    bool locked() const {return (state==Arrival&&!waiting)||state==Fracture||state==Fall;}
+    bool activeAt(int t) const {return t>=0 && t<attackClip().recover-attackClip().active;}
+    float opening() const {return state==Fracture?Motion::ease((age-Forgotten::phase_change1)/92.f):second?1:0;}
+    float arenaFlare() const {return state==Fracture?opening()*.64f:state==Strike?.38f:0;}
+    float camera() const {
+        if(state==Arrival&&!waiting)
+            return Motion::ease(introAge()/185.f)*(1-Motion::ease((introAge()-Forgotten::entry9)/204.f));
+        if(state==Fracture)return Motion::ease(age/60.f)*Motion::ease((change-age)/82.f)*.58f;
+        if(state==Fall)return Motion::ease(age/60.f)*Motion::ease((ending-age)/68.f)*.74f;
         return 0;
-    }
-    float force() const {
-        if (state == Strike)
-            return move == Vault ? Motion::ease((age - 43) / 27.f) : progress(move == Reap ? 20 : 13);
-        if (state == Rest)
-            return 1 - Motion::ease((age - 12) / (recovery * .77f));
-        return 0;
-    }
-    float settle() const {
-        return state == Rest ? sinf(pi * progress(recovery)) : 0;
-    }
-    float arenaFlare() const {
-        if (state == Arrival)
-            return .48f * reveal() * (1 - progress(intro));
-        if (state == Fracture)
-            return .8f * stagger() * opening();
-        if (state == Fall)
-            return .62f * sinf(pi * dying());
-        if (state == Strike && move == Vault)
-            return .58f * (1 - Motion::ease((age - 70) / 39.f)) * Motion::ease((age - 63) / 7.f);
-        return state == Tell ? .16f * charge() : 0;
-    }
-    float stagger() const { return state == Fracture ? sinf(pi * age / change) : 0; }
-    float crouch() const {
-        return 123 * fold() + 18 * settle() + 27 * recoilPose() + 38 * stagger() + charge() * (move == Vault ? 94 : 38) +
-               force() * (move == Rush   ? 56
-                          : move == Reap ? 68
-                                         : 103);
-    }
-    float tilt() const {
-        return .055f + .02f * sinf(clock * 2.9f) + .38f * fold() - .28f * stagger() - .13f * recoilPose() +
-               charge() * (move == Vault ? .32f : -.16f) + force() * (move == Rush ? .39f : .28f);
-    }
-    Point2 local(float u, float v) const {
-        float a = tilt();
-        return {x + face * (u * cosf(a) - v * sinf(a)), y - 202 + crouch() + u * sinf(a) + v * cosf(a)};
     }
     Disc body(int j) const {
-        if (j == 0)
-            return {local(20, -264), 104};
-        if (j == 1)
-            return {local(0, -126), 151};
-        return {{x, y - 105}, 122};
+        if(j==0)return {{x+face*19,y-281},69};
+        if(j==1)return {{x-face*18,y-190},102};
+        return {{x-face*4,y-91},91};
     }
-    // Both the renderer and the collision solver use this weapon transform.
-    struct Weapon {
-        Point2 hand;
-        float angle;
-    };
-    Weapon weapon() const {
-        float u = charge(), w = force(), h = fold(), a = stagger();
-        float X = 206, Y = -337 + 8 * sinf(clock * 3), angle = .74f;
-        X = mix(X, move == Rush ? 98 : move == Reap ? 131 : 74, u);
-        Y = mix(Y, move == Rush ? -175 : move == Reap ? -457 : -470, u);
-        angle = mix(angle, move == Rush ? .05f : move == Reap ? -1.73f : -1.29f, u);
-        X = mix(X, move == Rush ? 314 : move == Reap ? 248 : 225, w);
-        Y = mix(Y, move == Rush ? -139 : move == Reap ? -168 : -296, w);
-        angle = mix(angle, move == Rush ? .01f : move == Reap ? .22f : .78f, w);
-        X = mix(X, 225, h);
-        Y = mix(Y, -181, h);
-        angle = mix(angle, .39f, h);
-        return {{x + face * (X + 63 * a), y + Y - 102 * a}, angle - .55f * a};
-    }
-    Point2 edge(float reach) const {
-        Weapon g = weapon();
-        return {g.hand.x + face * reach * cosf(g.angle), g.hand.y + reach * sinf(g.angle)};
-    }
-    void enter(State next) {
-        state = next;
-        age = 0;
-    }
+    void enter(State value) {state=value;age=0;walking=false;}
     int hurt(int, Cut, bool) {
-        if (!vulnerable() || tagged)
-            return 0;
-        tagged = true;
-        recoil = 22;
-        if (!--hp) {
+        if(!vulnerable()||tagged) return 0;
+        tagged=true;
+        if(!--hp) {
+            shotLife=0;
+            coreX=limit(x+face*123,385,2400);
             enter(Fall);
-            return Farewell;
+            return 0;
         }
-        if (hp == maximum / 2) {
+        if(!second && hp<=maximum/2) {
+            shotLife=0;
             enter(Fracture);
-            return Ignite;
-        }
+        } else if((state==Rest||state==Stalk)&&!staggerCooldown&&!shotLife) {
+            staggerCooldown=108;
+            enter(Hurt);
+        } else recoil=11;
         return 0;
     }
     void plan(const Motion &m) {
-        float dx = m.x - x;
-        if (fabsf(dx) > 8)
-            face = dx > 0 ? 1 : -1;
-        move = preferred(second, count);
-        count = (count + 1) % 4;
-        if (m.site < 0) {
-            // The isolated lab keeps its range-sensitive practice patterns.
-            if (move == Reap && fabsf(dx) > 737)
-                move = Rush;
-            if (move == Rush && fabsf(dx) < 260 && !second)
-                move = Reap;
-        }
-        stagedSpires = second && m.site >= 0;
-        windup = timing().tell - (second ? 15 : 0);
-        active = timing().duration;
-        recovery = timing().rest - (second ? 20 : 0);
-        if (second && m.site >= 0 && (move == Vault || move == Spires))
-            recovery = timing().rest + 8;
-        from = x;
-        lock = m.x;
-        dest = limit(move == Vault ? lock : from + face * limit(fabsf(dx) + 160, 505, 1310), 246, 2514);
-        spent = false;
+        face=m.x<x?-1:1;
+        float distance=fabsf(m.x-x);
+        constexpr Move first[]={Rush,Vault,Reap};
+        constexpr Move later[]={Spires,Missile,Area};
+        move=(second?later:first)[count++%3];
+        from=x;
+        lock=limit(m.x,170,2590);
+        dest=limit(x+face*limit(distance-160,120,535),235,2525);
+        spent=false;
         enter(Tell);
     }
-    float wave() const { return 120 + (age - 70) * (second ? 20.f : 16.f); }
-    float spireX(int lane) const { return lock + lane * 505; }
-    int spireAge(int lane) const { return age - (stagedSpires ? 5 * (lane < 0 ? -lane : lane) : 0); }
-    float spikeHeight(int lane) const {
-        int tick = spireAge(lane);
-        return 514 * Motion::ease(tick / 13.f) * (1 - Motion::ease((tick - 38) / 30.f));
-    }
-    bool activeAt(int tick) const { return tick >= timing().first && tick <= timing().last; }
-    // Emit explicit world-space capsules for the actual dangerous portion of each move.
-    template <class F> void hazards(F emit) const {
-        if (state != Strike)
-            return;
-        if (move == Reap && activeAt(age))
-            emit(Blade{edge(-40), edge(393)}, 48);
-        if (move == Rush && activeAt(age))
-            emit(Blade{{x, y - 143}, edge(397)}, 42);
-        if (move == Vault && activeAt(age)) {
-            if (age <= 80)
-                emit(Blade{{x - 138, 850}, {x + 138, 850}}, 51);
-            for (int s = -1; s <= 1; s += 2)
-                emit(Blade{{x + s * wave(), 847}, {x + s * wave(), 884}}, 44);
-        }
-        if (move == Spires)
-            for (int lane = -2; lane <= 2; ++lane) {
-                if (!activeAt(spireAge(lane)))
-                    continue;
-                const float X = spireX(lane);
-                emit(Blade{{X, 895}, {X, 930 - spikeHeight(lane)}}, 44);
-            }
+    template<class F> void hazards(F emit) const {
+        if(shotLife) emit(Blade{shotOld,shot},29.f);
+        if(state!=Strike || !activeAt(age) || move==Missile)return;
+        if(move==Spires)
+            emit(Blade{{lock,y-25},{lock,y-243}},51.f);
+        else if(move==Area)
+            emit(Blade{{lock-207,y-55},{lock+207,y-55}},57.f);
+        else if(move==Vault)
+            emit(Blade{{x+face*169,y-27},{x+face*268,y-28}},56.f);
+        else
+            emit(Blade{{x+face*81,y-115},{x+face*(move==Rush?243:262),y-(move==Rush?106:173)}},42.f);
     }
     int step(const Motion &m) {
-        if (state == Gone)
-            return 0;
-        ++age;
-        clock += dt;
-        if (recoil)
-            --recoil;
-        float dx = m.x - x, d = fabsf(dx);
-        int dir = dx < 0 ? -1 : 1;
-        float old = x;
-        int cue = 0;
-        switch (state) {
-        case Arrival:
-            if (age == 12 || age == 174)
-                cue = Toll;
-            if (age >= intro)
-                enter(Stalk);
+        using namespace Forgotten;
+        ++clockTicks;
+        clock+=dt;
+        if(saveRetry)--saveRetry;
+        if(state==Gone)return 0;
+        if(waiting) {
+            if(m.x<884)return 0;
+            waiting=false;
+            face=m.x<x?-1:1;
+        }
+        if(shotLife) {
+            shotOld=shot;
+            shot={shot.x+velocity.x*dt,shot.y+velocity.y*dt};
+            if(shot.x<28||shot.x>2732||shot.y>y-18||!m.clearLine(shotOld.x,shotOld.y,shot.x,shot.y))shotLife=0;
+            else --shotLife;
+        }
+        const int prev=age++;
+        if(recoil)--recoil;
+        if(staggerCooldown)--staggerCooldown;
+        float dx=m.x-x, d=fabsf(dx);
+        switch(state) {
+        case Arrival: {
+            int speed=shortIntro?4:1;
+            if(introAge()>=intro)enter(Stalk);
+            else if(prev*speed<entry3&&introAge()>=entry3)return Toll;
             break;
-        case Stalk:
-            if (d > 65)
-                face = dir;
-            if (d > 352)
-                x += face * (second ? 3.9f : 2.8f);
-            if (age >= (second ? 32 : 50) &&
-                (m.site < 0 || preferred(second, count) != Reap || d < 690 || age >= 120)) {
-                plan(m);
-                cue = move == Spires ? Toll : Grind;
-            }
+        }
+        case Stalk: {
+            if(d>28)face=dx<0?-1:1;
+            const Move upcoming=(second ? (count%3==0?Spires:count%3==1?Missile:Area) :
+                                 (count%3==0?Rush:count%3==1?Vault:Reap));
+            const float preferred=upcoming==Rush?470:upcoming==Missile?595:upcoming==Spires?650:upcoming==Area?460:245;
+            walking=d>preferred;
+            if(walking)x=limit(x+face*(second?3.55f:2.68f),235,2525);
+            if(!shotLife&&!walking&&age>=(second?21:29)) {plan(m);return Grind;}
             break;
+        }
         case Tell:
-            if (move == Rush)
-                x = from - face * 64 * charge();
-            if (age >= windup) {
-                from = x;
+            if(age>=attackClip().active) {
                 enter(Strike);
-                cue = move == Vault ? Grind : 0;
+                if(move==Missile) {
+                    shot=shotOld={x+155*face,y-154};
+                    velocity={face*852.f,limit((m.y-136-shot.y)*1.42f,-245,190)};
+                    shotLife=110;
+                }
+                return Impact;
             }
             break;
         case Strike:
-            if (age == timing().first)
-                cue = Impact;
-            if (move == Rush)
-                x = mix(from, dest, Motion::ease((age - 5) / 39.f));
-            if (move == Reap)
-                x = from + face * 125 * progress(24);
-            if (move == Vault) {
-                float t = limit(age / 70.f, 0, 1);
-                x = mix(from, dest, Motion::ease(t));
-                y = 900 - 415 * 4 * t * (1 - t);
-            }
-            if (age >= active)
-                enter(Rest);
+            if(move==Rush)x=mix(from,dest,Motion::ease(age/22.f));
+            if(age>=attackClip().recover-attackClip().active)enter(Rest);
             break;
         case Rest:
-            if (age >= recovery)
-                enter(Stalk);
+            if(age>=attackClip().ends[attackClip().n-1]-attackClip().recover)enter(Stalk);
             break;
         case Fracture:
-            y = approach(y, 900, 10);
-            if (age == 97)
-                cue = Impact;
-            if (age >= change) {
-                second = true;
-                count = 0;
-                enter(Stalk);
-            }
+            if(age>=change){second=true;count=0;enter(Stalk);}
+            else if(age==phase_change1)return Ignite;
             break;
         case Fall:
-            y = approach(y, 900, 9);
-            if (age == 122)
-                cue = Toll;
-            if (age >= ending)
-                enter(Gone);
+            if(age>=ending)enter(Gone);
+            else if(age==victory1)return Farewell;
+            else if(age==victory3)return Toll;
             break;
-        case Gone:
+        case Hurt:
+            if(age>=clip().ends[clip().n-1])enter(Stalk);
             break;
+        case Gone:break;
         }
-        x = limit(x, 246, 2514);
-        pace = approach(pace, state == Stalk && d > 352 ? 1.f : 0.f, .07f);
-        if (state == Stalk)
-            stride += fabsf(x - old) * .019f;
-        return cue;
+        return 0;
     }
+    unsigned clockTicks=0;
 };

@@ -149,9 +149,10 @@ inline World &world() {
 inline const Level &level(int id) {
     return world().levels[id];
 }
-inline bool canRest(int id) {
-    return world().contains(id) && level(id).find(Seat);
+inline const Point *restPoint(int id) {
+    return world().contains(id)?level(id).find(id==Shrine?Throne:Seat):nullptr;
 }
+inline bool canRest(int id) {return restPoint(id)!=nullptr;}
 inline unsigned roomSeed(int id) {
     if (id >= 0 && id < Count) return unsigned(id);
     unsigned key = 2166136261u;

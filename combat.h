@@ -433,7 +433,8 @@ inline void Combat::battle(Motion &m, Blade next) {
         boss.hazards([&](Blade b, float r) {
             if (!boss.spent && touches(b, m, r)) {
                 boss.spent = true;
-                int dir = boss.move == Guardian::Rush || boss.move == Guardian::Reap ? boss.face
+                if (boss.move==Guardian::Missile) boss.shotLife=0;
+                int dir = boss.move == Guardian::Rush || boss.move == Guardian::Reap || boss.move == Guardian::Missile ? boss.face
                                                                             : (m.x > boss.x ? 1 : -1);
                 defend(m,dir);
             }

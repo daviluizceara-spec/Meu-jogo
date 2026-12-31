@@ -163,7 +163,7 @@ struct Journey {
         flags = journal.current.region();
         learned = journal.current.powers();
         checkpoint = journal.current.rest;
-        auto p = level(checkpoint).find(journal.current.revision ? Seat : Start);
+        auto p = journal.current.revision?restPoint(checkpoint):level(checkpoint).find(Start);
         enter(c, m, checkpoint, p->x, p->y, true);
         fade = span;
     }
@@ -174,10 +174,17 @@ struct Journey {
         auto a = l.find(Throne), b = l.find(Boss), p = l.find(Floor);
         int dx = (l.w - 2760) / 2, dy = p->y - 900;
         c.startBoss(m);
-        m.x = a->x - dx;
+        m.x = a->x - dx + 28;
+        c.boss.shortIntro=journal.events.count(Guardian::seen);
+        if(journal.events.count(Guardian::defeated)){
+            c.boss.waiting=false;
+            c.boss.hp=0;
+            c.boss.state=Guardian::Gone;
+        }
         m.y = a->y - dy;
         c.boss.x = b->x - dx;
         c.boss.y = b->y - dy;
+        c.boss.coreX=c.boss.x;
         for (int i = 0; i < l.count; i++) {
             arena[i] = l.blocks[i];
             arena[i].x -= dx;
@@ -335,7 +342,7 @@ struct Journey {
         notice = 0;
         wait = 0;
         int site = m.sanctum ? Shrine : checkpoint;
-        auto p = level(site).find(m.sanctum ? Throne : Seat);
+        auto p = restPoint(site);
         travel(site, p->x, p->y, true);
     }
     void training(Combat &c, Motion &m) {
@@ -346,7 +353,7 @@ struct Journey {
         if (m.site >= 0)
             c.startBoss(m);
         else if (!m.arena) {
-            auto p = level(checkpoint).find(Seat);
+            auto p = restPoint(checkpoint);
             enter(c, m, checkpoint, p->x, p->y, true);
         } else
             c.switchRoom(m);
@@ -368,7 +375,7 @@ struct Journey {
                 continue;
             if (p.kind == Relic && (flags & Feather))
                 continue;
-            if (p.kind == Throne && (flags & Victory))
+            if (p.kind == Throne)
                 continue;
             if ((p.kind == Chimes && (flags & Chime)) || (p.kind == Launch && (flags & Wind)) ||
                 (p.kind == Crest && (flags & Plume)))
@@ -485,6 +492,8 @@ struct Journey {
         using namespace Ruins;
         if (m.site < 0) {
             c.step(m, in, cut);
+            if(m.sanctum&&c.boss.state==Guardian::Gone&&fabsf(m.x-c.boss.coreX)<80)
+                c.boss.coreTaken=true;
             return;
         }
         abilities(c,m);
@@ -571,13 +580,38 @@ struct Journey {
             return;
         }
         if (m.sanctum) {
-            if (c.boss.state == Guardian::Gone) {
-                reward(c, m, Victory, "DASH AEREO DUPLO   GUINCHO DA NASCENTE ATIVO");
-                toast = toastSpan = 660;
-                auto p = level(Shrine).find(Throne);
-                travel(Shrine, p->x, p->y);
+            auto &boss=c.boss;
+            if(!boss.waiting&&boss.state==Guardian::Stalk&&!boss.shortIntro&&
+               !journal.events.count(Guardian::seen)&&!boss.saveRetry){
+                if(!remember({Guardian::seen}))boss.saveRetry=120;
+            }
+            if(boss.state==Guardian::Gone) {
+                if(!journal.events.count(Guardian::defeated)&&!boss.saveRetry&&
+                   !remember({Guardian::defeated}))boss.saveRetry=120;
+                if(!boss.coreTaken && fabsf(m.x-boss.coreX)<83 && fabsf(m.y-boss.y)<158 && !boss.saveRetry) {
+                    const int prior=flags;
+                    flags|=Victory;
+                    if(remember({Guardian::defeated,Guardian::core})){
+                        boss.coreTaken=true;
+                        abilities(c,m);
+                        announce("NÚCLEO DA NASCENTE");
+                        c.sounds|=Guardian::Toll;
+                    } else {flags=prior;boss.saveRetry=120;}
+                }
+                if(m.x>2628 && journal.events.count(Guardian::defeated)) {
+                    auto p=level(Shrine).find(Throne);
+                    travel(Shrine,p->x+188,p->y);
+                }
             }
             return;
+        }
+        if(m.site==Shrine && !journal.events.count(Guardian::core)) {
+            const auto *threshold=level(Shrine).find(Throne);
+            if(threshold && m.x>=threshold->x+24 && fabsf(m.y-threshold->y)<65 && m.vx>20) {
+                checkpoint=Shrine;
+                travel(Shrine,threshold->x,threshold->y,false,true);
+                return;
+            }
         }
         if(specialSite==Special::Colosso && !chamberAttempt && m.grounded && m.x>5040 && m.x<5430 &&
            fabsf(m.y-3952)<4){
@@ -705,9 +739,6 @@ struct Journey {
                    : p->lock == Gate ? "ESCADA   ATRIO E PONTE"
                                      : "RAIZES   JARDIM E PONTE");
             c.sounds |= p->lock == Clasp ? int(Guardian::Toll) : int(Vitality::Gather);
-            break;
-        case Throne:
-            travel(Shrine, p->x, p->y, false, true);
             break;
         default:
             break;

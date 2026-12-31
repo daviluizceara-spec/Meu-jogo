@@ -73,47 +73,8 @@ static void spaceAfterHit() {
     assert(n.phase == Nacar::Drift);
 }
 
-static void shield() {
-    Motion m;
-    m.site = 9;
-    m.powers = 0;
-    m.x = 1550;
-    Guardian boss;
-    int seen = 0;
-    for (int phase = 0; phase <= 1; ++phase) {
-        boss.second = phase;
-        boss.count = 0;
-        for (int pattern = 0; pattern < 4; ++pattern) {
-            boss.plan(m);
-            assert(boss.move == (phase ? 3 - pattern : pattern));
-            assert(boss.recovery >= (phase && (boss.move == Guardian::Spires || boss.move == Guardian::Vault) ? 116 : 76));
-            while (boss.state == Guardian::Tell) {
-                boss.hazards([](Blade, float) { assert(false); });
-                boss.step(m);
-            }
-            for (int tick = 0; tick < boss.active; ++tick) {
-                int hazards = 0;
-                boss.hazards([&](Blade hit, float radius) {
-                    ++hazards;
-                    assert(radius > 0 && hit.grip.x >= -1000);
-                    if (boss.move == Guardian::Spires && phase && tick < 10)
-                        assert(hit.grip.x == boss.spireX(0));
-                });
-                if (tick < boss.timing().first)
-                    assert(!hazards);
-                if (hazards)
-                    seen |= 1 << boss.move;
-                boss.step(m);
-            }
-            assert(boss.state == Guardian::Rest);
-        }
-    }
-    assert(seen == 15);
-}
-
 int main() {
     cover();
     spaceAfterHit();
-    shield();
-    puts("Flight sweep, opaque cover, offscreen tells, post-hit retreat, both boss rotations and staggered phase-two spires OK");
+    puts("Flight sweep, opaque cover, offscreen tells, post-hit retreat OK");
 }

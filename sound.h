@@ -10,7 +10,9 @@ struct Sound {
     Audio::Environment world;
     Audio::Wave bank[Audio::Clips], narration[4][11][2];
     std::vector<int16_t> combatBank[unsigned(CombatFeedback::Clip::Count)];
-    bool combatClips=false;
+    bool combatClips=false,bossClips=false;
+    Audio::Wave bossWater;
+    std::vector<int16_t> bossBank[Forgotten::Sounds];
     static constexpr int length=17280;
     int16_t clips[21][length]{};
     SDL_AudioDeviceID device=0;
@@ -63,6 +65,8 @@ struct Sound {
                 bank[i].splice(i==Audio::Water?110:320);
         loadNarration();
         combatClips=loadCombatClips();
+        bossClips=loadBossClips();
+        if(bossWater.read("assets/forgotten-water.wav"))bossWater.splice(265);
         ready=score.available();
         refreshVolumes();
         for(int i=0;i<Audio::Buses;++i)
@@ -141,6 +145,39 @@ struct Sound {
             clips[9][i] = bakeSample((1 - u) * (7200 * shards + 8700 * wave));
         }
         return ready;
+    }
+    bool loadBossClips() {
+#ifdef PS4
+        Data data("/app0/assets/forgotten-sfx.bin");
+#else
+        Data data("assets/forgotten-sfx.bin");
+#endif
+        char magic[4];
+        uint32_t count=0;
+        if(!data.read(magic,4)||memcmp(magic,"G17A",4)||!data.read(&count,4)||count!=Forgotten::Sounds)return false;
+        for(auto &clip:bossBank){
+            uint32_t n=0;
+            if(!data.read(&n,4)||!n||n>144000||n*2>data.remaining())return false;
+            clip.resize(n);
+            if(!data.read(clip.data(),n*2))return false;
+        }
+        return data.remaining()==0;
+    }
+    void bossCue(int event,const Motion &m,const Guardian &b,float gain) {
+        using namespace Forgotten;
+        SoundId id=snd_sino;
+        if(event==26&&(b.state==Guardian::Fall||b.state==Guardian::Gone))id=snd_cristal;
+        if(event==27)id=snd_aviso_polearm;
+        if(event==28){
+            constexpr SoundId impacts[]={snd_corte_arco,snd_corte_arco,snd_impacto_pedra,snd_raizes,snd_projetil,snd_golpe_area};
+            id=impacts[b.move];
+        }
+        if(event==29)id=snd_raizes;
+        if(event==30)id=snd_colapso;
+        const auto &pcm=bossBank[id];
+        auto where=location(nullptr,b.x,b.y-170,2440);
+        if(event==26||event>=29)where={{.9f,.9f},1};
+        mixer.play(pcm.data(),int(pcm.size()),470+id,Audio::CombatFx,config.priority[Audio::CombatFx]+3,where,.71f*gain,256);
     }
     bool loadCombatClips() {
 #ifdef PS4
@@ -433,6 +470,10 @@ struct Sound {
         for(int i=0;i<31;++i){
             if(!(mask&(1<<i)))
                 continue;
+            if(i>=26&&bossClips&&m&&c&&m->sanctum) {
+                bossCue(i,*m,c->boss,scalar);
+                continue;
+            }
             const auto &q=map[i];
             Point2 origin{listenerX,listenerY};
             if(c && i==3)
@@ -506,7 +547,7 @@ struct Sound {
             Audio::Stereo buses[Audio::Buses]{};
             buses[Audio::Music]=score.render();
             for(int bed=Audio::Cave;bed<=Audio::Embers;++bed)
-                buses[Audio::Ambience]=buses[Audio::Ambience]+world.beds[bed].render(bank[bed]);
+                buses[Audio::Ambience]=buses[Audio::Ambience]+world.beds[bed].render(bed==Audio::Water&&arena&&bossWater.pcm?bossWater:bank[bed]);
             mixer.smooth();
             auto mixed=mixer.voicesSample(buses);
             regionGain=approach(regionGain,1,1.f/57600);

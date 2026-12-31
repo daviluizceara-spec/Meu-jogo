@@ -139,14 +139,20 @@ struct Menus {
     }
     void listRelics(const Journal &journal) {
         relicMask=Progression::earned(journal.current.region(),journal.current.powers());
-        landmarkRelics=0;
+        landmarkRelics=journal.events.count(Guardian::core)?8:0;
         for(int i=0;i<3;++i) if(journal.events.count(Special::items[i].id)) landmarkRelics|=1u<<i;
     }
     static bool belongs(const Abilities::Definition &item,int cat) {
         return item.kind==(cat==0?Abilities::Charm:cat==1?Abilities::Lume:Abilities::Health);
     }
+    static const Abilities::Definition &springCore() {
+        static constexpr Abilities::Definition item{Abilities::Power(0),0,Abilities::Charm,-1,"Núcleo da Nascente",
+                                                   "O cristal que o Guardião Esquecido protegia."};
+        return item;
+    }
     static int itemArt(const Abilities::Definition &item) {
         using namespace Interface;
+        if(&item==&springCore())return Crystal;
         switch(item.power){
         case Abilities::Dash: case Abilities::DoubleDash: return DashArt;
         case Abilities::Wall: return Passage;
@@ -167,13 +173,14 @@ struct Menus {
             if(belongs(item,category) && (relicMask&item.power) && index--==0)return &item;
         if(category==0) for(int i=0;i<3;++i)
             if((landmarkRelics&(1u<<i)) && index--==0) return &Special::items[i].entry;
+        if(category==0&&(landmarkRelics&8u)&&index==0)return &springCore();
         return nullptr;
     }
     int relicCount() const {
         int n=0;
         for(const auto &item:Abilities::catalog)
             if(belongs(item,category)&&(relicMask&item.power))++n;
-        if(category==0) for(int i=0;i<3;++i) n+=bool(landmarkRelics&(1u<<i));
+        if(category==0) for(int i=0;i<4;++i) n+=bool(landmarkRelics&(1u<<i));
         return n;
     }
     static constexpr int skillCount=5;

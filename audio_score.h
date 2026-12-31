@@ -15,7 +15,7 @@ constexpr int sampleRate = 48000;
 constexpr int bedRate = 24000;
 
 struct Score {
-    enum Track { Spring, Rift, Roots, Echoes, Shrine, Guardian, Count, Silence };
+    enum Track { Spring, Rift, Roots, Echoes, Shrine, Guardian, GuardianCorrupt, Count, Silence };
     struct Section { int begin, end; };
     struct Reader {
         Data pcm{
@@ -25,9 +25,18 @@ struct Score {
             "audio/runtime/score.pcm"
 #endif
         };
+        Data battle{
+#ifdef PS4
+            "/app0/assets/forgotten-score.pcm"
+#else
+            "assets/forgotten-score.pcm"
+#endif
+        };
+        bool bossReady=false;
         Section phrases[Count]{};
-        static constexpr size_t header=8+Count*8;
-        bool readAt(size_t offset, void *dest, size_t bytes) {
+        static constexpr int musicBase=180000000, trackFrames=3033600;
+        static constexpr size_t header=8+6*8;
+        static bool readAt(Data &pcm,size_t offset, void *dest, size_t bytes) {
 #ifdef PORTABLE
             if (offset > pcm.left || bytes > pcm.left-offset)
                 return false;
@@ -40,9 +49,9 @@ struct Score {
         }
         bool load() {
             unsigned char index[header];
-            if (!readAt(0,index,header) || memcmp(index,"TRSC\x01\x00\x06\x00",8))
+            if (!readAt(pcm,0,index,header) || memcmp(index,"TRSC\x01\x00\x06\x00",8))
                 return false;
-            for(int i=0;i<Count;++i){
+            for(int i=0;i<6;++i){
                 unsigned first,end;
                 memcpy(&first,index+8+i*8,4);
                 memcpy(&end,index+12+i*8,4);
@@ -53,17 +62,24 @@ struct Score {
                     return false;
                 phrases[i]={int(first),int(end)};
             }
+            bossReady=battle.remaining()==2u*trackFrames*sizeof(PcmFrame);
+            phrases[GuardianCorrupt]=phrases[Guardian];
+            if(bossReady) {
+                phrases[Guardian]={musicBase,musicBase+trackFrames};
+                phrases[GuardianCorrupt]={musicBase+trackFrames,musicBase+2*trackFrames};
+            }
             return true;
         }
         bool read(int frame, PcmFrame *dest, int n) {
-            return readAt(header+size_t(frame)*sizeof(PcmFrame),dest,size_t(n)*sizeof(PcmFrame));
+            if(frame>=musicBase)return readAt(battle,size_t(frame-musicBase)*sizeof(PcmFrame),dest,size_t(n)*sizeof(PcmFrame));
+            return readAt(pcm,header+size_t(frame)*sizeof(PcmFrame),dest,size_t(n)*sizeof(PcmFrame));
         }
     } source;
     static constexpr int seam = 19200, block = 512, capacity = 16;
     struct Lane {
         struct Chunk { unsigned tag; PcmFrame samples[block]; };
         Chunk queue[capacity]{};
-        PcmFrame prefix[seam]{};
+        PcmFrame prefix[seam*2]{};
         std::atomic<unsigned> requested{Silence}, read{0}, written{0};
         unsigned decoded=Silence, current=Silence;
         int pos=0, first=0, end=0, offset=0;
@@ -87,12 +103,13 @@ struct Score {
             int id=tag & 15u;
             if (id>=Count)
                 return false;
+            const int loopSeam=id>=Guardian && data.bossReady?2*seam:seam;
             if (tag!=decoded) {
                 auto range=data.phrases[id];
                 first=range.begin;
                 pos=first;
                 end=range.end;
-                if (!data.read(first,prefix,seam))
+                if (!data.read(first,prefix,loopSeam))
                     return false;
                 decoded=tag;
             }
@@ -106,17 +123,17 @@ struct Score {
                 if (!data.read(pos,dst,n))
                     return false;
                 for (int k=0;k<n;++k) {
-                    int blend=pos+k-(end-seam);
+                    int blend=pos+k-(end-loopSeam);
                     if (blend<0)
                         continue;
-                    float t=float(blend)/seam;
+                    float t=float(blend)/loopSeam;
                     dst[k].l=int16_t(mix(dst[k].l,prefix[blend].l,t));
                     dst[k].r=int16_t(mix(dst[k].r,prefix[blend].r,t));
                 }
                 i+=n;
                 pos+=n;
                 if(pos==end)
-                    pos=first+seam;
+                    pos=first+loopSeam;
             }
             written.store(write+1,std::memory_order_release);
             return true;

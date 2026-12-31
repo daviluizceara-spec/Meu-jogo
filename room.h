@@ -232,8 +232,9 @@ struct Room {
             m.camY = m.camY * .78f - 315;
         }
         if (m.sanctum) {
-            m.cam = -60;
-            m.camY = -315;
+            const float framing=fight&&!reduceUi?fight->boss.camera():0;
+            m.cam = -60 + (fight?(fight->boss.x-1380)*.41f*framing:0);
+            m.camY = -336 - 76*framing;
         }
         if (fight && fight->shakeLife)
             fight->shakeCamera(m,zoom,reduceUi);
@@ -255,6 +256,9 @@ struct Room {
             curve = nullptr;
             graybox(dst,m,cx,cy);
             Scenery::markers({dst,cx,cy,zoom},m);
+        } else if (m.sanctum && guardian && fight) {
+            Ink hall{dst,cx,cy,zoom};
+            guardian->background(hall,fight->boss);
         } else if (m.site >= 0) {
             if (sky) {
                 free(sky);
@@ -304,9 +308,6 @@ struct Room {
                     Scenery::markers(world,m);
                 }
             }
-        } else if (m.sanctum && fight) {
-            Ink hall{dst, 0, 0, 1};
-            guardian->background(hall, fight->boss);
         } else {
             if (!sky && !labArt()) {
                 memset(dst, 0, width * height * 4);
@@ -467,7 +468,6 @@ struct Room {
         }
         Ink ink{dst, cx, cy, zoom};
         if (m.sanctum) {
-            for(auto &part:guardian->p) part.ambient=ambient;
             guardian->draw(ink, fight->boss, fight->lab.boxes);
         }
         else if (m.arena) {
@@ -508,7 +508,7 @@ struct Room {
         gallery.tint=lit?lighting.pal.near:0xffffff;
         if(curve)gallery.tint=Grading::modulate(gallery.tint,curve->foreground);
         if(m.site==Ruins::Spring&&!m.sanctum) spring->foreground(ink,gallery.tint);
-        if(inRegion&&!blockout) gallery.foreground(m);
+        if(inRegion&&!blockout&&!m.sanctum) gallery.foreground(m);
         gallery.tint=0xffffff;
         gallery.walker=nullptr;
         ink.debug(m, *fight);

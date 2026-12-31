@@ -179,16 +179,10 @@ struct System {
                     burst(Ember, 8, g.x, g.y - 290, Fan, 1.16f, -pi / 2, 168, hue);
                 }
             }
-            if (g.state == Guardian::Strike && !guardianAccent && g.activeAt(g.age)) {
-                guardianAccent = true;
-                if (g.move == Guardian::Spires)
-                    burst(Chip, 8, g.spireX(0), g.y - 25, Fan, 1, -pi / 2, 276, hue);
-                else if (g.move == Guardian::Vault)
-                    burst(Chip, 12, g.x, g.y - 22, Fan, 1.33f, -pi / 2, 227, hue);
-                else {
-                    const auto tip = g.edge(345);
-                    burst(Shard, 6, tip.x, tip.y, Fan, .69f, g.face > 0 ? -.1f : pi, 316, hue);
-                }
+            if(g.state==Guardian::Strike&&!guardianAccent&&g.activeAt(g.age)){
+                guardianAccent=true;
+                float x=g.move==Guardian::Spires||g.move==Guardian::Area?g.lock:g.x+g.face*182;
+                if(g.move!=Guardian::Missile)burst(Chip,7,x,g.y-34,Fan,.8f,-pi/2,214,hue);
             }
             return;
         }

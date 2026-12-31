@@ -77,7 +77,7 @@ struct Environment {
         }
         mix.room.target=room;
         float damp=j.crossing?1.f:1-.50f*limit(float(j.fade)/Journey::span,0,1);
-        float amount=site>=0?damp*limit(c.lab.volume*.01f,0,1):0;
+        float amount=(site>=0||m.sanctum)?damp*limit(c.lab.volume*.01f,0,1):0;
         float intensity=0;
         if(m.sanctum)
             intensity=c.boss.state==Guardian::Arrival?.12f:
@@ -86,14 +86,23 @@ struct Environment {
                       c.boss.second?1:.52f;
         else if(c.foe.committed() || (c.pair && c.nacar.committed()))
             intensity=.28f;
-        int track=site<0?int(Score::Silence):m.sanctum&&c.boss.state!=Guardian::Gone?
-                  int(Score::Guardian):type;
+        int track=site<0?int(Score::Silence):type;
+        if(m.sanctum){
+            if(c.boss.state==Guardian::Fall||c.boss.state==Guardian::Gone)track=Score::Silence;
+            else if(c.boss.second||(c.boss.state==Guardian::Fracture&&c.boss.age>=Forgotten::phase_change3))
+                track=Score::GuardianCorrupt;
+            else if(c.boss.state!=Guardian::Arrival||c.boss.introAge()>=Forgotten::entry8)
+                track=Score::Guardian;
+            else track=Score::Silence;
+        }
         score.set(track,intensity,p.body*amount,p.detail*amount);
         beds[Cave].target={p.cavern*.39f*amount,p.cavern*.39f*amount};
         beds[Wind].target={p.breeze*.47f*amount,p.breeze*.38f*amount};
         beds[Embers].target=position(m.sanctum?2030:m.mapW*.58f,m.sanctum?670:m.y-160,1750)*(p.fire*.68f*amount);
         beds[Water].target={};
-        if(site==Ruins::Spring && !m.sanctum){
+        if(m.sanctum)
+            beds[Water].target={.39f*amount,.42f*amount};
+        else if(site==Ruins::Spring){
             auto &l=Ruins::level(site);
             auto source=[&](Ruins::Feature kind,int number,float volume,float reach) {
                 if(auto a=l.find(kind,number)){

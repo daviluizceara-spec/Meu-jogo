@@ -211,7 +211,7 @@ inline Blade weapon(const Motion &m, const Action &cut) {
     };
     return {world(arm.at(166,222)), world(arm.at(257,296))};
 }
-inline void Combat::step(Motion &m, Input input, Cut request) {
+inline void Combat::step(Motion &m, Input input, Cut request, EncounterHook isolated, void *context) {
     using CombatFeedback::Cue;
     ++feedback.clock;
     if (shakeLife)
@@ -425,7 +425,9 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     if (action.kind != Cut::None && (action.active() || action.tick == action.timing().first - 1))
         trail.add(current,action.tick);
     pogoContact = false;
-    if (m.sanctum)
+    if (isolated)
+        isolated(context,*this,m,current);
+    else if (m.sanctum)
         battle(m,current);
     else if (m.arena)
         duel(m,current);

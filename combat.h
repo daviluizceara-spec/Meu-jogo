@@ -5,6 +5,8 @@
 #include "attack.h"
 #include "combat_fx.h"
 
+namespace Fauna { struct Enemy; }
+
 struct Action {
     Cut kind = Cut::None;
     int direction = 1, tick = 0;
@@ -252,6 +254,7 @@ struct Combat {
     static Material surface(const Vespera&){return Shell;}
     static Material surface(const Nacar&){return Pearl;}
     static Material surface(const Guardian&){return Armour;}
+    static Material surface(const Fauna::Enemy &enemy);
     int flash = 0;
     Point2 point{};
     float noise() {
@@ -325,7 +328,8 @@ struct Combat {
     template <class Enemy> void incoming(Enemy &target, Motion &m, float radius);
     void battle(Motion &m, Blade next);
     void duel(Motion &m, Blade next);
-    void step(Motion &m, Input input, Cut request);
+    using EncounterHook = void (*)(void *,Combat &,Motion &,Blade);
+    void step(Motion &m, Input input, Cut request, EncounterHook isolated=nullptr, void *context=nullptr);
 };
 
 // Distance from the hook's two curved sections to the player's solid rectangle.

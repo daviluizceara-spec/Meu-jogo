@@ -25,20 +25,22 @@ struct Atlas {
         if (!file.read(tag,4) || memcmp(tag,"C14V",4) || !file.read(&count,4) ||
             count!=unsigned(Sprite::Count)) return false;
         std::vector<char> packed;
-        for (auto &image:images) {
-            uint32_t size=0;
-            if (!file.read(&image.w,2) || !file.read(&image.h,2) || !file.read(&image.x,4) ||
-                !file.read(&image.y,4) || !file.read(&image.additive,1) || !file.read(&size,4) ||
-                !image.w || !image.h || image.w>256 || image.h>256 ||
-                !(fabsf(image.x)<=256) || !(fabsf(image.y)<=256) ||
-                image.additive>1 || !size || size>256*1024 || size>file.remaining()) return false;
-            packed.resize(size);
-            image.pixels.resize(unsigned(image.w)*image.h);
-            const int bytes=int(image.pixels.size()*sizeof(unsigned));
-            if (!file.read(packed.data(),size) || stbi_zlib_decode_buffer(
-                    reinterpret_cast<char *>(image.pixels.data()),bytes,packed.data(),int(size))!=bytes) return false;
-        }
+        for (auto &image:images)
+            if (!readImage(file,image,packed,256)) return false;
         return ready=file.remaining()==0;
+    }
+    static bool readImage(Data &file,Image &image,std::vector<char> &packed,unsigned maximum) {
+        uint32_t size=0;
+        if (!file.read(&image.w,2) || !file.read(&image.h,2) || !file.read(&image.x,4) ||
+            !file.read(&image.y,4) || !file.read(&image.additive,1) || !file.read(&size,4) ||
+            !image.w || !image.h || image.w>maximum || image.h>maximum ||
+            !(fabsf(image.x)<=maximum) || !(fabsf(image.y)<=maximum) ||
+            image.additive>1 || !size || size>maximum*maximum*4 || size>file.remaining()) return false;
+        packed.resize(size);
+        image.pixels.resize(unsigned(image.w)*image.h);
+        const int bytes=int(image.pixels.size()*sizeof(unsigned));
+        return file.read(packed.data(),size) && stbi_zlib_decode_buffer(
+            reinterpret_cast<char *>(image.pixels.data()),bytes,packed.data(),int(size))==bytes;
     }
     static unsigned add(unsigned dest,unsigned src) {
         const unsigned r=std::min(255u,((dest>>16)&255)+((src>>16)&255));
@@ -47,8 +49,10 @@ struct Atlas {
         return 0xff000000|(r<<16)|(g<<8)|b;
     }
     void stamp(Ink ink,Sprite id,Point2 at,float scale,float angle,int face,int opacity) const {
-        if (id==Sprite::Count || opacity<3 || scale<=0) return;
-        const auto &s=images[unsigned(id)];
+        if (id!=Sprite::Count) paint(ink,images[unsigned(id)],at,scale,angle,face,opacity);
+    }
+    static void paint(Ink ink,const Image &s,Point2 at,float scale,float angle,int face,int opacity) {
+        if (opacity<3 || scale<=0 || s.pixels.empty()) return;
         float x=(at.x-ink.cx)*ink.zoom,y=(at.y-ink.cy)*ink.zoom;
         const float size=scale*ink.zoom;
         const float co=cosf(angle),si=sinf(angle);

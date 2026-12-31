@@ -109,7 +109,7 @@ struct Trial {
         ui.text(Small,110,222,state,muted);
         ui.rect(76,883,1768,130,night,230);
         ui.text(Small,110,929,pad?"Quadrado · atacar/segurar     Círculo · esquivar     Cruz · saltar     Cima · golpe de treino":"J · atacar/segurar     H · esquivar     Espaço · saltar     E · golpe de treino",ivory);
-        ui.text(Small,110,977,pad?"L3 · reiniciar     R3 · progressão     R2 · colisões     Triângulo · ajustes     L1 · pista":"R · reiniciar     F4 · progressão     Tab · colisões     F1 · ajustes     F2 · pista",muted);
+        ui.text(Small,110,977,pad?"L3 · reiniciar     R3 · progressão     R2 · colisões     Triângulo · ajustes     L1 · fauna":"R · reiniciar     F4 · progressão     Tab · colisões     F1 · ajustes     F2 · fauna",muted);
     }
 };
 }

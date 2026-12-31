@@ -7,7 +7,7 @@
 #include <new>
 #include "cinema.h"
 #include "menus.h"
-#include "combat_range.h"
+#include "fauna_range.h"
 #include "hero_review.h"
 #include "simulation_clock.h"
 #ifdef PS4
@@ -16,6 +16,7 @@
 #define TRAV_SERIAL_BOOT
 #endif
 struct Game {
+    Fauna::Pack faunaPack;
     Sound sound;
     UiPolish::Dissolve menuFade;
     Room room;
@@ -322,8 +323,10 @@ struct Game {
         MovementRange::Trial trial;
         HeroAnimation::Review review;
         CombatRange::Trial sparring;
+        Fauna::Trial fauna;
         trial.reset();
-        bool reviewing=false, fighting=false;
+        bool reviewing=false;
+        int mode=0;
         auto frequency=SDL_GetPerformanceFrequency();
         if(!frequency) return false;
         SimulationClock clock{SDL_GetPerformanceCounter(),frequency};
@@ -334,18 +337,43 @@ struct Game {
             auto now=SDL_GetPerformanceCounter();
             unsigned steps=clock.take(now);
             if(!steps){SDL_Delay(1);continue;}
-            auto input=poll(keys,show,done,fighting?&sparring.combat.lab:nullptr);
+            auto input=poll(keys,show,done,mode==2?&fauna.combat.lab:mode==1?&sparring.combat.lab:nullptr);
             leaveReady|=!keys.menu;
             if(done || (keys.menu && leaveReady)) break;
             if(keys.lost) {input={};trial.releaseJump=true;}
             if (keys.combatPractice && !keys.lost) {
-                fighting=!fighting;
+                mode=(mode+1)%3;
                 reviewing=false;
-                if (fighting) sparring.reset();
-                else trial.releaseJump=true;
+                if(mode==1) sparring.reset();
+                else if(mode==2 && faunaPack.load()) fauna.reset();
+                else {mode=0;trial.releaseJump=true;}
                 input={};
             }
-            if (fighting) {
+            if (mode==2) {
+                auto &c=fauna.combat;
+                if(keys.lost)c.clearIntents();
+                if(keys.talk.log)c.lab.boxes=!c.lab.boxes;
+                if(keys.reset||keys.swap) {
+                    if(keys.swap) fauna.advanced=!fauna.advanced;
+                    fauna.reset();
+                    input={};
+                    keys.request=Cut::None;
+                }
+                while(steps--) {
+                    fauna.step(input,keys.request);
+                    input.tap=input.dash=input.evade=input.hurt=false;
+                    keys.request=Cut::None;
+                }
+                sound.practice(fauna.motion,c);
+                faunaPack.listen(sound,fauna.motion,fauna.field);
+                c.sounds=0;
+                if(lastFrame==clock.frame(now)) continue;
+                lastFrame=clock.frame(now);
+                fauna.draw(room,pixels(),faunaPack,keys.padMode);
+                if(!present())return false;
+                continue;
+            }
+            if (mode==1) {
                 auto &c=sparring.combat;
                 if (keys.lost) c.clearIntents();
                 if (keys.talk.log) c.lab.boxes=!c.lab.boxes;

@@ -39,7 +39,9 @@ static void strike(Cut kind, int face, bool air, bool miss) {
         }
         c.sounds = 0;
     }
-    assert(swishes == 1 && hits == !miss && target.hits == hits && stops == hits * c.lab.stop);
+    const Action swing{kind,face,1,air};
+    const int hitStop=(c.lab.stop*swing.timing().stopPercent+50)/100;
+    assert(swishes == 1 && hits == !miss && target.hits == hits && stops == hits * hitStop);
     assert(c.action.kind == Cut::None && !c.freeze && !c.shakeLife && !c.flash);
 }
 int main() {

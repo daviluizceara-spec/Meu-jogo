@@ -212,6 +212,8 @@ inline Blade weapon(const Motion &m, const Action &cut) {
     return {world(arm.at(166,222)), world(arm.at(257,296))};
 }
 inline void Combat::step(Motion &m, Input input, Cut request) {
+    using CombatFeedback::Cue;
+    ++feedback.clock;
     if (shakeLife)
         --shakeLife;
     if (!life.alive()) {
@@ -254,6 +256,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         charging = advancedBlade && m.grounded && !m.stun && !m.burst &&
                    !evading() && !dodgeQueued && request == Cut::Across && input.attackHeld;
         chargeTicks = 0;
+        chargeCue = false;
     }
     if (charging) {
         if (!m.grounded || m.stun || m.burst || evading() || input.dash || input.evade ||
@@ -309,6 +312,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         dodgeFace = aim;
         dodgeAge = 1;
         dodgeCooldown = Attacks::dodgeCooldown;
+        feedback.push({Cue::dodge_start,{m.x-21*dodgeFace,m.y-100},0,1,dodgeFace});
         perfect = false;
         action = {};
         trail.clear();
@@ -331,11 +335,24 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     if (dashQueued) --dashQueued;
     input.hurt |= hurtQueued;
     hurtQueued = false;
+    const int landings=m.landings;
+    const bool planted[2]={m.feet[0].planted,m.feet[1].planted};
     m.step(input, lab);
+    if (!m.stun && m.grounded && m.landings!=landings) {
+        if (action.kind==Cut::Down && action.aerial && !action.rebound && groundEcho!=swingSerial &&
+            action.tick>=action.timing().first && action.tick<=action.timing().last+5)
+            groundAccent({m.x,m.y});
+        else if (groundEcho!=swingSerial || action.kind!=Cut::Down)
+            feedback.push({Cue::land_confirmed,{m.x,m.y},0,limit(.53f+.78f*m.force,0,1),m.face});
+    } else if (m.grounded && !m.stun && !m.burst && !evading() && fabsf(m.vx)>55)
+        for (int i=0;i<2;++i)
+            if (m.feet[i].planted && !planted[i])
+                feedback.push({Cue::footstep_marker,{m.feet[i].plantedX,m.y},0,
+                               limit(fabsf(m.vx)/610,.40f,1),m.face});
     if (m.grounded) airCombo = 0;
     else groundCombo = comboTime = 0;
     if (m.struck) {
-        receive();
+        receive(m);
         if (!life.alive())
             return;
     }
@@ -344,6 +361,8 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         trail.clear();
         clearIntents();
         sounds |= 16;
+        feedback.push({Cue::dash_start,{m.x-34*m.dashFace,m.y-105},0,1,m.dashFace});
+
     }
     if (m.kicked)
         sounds |= 64;
@@ -394,6 +413,15 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
     if (action.kind != Cut::None && action.tick == action.timing().sound)
         sounds |= action.kind == Cut::Down ? 4 : action.kind == Cut::Up ? 2 : 1;
     const Blade current = action.kind == Cut::None ? Blade{} : weapon(m,action);
+    if (action.active() && action.tick==action.timing().first) {
+        float angle=atan2f(current.tip.y-current.grip.y,(current.tip.x-current.grip.x)*action.direction);
+        const bool second=action.style()==Attacks::Return || action.style()==Attacks::AirReturn;
+        feedback.push({attackCue(),current.grip,angle,1,action.direction,int(second)});
+    }
+    if (charging && chargeTicks>=42 && !chargeCue && action.kind==Cut::None) {
+        chargeCue=true;
+        feedback.push({Cue::ability_charge,{m.x,m.y-124},0,1,m.face});
+    }
     if (action.kind != Cut::None && (action.active() || action.tick == action.timing().first - 1))
         trail.add(current,action.tick);
     pogoContact = false;
@@ -403,6 +431,7 @@ inline void Combat::step(Motion &m, Input input, Cut request) {
         duel(m,current);
     else if (action.kind != Cut::None)
         collide(current);
+    groundFeedback(m,current);
     if (pogoContact && action.kind == Cut::Down && action.aerial && !action.rebound &&
         !m.grounded && !m.stun && m.vy >= 0 && point.y >= m.y - Attacks::pogoContactMargin &&
         (m.site < 0 ? !m.arena : m.knows(Abilities::Pogo))) {

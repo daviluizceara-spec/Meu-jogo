@@ -1,6 +1,7 @@
 #pragma once
 #include "audio_world.h"
 #include <string>
+#include <vector>
 
 struct Sound {
     Audio::Config config;
@@ -8,6 +9,8 @@ struct Sound {
     Audio::Score score;
     Audio::Environment world;
     Audio::Wave bank[Audio::Clips], narration[4][11][2];
+    std::vector<int16_t> combatBank[unsigned(CombatFeedback::Clip::Count)];
+    bool combatClips=false;
     static constexpr int length=17280;
     int16_t clips[21][length]{};
     SDL_AudioDeviceID device=0;
@@ -59,6 +62,7 @@ struct Sound {
             if(bank[i].pcm)
                 bank[i].splice(i==Audio::Water?110:320);
         loadNarration();
+        combatClips=loadCombatClips();
         ready=score.available();
         refreshVolumes();
         for(int i=0;i<Audio::Buses;++i)
@@ -137,6 +141,25 @@ struct Sound {
             clips[9][i] = bakeSample((1 - u) * (7200 * shards + 8700 * wave));
         }
         return ready;
+    }
+    bool loadCombatClips() {
+#ifdef PS4
+        Data file("/app0/assets/combat-sfx.bin");
+#else
+        Data file("assets/combat-sfx.bin");
+#endif
+        char tag[4];
+        uint32_t n=0;
+        if (!file.read(tag,4) || memcmp(tag,"C14A",4) || !file.read(&n,4) ||
+            n!=unsigned(CombatFeedback::Clip::Count)) return false;
+        for (auto &clip:combatBank) {
+            uint32_t frames=0;
+            if (!file.read(&frames,4) || !frames || frames>72000 ||
+                frames*sizeof(int16_t)>file.remaining()) return false;
+            clip.resize(frames);
+            if (!file.read(clip.data(),frames*sizeof(int16_t))) return false;
+        }
+        return file.remaining()==0;
     }
     void loadNarration() {
 #ifdef PS4
@@ -256,16 +279,16 @@ struct Sound {
         }
         bool landed=m.landings>falls;
         falls=m.landings;
-        if(landed && !j.fade)
+        if(!combatClips && landed && !j.fade)
             foot(m,m.x,limit(.53f+.78f*m.force,0,1),true);
         for(int i=0;i<2;++i){
             auto &f=m.feet[i];
-            if(!landed && !j.fade && !m.stun && !m.burst && m.grounded &&
+            if(!combatClips && !landed && !j.fade && !m.stun && !m.burst && m.grounded &&
                f.planted && !feet[i] && fabsf(m.vx)>55)
                 foot(m,f.plantedX,limit(fabsf(m.vx)/610,.40f,1),false);
             feet[i]=f.planted;
         }
-        if(m.burst && !dashing)
+        if(!combatClips && m.burst && !dashing)
             play(Cloth,Movement,.71f,m.airDash?1.23f:1.07f,500,{{.91f,1},1},1);
         dashing=m.burst!=0;
         if(m.wall && (m.wall!=lastWall || m.time-wallClock>.43f) && m.vy>70) {
@@ -281,7 +304,7 @@ struct Sound {
         if(j.wait && !rested)
             play(Rest,Ambience,.64f,1,0,{{1,1},1},1);
         if(released || (c.life.energy>energy && m.time-lastLume>.37f && !j.wait && !entry)){
-            play(Pickup,CombatFx,released?.58f:.23f,released?1.f:1.13f,released?0:360);
+            play(Pickup,Audio::CombatFx,released?.58f:.23f,released?1.f:1.13f,released?0:360);
             lastLume=m.time;
         }
         if(j.leaving && !leaving){
@@ -318,8 +341,9 @@ struct Sound {
             interactiveCue=e.sequence;
             const auto &f=Interactive::profiles[e.type];
             auto clip=f.plant?Cloth:e.type==0?Hit:e.type==1||e.type==Interactive::gardenWall?Wood:Stone;
-            play(clip,CombatFx,e.breaking?.68f:.22f, .89f+.16f*mixer.random(),e.breaking?477:156,
-                 location(&m,e.x,e.y,1900),e.breaking?2:0);
+            if (!combatClips || f.plant || e.breaking)
+                play(clip,Audio::CombatFx,e.breaking?.68f:.22f, .89f+.16f*mixer.random(),e.breaking?477:156,
+                     location(&m,e.x,e.y,1900),e.breaking?2:0);
         }
         if(!e.valid)
             interactiveCue=0;
@@ -330,6 +354,65 @@ struct Sound {
         lastDiscovery=j.discovery;
         lastNotice=j.book.notice;
         characters(j);
+    }
+    unsigned feedback(const Motion &m,const Combat &c) {
+        if (!combatClips) return c.sounds;
+        using namespace Audio;
+        using ::CombatFeedback::Cue;
+        using ::CombatFeedback::Material;
+        const auto &feed=c.feedback;
+        for (unsigned i=std::max(feed.heard,feed.first());i<feed.written;++i) {
+            const auto &e=feed.get(i);
+            if (feed.clock-e.tick>22) continue;
+            const bool step=e.cue==Cue::footstep_marker, land=e.cue==Cue::land_confirmed;
+            const bool movement=step || land || e.cue==Cue::dash_start || e.cue==Cue::dodge_start;
+            auto where=location(movement ? nullptr : &m,e.at.x,e.at.y,movement ? 1200 : 1740);
+            auto material=e.material;
+            const Bus bus=movement ? Movement : Audio::CombatFx;
+            float gain=.62f*e.strength;
+            int pitch=256,priority=2;
+            if (step || land) {
+                const auto floor=Environment::surface(m,e.at.x);
+                bool earth=m.site>=0 && m.site==Ruins::Garden;
+                if (floor==Wood && !earth) {
+                    foot(m,e.at.x,e.strength,land);
+                    continue;
+                }
+                material=earth ? Material::earth : Material::stone;
+                gain=(earth ? (land?.42f:.50f) : (land?.79f:.77f))*e.strength;
+                pitch=242+int(26*mixer.random());
+                priority=land?1:0;
+            } else if (e.cue==Cue::dash_start || e.cue==Cue::dodge_start) {
+                gain=.84f; priority=1;
+            } else if (e.cue==Cue::player_hit_confirmed) {
+                gain=.51f; priority=3;
+            } else if (e.cue==Cue::ability_charge) {
+                gain=.36f;
+            } else if (e.cue==Cue::confirmed_ground_hit) {
+                gain*=.82f;
+            }
+            auto id=::CombatFeedback::clip(e.cue,material);
+            if (id==::CombatFeedback::Clip::Count) {
+                if (e.cue==Cue::confirmed_hit)
+                    play(e.option==Combat::Pearl ? Flying : Hit,Audio::CombatFx,.55f*e.strength,1,0,where,2);
+                continue;
+            }
+            const auto &samples=combatBank[unsigned(id)];
+            const int frames=int(samples.size());
+            mixer.play(samples.data(),frames,220+int(id),bus,config.priority[bus]+priority,
+                       where,gain*localVolume,pitch);
+        }
+        feed.heard=feed.written;
+        // Enemy, heal and laboratory masks continue through the existing mixer.
+        return c.sounds & ~(unsigned(63) | Combat::PerfectCue);
+    }
+    void practice(const Motion &m,const Combat &c) {
+        if (!ready) return;
+        lock();
+        listenerX=m.x;listenerY=m.y-122;
+        localVolume=limit(c.lab.volume*.01f,0,1);
+        cues(feedback(m,c),localVolume,&m,&c);
+        unlock();
     }
     void cues(unsigned mask,float scalar,const Motion *m=nullptr,const Combat *c=nullptr){
         if(!mask)
@@ -346,7 +429,7 @@ struct Sound {
                                   {15, 126, 83}, {16, 83, 81},  {17, 143, 70}, {18, 185, 83}, {19, 98, 82},
                                   {20, 75, 93}};
         if (mask & ::Combat::PerfectCue)
-            play(Pickup,CombatFx,.34f,.79f,225,{},2);
+            play(Pickup,Audio::CombatFx,.34f,.79f,225,{},2);
         for(int i=0;i<31;++i){
             if(!(mask&(1<<i)))
                 continue;
@@ -375,10 +458,10 @@ struct Sound {
                     default: break;
                     }
                 }
-                play(Slash,CombatFx,.77f,pitch,420,pan,1);
+                play(Slash,Audio::CombatFx,.77f,pitch,420,pan,1);
             }else if(i==3 && c && m){
                 Clip impact=c->material==::Combat::Pearl?Flying:c->material==::Combat::Armour?Stone:Hit;
-                play(impact,CombatFx,.72f,c->material==::Combat::Shell?.89f:1.03f,490,p,2);
+                play(impact,Audio::CombatFx,.72f,c->material==::Combat::Shell?.89f:1.03f,490,p,2);
             }else if(i==4 && m){
                 if(!m->burst)
                     play(Cloth,Movement,.56f,1.24f,380);
@@ -386,7 +469,7 @@ struct Sound {
                 // Landing and footsteps use planted-foot events as their source.
                 continue;
             }else{
-                mixer.play(clips[q.sample],length,40+i,CombatFx,config.priority[CombatFx]+important,
+                mixer.play(clips[q.sample],length,40+i,Audio::CombatFx,config.priority[Audio::CombatFx]+important,
                            p,scalar*q.gain*.01f,q.pitch);
             }
         }
@@ -405,7 +488,7 @@ struct Sound {
         listenerX=m.x;listenerY=m.y-122;
         world.update(m,c,j,score,mixer,config);
         controls(m,c,j);
-        cues(c.sounds,localVolume,&m,&c);
+        cues(feedback(m,c),localVolume,&m,&c);
         unlock();
     }
     void mixFrames(int16_t *out,int count){

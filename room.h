@@ -9,6 +9,7 @@
 #include "npc_art.h"
 #include "scatter.h"
 #include "vfx.h"
+#include "combat_fx_art.h"
 #include "interativos_art.h"
 #include "room_stream.h"
 #include <string.h>
@@ -21,6 +22,7 @@ struct Room {
     Gallery gallery;
     Scatter::Garden decor;
     Vfx::System vfx;
+    CombatFeedback::Atlas combatArt;
     Interactive::Art interactiveArt;
     bool reduceUi=false,uiSanctum=false;
     int uiSite=-3;
@@ -89,6 +91,8 @@ struct Room {
         progress("06   Vegetação e efeitos");
         decor.build(gallery);
         vfx.init(gallery);
+        combatArt.load();
+        vfx.authoredCombat=combatArt.ready;
 #ifdef PS4
         useReducedGraphics();
 #endif
@@ -231,12 +235,8 @@ struct Room {
             m.cam = -60;
             m.camY = -315;
         }
-        if (fight && fight->shakeLife) {
-            float t = fight->shakeLife;
-            float amount = fight->lab.shake * fight->shakeWeight * t * t / (Attacks::shakeTicks * Attacks::shakeTicks * zoom);
-            m.cam += amount * sinf(1.67f * t);
-            m.camY += amount * .63f * cosf(1.2f * t);
-        }
+        if (fight && fight->shakeLife)
+            fight->shakeCamera(m,zoom,reduceUi);
         int cx = int(floorf(m.cam + .5f)), cy = int(floorf(m.camY + .5f));
         const bool pilot = m.site >= 0 && !m.sanctum && Ruins::level(m.site).blockout;
         const bool blockout = pilot && fight && fight->lab.boxes;
@@ -491,13 +491,18 @@ struct Room {
             ink.spectral(m);
             float actorScale = Attacks::visualScale(m.site);
             ink.trail(*fight);
+            combatArt.draw(ink,m,*fight,vfx.cfg.quality,lighting.cfg,true);
             if (inRegion && m.grounded)
                 Nascente::lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
             actor.draw(dst, m, fight->action, zoom, actorScale, ambient, journey ? &journey->heroAnimation : nullptr, source.face);
             Hud::petals(ink, m, fight->life);
             ink.recoil(m);
-            ink.perfectStep(m,*fight);
-            ink.effects(*fight,enhanced);
+            if (combatArt.ready && vfx.cfg.quality)
+                combatArt.draw(ink,m,*fight,vfx.cfg.quality,lighting.cfg,false);
+            else {
+                ink.perfectStep(m,*fight);
+                ink.effects(*fight,enhanced);
+            }
             if(enhanced)vfx.draw(m,*fight,true,ambient);
         }
         gallery.tint=lit?lighting.pal.near:0xffffff;

@@ -20,11 +20,10 @@ struct Trial {
 
     Trial() { reset(); }
     void reset() {
-        const bool boxes = combat.lab.boxes;
+        const auto settings=combat.lab;
         motion = {};
         combat = {};
-        combat.lab.boxes = boxes;
-        combat.lab.stop = 5;
+        combat.lab=settings;
         motion.powers = advanced ? Abilities::moves : 0;
         motion.terrain = {sizeof MovementRange::course / sizeof *MovementRange::course,MovementRange::course};
         motion.mapW = MovementRange::wide;
@@ -66,6 +65,7 @@ struct Trial {
         Motion view=motion;
         if (combat.action.kind!=Cut::None) view.face=combat.action.direction;
         else if (combat.evading()) view.face=combat.dodgeFace;
+        if (combat.shakeLife) combat.shakeCamera(view,Room::zoom,room.reduceUi);
         const int cx=int(floorf(view.cam+.5f)), cy=int(floorf(view.camY+.5f));
         Room::graybox(dst,view,cx,cy);
         Ink ink{dst,cx,cy,Room::zoom};
@@ -77,10 +77,18 @@ struct Trial {
                      active?0xffdbb7:0xe68a68,alpha,active?4:1);
         }
         ink.trail(combat);
+        const int quality=room.vfx.cfg.quality;
+        room.combatArt.draw(ink,view,combat,quality,room.lighting.cfg,true);
         room.actor.draw(dst,view,combat.action,Room::zoom,Attacks::visualScale(view.site),0xffffff,&pose,motion.face);
-        ink.effects(combat,false);
-        ink.perfectStep(view,combat);
+        if (room.combatArt.ready && quality)
+            room.combatArt.draw(ink,view,combat,quality,room.lighting.cfg,false);
+        else {
+            ink.effects(combat,false);
+            ink.perfectStep(view,combat);
+        }
         ink.debug(view,combat);
+        ink.zoom=1;
+        ink.panel(combat.lab,combat.life);
         using namespace Interface;
         Canvas ui{dst};
         ui.rect(76,56,1010,204,night,236);
@@ -101,7 +109,7 @@ struct Trial {
         ui.text(Small,110,222,state,muted);
         ui.rect(76,883,1768,130,night,230);
         ui.text(Small,110,929,pad?"Quadrado · atacar/segurar     Círculo · esquivar     Cruz · saltar     Cima · golpe de treino":"J · atacar/segurar     H · esquivar     Espaço · saltar     E · golpe de treino",ivory);
-        ui.text(Small,110,977,pad?"L3 · reiniciar     R3 · progressão     R2 · colisões     L1 · movimento":"R · reiniciar     F4 · progressão     Tab · colisões     F2 · movimento",muted);
+        ui.text(Small,110,977,pad?"L3 · reiniciar     R3 · progressão     R2 · colisões     Triângulo · ajustes     L1 · pista":"R · reiniciar     F4 · progressão     Tab · colisões     F1 · ajustes     F2 · pista",muted);
     }
 };
 }

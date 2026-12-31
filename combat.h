@@ -3,6 +3,7 @@
 #include "guardian.h"
 #include "survival.h"
 #include "attack.h"
+#include "combat_fx.h"
 
 struct Action {
     Cut kind = Cut::None;
@@ -144,7 +145,8 @@ struct Combat {
             restart(m, m.arena, pair);
     }
     Vitality life;
-    void receive() {
+    void receive(const Motion &m) {
+        feedback.push({CombatFeedback::Cue::player_hit_confirmed,{m.x,m.y-145},0,1,m.face});
         sounds |= life.hit();
         action = {};
         trail.clear();
@@ -169,6 +171,41 @@ struct Combat {
     }
     Action action;
     Attacks::Trail trail;
+    CombatFeedback::Feed feedback;
+    unsigned groundEcho=0;
+    CombatFeedback::Cue attackCue() const {
+        using CombatFeedback::Cue;
+        if (action.kind==Cut::Up) return Cue::attack_active_up;
+        if (action.kind==Cut::Down) return Cue::attack_active_down;
+        if (action.style()==Attacks::Charged) return Cue::attack_charged_release;
+        return action.style()==Attacks::Finish || action.style()==Attacks::Counter ?
+               Cue::attack_active_heavy : Cue::attack_active_light;
+    }
+    void shakeCamera(Motion &m,float zoom,bool reduced=false) const {
+        float t=shakeLife;
+        float strength=(reduced?.35f:1.f)*lab.shake*shakeWeight;
+        float amount=strength*t*t/(Attacks::shakeTicks*Attacks::shakeTicks*zoom);
+        m.cam+=amount*sinf(1.67f*t);
+        m.camY+=amount*.63f*cosf(1.2f*t);
+    }
+    void groundAccent(Point2 position) {
+        groundEcho=swingSerial;
+        feedback.push({CombatFeedback::Cue::confirmed_ground_hit,position,
+                       0,action.aerial?.9f:.49f,action.direction,0,CombatFeedback::Material::stone});
+    }
+    void groundFeedback(const Motion &m, Blade current) {
+        if (action.kind!=Cut::Down || !action.active() || groundEcho==swingSerial ||
+            current.tip.y<=current.grip.y) return;
+        float depth=1.01f;
+        for (auto b:m.layout()) {
+            if (b.y<current.grip.y || b.y>current.tip.y) continue;
+            const float u=(b.y-current.grip.y)/(current.tip.y-current.grip.y);
+            const float x=mix(current.grip.x,current.tip.x,u);
+            if (x>=b.x && x<=b.x+b.w) depth=fminf(depth,u);
+        }
+        if (depth>1) return;
+        groundAccent({mix(current.grip.x,current.tip.x,depth),mix(current.grip.y,current.tip.y,depth)});
+    }
     bool pogoContact = false;
     float shakeWeight = 1;
     unsigned swingSerial=0;
@@ -181,12 +218,12 @@ struct Combat {
     bool jumpQueued = false, hurtQueued = false;
     int dashQueued = 0, dodgeQueued = 0, dodgeAge = 0, dodgeCooldown = 0, dodgeFace = 1, riposte = 0;
     int groundCombo = 0, comboTime = 0, airCombo = 0, chargeTicks = 0;
-    bool charging = false, pendingCharge = false, perfect = false;
+    bool charging = false, pendingCharge = false, perfect = false, chargeCue = false;
     bool evading() const { return dodgeAge > 0; }
     void clearIntents() {
         queue = jumpQueued = hurtQueued = dashQueued = dodgeQueued = riposte = 0;
         comboTime = groundCombo = chargeTicks = 0;
-        charging = pendingCharge = false;
+        charging = pendingCharge = chargeCue = false;
     }
     void defend(Motion &m, int direction) {
         if (!life.alive() || m.immunity) return;
@@ -195,14 +232,15 @@ struct Combat {
                 perfect = true;
                 riposte = Attacks::riposteWindow;
                 evadeFlash = 16;
-                freeze = 3;
+                if (freeze < lab.stop) freeze=lab.stop;
+                feedback.push({CombatFeedback::Cue::dodge_perfect_confirmed,{m.x,m.y-108},0,1,dodgeFace});
                 sounds |= PerfectCue;
             }
             return;
         }
         m.recoil(direction,lab);
-        receive();
-        freeze = lab.stop;
+        receive(m);
+        if (freeze < lab.stop) freeze=lab.stop;
     }
     unsigned seed = 41;
     static constexpr unsigned PerfectCue = 1u << 31;
@@ -235,9 +273,18 @@ struct Combat {
         impactDirection = direction;
         lethal = false;
         point = pos;
-        freeze = lab.stop;
-        shakeLife = Attacks::shakeTicks;
-        shakeWeight = type == Armour ? .91f : type == Pearl ? .49f : type == Shell ? .72f : .60f;
+        int pause=lab.stop;
+        if (action.kind!=Cut::None && action.active())
+            pause=(pause*action.timing().stopPercent+50)/100;
+        if (freeze<pause) freeze=pause;
+        shakeLife=Attacks::shakeTicks;
+        const bool heavy=action.kind!=Cut::None && action.timing().stopPercent>=140;
+        shakeWeight=(heavy?.72f:.37f)*(type==Pearl?.75f:1.f);
+        if (cut!=Cut::None) {
+            auto medium=type==Armour || type==Practice ? CombatFeedback::Material::armor : CombatFeedback::Material::Default;
+            float angle=cut==Cut::Up ? -pi/2 : cut==Cut::Down ? pi/2 : (direction>0?-.25f:pi+.25f);
+            feedback.push({CombatFeedback::Cue::confirmed_hit,pos,angle,heavy?1.f:.68f,direction,int(type),medium});
+        }
         flash = 12;
         sounds |= 8;
         for (int i = 0; i < 23; ++i) {
@@ -337,8 +384,7 @@ template <class Enemy> inline void Combat::strike(Enemy &target, const Enemy &ol
                     pogoContact = true;
                     int weight = lethal ? Attacks::lethalStopPercent : action.timing().stopPercent;
                     freeze = (lab.stop * weight + 50) / 100;
-                    if (previous > freeze)
-                        freeze = previous;
+                    if (previous > freeze) freeze = previous;
                     for (int n = 0; n < 23; n++) {
                         auto &p = sparks[(nextSpark - 1 - n) % 64];
                         float impulse = 175.f + noise() * 290;

@@ -347,7 +347,6 @@ struct Game {
             }
             if (fighting) {
                 auto &c=sparring.combat;
-                c.lab.open=false;
                 if (keys.lost) c.clearIntents();
                 if (keys.talk.log) c.lab.boxes=!c.lab.boxes;
                 if (keys.reset || keys.swap) {
@@ -361,7 +360,7 @@ struct Game {
                     keys.request=Cut::None;
                     keys.use=false;
                 }
-                sound.trigger(c.sounds,c.lab.volume);
+                sound.practice(sparring.motion,c);
                 c.sounds=0;
                 if (lastFrame==clock.frame(now)) continue;
                 lastFrame=clock.frame(now);

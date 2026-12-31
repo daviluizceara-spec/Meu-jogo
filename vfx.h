@@ -71,7 +71,7 @@ struct System {
     int count=0,site=-2,cap=0,clock=0,land=0,energy=0,bloom=0;
     unsigned seed=0,hits=0,steps=0;
     float time=0,wind=0;
-    bool boss=false, guardianAccent=false;
+    bool boss=false, guardianAccent=false, authoredCombat=false;
     int mothPhase=-1, jellyPhase=-1, guardianPhase=-1;
     Ink view{};
     float rand01(){seed=1664525*seed+1013904223;return (seed>>8)*(1.f/16777216);}
@@ -227,7 +227,7 @@ struct System {
                 emit(Ripple,m.x,a.y);
                 wet=true;break;
             }
-            if(!wet){
+            if(!wet && !authoredCombat){
                 unsigned n=std::min(10u,m.emitted-steps);
                 for(unsigned i=0;i<n;i++){
                     auto &d=m.dust[(m.emitted-1-i)%48];
@@ -240,8 +240,8 @@ struct System {
         if(elapsed>0){
             encounters(c);
             if(m.wall&&clock%4<2)emit(Chip,m.x+m.wall*44,m.y-93,-m.wall*64,63,hue);
-            if(m.burst)emit(Dash,m.x-m.dashFace*57,m.y-125+sym()*48,-m.dashFace*231,0);
-            if(c.action.active()){
+            if(m.burst && !authoredCombat)emit(Dash,m.x-m.dashFace*57,m.y-125+sym()*48,-m.dashFace*231,0);
+            if(c.action.active() && !authoredCombat){
                 float dx=c.blade.tip.x-c.blade.grip.x,dy=c.blade.tip.y-c.blade.grip.y;
                 emit(Edge,c.blade.tip.x,c.blade.tip.y,-dx*.53f,-dy*.53f,
                      c.action.kind==Cut::Down?0xffb48d:0xbdffff);
@@ -252,7 +252,7 @@ struct System {
         }
         if(c.life.bloom>bloom)burst(Heal,10,0,-114,Ring,48,0,130);
         bloom=c.life.bloom;
-        if(hits!=c.nextSpark&&c.flash){
+        if(hits!=c.nextSpark&&c.flash && !authoredCombat){
             constexpr unsigned colors[]={0xffe5a3,0xffbe86,0x8affff,0xffab49};
             float a=c.impactCut==Cut::Up?-pi/2:c.impactCut==Cut::Down?pi/2:c.impactDirection>0?-.24f:pi+.24f;
             unsigned tint=colors[c.material];

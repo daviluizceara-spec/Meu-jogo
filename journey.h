@@ -560,7 +560,7 @@ struct Journey {
         bool jellyPresent = c.nacar.phase != Nacar::Gone;
         const bool frozen=c.freeze>0;
         c.step(m, in, cut);
-        if(!frozen&&!book.open()&&!m.sanctum&&c.life.alive()&&interactives.step(m,c)){
+        if(!frozen&&!book.open()&&!m.sanctum&&c.life.alive()&&interactives.step(m,c,&c.feedback)){
             flags|=Discovered;
             barriers(m);
             store(m);

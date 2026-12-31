@@ -143,7 +143,7 @@ struct State {
             ++i;
         }
     }
-    bool step(const Motion &m,const Combat &c){
+    bool step(const Motion &m,const Combat &c,CombatFeedback::Feed *feedback=nullptr){
         simulate(m);
         bool opened=false,active=c.action.active()&&c.swingSerial;
         const auto blade=active?c.blade:Blade{};
@@ -190,6 +190,12 @@ struct State {
             p.recoil=f.recoil;
             if(!--p.hp)p.pending=std::max(1,f.delay);
             send(p,false);
+            if (feedback && !f.plant) {
+                const auto material=p.type==1 || p.type==gardenWall ? CombatFeedback::Material::wood : CombatFeedback::Material::stone;
+                const float angle=p.vertical ? p.vertical*pi*.5f : (p.direction>0?-.24f:pi+.24f);
+                const auto point=Combat::nearest(blade,nearX,nearY);
+                feedback->push({CombatFeedback::Cue::confirmed_hit,point,angle,.62f,p.direction,0,material});
+            }
         }
         if(active){lastBlade=blade;lastBladeSwing=c.swingSerial;}
         else lastBladeSwing=0;

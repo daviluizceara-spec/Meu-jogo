@@ -1,0 +1,2 @@
+
+docs/efeitos-160/*.pkg filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,2 @@
+docs/gameplay-165/Travessia-165-gameplay.exe filter=lfs diff=lfs merge=lfs -text
+docs/gameplay-165/Travessia-165-gameplay.pkg filter=lfs diff=lfs merge=lfs -text

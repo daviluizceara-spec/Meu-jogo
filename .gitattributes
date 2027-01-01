@@ -1,0 +1,2 @@
+docs/arte-163/Travessia-163-arte.exe filter=lfs diff=lfs merge=lfs -text
+docs/arte-163/Travessia-163-arte.pkg filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,13 @@
+1582 ATRIO at 240 1664 hp=5 flags=0
+New game reached the belfry through the original map and collected the rope.
+PASS: tutorial, two rings, secret, bridge, mandatory upper landing, return, blocked cast, damage, enemy pull, death, checkpoint and save.
+1156 rendered gameplay frames, avg 11.55 ms, max 131.78 ms
+1582 ATRIO at 240 1664 hp=5 flags=0
+New game reached the belfry through the original map and collected the rope.
+Persistent canal bridge crossed under normal physics.
+PASS: tutorial, two rings, secret, bridge, mandatory upper landing, return, blocked cast, damage, enemy pull, death, checkpoint and save.
+Seis padrões espelhados, esquivas com técnicas básicas, projétil bloqueado, 26 golpes, duas fases, recompensa única e checkpoint reaberto.
+PASS 12000 visual math samples, IK, rope endpoints, finite pose channels
+
+Verificações do empacotador OpenOrbis
+28

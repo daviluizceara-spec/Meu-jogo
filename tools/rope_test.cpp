@@ -89,7 +89,10 @@ int main(int argc,char **argv){
     bool physical=false;
     for(auto b:m.layout())physical|=b.ledge&&b.x==span->x&&b.y==span->y&&b.w==span->w;
     assert(physical);
-    enter(Canal,6130,2336);assert(j.bridgeAge==72);
+    enter(Canal,4976,2304);assert(j.bridgeAge==72);
+    for(int i=0;i<100 && m.x<5280;++i)press(.82f);
+    assert(m.x>=5280 && m.y<=2320);
+    fprintf(stderr,"Persistent canal bridge crossed under normal physics.\n");
 
     // Arrival floors connect both sides of the lower chamber; up and cast
     // use the normal controls. Opening is awarded only upon landing above.

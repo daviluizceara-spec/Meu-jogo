@@ -9,6 +9,8 @@ paths = [
 obsolete = {"fauna-art", "combat-vfx", "forgotten-art", "interativos", "npc"}
 paths = [p for p in paths if Path(p).stem not in obsolete]
 paths.extend(p.as_posix() for p in sorted(Path("assets").glob("lua-*.bin")))
+paths.append("assets/vivo-art.bin")
+paths.extend(p.as_posix() for p in sorted(Path("assets/vivo").glob("*.wav")))
 paths.extend(p.as_posix() for p in sorted(Path("assets/regions").glob("*.jpg")))
 tracks = sorted(Path("audio/nascente/efeitos").glob("*.wav"))
 if len(tracks) != 12:
@@ -29,7 +31,7 @@ rows = []
 with output.open("wb") as out:
     for name in paths:
         raw = Path(name).read_bytes()
-        mapped = name.startswith(("assets/forgotten-","assets/lua-")) or name in ("audio/runtime/score.pcm", "assets/region.bin", "assets/fauna-art.bin", "assets/fauna-sfx.bin", "assets/combat-vfx.bin", "assets/combat-sfx.bin") or name.endswith(".jpg")
+        mapped = name.startswith(("assets/forgotten-","assets/lua-","assets/vivo")) or name in ("audio/runtime/score.pcm", "assets/region.bin", "assets/fauna-art.bin", "assets/fauna-sfx.bin", "assets/combat-vfx.bin", "assets/combat-sfx.bin") or name.endswith(".jpg")
         packed = raw if mapped else zlib.compress(raw, 9)
         rows.append(
             f'    {{"{name}", {out.tell()}, {len(packed)}, {len(raw)}, {zlib.adler32(raw)}u, {str(mapped).lower()}}},'

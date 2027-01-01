@@ -80,7 +80,11 @@ struct Art {
     // Axis-aligned compositor. Decorations are rejected before pixel sampling,
     // and the whole image stays in the shared bank across adjacent rooms.
     void rect(Ink view,Frame frame,int x,int y,int wide,int tall,int alpha=256) const {
-        const auto &s=images[frame];
+        rectImage(view,images[frame],x,y,wide,tall,alpha);
+    }
+
+    static void rectImage(Ink view,const Atlas::Image &s,int x,int y,int wide,int tall,int alpha,
+                          const float *sway=nullptr,const uint32_t *silhouette=nullptr) {
         const float left=(x-view.cx)*view.zoom, top=(y-view.cy)*view.zoom;
         const float w=abs(wide)*view.zoom,h=tall*view.zoom;
         if (w<1 || h<1 || left+w<=0 || top+h<=0 || left>=width || top>=height) return;
@@ -93,12 +97,28 @@ struct Art {
             column[k]=wide<0 ? s.w-1-u : u;
         }
         for (int j=c;j<d;++j) {
-            const auto *row=s.pixels.data()+std::min(int((j-top)*dy),int(s.h)-1)*s.w;
+            const int v=std::min(int((j-top)*dy),int(s.h)-1);
+            int start=a,end=b,shift=0;
+            if(sway){
+                const float u=(j-top)/h*12;
+                const int strip=std::min(11,int(u));
+                shift=int(roundf(mix(sway[strip],sway[strip+1],u-strip)*view.zoom));
+                start=std::max(start,-shift);
+                end=std::min(end,width-shift);
+            }
+            if(silhouette){
+                const unsigned span=silhouette[v];
+                const int lo=span>>16, hi=span&65535;
+                if(lo>=hi)continue;
+                start=std::max(start,int(ceilf(left+(wide<0?s.w-hi:lo)/dx)));
+                end=std::min(end,int(ceilf(left+(wide<0?s.w-lo:hi)/dx)));
+            }
+            const auto *row=s.pixels.data()+v*s.w;
             auto *dest=view.buf+j*width;
-            for (int i=a;i<b;++i) {
+            for (int i=start;i<end;++i) {
                 const auto p=row[column[i]];
                 if (p>>24)
-                    dest[i]=(p>>24)==255 && alpha==256?p:Nascente::over(dest[i],alpha==256?p:blend2(0,p,alpha));
+                    dest[i+shift]=(p>>24)==255 && alpha==256?p:Nascente::over(dest[i+shift],alpha==256?p:blend2(0,p,alpha));
             }
         }
     }
@@ -178,14 +198,6 @@ struct Art {
         for (const auto &s:vistas[m.site]) if (s.opacity)
             foot(view,s.frame,s.x,s.y,s.w,s.h,s.opacity);
 
-        const float t=m.time;
-        auto water=[&](int x,int y,int w,int h){
-            foot(view,sample(cascata,t+x*.001f),x,y,w,h,213);
-            foot(view,sample(onda,t+x*.001f),x,y+8,w*2,64,204);
-            foot(view,sample(respingo,t+x*.001f),x,y,w,52,143);
-        };
-        if (m.site==Spring) {water(1458,1456,230,685);water(2675,2260,173,942);}
-        if (m.site==Canal) {water(1000,2496,245,1070);water(4575,2420,186,870);water(6960,3136,237,1332);}
         if (m.site==Bell) {
             for (int n=0;n<level.n;++n) if (level.points[n].kind==BellStep) {
                 const auto &point=level.points[n];
@@ -302,18 +314,6 @@ struct Art {
             foot(view,frame,a.x,nearbyFloor(level,a.x,a.y),a.w);
         }
 
-        if (m.site==Spring || m.site==Canal || m.site==Garden || m.site==Steps) {
-            bool flying=m.site==Garden || m.site==Steps;
-            int anchor=m.site==Spring?795:m.site==Canal?789:m.site==Garden?2300:2560;
-            int baseY=m.site==Spring?1456:m.site==Canal?2496:m.site==Garden?2100:1184;
-            bool startled=fabsf(m.x-anchor)<165 && fabsf(m.y-baseY)<210;
-            int x=anchor+int((flying?70:20)*sinf(t*1.1f));
-            int y=nearbyFloor(level,x,baseY);
-            Frame frame=sample(flying?mariposa_voo:m.site==Canal?lagartixa_caminhar:casquilho_caminhar,t);
-            if (flying) {x+=startled?80:0;y-=200+int(42*cosf(t*1.3f));}
-            else if (startled) frame=m.site==Canal?fauna_lagartixa_alerta:fauna_casquilho_esconde;
-            foot(view,frame,x,y,flying?36:55,0,215);
-        }
     }
 
     void foreground(Ink view,const Motion &m,bool reduced) const {

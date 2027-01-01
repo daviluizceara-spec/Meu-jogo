@@ -12,6 +12,7 @@
 #include "combat_fx_art.h"
 #include "interativos_art.h"
 #include "room_stream.h"
+#include "vivo.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -21,6 +22,7 @@ struct Room {
     Nascente props;
     Gallery gallery;
     Lua::Art lua;
+    Vivo::Art vivo;
     Scatter::Garden decor;
     Vfx::System vfx;
     CombatFeedback::Atlas combatArt;
@@ -84,7 +86,7 @@ struct Room {
         progress("02   Personagens");
         if (!npcs.load())return false;
         progress("03   Panoramas");
-        if (!gallery.load() || !interactiveArt.load() || !lua.load())return false;
+        if (!gallery.load() || !interactiveArt.load() || !lua.load() || !vivo.load())return false;
         progress("04   Nascente");
         if (!stone.load() || !props.loadProps())return false;
         progress("05   Protagonista");
@@ -225,6 +227,7 @@ struct Room {
             if (live || !stream.prime(source.site,source.sanctum)) return;
         }
         Motion m = source;
+        vivo.advance(m);
         auto *spring=stream.resident.spring.get();
         auto *guardian=stream.resident.boss.get();
         // Widen the view while retaining the original damped follow and room boundaries.
@@ -286,13 +289,18 @@ struct Room {
                 if(curve)distant=Grading::modulate(distant,curve->distant);
                 g.background(distant,curve?curve->lift:0);
                 const bool revised=Lua::panorama(m.site) && !m.sanctum;
-                if(revised) lua.scenery(g.view,m);
+                if(revised) {
+                    vivo.scenery(g.view,m);
+                    lua.scenery(g.view,m);
+                    vivo.atmosphere(g.view,m,lua,reducedGraphics);
+                }
                 else g.compose(m,journey ? &journey->journal.events : nullptr);
                 if(lit&&!m.sanctum)Light::Reflection::draw(lighting.cfg,g.view,m.site,m.time);
                 g.view=world;
                 if(revised) {
                     lua.terrain(world,m);
                     lua.props(world,m,journey,rest);
+                    vivo.life(world,m,reducedGraphics);
                     if(journey) g.landmarks(journey->journal.events,journey->memory,journey->hatchOpening);
                     Scenery::markers(world,m);
                 } else if (m.site==Ruins::Spring) {
@@ -517,7 +525,7 @@ struct Room {
         gallery.tint=lit?lighting.pal.near:0xffffff;
         if(curve)gallery.tint=Grading::modulate(gallery.tint,curve->foreground);
         if(inRegion&&!blockout&&!m.sanctum) {
-            if (Lua::panorama(m.site)) lua.foreground(ink,m,reducedGraphics);
+            if (Lua::panorama(m.site)) vivo.foreground(ink,m,reducedGraphics);
             else gallery.foreground(m);
         }
         gallery.tint=0xffffff;

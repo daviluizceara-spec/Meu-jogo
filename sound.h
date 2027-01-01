@@ -1,5 +1,6 @@
 #pragma once
 #include "audio_world.h"
+#include "vivo_sites.h"
 #include <string>
 #include <vector>
 
@@ -11,7 +12,35 @@ struct Sound {
     Audio::Wave bank[Audio::Clips], narration[4][11][2];
     std::vector<int16_t> combatBank[unsigned(CombatFeedback::Clip::Count)];
     bool combatClips=false,bossClips=false;
-    Audio::Wave bossWater;
+    Audio::Wave bossWater, habitat[5], runningWater;
+    Audio::Environment::Bed habitatBed[5];
+    int habitatNow=-1, habitatOut=-1;
+
+    void livingAmbience(const Motion &m) {
+        int next=m.sanctum?-1:Vivo::profile(m.site);
+        if(next!=habitatNow) {
+            if(habitatOut>=0 && habitatOut!=next) habitatBed[habitatOut].gain={};
+            habitatOut=habitatNow;
+            habitatNow=next;
+        }
+        if(habitatOut>=0) habitatBed[habitatOut].target={};
+        if(habitatNow<0) return;
+        auto gain=.69f*localVolume;
+        habitatBed[habitatNow].target={gain,gain};
+        for(auto &bed:world.beds) bed.target={};
+        unsigned count=0;
+        const auto *water=Vivo::waterSources(m.site,count);
+        for(unsigned i=0;i<count;++i) {
+            const auto &p=water[i];
+            const float dx=p.x-m.x;
+            const float y=limit(m.y-110,float(p.lip),float(p.basin));
+            auto where=Audio::pan(dx,y-(m.y-110),1100,!m.clearLine(m.x,m.y-110,p.x,y));
+            auto &target=world.beds[Audio::Water].target;
+            target=target+where.gain*(.32f*localVolume);
+        }
+        auto &target=world.beds[Audio::Water].target;
+        target={std::min(.62f,target.left),std::min(.62f,target.right)};
+    }
     std::vector<int16_t> bossBank[Forgotten::Sounds];
     static constexpr int length=17280;
     int16_t clips[21][length]{};
@@ -63,6 +92,10 @@ struct Sound {
         for(int i=Audio::Cave;i<=Audio::Embers;++i)
             if(bank[i].pcm)
                 bank[i].splice(i==Audio::Water?110:320);
+        constexpr const char *names[]={"assets/vivo/nascente.wav","assets/vivo/xisto.wav",
+            "assets/vivo/arquivo.wav","assets/vivo/jardim.wav","assets/vivo/santuario.wav"};
+        for(int i=0;i<5;++i) if(!habitat[i].read(names[i])) return false;
+        if(!runningWater.read("assets/vivo/agua.wav")) return false;
         loadNarration();
         combatClips=loadCombatClips();
         bossClips=loadBossClips();
@@ -448,6 +481,8 @@ struct Sound {
         lock();
         listenerX=m.x;listenerY=m.y-122;
         localVolume=limit(c.lab.volume*.01f,0,1);
+        livingAmbience(m);
+        if(m.site<0) world.beds[Audio::Water].target={};
         cues(feedback(m,c),localVolume,&m,&c);
         unlock();
     }
@@ -528,6 +563,7 @@ struct Sound {
         refreshVolumes();
         listenerX=m.x;listenerY=m.y-122;
         world.update(m,c,j,score,mixer,config);
+        livingAmbience(m);
         controls(m,c,j);
         cues(feedback(m,c),localVolume,&m,&c);
         unlock();
@@ -546,8 +582,13 @@ struct Sound {
         for(int i=0;i<count;++i){
             Audio::Stereo buses[Audio::Buses]{};
             buses[Audio::Music]=score.render();
-            for(int bed=Audio::Cave;bed<=Audio::Embers;++bed)
-                buses[Audio::Ambience]=buses[Audio::Ambience]+world.beds[bed].render(bed==Audio::Water&&arena&&bossWater.pcm?bossWater:bank[bed]);
+            for(int bed=Audio::Cave;bed<=Audio::Embers;++bed) {
+                const auto &wave=bed!=Audio::Water?bank[bed]:arena&&bossWater.pcm?bossWater:
+                                 habitatNow>=0?runningWater:bank[bed];
+                buses[Audio::Ambience]=buses[Audio::Ambience]+world.beds[bed].render(wave);
+            }
+            for(int layer:{habitatNow,habitatOut}) if(layer>=0)
+                buses[Audio::Ambience]=buses[Audio::Ambience]+habitatBed[layer].render(habitat[layer]);
             mixer.smooth();
             auto mixed=mixer.voicesSample(buses);
             regionGain=approach(regionGain,1,1.f/57600);

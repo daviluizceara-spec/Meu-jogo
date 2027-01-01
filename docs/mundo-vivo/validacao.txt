@@ -1,0 +1,32 @@
+Travessia 01.63 (Linux, C++ compositor, 1920 × 1080, câmera em movimento)
+NASCENTE first 33.08 ms p50 7.30 ms p95 8.24 ms max 21.72 ms over 1/120
+CANAL first 10.58 ms p50 7.17 ms p95 7.96 ms max 8.34 ms over 0/120
+ABISMO first 47.19 ms p50 6.90 ms p95 7.74 ms max 23.63 ms over 1/120
+JARDIM first 51.05 ms p50 8.27 ms p95 8.78 ms max 10.07 ms over 0/120
+CORO first 36.58 ms p50 9.59 ms p95 10.50 ms max 17.81 ms over 1/120
+VIGILIA first 39.82 ms p50 6.90 ms p95 7.73 ms max 8.83 ms over 0/120
+SANTUARIO first 95.78 ms p50 6.60 ms p95 7.57 ms max 11.65 ms over 0/120
+
+Travessia 01.64, mesmo roteiro
+NASCENTE first 28.87 ms p50 8.08 ms p95 8.76 ms max 30.52 ms over 1/120
+CANAL first 11.80 ms p50 7.22 ms p95 7.53 ms max 8.28 ms over 0/120
+ABISMO first 53.26 ms p50 8.01 ms p95 8.43 ms max 14.95 ms over 0/120
+JARDIM first 38.21 ms p50 9.84 ms p95 10.67 ms max 11.86 ms over 0/120
+CORO first 38.59 ms p50 10.94 ms p95 12.13 ms max 18.08 ms over 1/120
+VIGILIA first 41.06 ms p50 8.18 ms p95 8.40 ms max 8.62 ms over 0/120
+SANTUARIO first 110.27 ms p50 7.83 ms p95 8.15 ms max 25.51 ms over 1/120
+
+Dez salas e passagens na 01.64
+01-Nascente load 17.98 p50 8.54 p95 9.02 ms
+02-Atrio load 15.59 p50 9.04 p95 9.52 ms
+03-Ponte load 13.28 p50 9.87 p95 14.12 ms
+04-Abismo load 12.12 p50 9.07 p95 9.44 ms
+05-Arquivo load 24.23 p50 10.10 p95 11.45 ms
+06-Canal load 14.30 p50 7.21 p95 7.59 ms
+07-Jardim load 18.46 p50 9.45 p95 9.91 ms
+08-Coro load 21.17 p50 13.38 p95 18.99 ms
+09-Vigilia load 31.30 p50 8.05 p95 8.51 ms
+10-Santuario load 81.63 p50 7.77 p95 8.24 ms
+29 configured directed room passages streamed and committed | slowest 160.03 ms
+Lua shared 42131576 bytes | largest regional bundle 46640956 bytes
+Ten rooms, one habitat plus one outgoing during crossfade, no water target in dry rooms, paused clock. Mixer peak 14082/32767

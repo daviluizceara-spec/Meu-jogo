@@ -23,7 +23,7 @@ constexpr Definition catalog[] = {
     {Vertical,0,Blade,-1,"Cortes da Presilha","Libera cortes direcionais, sequência terrestre e ataque carregado."},
     {Wall,0,Movement,-1,"Âncora do Sino","Encoste numa parede em queda. Salte de novo para se afastar."},
     {Pogo,Vertical,Blade,-1,"Retorno do Eco","Acerte um alvo abaixo durante a queda para ganhar altura."},
-    {Rope,0,Movement,-1,"Corda do Peregrino","Aponte para um anel e pressione F ou L1. Cima e baixo ajustam o alcance. Pressione de novo para soltar."},
+    {Rope,0,Movement,-1,"Corda do Peregrino","F ou L1 lança e solta. Cima e baixo regulam a corda."},
     {DoubleDash,Dash,Movement,-1,"Selo do Guardião","Um segundo impulso aéreo antes de tocar o chão."},
     {Wind,Dash,Charm,0,"Vento da Fenda","O dash recarrega mais cedo."},
     {Glass,0,Charm,1,"Vidro ressonante","Concentre o Lume por menos tempo para curar."},

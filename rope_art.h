@@ -111,8 +111,9 @@ struct Art {
         const auto tip=line.tip({grip.x,grip.y});
         const float tension=line.phase==Swing||line.phase==Pulling?1.f:.60f;
         const auto point=curve<28>(grip,{tip.x,tip.y},30,m.time*10,tension);
-        for(unsigned i=0;i+1<point.size();++i) {
-            const V a=point[i],b=point[i+1],v=b-a;
+        const unsigned pieces=unsigned(limit(ceilf(len(V{tip.x,tip.y}-grip)/31.f),1,28));
+        for(unsigned i=0;i<pieces;++i) {
+            const V a=point[i*28/pieces],b=point[(i+1)*28/pieces],v=b-a;
             const V mid=(a+b)*.5f;
             const float distance=len(v);
             if(distance>.5f)stamp(ink,corda_segmento,{mid.x,mid.y},distance+1.7f,atan2f(v.y,v.x));

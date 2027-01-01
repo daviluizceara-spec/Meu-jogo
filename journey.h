@@ -308,8 +308,8 @@ struct Journey {
                 if(remember({Rope::crossing})) {gateAge=1;barriers(m);announce("O selo do santuário cedeu");}
                 else if(!ropeNote){announce("Falha ao salvar o selo. Volte ao apoio.");ropeNote=180;}
             } else if(!ropeNote && m.y>1400 && fabsf(m.x-820)<310){
-                announce(m.knows(Abilities::Rope)?"Prenda no anel, recolha a corda e pouse no patamar":
-                         "O carretel dos peregrinos está no Átrio do Sino");
+                announce(m.knows(Abilities::Rope)?"Recolha a corda até o patamar":
+                         "A corda está no Átrio do Sino");
                 ropeNote=360;
             }
         }

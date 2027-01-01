@@ -91,6 +91,7 @@ int main(int argc,char **argv) {
     auto mark=level(Shrine).find(Throne);
     assert(mark&&canRest(Shrine));
     j.flags=Clasp;
+    j.journal.events.insert(Rope::crossing);
     j.enter(c,m,Shrine,mark->x-71,mark->y,true);
     j.fade=0;
     for(int k=0;k<220;++k) {

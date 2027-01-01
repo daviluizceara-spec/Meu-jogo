@@ -1,0 +1,2 @@
+docs/corda/Travessia-166-corda.exe filter=lfs diff=lfs merge=lfs -text
+docs/corda/Travessia-166-corda.pkg filter=lfs diff=lfs merge=lfs -text

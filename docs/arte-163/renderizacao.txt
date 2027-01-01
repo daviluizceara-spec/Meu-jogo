@@ -1,0 +1,12 @@
+01-Nascente load 18.54 p50 7.28 p95 8.49 ms
+02-Atrio load 16.67 p50 8.10 p95 8.64 ms
+03-Ponte load 13.75 p50 8.60 p95 9.44 ms
+04-Abismo load 10.42 p50 8.06 p95 14.28 ms
+05-Arquivo load 32.91 p50 8.89 p95 9.65 ms
+06-Canal load 15.38 p50 6.24 p95 6.96 ms
+07-Jardim load 20.07 p50 8.52 p95 8.92 ms
+08-Coro load 22.99 p50 12.01 p95 12.93 ms
+09-Vigilia load 27.98 p50 7.32 p95 7.86 ms
+10-Santuario load 84.74 p50 7.17 p95 8.96 ms
+29 configured directed room passages streamed and committed | slowest 154.20 ms
+Lua shared 42131576 bytes | largest regional bundle 46640956 bytes

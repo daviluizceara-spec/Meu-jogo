@@ -1,0 +1,15 @@
+NASCENTE first 77.38 ms p50 10.39 ms p95 11.07 ms max 51.95 ms over 1/120
+CANAL first 13.77 ms p50 5.38 ms p95 6.18 ms max 6.60 ms over 0/120
+ABISMO first 39.99 ms p50 6.53 ms p95 7.85 ms max 36.72 ms over 2/120
+JARDIM first 37.60 ms p50 11.44 ms p95 12.69 ms max 15.19 ms over 0/120
+CORO first 36.56 ms p50 9.44 ms p95 10.55 ms max 19.34 ms over 1/120
+VIGILIA first 38.89 ms p50 8.23 ms p95 10.83 ms max 14.38 ms over 0/120
+SANTUARIO first 112.81 ms p50 6.91 ms p95 7.34 ms max 7.86 ms over 0/120
+
+NASCENTE first 32.36 ms p50 7.67 ms p95 8.86 ms max 12.07 ms over 0/120
+CANAL first 10.57 ms p50 7.16 ms p95 8.66 ms max 10.06 ms over 0/120
+ABISMO first 76.70 ms p50 7.00 ms p95 8.51 ms max 13.84 ms over 0/120
+JARDIM first 48.77 ms p50 8.41 ms p95 9.13 ms max 10.59 ms over 0/120
+CORO first 35.74 ms p50 9.92 ms p95 11.62 ms max 27.07 ms over 2/120
+VIGILIA first 49.19 ms p50 7.29 ms p95 8.09 ms max 12.38 ms over 0/120
+SANTUARIO first 96.23 ms p50 6.74 ms p95 7.52 ms max 16.35 ms over 0/120

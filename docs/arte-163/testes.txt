@@ -1,0 +1,46 @@
+
+boss_test
+Seis padrões espelhados, esquivas com técnicas básicas, projétil bloqueado, 26 golpes, duas fases, recompensa única e checkpoint reaberto.
+
+fauna_test
+3 espécies: ambos os lados, dano, derrota, bordas, câmera, projétil e áudio OK. Pico: 14078/32767
+
+npc_test
+Scene init 326.5 ms
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+SDL virtual controller: conversation, hold, choice, journal, cancel, disconnect OK
+Priority: dock, nearby threat OK
+All anchors with no unlocks and with all regional unlocks OK
+Bank load 3.04 ms, art 3764116 bytes, CPU draw world 7.25 ms, conversation 8.04 ms
+Peregrino Velado: branches, cancellation, retry, idempotence and reload OK, bank 1365264 bytes
+Bank load 20.35 ms, art 3919564 bytes, CPU draw world 7.79 ms, conversation 8.05 ms
+O Arquivista: branches, cancellation, retry, idempotence and reload OK, bank 1520712 bytes
+Bank load 24.43 ms, art 3670924 bytes, CPU draw world 8.87 ms, conversation 8.68 ms
+Jardineira do Silêncio: branches, cancellation, retry, idempotence and reload OK, bank 1272072 bytes
+Bank load 26.83 ms, art 3967924 bytes, CPU draw world 5.00 ms, conversation 5.47 ms
+Barqueiro Sem Nome: branches, cancellation, retry, idempotence and reload OK, bank 1569072 bytes
+176 runtime rule combinations OK
+44 nodes, 75 pages; 13 anchors; named save, all 17 quest states, victory OK
+
+combat_rebuild_test
+Combos in both directions, campaign gates, charge, locomotion, evade boundaries, buffered riposte and training hazard OK
+
+interface_test
+SDL virtual pad: hold, settings, control guide, credits, pause, map, journal, replay, return, cancel, failed restart, backup and reset OK
+Music, effects, master and cinematic master gain OK
+UI load 26.65 ms
+HUD draw avg 0.097 ms (headless)
+Title composition avg 0.430 ms; resident menu backgrounds 16588800 bytes
+HUD 5/6/8 HP, 0..6 Lume, map, defeat and both phases rendered
+
+Canal no teste de alcance, antes e depois
+ruins_test.log:108240 reachable room, ability and quest states: home, boss, sealed chamber and all rewards remain reachable
+ruins_test.log:bad 1808,448 -> 6384,2064
+ruins_test.log:CANAL 31 surfaces, 60 missing paths
+ruins-baseline.log:108240 reachable room, ability and quest states: home, boss, sealed chamber and all rewards remain reachable
+ruins-baseline.log:bad 1808,448 -> 6384,2064
+ruins-baseline.log:CANAL 31 surfaces, 60 missing paths
+
+Inventário de interativos, antes e depois
+interativos_test.log:interativos_test: tools/interativos_test.cpp:46: int main(int, char**): Assertion `present==int(sizeof Interactive::placements/sizeof *Interactive::placements)' failed.
+interativos-baseline.log:interativos-baseline: /dev/shm/trav161/lua-baseline/tools/interativos_test.cpp:46: int main(int, char**): Assertion `present==int(sizeof Interactive::placements/sizeof *Interactive::placements)' failed.

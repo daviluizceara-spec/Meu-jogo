@@ -19,6 +19,7 @@ struct Discovery {
     }
 };
 constexpr Discovery discoveries[] = {
+    {Bell,RopeGift,0,Abilities::Rope,"Recolher a corda do peregrino"},
     {Spring,Hint,0,Abilities::Dash,"Inspecionar o fio da corrente"},
     {Steps,Launch,0,Abilities::Dash,"Inspecionar o impulso"},
     {Steps,Hint,1,Abilities::Vertical,"Ler a marca do calcário"}

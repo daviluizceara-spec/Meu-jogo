@@ -72,7 +72,7 @@ enum Feature {
     Crystal,
     Resonator,
     Landmark,
-    EsporoSpawn,
+    EsporoSpawn, RopeGift, RopeAnchor, RopePull, RopeBridge, RopeGate, RopeLoot,
     Moth=CascoSpawn, Jelly=JuncoSpawn // historical route test aliases
 };
 enum Side { Inside, Left, Right, Top, Bottom };

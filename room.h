@@ -13,6 +13,7 @@
 #include "room_stream.h"
 #include "vivo.h"
 #include "fauna_art.h"
+#include "rope_art.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -23,6 +24,7 @@ struct Room {
     Gallery gallery;
     Lua::Art lua;
     Vivo::Art vivo;
+    Rope::Art ropeArt;
     Scatter::Garden decor;
     Vfx::System vfx;
     CombatFeedback::Atlas combatArt;
@@ -85,7 +87,7 @@ struct Room {
         progress("02   Personagens");
         if (!npcs.load())return false;
         progress("03   Panoramas");
-        if (!gallery.load() || !interactiveArt.load() || !lua.load() || !vivo.load())return false;
+        if (!gallery.load() || !interactiveArt.load() || !lua.load() || !vivo.load() || !ropeArt.load())return false;
         progress("04   Nascente");
         if (!stone.load() || !props.loadProps())return false;
         progress("05   Protagonista");
@@ -301,6 +303,7 @@ struct Room {
                     lua.terrain(world,m);
                     lua.props(world,m,journey,rest);
                     vivo.life(world,m,reducedGraphics);
+                    if(journey)ropeArt.world(world,m,*journey);
                     if(journey) g.landmarks(journey->journal.events,journey->memory,journey->hatchOpening);
                     Scenery::markers(world,m);
                 } else if (m.site==Ruins::Spring) {
@@ -504,7 +507,7 @@ struct Room {
             combatArt.draw(ink,m,*fight,vfx.cfg.quality,lighting.cfg,true);
             if (inRegion && m.grounded)
                 Nascente::lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
-            lua.hero(actor,ink,m,*fight,journey ? &journey->heroAnimation : nullptr,actorScale,ambient,source.face);
+            if(!journey||!ropeArt.actor(ink,m,journey->rope,ambient))lua.hero(actor,ink,m,*fight,journey ? &journey->heroAnimation : nullptr,actorScale,ambient,source.face);
             Hud::petals(ink, m, fight->life);
             ink.recoil(m);
             if (combatArt.ready && vfx.cfg.quality)

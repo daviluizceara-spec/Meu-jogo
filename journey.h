@@ -1,5 +1,6 @@
 #pragma once
 #include "fauna.h"
+#include "rope.h"
 #include "actor.h"
 #include "journal.h"
 #include "passage.h"
@@ -17,6 +18,8 @@ struct Journey {
     std::set<int> visits;
     std::vector<unsigned char> defeated;
     Fauna::Field wild{0};
+    Rope::Line rope;
+    int bridgeAge=0, ropeNote=0, gateAge=0;
     bool visited(int id) const { return visits.count(id) != 0; }
     int banner=0, bellKick=0, bellCooldown=0;
     int timer = 0, note = 0, toast = 0, toastSpan=300;
@@ -41,7 +44,7 @@ struct Journey {
         m.twinDash = m.knows(Abilities::DoubleDash);
         m.swift = m.knows(Abilities::Wind);
         c.life.quick = m.knows(Abilities::Glass);
-        c.life.reserve = Progression::maxLume(found);
+        c.life.reserve = Progression::maxLume(found)+int(journal.events.count(Rope::springLoot));
         c.life.add(0);
     }
     const Progression::Discovery *nearAbility(const Motion &m) const {
@@ -67,10 +70,16 @@ struct Journey {
         auto definition = Abilities::definition(power);
         if (!definition || (found & power) || (found & definition->needs) != definition->needs ||
             !(power & Abilities::saved)) return;
+        if(power==Abilities::Rope){
+            if(!journal.commit(checkpoint,flags,journal.current.story(),learned|power,journal.current.inactive())){
+                announce("Falha ao salvar a corda. Tente novamente.");
+                return;
+            }
+        }
         learned |= power;
         abilities(c,m);
         reveal(c,power);
-        store(m);
+        if(power!=Abilities::Rope)store(m);
     }
     void reward(Combat &c, Motion &m, int bit, const char *text) {
         if (flags & bit) return;
@@ -152,7 +161,7 @@ struct Journey {
     }
     Ruins::Side direction=Ruins::Inside;
     int blendTime()const {return crossing?0:fade;}
-    Block arena[Ruins::Level::maxBlocks + 2];
+    Block arena[Ruins::Level::maxBlocks + 4];
     void begin(Combat &c, Motion &m, const char *folder) {
         journal.open(folder);
         enterSaved(c,m);
@@ -207,6 +216,10 @@ struct Journey {
         auto &l = level(id);
         if (defeated.size() != world().levels.size()) defeated.resize(world().levels.size(), 0);
         wild=Fauna::Field(0);
+        rope={};
+        bridgeAge=journal.events.count(Rope::bridge)?72:0;
+        gateAge=sealOpen()?42:0;
+        ropeNote=0;
         if (battle)
             fight(c, m, l);
         else {
@@ -236,7 +249,7 @@ struct Journey {
             life.released = false;
             c.life = life;
         } else {
-            int hearts = Progression::maxHealth(known());
+            int hearts = Progression::maxHealth(known())+int(journal.events.count(Rope::canalLoot));
             if (c.lab.capacity < hearts)
                 c.lab.capacity = hearts;
             c.life.reset(c.lab.capacity);
@@ -251,19 +264,66 @@ struct Journey {
         visits.insert(id);
         journal.visited=visits;
     }
+    bool sealOpen() const {
+        return journal.events.count(Rope::crossing)||journal.events.count(Guardian::seen)||
+               journal.events.count(Guardian::defeated)||(flags&Ruins::Victory)||
+               (journal.current.revision && journal.current.rest==Ruins::Shrine &&
+                !(journal.current.powers()&Abilities::Rope));
+    }
     void barriers(Motion &m){
         if(m.sanctum) return;
         const auto &l=Ruins::level(m.site);
         const bool wall=interactives.closed();
         const bool hatch=specialSite==Special::Colosso && !journal.events.count(Special::shortcut);
+        const auto *gate=gateAge>=42?nullptr:l.find(Ruins::RopeGate);
+        const auto *span=bridgeAge>=72?l.find(Ruins::RopeBridge):nullptr;
         m.terrain={l.count,l.blocks};
-        if(hatch || wall){
+        if(hatch || wall || gate || span){
             std::copy_n(l.blocks,l.count,arena);
             int count=l.count;
             if(wall) arena[count++]=interactives.barrier();
             if(hatch) arena[count++]=Special::hatch;
+            if(gate){
+                const int raised=int(gate->h*Motion::ease(gateAge/42.f));
+                arena[count++]={gate->x-gate->w/2,gate->y-gate->h-raised,gate->w,gate->h,false};
+            }
+            if(span)arena[count++]={span->x,span->y,span->w,span->h,true};
             m.terrain={count,arena};
         }
+    }
+    void ropeEvents(Combat &c,Motion &m,bool use) {
+        if(ropeNote) --ropeNote;
+        const auto &level=Ruins::level(m.site);
+        if(rope.tug){
+            rope.tug=false;
+            if(!journal.events.count(Rope::bridge)){
+                if(remember({Rope::bridge})) {bridgeAge=1;announce("A ponte do contrapeso foi solta");}
+                else announce("Falha ao salvar o atalho. Puxe novamente.");
+            }
+        }
+        if(bridgeAge>0&&bridgeAge<72&&++bridgeAge==72)barriers(m);
+        if(gateAge>0&&gateAge<42){++gateAge;barriers(m);}
+        if(m.site==Ruins::Shrine&&!sealOpen()){
+            if(rope.used&1 && m.grounded && fabsf(m.y-1184)<5 && m.x>=748 && m.x<=894){
+                if(remember({Rope::crossing})) {gateAge=1;barriers(m);announce("O selo do santuário cedeu");}
+                else if(!ropeNote){announce("Falha ao salvar o selo. Volte ao apoio.");ropeNote=180;}
+            } else if(!ropeNote && m.y>1400 && fabsf(m.x-820)<310){
+                announce(m.knows(Abilities::Rope)?"Prenda no anel, recolha a corda e pouse no patamar":
+                         "O carretel dos peregrinos está no Átrio do Sino");
+                ropeNote=360;
+            }
+        }
+        auto loot=level.find(Ruins::RopeLoot);
+        if(!use||!loot||!m.grounded||m.stun||fabsf(m.x-loot->x)>120||fabsf(m.y-loot->y)>4)return;
+        const unsigned required=m.site==Ruins::Spring?2:12;
+        if((rope.used&required)!=required||journal.events.count(loot->key))return;
+        if(!remember({loot->key.c_str()})){announce("Falha ao salvar o depósito. Tente novamente.");return;}
+        if(m.site==Ruins::Canal){
+            if(c.lab.capacity<Vitality::slots)++c.lab.capacity;
+            if(c.life.maximum<Vitality::slots){++c.life.maximum;++c.life.hp;}
+            announce("Pena do aqueduto");
+        }
+        else {abilities(c,m);c.life.add(1);announce("Lume do reservatório");}
     }
     bool remember(std::initializer_list<const char *> states){
         const char *added[4]={};
@@ -542,11 +602,17 @@ struct Journey {
         }
         float lastY=m.y;
         const int cleared=wild.cleared;
+        const bool readyRope=!m.sanctum&&!book.open()&&!c.freeze;
+        if(readyRope)rope.prepare(m,in,c,cut,level(m.site),wild);
         const bool frozen=c.freeze>0;
         c.step(m,in,cut,m.sanctum?nullptr:+[](void *ctx,Combat &combat,Motion &hero,Blade blade){
             auto &field=*static_cast<Fauna::Field *>(ctx);
             field.tick(combat,hero,blade);
         },&wild);
+        if(readyRope) {
+            rope.step(m,in,wild);
+            ropeEvents(c,m,use);
+        }
         if(!frozen&&!book.open()&&!m.sanctum&&c.life.alive()&&interactives.step(m,c,&c.feedback)){
             flags|=Discovered;
             barriers(m);
@@ -583,7 +649,7 @@ struct Journey {
             }
             return;
         }
-        if(m.site==Shrine && !journal.events.count(Guardian::core)) {
+        if(m.site==Shrine && gateAge>=42 && sealOpen() && !journal.events.count(Guardian::core)) {
             const auto *threshold=level(Shrine).find(Throne);
             if(threshold && m.x>=threshold->x+24 && fabsf(m.y-threshold->y)<65 && m.vx>20) {
                 checkpoint=Shrine;

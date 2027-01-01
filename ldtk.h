@@ -256,12 +256,12 @@ inline bool populate(World &map, V root) {
                                    "Objetivo",   "Limiar",   "PisoDuelo", "Guardiao",   "CascoDeVertente", "SaltadorDeJunco",
                                    "Marco",      "Segredo",  "Chegada",   "Balsa",      "Guincho", "Retorno",
                                    "Pluma",      "Badalo",   "Sino",      "Impulso",    "Pouso",   "Vidro",
-                                   "Ressonador", "Farol", "Esporideo"};
+                                   "Ressonador", "Farol", "Esporideo", "Carretel", "AnelDeCorda", "TensorDeCorda", "PonteDeCorda", "PortaoDeCorda", "DepositoDeCorda"};
             auto type = e["__identifier"];
             int f = 0;
-            while (f <= EsporoSpawn && !type.eq(types[f]))
+            while (f <= RopeLoot && !type.eq(types[f]))
                 ++f;
-            if (f > EsporoSpawn)
+            if (f > RopeLoot)
                 continue;
             if ((f == Seat || f == Start || f == Throne || f == Boss ||
                  f == Floor) &&
@@ -344,7 +344,13 @@ inline bool populate(World &map, V root) {
                 p.state = e.field("Estado").str();
                 if (!p.state.empty() && !validKey(p.state)) return false;
             }
-            if (f != Floor && !l.supports(p.x, p.y))
+            if(f>=RopeGift) {
+                p.key=e.field("Nome").str();
+                if(!validKey(p.key))return false;
+                for(int k=0;k+1<l.n;++k)
+                    if(l.points[k].kind==f && l.points[k].key==p.key)return false;
+            }
+            if (f != Floor && f!=RopeAnchor && f!=RopePull && f!=RopeGate && f!=RopeBridge && !l.supports(p.x, p.y))
                 return false;
         }
     }

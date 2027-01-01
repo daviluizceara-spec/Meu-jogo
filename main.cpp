@@ -319,6 +319,7 @@ struct Game {
         SDL_free(to);
     }
     bool movementRange(Controls &keys,bool &done){
+        keys.ropeGameplay=false;
         MovementRange::Trial trial;
         HeroAnimation::Review review;
         CombatRange::Trial sparring;
@@ -765,6 +766,7 @@ struct Game {
                 continue;
             }
             controls.modal=journey.book.open();
+            controls.ropeGameplay=m.site>=0 && !m.sanctum && m.knows(Abilities::Rope);
             auto input = poll(controls, show, done, &combat.lab);
             room.npcs.gamepad=controls.padMode;
             if(controls.modal && (done || controls.menu)) controls.talk.cancel=true;
@@ -833,7 +835,8 @@ struct Game {
                 journey.step(combat, m, input, controls.request, controls.use);
                 controls.use = false;
                 controls.request = Cut::None;
-                input.tap = input.dash = input.hurt = input.evade = false;
+                input.tap = input.dash = input.hurt = input.evade = input.rope = false;
+                controls.ropePending=false;
             }
             if(lastFrame==clock.frame(now))continue;
             lastFrame=clock.frame(now);

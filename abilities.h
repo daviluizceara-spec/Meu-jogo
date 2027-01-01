@@ -5,9 +5,9 @@ using Mask = unsigned;
 enum Power : Mask {
     Dash = 1u << 0, Vertical = 1u << 1, Wall = 1u << 2, Pogo = 1u << 3,
     Veteran = 1u << 4, DoubleDash = 1u << 5, Wind = 1u << 6, Glass = 1u << 7,
-    Echo = 1u << 8, Well = 1u << 9, Feather = 1u << 10, Plume = 1u << 11
+    Echo = 1u << 8, Well = 1u << 9, Feather = 1u << 10, Plume = 1u << 11, Rope = 1u << 12
 };
-constexpr Mask saved = Dash | Vertical | Wall | Pogo | Veteran;
+constexpr Mask saved = Dash | Vertical | Wall | Pogo | Veteran | Rope;
 constexpr Mask legacy = Dash | Vertical | Wall | Veteran;
 constexpr Mask moves = Dash | Vertical | Wall | Pogo | DoubleDash;
 enum Kind { Movement, Blade, Lume, Charm, Health };
@@ -23,6 +23,7 @@ constexpr Definition catalog[] = {
     {Vertical,0,Blade,-1,"Cortes da Presilha","Libera cortes direcionais, sequência terrestre e ataque carregado."},
     {Wall,0,Movement,-1,"Âncora do Sino","Encoste numa parede em queda. Salte de novo para se afastar."},
     {Pogo,Vertical,Blade,-1,"Retorno do Eco","Acerte um alvo abaixo durante a queda para ganhar altura."},
+    {Rope,0,Movement,-1,"Corda do Peregrino","Aponte para um anel e pressione F ou L1. Cima e baixo ajustam o alcance. Pressione de novo para soltar."},
     {DoubleDash,Dash,Movement,-1,"Selo do Guardião","Um segundo impulso aéreo antes de tocar o chão."},
     {Wind,Dash,Charm,0,"Vento da Fenda","O dash recarrega mais cedo."},
     {Glass,0,Charm,1,"Vidro ressonante","Concentre o Lume por menos tempo para curar."},

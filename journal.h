@@ -37,17 +37,20 @@ constexpr const char *story[] = {
     "arquivista.aceita", "arquivista.concluida", "jardineira.aceita",
     "jardineira.concluida", "barqueiro.aceita", "barqueiro.concluida"
 };
-constexpr const char *power[] = {"dash", "cortes", "parede", "pogo", "reserva"};
+constexpr const char *power[] = {"dash", "cortes", "parede", "pogo", "reserva", nullptr, nullptr, nullptr,
+                                nullptr, nullptr, nullptr, nullptr, "corda"};
 constexpr const char *inactive[] = {"vento", "vidro", "eco"};
 template<size_t N> unsigned project(const Ruins::WorldEvents &keys, const char *const (&ids)[N]) {
     unsigned bits = 0;
     for (size_t i = 0; i < N; ++i)
-        if (keys.count(ids[i])) bits |= 1u << i;
+        if (ids[i] && keys.count(ids[i])) bits |= 1u << i;
     return bits;
 }
 template<size_t N> void update(Ruins::WorldEvents &keys, const char *const (&ids)[N], unsigned bits) {
     for (size_t i = 0; i < N; ++i)
-        if (bits & (1u << i)) keys.insert(ids[i]); else keys.erase(ids[i]);
+        if (ids[i]) {
+            if (bits & (1u << i)) keys.insert(ids[i]); else keys.erase(ids[i]);
+        }
 }
 }
 

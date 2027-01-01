@@ -9,7 +9,7 @@ paths = [
 obsolete = {"fauna-art", "combat-vfx", "forgotten-art", "interativos", "npc"}
 paths = [p for p in paths if Path(p).stem not in obsolete]
 paths.extend(p.as_posix() for p in sorted(Path("assets").glob("lua-*.bin")))
-paths.append("assets/vivo-art.bin")
+paths.extend(("assets/vivo-art.bin","assets/corda.bin"))
 paths.extend(p.as_posix() for p in sorted(Path("assets/vivo").glob("*.wav")))
 paths.extend(p.as_posix() for p in sorted(Path("assets/regions").glob("*.jpg")))
 tracks = sorted(Path("audio/nascente/efeitos").glob("*.wav"))

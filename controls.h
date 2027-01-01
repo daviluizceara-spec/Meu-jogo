@@ -3,7 +3,7 @@
 #include "story.h"
 struct LabButtons {
     Cut request = Cut::None;
-    bool reset = false, swap = false, use = false;
+    bool reset = false, swap = false, use = false, ropePending = false, ropeGameplay = false;
     bool menu = false, captions = false;
     unsigned prev = 0;
     Tale::Command talk;
@@ -24,10 +24,11 @@ struct LabButtons {
         Reset = 512,
         Swap = 1024,
         Heal = 2048,
-        Use = 4096, Diary = 8192
+        Use = 4096, Diary = 8192, RopeCast = 16384
     };
     Input route(Input in, unsigned buttons, Settings *lab, bool quick = false) {
         in.down=(buttons & Down)!=0;
+        in.up=(buttons & Up)!=0;
         reset = swap = use = false;
         request = Cut::None;
         unsigned pressed = buttons & ~prev;
@@ -39,7 +40,7 @@ struct LabButtons {
               bool(escape || (pressed&Hurt) || in.hurt),bool(pressed&Up),bool(pressed&Down),
               bool(tab || (pressed&Diary) || (modal && (pressed&Panel))),lost};
         jumpDown=in.jump;
-        if(modal) return {};
+        if(modal){ropePending=false;return {};}
         reset = pressed & Reset;
         swap = pressed & Swap;
         if (!lab)
@@ -48,6 +49,8 @@ struct LabButtons {
             lab->open = !lab->open;
         if (pressed & Debug)
             lab->boxes = !lab->boxes;
+        ropePending|=bool(pressed & RopeCast);
+        in.rope=ropePending;
         in.dash |= bool(pressed & Dash);
         in.hurt |= bool(pressed & Hurt);
         in.attackHeld = (buttons & Attack) != 0;
@@ -64,6 +67,7 @@ struct LabButtons {
             if (pressed & Right)
                 lab->change(1);
             in.axis = 0;
+            in.rope=ropePending=false;
             return in;
         }
         in.evade = in.hurt;
@@ -130,7 +134,7 @@ struct Controls : LabButtons {
         unsigned buttons = (b & ORBIS_PAD_BUTTON_R2 ? Diary : 0) | (b & ORBIS_PAD_BUTTON_L3 ? Reset : 0) | (b & ORBIS_PAD_BUTTON_R3 ? Swap : 0) |
                            (b & ORBIS_PAD_BUTTON_R1 ? Dash : 0) | (b & ORBIS_PAD_BUTTON_CIRCLE ? Hurt : 0) |
                            (b & ORBIS_PAD_BUTTON_L2 ? Heal : 0) | (b & ORBIS_PAD_BUTTON_SQUARE ? Attack : 0) |
-                           (b & ORBIS_PAD_BUTTON_L1 ? Debug : 0) |
+                           (b & ORBIS_PAD_BUTTON_L1 ? (ropeGameplay && !(b & ORBIS_PAD_BUTTON_TRIANGLE) ? RopeCast : Debug) : 0) |
                            (b & ORBIS_PAD_BUTTON_TRIANGLE ? Panel : 0) |
                            (dir < 0   ? Left
                             : dir > 0 ? Right
@@ -280,7 +284,8 @@ struct Controls : LabButtons {
             (key[SDL_SCANCODE_H] || pressed(SDL_CONTROLLER_BUTTON_B) ? Hurt : 0) |
             (key[SDL_SCANCODE_J] || pressed(SDL_CONTROLLER_BUTTON_X) ? Attack : 0) |
             (key[SDL_SCANCODE_F1] || pressed(SDL_CONTROLLER_BUTTON_Y) ? Panel : 0) |
-            (key[SDL_SCANCODE_F2] || pressed(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) ? Debug : 0) |
+            (key[SDL_SCANCODE_F2] || (!ropeGameplay && pressed(SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) ? Debug : 0) |
+            (key[SDL_SCANCODE_F] || (ropeGameplay && pressed(SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) ? RopeCast : 0) |
             ((key[SDL_SCANCODE_UP] || key[SDL_SCANCODE_W] || pressed(SDL_CONTROLLER_BUTTON_DPAD_UP) ||
               vertical < -16000)
                  ? Up

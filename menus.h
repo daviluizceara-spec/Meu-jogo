@@ -159,7 +159,7 @@ struct Menus {
         case Abilities::Vertical: case Abilities::Pogo: return Sword;
         case Abilities::Wind: return Leaf;
         case Abilities::Glass: return Crystal;
-        case Abilities::Echo: return Ring;
+        case Abilities::Echo: case Abilities::Rope: return Ring;
         case Abilities::Well: return Drop;
         default: return Feather;
         }
@@ -183,10 +183,10 @@ struct Menus {
         if(category==0) for(int i=0;i<4;++i) n+=bool(landmarkRelics&(1u<<i));
         return n;
     }
-    static constexpr int skillCount=5;
+    static constexpr int skillCount=6;
     int settingsCount() const {return guideRow+2+(root==Pause);}
     static SDL_Rect skillBox(int k) {
-        const SDL_Point positions[]={{642,523},{877,376},{386,388},{879,682},{389,725}};
+        const SDL_Point positions[]={{642,523},{877,376},{386,388},{879,682},{389,725},{875,727}};
         return {positions[k].x-72,positions[k].y-72,144,144};
     }
     Menus(bool title, bool saved, bool map = false)
@@ -543,6 +543,13 @@ struct Menus {
                         int lastY=std::min(a.y+a.h-6,a.y+int((b.y+b.h)*scale));
                         paint(bx,by,lastX-bx,lastY-by,b.ledge?0x536f87:0x172634);
                     }
+                for(int k=0;k<l.n;++k){
+                    auto &p=l.points[k];
+                    if((p.kind!=RopeAnchor || !m.knows(Abilities::Rope))&&
+                       (p.kind!=RopeBridge||!j.journal.events.count(Rope::bridge)))continue;
+                    int x=a.x+int(p.x*scale),y=a.y+int(p.y*scale);
+                    if(x>=left+12&&x<right-12&&y>=top+12&&y<bottom-12)u.stamp(Ring,x,y,185);
+                }
                 if(i==j.checkpoint){
                     auto rest=l.find(Seat);
                     if(rest){

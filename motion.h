@@ -24,6 +24,7 @@ struct Input {
     bool dash = false, hurt = false, heal = false, down = false;
     bool attackHeld = false, evade = false;
     float evadeVelocity = 0;
+    bool rope=false, up=false, swinging=false;
 };
 struct Locomotion {
     int speed=600, groundAccel=7800, groundBrake=9200, groundTurn=12000;
@@ -429,7 +430,7 @@ struct Motion {
             }
             wallGrace = 0;
         }
-        if (!stun && !kickAge && !held && vy < -feel.jumpCut)
+        if (!input.swinging && !stun && !kickAge && !held && vy < -feel.jumpCut)
             vy = -feel.jumpCut;
         if (!stun && !cooldown && !takeoff && dashBuffer && (grounded || !airUsed || (twinDash && !secondUsed))) {
             dashFace = fabsf(input.axis) > .15f ? (input.axis > 0 ? 1 : -1) : face;
@@ -453,6 +454,8 @@ struct Motion {
             vy = 0;
         } else if (input.evadeVelocity) {
             vx = input.evadeVelocity;
+        } else if(input.swinging) {
+            vx=limit(vx+input.axis*1620*dt,-1440,1440);
         } else if (kickAge <= 18) {
             float aim = input.axis * feel.speed;
             float accel = aim*vx<0 ? (grounded?feel.groundTurn:feel.airTurn)
@@ -469,7 +472,7 @@ struct Motion {
         side = beside();
         if (side && burst && !vx)
             burst = 0;
-        wall = (knows(Abilities::Wall) && !stun && !grounded && side && input.axis * side > .15f && vy >= 0) ? side : 0;
+        wall = (!input.swinging && knows(Abilities::Wall) && !stun && !grounded && side && input.axis * side > .15f && vy >= 0) ? side : 0;
         if (!burst){
             float gravity=stun||kickAge?2650.f:vy<0?feel.gravityUp:feel.gravityDown;
             vy=limit(vy+gravity*dt,-fmaxf(1300,feel.jumpSpeed),stun||kickAge?1580:feel.fallSpeed);

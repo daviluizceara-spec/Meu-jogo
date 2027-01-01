@@ -11,7 +11,7 @@
 	"iid": "83d5efbf-b574-5557-8931-2f3753100343",
 	"jsonVersion": "1.5.3",
 	"appBuildId": 473703,
-	"nextUid": 237,
+	"nextUid": 238,
 	"identifierStyle": "Capitalize",
 	"toc": [],
 	"worldLayout": "Free",
@@ -2135,226 +2135,6 @@
 			]
 		},
 		{
-			"identifier": "Vespera",
-			"uid": 31,
-			"tags": [],
-			"exportToToc": false,
-			"allowOutOfBounds": false,
-			"doc": "Patrulha terrestre.",
-			"width": 192,
-			"height": 208,
-			"resizableX": false,
-			"resizableY": false,
-			"minWidth": null,
-			"maxWidth": null,
-			"minHeight": null,
-			"maxHeight": null,
-			"keepAspectRatio": false,
-			"tileOpacity": 0.25,
-			"fillOpacity": 0.63,
-			"lineOpacity": 1,
-			"hollow": false,
-			"color": "#FF795F",
-			"renderMode": "Rectangle",
-			"showName": false,
-			"tilesetId": null,
-			"tileRenderMode": "Stretch",
-			"tileRect": null,
-			"uiTileRect": null,
-			"nineSliceBorders": [],
-			"maxCount": 0,
-			"limitScope": "PerLevel",
-			"limitBehavior": "MoveLastOne",
-			"pivotX": 0.5,
-			"pivotY": 1,
-			"fieldDefs": [
-				{
-					"identifier": "Nome",
-					"doc": null,
-					"__type": "String",
-					"uid": 29,
-					"type": "F_String",
-					"isArray": false,
-					"canBeNull": false,
-					"arrayMinLength": null,
-					"arrayMaxLength": null,
-					"editorDisplayMode": "ValueOnly",
-					"editorDisplayScale": 1.5,
-					"editorDisplayPos": "Center",
-					"editorLinkStyle": "StraightArrow",
-					"editorDisplayColor": null,
-					"editorAlwaysShow": true,
-					"editorShowInWorld": true,
-					"editorCutLongValues": false,
-					"editorTextSuffix": null,
-					"editorTextPrefix": null,
-					"useForSmartColor": false,
-					"exportToToc": false,
-					"searchable": true,
-					"min": null,
-					"max": null,
-					"regex": null,
-					"acceptFileTypes": null,
-					"defaultOverride": null,
-					"textLanguageMode": null,
-					"symmetricalRef": false,
-					"autoChainRef": false,
-					"allowOutOfLevelRef": true,
-					"allowedRefs": "OnlySame",
-					"allowedRefsEntityUid": null,
-					"allowedRefTags": [],
-					"tilesetUid": null
-				},
-				{
-					"identifier": "Leitura",
-					"doc": null,
-					"__type": "String",
-					"uid": 30,
-					"type": "F_String",
-					"isArray": false,
-					"canBeNull": false,
-					"arrayMinLength": null,
-					"arrayMaxLength": null,
-					"editorDisplayMode": "Hidden",
-					"editorDisplayScale": 1,
-					"editorDisplayPos": "Center",
-					"editorLinkStyle": "StraightArrow",
-					"editorDisplayColor": null,
-					"editorAlwaysShow": false,
-					"editorShowInWorld": false,
-					"editorCutLongValues": false,
-					"editorTextSuffix": null,
-					"editorTextPrefix": null,
-					"useForSmartColor": false,
-					"exportToToc": false,
-					"searchable": false,
-					"min": null,
-					"max": null,
-					"regex": null,
-					"acceptFileTypes": null,
-					"defaultOverride": null,
-					"textLanguageMode": null,
-					"symmetricalRef": false,
-					"autoChainRef": false,
-					"allowOutOfLevelRef": true,
-					"allowedRefs": "OnlySame",
-					"allowedRefsEntityUid": null,
-					"allowedRefTags": [],
-					"tilesetUid": null
-				}
-			]
-		},
-		{
-			"identifier": "Nacar",
-			"uid": 34,
-			"tags": [],
-			"exportToToc": false,
-			"allowOutOfBounds": false,
-			"doc": "Posição aérea inicial.",
-			"width": 160,
-			"height": 160,
-			"resizableX": false,
-			"resizableY": false,
-			"minWidth": null,
-			"maxWidth": null,
-			"minHeight": null,
-			"maxHeight": null,
-			"keepAspectRatio": false,
-			"tileOpacity": 0.25,
-			"fillOpacity": 0.63,
-			"lineOpacity": 1,
-			"hollow": false,
-			"color": "#FFA68E",
-			"renderMode": "Ellipse",
-			"showName": false,
-			"tilesetId": null,
-			"tileRenderMode": "Stretch",
-			"tileRect": null,
-			"uiTileRect": null,
-			"nineSliceBorders": [],
-			"maxCount": 0,
-			"limitScope": "PerLevel",
-			"limitBehavior": "MoveLastOne",
-			"pivotX": 0.5,
-			"pivotY": 1,
-			"fieldDefs": [
-				{
-					"identifier": "Nome",
-					"doc": null,
-					"__type": "String",
-					"uid": 32,
-					"type": "F_String",
-					"isArray": false,
-					"canBeNull": false,
-					"arrayMinLength": null,
-					"arrayMaxLength": null,
-					"editorDisplayMode": "ValueOnly",
-					"editorDisplayScale": 1.5,
-					"editorDisplayPos": "Center",
-					"editorLinkStyle": "StraightArrow",
-					"editorDisplayColor": null,
-					"editorAlwaysShow": true,
-					"editorShowInWorld": true,
-					"editorCutLongValues": false,
-					"editorTextSuffix": null,
-					"editorTextPrefix": null,
-					"useForSmartColor": false,
-					"exportToToc": false,
-					"searchable": true,
-					"min": null,
-					"max": null,
-					"regex": null,
-					"acceptFileTypes": null,
-					"defaultOverride": null,
-					"textLanguageMode": null,
-					"symmetricalRef": false,
-					"autoChainRef": false,
-					"allowOutOfLevelRef": true,
-					"allowedRefs": "OnlySame",
-					"allowedRefsEntityUid": null,
-					"allowedRefTags": [],
-					"tilesetUid": null
-				},
-				{
-					"identifier": "Leitura",
-					"doc": null,
-					"__type": "String",
-					"uid": 33,
-					"type": "F_String",
-					"isArray": false,
-					"canBeNull": false,
-					"arrayMinLength": null,
-					"arrayMaxLength": null,
-					"editorDisplayMode": "Hidden",
-					"editorDisplayScale": 1,
-					"editorDisplayPos": "Center",
-					"editorLinkStyle": "StraightArrow",
-					"editorDisplayColor": null,
-					"editorAlwaysShow": false,
-					"editorShowInWorld": false,
-					"editorCutLongValues": false,
-					"editorTextSuffix": null,
-					"editorTextPrefix": null,
-					"useForSmartColor": false,
-					"exportToToc": false,
-					"searchable": false,
-					"min": null,
-					"max": null,
-					"regex": null,
-					"acceptFileTypes": null,
-					"defaultOverride": null,
-					"textLanguageMode": null,
-					"symmetricalRef": false,
-					"autoChainRef": false,
-					"allowOutOfLevelRef": true,
-					"allowedRefs": "OnlySame",
-					"allowedRefsEntityUid": null,
-					"allowedRefTags": [],
-					"tilesetUid": null
-				}
-			]
-		},
-		{
 			"identifier": "Guardiao",
 			"uid": 37,
 			"tags": [],
@@ -3343,6 +3123,111 @@
 					"tilesetUid": null
 				}
 			]
+		},
+		{
+			"identifier": "CascoDeVertente",
+			"uid": 31,
+			"tags": [],
+			"exportToToc": false,
+			"allowOutOfBounds": false,
+			"doc": "Patrulha terrestre.",
+			"width": 96,
+			"height": 128,
+			"resizableX": false,
+			"resizableY": false,
+			"minWidth": null,
+			"maxWidth": null,
+			"minHeight": null,
+			"maxHeight": null,
+			"keepAspectRatio": false,
+			"tileOpacity": 0.25,
+			"fillOpacity": 0.63,
+			"lineOpacity": 1,
+			"hollow": false,
+			"color": "#CAA384",
+			"renderMode": "Rectangle",
+			"showName": false,
+			"tilesetId": null,
+			"tileRenderMode": "Stretch",
+			"tileRect": null,
+			"uiTileRect": null,
+			"nineSliceBorders": [],
+			"maxCount": 0,
+			"limitScope": "PerLevel",
+			"limitBehavior": "MoveLastOne",
+			"pivotX": 0.5,
+			"pivotY": 1,
+			"fieldDefs": []
+		},
+		{
+			"identifier": "SaltadorDeJunco",
+			"uid": 34,
+			"tags": [],
+			"exportToToc": false,
+			"allowOutOfBounds": false,
+			"doc": "Posição aérea inicial.",
+			"width": 96,
+			"height": 128,
+			"resizableX": false,
+			"resizableY": false,
+			"minWidth": null,
+			"maxWidth": null,
+			"minHeight": null,
+			"maxHeight": null,
+			"keepAspectRatio": false,
+			"tileOpacity": 0.25,
+			"fillOpacity": 0.63,
+			"lineOpacity": 1,
+			"hollow": false,
+			"color": "#ADC68E",
+			"renderMode": "Ellipse",
+			"showName": false,
+			"tilesetId": null,
+			"tileRenderMode": "Stretch",
+			"tileRect": null,
+			"uiTileRect": null,
+			"nineSliceBorders": [],
+			"maxCount": 0,
+			"limitScope": "PerLevel",
+			"limitBehavior": "MoveLastOne",
+			"pivotX": 0.5,
+			"pivotY": 1,
+			"fieldDefs": []
+		},
+		{
+			"identifier": "Esporideo",
+			"uid": 237,
+			"tags": [],
+			"exportToToc": false,
+			"allowOutOfBounds": false,
+			"doc": "Posição aérea inicial.",
+			"width": 96,
+			"height": 128,
+			"resizableX": false,
+			"resizableY": false,
+			"minWidth": null,
+			"maxWidth": null,
+			"minHeight": null,
+			"maxHeight": null,
+			"keepAspectRatio": false,
+			"tileOpacity": 0.25,
+			"fillOpacity": 0.63,
+			"lineOpacity": 1,
+			"hollow": false,
+			"color": "#BFA5E3",
+			"renderMode": "Ellipse",
+			"showName": false,
+			"tilesetId": null,
+			"tileRenderMode": "Stretch",
+			"tileRect": null,
+			"uiTileRect": null,
+			"nineSliceBorders": [],
+			"maxCount": 0,
+			"limitScope": "PerLevel",
+			"limitBehavior": "MoveLastOne",
+			"pivotX": 0.5,
+			"pivotY": 1,
+			"fieldDefs": []
 		}
 	], "tilesets": [], "enums": [], "externalEnums": [], "levelFields": [{"identifier": "Blockout", "__type": "Bool", "uid": 236, "type": "F_Bool", "isArray": false, "canBeNull": false, "defaultOverride": {"id": "V_Bool", "params": [false]}, "autoChainRef": false, "exportToToc": false, "searchable": false, "useForSmartColor": false, "editorDisplayMode": "Hidden", "editorDisplayScale": 1, "editorDisplayPos": "Above", "editorLinkStyle": "ZigZag", "editorAlwaysShow": false, "editorCutLongValues": true, "editorTextPrefix": null, "editorTextSuffix": null, "editorShowInWorld": false, "min": null, "max": null, "regex": null, "acceptFileTypes": null, "allowedRefs": "Any", "allowedRefTags": [], "allowedRefsEntityUid": null, "allowOutOfLevelRef": true, "arrayMinLength": null, "arrayMaxLength": null, "symmetricalRef": false, "textLanguageMode": null, "tilesetUid": null, "doc": "Visualização da geometria para avaliação."}] },
 	"levels": [
@@ -3893,6 +3778,31 @@
 							],
 							"__worldX": 2256,
 							"__worldY": 5664
+						},
+						{
+							"__identifier": "CascoDeVertente",
+							"__grid": [
+								115,
+								116
+							],
+							"__pivot": [
+								0.5,
+								1
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#CAA384",
+							"iid": "c75e00af-05f6-56bc-8747-86bb1deb9362",
+							"width": 96,
+							"height": 128,
+							"defUid": 31,
+							"px": [
+								1840,
+								1872
+							],
+							"fieldInstances": [],
+							"__worldX": 1840,
+							"__worldY": 4752
 						}
 					]
 				},
@@ -7107,31 +7017,6 @@
 							"__worldY": 4064
 						},
 						{
-							"__identifier": "Vespera",
-							"__grid": [179,73],
-							"__pivot": [0.5,1],
-							"__tags": [],
-							"__tile": null,
-							"__smartColor": "#FF795F",
-							"iid": "e32a3c2d-61a6-56ed-ab30-1d725eec4b7c",
-							"width": 192,
-							"height": 208,
-							"defUid": 31,
-							"px": [2864,1184],
-							"fieldInstances": [
-								{ "__identifier": "Nome", "__type": "String", "__value": "Véspera", "__tile": null, "defUid": 29, "realEditorValues": [{
-									"id": "V_String",
-									"params": ["Véspera"]
-								}] },
-								{ "__identifier": "Leitura", "__type": "String", "__value": "Patrulha entre x 128 e 224 células. Recuo pelas laterais.", "__tile": null, "defUid": 30, "realEditorValues": [{
-									"id": "V_String",
-									"params": ["Patrulha entre x 128 e 224 células. Recuo pelas laterais."]
-								}] }
-							],
-							"__worldX": 10064,
-							"__worldY": 4064
-						},
-						{
 							"__identifier": "Passagem",
 							"__grid": [47,0],
 							"__pivot": [0,0],
@@ -7500,6 +7385,31 @@
 							],
 							"__worldX": 11520,
 							"__worldY": 3328
+						},
+						{
+							"__identifier": "SaltadorDeJunco",
+							"__grid": [
+								176,
+								73
+							],
+							"__pivot": [
+								0.5,
+								1
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#ADC68E",
+							"iid": "07ff1310-eed8-55b7-934a-49f1d2b447c7",
+							"width": 96,
+							"height": 128,
+							"defUid": 34,
+							"px": [
+								2824,
+								1184
+							],
+							"fieldInstances": [],
+							"__worldX": 10024,
+							"__worldY": 4064
 						}
 					]
 				},
@@ -17099,62 +17009,6 @@
 							"__worldY": 8256
 						},
 						{
-							"__identifier": "Nacar",
-							"__grid": [
-						233,
-						96
-					],
-							"__pivot": [
-						0.5,
-						1
-					],
-							"__tags": [],
-							"__tile": null,
-							"__smartColor": "#FFA68E",
-							"iid": "13152b34-fcbe-5842-b4e5-cf7ad1d9d2c8",
-							"width": 160,
-							"height": 160,
-							"defUid": 34,
-							"px": [
-						3728,
-						1552
-					],
-							"fieldInstances": [
-								{
-									"__identifier": "Nome",
-									"__type": "String",
-									"__value": "Nácar",
-									"__tile": null,
-									"defUid": 32,
-									"realEditorValues": [
-										{
-											"id": "V_String",
-											"params": [
-												"Nácar"
-											]
-										}
-									]
-								},
-								{
-									"__identifier": "Leitura",
-									"__type": "String",
-									"__value": "Voo sobre o piso baixo. Aproximação visível antes do mergulho.",
-									"__tile": null,
-									"defUid": 33,
-									"realEditorValues": [
-										{
-											"id": "V_String",
-											"params": [
-												"Voo sobre o piso baixo. Aproximação visível antes do mergulho."
-											]
-										}
-									]
-								}
-					],
-							"__worldX": 2288,
-							"__worldY": 7312
-						},
-						{
 							"__identifier": "Passagem",
 							"__grid": [
 						107,
@@ -17597,6 +17451,31 @@
 					],
 							"__worldX": 6960,
 							"__worldY": 8160
+						},
+						{
+							"__identifier": "Esporideo",
+							"__grid": [
+								97,
+								155
+							],
+							"__pivot": [
+								0.5,
+								1
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#BFA5E3",
+							"iid": "93098b04-20ef-54cf-a926-7cdf9a9770a0",
+							"width": 96,
+							"height": 128,
+							"defUid": 237,
+							"px": [
+								1552,
+								2496
+							],
+							"fieldInstances": [],
+							"__worldX": 112,
+							"__worldY": 8256
 						}
 					]
 				},
@@ -21990,6 +21869,31 @@
 							],
 							"__worldX": 11184,
 							"__worldY": 2784
+						},
+						{
+							"__identifier": "CascoDeVertente",
+							"__grid": [
+								207,
+								105
+							],
+							"__pivot": [
+								0.5,
+								1
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#CAA384",
+							"iid": "86855089-80b8-5e05-a7d9-fafbb2408e14",
+							"width": 96,
+							"height": 128,
+							"defUid": 31,
+							"px": [
+								3312,
+								1696
+							],
+							"fieldInstances": [],
+							"__worldX": 12432,
+							"__worldY": 1696
 						}
 					]
 				},
@@ -23431,118 +23335,6 @@
 							"__worldY": 9504
 						},
 						{
-							"__identifier": "Vespera",
-							"__grid": [
-						132,
-						173
-					],
-							"__pivot": [
-						0.5,
-						1
-					],
-							"__tags": [],
-							"__tile": null,
-							"__smartColor": "#FF795F",
-							"iid": "9ac9d63d-76e4-5e8e-a161-415202dcf722",
-							"width": 192,
-							"height": 208,
-							"defUid": 31,
-							"px": [
-						2112,
-						2784
-					],
-							"fieldInstances": [
-								{
-									"__identifier": "Nome",
-									"__type": "String",
-									"__value": "Véspera",
-									"__tile": null,
-									"defUid": 29,
-									"realEditorValues": [
-										{
-											"id": "V_String",
-											"params": [
-												"Véspera"
-											]
-										}
-									]
-								},
-								{
-									"__identifier": "Leitura",
-									"__type": "String",
-									"__value": "Patrulha central. Combate opcional no Coro.",
-									"__tile": null,
-									"defUid": 30,
-									"realEditorValues": [
-										{
-											"id": "V_String",
-											"params": [
-												"Patrulha central. Combate opcional no Coro."
-											]
-										}
-									]
-								}
-					],
-							"__worldX": 15072,
-							"__worldY": 9504
-						},
-						{
-							"__identifier": "Nacar",
-							"__grid": [
-						206,
-						129
-					],
-							"__pivot": [
-						0.5,
-						1
-					],
-							"__tags": [],
-							"__tile": null,
-							"__smartColor": "#FFA68E",
-							"iid": "f2c0247f-65e6-5496-8560-0639fa8782bc",
-							"width": 160,
-							"height": 160,
-							"defUid": 34,
-							"px": [
-						3296,
-						2080
-					],
-							"fieldInstances": [
-								{
-									"__identifier": "Nome",
-									"__type": "String",
-									"__value": "Nácar",
-									"__tile": null,
-									"defUid": 32,
-									"realEditorValues": [
-										{
-											"id": "V_String",
-											"params": [
-												"Nácar"
-											]
-										}
-									]
-								},
-								{
-									"__identifier": "Leitura",
-									"__type": "String",
-									"__value": "Mergulho alternado com a Véspera.",
-									"__tile": null,
-									"defUid": 33,
-									"realEditorValues": [
-										{
-											"id": "V_String",
-											"params": [
-												"Mergulho alternado com a Véspera."
-											]
-										}
-									]
-								}
-					],
-							"__worldX": 16256,
-							"__worldY": 8800
-						},
-						{
 							"__identifier": "Objetivo",
 							"__grid": [
 						309,
@@ -24041,6 +23833,56 @@
 					],
 							"__worldX": 19040,
 							"__worldY": 7168
+						},
+						{
+							"__identifier": "CascoDeVertente",
+							"__grid": [
+								126,
+								173
+							],
+							"__pivot": [
+								0.5,
+								1
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#CAA384",
+							"iid": "d5b332e1-f604-5924-bd1d-0a508dfc1e17",
+							"width": 96,
+							"height": 128,
+							"defUid": 31,
+							"px": [
+								2016,
+								2784
+							],
+							"fieldInstances": [],
+							"__worldX": 14976,
+							"__worldY": 9504
+						},
+						{
+							"__identifier": "Esporideo",
+							"__grid": [
+								215,
+								144
+							],
+							"__pivot": [
+								0.5,
+								1
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#BFA5E3",
+							"iid": "dfe64661-ee32-502a-8d9a-604e823672f8",
+							"width": 96,
+							"height": 128,
+							"defUid": 237,
+							"px": [
+								3440,
+								2320
+							],
+							"fieldInstances": [],
+							"__worldX": 16400,
+							"__worldY": 9040
 						}
 					]
 				},

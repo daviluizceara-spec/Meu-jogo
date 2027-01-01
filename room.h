@@ -1,8 +1,7 @@
 #pragma once
+#include "profiling.h"
 #include "actor.h"
-#include "moth_art.h"
 #include "hud.h"
-#include "nacar_art.h"
 #include "guardian_art.h"
 #include "scenery.h"
 #include "gallery.h"
@@ -13,6 +12,7 @@
 #include "interativos_art.h"
 #include "room_stream.h"
 #include "vivo.h"
+#include "fauna_art.h"
 #include <string.h>
 struct Room {
     static constexpr int bw = 2784, bh = 1440;
@@ -41,9 +41,8 @@ struct Room {
     Light::System lighting;
     Grading::State grading;
     NpcArt npcs;
-    MothArt moth;
+    Fauna::Pack fauna;
     Hud hud;
-    NacarArt jelly;
     RoomStream stream{gallery,npcs,props};
     bool live=false;
     bool waiting=false;
@@ -90,7 +89,7 @@ struct Room {
         progress("04   Nascente");
         if (!stone.load() || !props.loadProps())return false;
         progress("05   Protagonista");
-        if (!actor.load(path) || !moth.load() || !hud.load() || !jelly.load())return false;
+        if (!actor.load(path) || !fauna.load() || !hud.load())return false;
         progress("06   Vegetação e efeitos");
         decor.build(gallery);
         vfx.init(gallery);
@@ -188,6 +187,7 @@ struct Room {
         }
     }
     void explore(unsigned *dst, const Motion &m, const Combat &c, const Journey &j,double uiMs=-1) {
+        TRAV_ZONE("Explore");
         if (!stream.showing(m.site,m.sanctum) && (live || !stream.prime(m.site,m.sanctum))) return;
         bool restart=uiSite!=m.site||uiSanctum!=m.sanctum||m.time<uiTime;
         double elapsed=uiMs>=0?uiMs:(!restart?(m.time-uiTime)*1000.0:0.);
@@ -346,7 +346,7 @@ struct Room {
                     court.diamond(X, Y, 41, 86, 0x23192a);
                     court.diamond(X, Y, 34, 72, 0xaf754e);
                     court.diamond(X, Y, 30, 67, 0x431e36);
-                    bool tide = fight && fight->pair && j % 2 == 0;
+                    const bool tide = j % 2 == 0;
                     court.diamond(X, Y, 17, 50, tide ? 0x60f4dc : 0xffb658);
                     court.diamond(X, Y, 9, 30, 0xffecac);
                     for (int k = 1; k < 5; k++)
@@ -487,16 +487,9 @@ struct Room {
         if (m.sanctum) {
             guardian->draw(ink, fight->boss, fight->lab.boxes);
         }
-        else if (m.arena) {
-            for (auto &part:moth.parts) {part.cool=m.site>=0;part.ambient=ambient;}
-            for (auto &part:jelly.parts) {part.cool=m.site>=0;part.ambient=ambient;}
-            if (fight->foe.phase != Vespera::Gone &&
-                Encounter::visible(m, fight->foe.x, fight->foe.y, 660))
-                moth.draw(ink, fight->foe, fight->lab.boxes);
-            if (fight->pair && fight->nacar.phase != Nacar::Gone &&
-                Encounter::visible(m, fight->nacar.x, fight->nacar.y, 510))
-                jelly.draw(ink, fight->nacar, fight->lab.boxes);
-        } else
+        else if (m.site>=0 && journey)
+            fauna.draw(ink,m,journey->wild,combatArt,vfx.cfg.quality,fight->lab.boxes);
+        else if (m.site<0)
             for (auto &t : fight->targets)
                 ink.gong(t);
         if (fight->action.kind != Cut::None)
@@ -534,7 +527,7 @@ struct Room {
         ink.zoom = 1;
         if (m.sanctum)
             guardian->overlay(ink, fight->boss);
-        if (m.site < 0 && m.arena && (m.sanctum ? fight->boss.state == Guardian::Gone : fight->cleared())) {
+        if (m.site < 0 && m.sanctum && fight->boss.state == Guardian::Gone) {
 #ifdef PS4
             ink.text(825, 60, "L3 - REINICIAR", 0xffefbe);
 #else
@@ -544,18 +537,5 @@ struct Room {
         if (showHud && (!m.sanctum || !fight->boss.locked()))
             hud.draw(ink, fight->life, inRegion, &m, npcs.gamepad);
         ink.panel(fight->lab, fight->life);
-        // Common health values are confined to the open debug panel.
-        if (m.arena && !m.sanctum && fight->lab.open && fight->lab.foeHud) {
-            char row[48];
-            if (m.site >= 0 && fight->cleared())
-                return;
-            if (m.site >= 0 && !Ruins::level(m.site).find(Ruins::Moth))
-                snprintf(row, sizeof row, "NACAR %d", fight->nacar.hp);
-            else if (fight->pair)
-                snprintf(row, sizeof row, "NACAR %d   VESPERA %d", fight->nacar.hp, fight->foe.hp);
-            else
-                snprintf(row, sizeof row, "VESPERA %d", fight->foe.hp);
-            ink.text(width - 524, 615, row, 0xffe5a7, 2);
-        }
     }
 };

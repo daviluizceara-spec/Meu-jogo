@@ -3,7 +3,7 @@ from pathlib import Path
 import zlib
 
 paths = [
-    "assets/fauna-art.bin", "assets/fauna-sfx.bin", "assets/combat-vfx.bin", "assets/combat-sfx.bin", "assets/interativos.bin", "assets/npc.bin", "assets/vespera.bin", "assets/interface.bin", "assets/nacar.bin", "assets/motion.bin",
+    "assets/fauna-art.bin", "assets/fauna-sfx.bin", "assets/combat-vfx.bin", "assets/combat-sfx.bin", "assets/interativos.bin", "assets/npc.bin", "assets/interface.bin", "assets/motion.bin",
     "assets/forgotten-art.bin", "assets/forgotten-sfx.bin", "assets/forgotten-water.wav", "assets/forgotten-score.pcm", "assets/calcario.bin", "assets/xisto.bin", "assets/region.bin", "assets/spring-props.bin", "assets/nascente.bin", "audio/whoosh.pcm", "audio/impact.pcm", "ldtk/Ruinas-do-Silencio.ldtk",
 ]
 obsolete = {"fauna-art", "combat-vfx", "forgotten-art", "interativos", "npc"}

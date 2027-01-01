@@ -1,4 +1,5 @@
 #pragma once
+#include "profiling.h"
 #if defined(__SSE2__) && !defined(TRAV_SCALAR)
 #include <emmintrin.h>
 #endif
@@ -310,6 +311,7 @@ struct System {
     // Interpolate samples before expanding to the opaque world. One bias per
     // four display pixels, full-resolution original artwork and alpha.
     void apply(const Motion &m,const Grading::Curve *curve=nullptr, const Point *encounter=nullptr,const Ruins::WorldEvents *events=nullptr){
+        TRAV_ZONE("Lighting and grading");
         field(m, encounter,events);
 #if defined(__SSE2__) && !defined(TRAV_SCALAR)
         const auto factor=curve?curve->factor():_mm_setzero_si128();

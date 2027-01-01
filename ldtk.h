@@ -250,22 +250,24 @@ inline bool populate(World &map, V root) {
         if (!entities.is(JSMN_ARRAY) || entities.size() > Level::maxPoints)
             return false;
         auto e = entities.first();
+        int spawns=0;
         for (int j = 0; j < entities.size(); j++, e = e.next()) {
             const char *types[] = {"Passagem",   "Descanso", "Inicio",    "Recompensa", "Fonte",   "Alavanca",
-                                   "Objetivo",   "Limiar",   "PisoDuelo", "Guardiao",   "Vespera", "Nacar",
+                                   "Objetivo",   "Limiar",   "PisoDuelo", "Guardiao",   "CascoDeVertente", "SaltadorDeJunco",
                                    "Marco",      "Segredo",  "Chegada",   "Balsa",      "Guincho", "Retorno",
                                    "Pluma",      "Badalo",   "Sino",      "Impulso",    "Pouso",   "Vidro",
-                                   "Ressonador", "Farol"};
+                                   "Ressonador", "Farol", "Esporideo"};
             auto type = e["__identifier"];
             int f = 0;
-            while (f <= Landmark && !type.eq(types[f]))
+            while (f <= EsporoSpawn && !type.eq(types[f]))
                 ++f;
-            if (f > Landmark)
+            if (f > EsporoSpawn)
                 continue;
-            if ((f == Seat || f == Moth || f == Jelly || f == Start || f == Throne || f == Boss ||
+            if ((f == Seat || f == Start || f == Throne || f == Boss ||
                  f == Floor) &&
                 l.find(Feature(f)))
                 return false;
+            if((f==CascoSpawn||f==JuncoSpawn||f==EsporoSpawn) && ++spawns>3)return false;
             refs[r].push_back(e);
             Point &p = l.points[l.n++];
             p.kind = Feature(f);
@@ -342,7 +344,7 @@ inline bool populate(World &map, V root) {
                 p.state = e.field("Estado").str();
                 if (!p.state.empty() && !validKey(p.state)) return false;
             }
-            if (f != Floor && f != Jelly && !l.supports(p.x, p.y))
+            if (f != Floor && !l.supports(p.x, p.y))
                 return false;
         }
     }

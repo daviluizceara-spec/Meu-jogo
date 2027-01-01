@@ -36,16 +36,20 @@ struct Guardian {
         default:return second?(walking?fase2_walk:fase2_idle):(walking?fase1_walk:fase1_idle);
         }
     }
+    int gait=0;
     int frame() const {
         using namespace Forgotten;
         if(state==Arrival) {
             int t=introAge();
             if(t<entry4)return img_fase1_dormant;
-            if(t<entry5)return img_fase1_rise_mid;
-            if(t<entry6)return img_fase1_rise;
+            if(t<entry5) return img_fase1_rise_mid;
+            if(t<entry6) return img_fase1_rise;
+            return fase1_idle.frames[((t-entry6)/fase1_idle.ends[0])%2];
         }
         auto &c=clip();
-        int t=state==Arrival?introAge():age;
+        int t=state==Stalk && walking?gait:age;
+        if(state==Fracture && age>=c.ends[c.n-2])
+            return fase2_idle.frames[((age-c.ends[c.n-2])/fase2_idle.ends[0])%2];
         if(state==Strike)t+=c.active;
         if(state==Rest)t+=c.recover;
         if(state==Gone)t=ending;
@@ -71,7 +75,7 @@ struct Guardian {
         if(j==1)return {{x-face*18,y-190},102};
         return {{x-face*4,y-91},91};
     }
-    void enter(State value) {state=value;age=0;walking=false;}
+    void enter(State value) {state=value;age=0;gait=0;walking=false;}
     int hurt(int, Cut, bool) {
         if(!vulnerable()||tagged) return 0;
         tagged=true;
@@ -148,7 +152,12 @@ struct Guardian {
                                  (count%3==0?Rush:count%3==1?Vault:Reap));
             const float preferred=upcoming==Rush?470:upcoming==Missile?595:upcoming==Spires?650:upcoming==Area?460:245;
             walking=d>preferred;
-            if(walking)x=limit(x+face*(second?3.55f:2.68f),235,2525);
+            if(walking) {
+                const float next=limit(x+face*(second?3.55f:2.68f),235,2525);
+                if(next!=x) ++gait;
+                else walking=false;
+                x=next;
+            } else gait=0;
             if(!shotLife&&!walking&&age>=(second?21:29)) {plan(m);return Grind;}
             break;
         }

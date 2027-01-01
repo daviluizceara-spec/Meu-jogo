@@ -72,7 +72,7 @@ struct System {
     unsigned seed=0,hits=0,steps=0;
     float time=0,wind=0;
     bool boss=false, guardianAccent=false, authoredCombat=false;
-    int mothPhase=-1, jellyPhase=-1, guardianPhase=-1;
+    int guardianPhase=-1;
     Ink view{};
     float rand01(){seed=1664525*seed+1013904223;return (seed>>8)*(1.f/16777216);}
     float sym(){return 2*rand01()-1;}
@@ -186,22 +186,6 @@ struct System {
             }
             return;
         }
-        if (mothPhase != c.foe.phase) {
-            const auto &v = c.foe;
-            mothPhase = v.phase;
-            if (v.phase == Vespera::Dive || v.phase == Vespera::BreakAway)
-                burst(Mineral, 7, v.x, v.y, Fan, .92f, v.face > 0 ? pi : 0, 159, 0xebaa70);
-            if (v.phase == Vespera::Fall)
-                burst(Shard, 8, v.x, v.y, Ring, 61, 0, 127, 0xeac989);
-        }
-        if (c.pair && jellyPhase != c.nacar.phase) {
-            const auto &n = c.nacar;
-            jellyPhase = n.phase;
-            if (n.phase == Nacar::Jet)
-                burst(Spray, 7, n.x, n.y + 12, Fan, .39f, n.face > 0 ? pi : 0, 266, 0xa6ede8);
-            if (n.phase == Nacar::Shatter)
-                burst(Shard, 10, n.x, n.y - 16, Ring, 36, 0, 165, 0x9eeade);
-        }
     }
     void feedback(const Motion &m,const Combat &c,const Light::Config &lights,float elapsed){
         unsigned soil[]={0xabe0ff,0xb8a1d7,0xc5ea82,0xf7c687,0xffb992};
@@ -289,7 +273,7 @@ struct System {
         wind=22*breeze(m.x,m.time);
         if(site!=m.site||boss!=m.sanctum||time>m.time||m.time-time>.5f){
             count=0;site=m.site;boss=m.sanctum;seed=11939+Ruins::roomSeed(site);
-            mothPhase=jellyPhase=guardianPhase=-1;
+            guardianPhase=-1;
             guardianAccent=false;
             time=m.time;land=m.landings;steps=m.emitted;hits=c.nextSpark;energy=c.life.energy;bloom=c.life.bloom;
             for(clock=1;clock<=120;++clock){

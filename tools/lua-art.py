@@ -167,7 +167,7 @@ with ZipFile(sys.argv[1]) as archive:
         rgba = swatch.convert("RGBA")
         base.paste(rgba, mask=rgba.getchannel("A"))
         base = resized(base, (180, 134)).filter(ImageFilter.GaussianBlur(1.2))
-        base = Image.blend(Image.new("RGB", base.size, shadow), base, .48)
+        base = Image.blend(Image.new("RGB", base.size, shadow), base, .28)
         tile = Image.new("RGB", (360,268))
         tile.paste(base, (0, 0))
         tile.paste(ImageOps.mirror(base), (180, 0))

@@ -140,6 +140,21 @@ constexpr Block course[]={
 constexpr float ground=1240;
 struct Field {
     Enemy enemies[3]={{Casco,1020,ground,-1},{Junco,1780,ground,-1},{Esporo,2560,ground,-1}};
+    int count=3;
+    Field()=default;
+    explicit Field(int size):count(size){}
+    Enemy *begin(){return enemies;}
+    Enemy *end(){return enemies+count;}
+    const Enemy *begin()const{return enemies;}
+    const Enemy *end()const{return enemies+count;}
+    bool committed()const{
+        for(const auto &e:*this) if(e.committed())return true;
+        return false;
+    }
+    bool threatens(const Motion &m)const{
+        for(const auto &e:*this) if(e.alive() && hypotf(e.x-m.x,e.y-m.y)<585)return true;
+        return false;
+    }
     struct Seed {
         Point2 at{},velocity{},impact{};
         int life=0,pollen=0,face=1;
@@ -297,10 +312,10 @@ inline void Field::enemy(Enemy &e,const Motion &m,bool free,bool playerAlive) {
 }
 inline void Field::tick(Combat &c,Motion &m,Blade blade) {
     if (rest) --rest;
-    for(auto &e:enemies) {
+    for(auto &e:*this) {
         const Enemy old=e;
         bool free=rest==0;
-        for(const auto &other:enemies)
+        for(const auto &other:*this)
             if(&other!=&e && other.committed()) free=false;
         enemy(e,m,free,c.life.alive());
         if(c.swingSerial!=e.swing) {e.swing=c.swingSerial;e.tagged=false;}
@@ -314,7 +329,7 @@ inline void Field::tick(Combat &c,Motion &m,Blade blade) {
         if(old.committed() && !e.committed()) rest=21;
     }
     c.blade=blade;
-    for(auto &e:enemies) {
+    for(auto &e:*this) {
         if(!e.active() || m.immunity || !Encounter::visible(m,e.x,e.y-90,8)) continue;
         const auto range=e.attack();
         if(touches(range,m,e.species==Casco?24:19) && m.clearLine(e.x,e.y-98,m.x,m.y-121) &&

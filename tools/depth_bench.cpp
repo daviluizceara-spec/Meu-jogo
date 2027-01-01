@@ -26,6 +26,9 @@ int main(int argc,char **argv){
         assert(scene.lighting.cfg.quality==1||scene.lighting.cfg.quality==2);
         if(scene.lighting.cfg.quality==1)scene.useReducedGraphics();
     }
+#ifdef TRAV_TRACY
+    for(int i=0;i<400 && !TracyIsConnected;++i) SDL_Delay(25);
+#endif
     const int points[][3]={{Spring,1920,2784},{Canal,6240,3200},{Steps,2820,3280},
                           {Garden,1705,1920},{Choir,2200,2784},{Vigil,2928,1152},{Shrine,1760,1184}};
     for(auto &p:points){
@@ -49,6 +52,7 @@ int main(int argc,char **argv){
             start=Clock::now();
             scene.explore(image,m,c,j);
             auto t=ms(start);
+            TRAV_FRAME();
             if(f<6)continue;
             times.push_back(t);
             late+=t>1000./60;

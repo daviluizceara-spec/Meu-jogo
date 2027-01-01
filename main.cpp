@@ -16,7 +16,6 @@
 #define TRAV_SERIAL_BOOT
 #endif
 struct Game {
-    Fauna::Pack faunaPack;
     Sound sound;
     UiPolish::Dissolve menuFade;
     Room room;
@@ -345,7 +344,7 @@ struct Game {
                 mode=(mode+1)%3;
                 reviewing=false;
                 if(mode==1) sparring.reset();
-                else if(mode==2 && faunaPack.load()) fauna.reset();
+                else if(mode==2 && room.fauna.load()) fauna.reset();
                 else {mode=0;trial.releaseJump=true;}
                 input={};
             }
@@ -365,11 +364,11 @@ struct Game {
                     keys.request=Cut::None;
                 }
                 sound.practice(fauna.motion,c);
-                faunaPack.listen(sound,fauna.motion,fauna.field);
+                room.fauna.listen(sound,fauna.motion,fauna.field);
                 c.sounds=0;
                 if(lastFrame==clock.frame(now)) continue;
                 lastFrame=clock.frame(now);
-                fauna.draw(room,pixels(),faunaPack,keys.padMode);
+                fauna.draw(room,pixels(),room.fauna,keys.padMode);
                 if(!present())return false;
                 continue;
             }
@@ -839,6 +838,7 @@ struct Game {
             if(lastFrame==clock.frame(now))continue;
             lastFrame=clock.frame(now);
             sound.update(m, combat, journey);
+            room.fauna.listen(sound,m,journey.wild);
             combat.sounds = 0;
 #ifdef TRAV_SERIAL_BOOT
             if(!firstDisplayed && journey.fade<Journey::span-6) { checkpoint("Drawing"); firstDisplayed=true; }

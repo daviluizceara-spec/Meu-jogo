@@ -1,4 +1,5 @@
 #pragma once
+#include "profiling.h"
 #include "lua_art.h"
 #include "vivo_data.h"
 #include "vivo_motion.h"
@@ -27,14 +28,7 @@ struct Art {
         for(int i=0;i<Count;++i){
             auto &s=frames[i];
             if(!CombatFeedback::Atlas::readImage(f,s,packed,512))return false;
-            silhouette[i].resize(s.h);
-            for(int y=0;y<s.h;++y) {
-                const auto *row=s.pixels.data()+y*s.w;
-                int a=0,b=s.w;
-                while(a<b && !(row[a]>>24))++a;
-                while(b>a && !(row[b-1]>>24))--b;
-                silhouette[i][y]=unsigned(a)<<16|unsigned(b);
-            }
+            silhouette[i]=Lua::Art::coverage(s);
         }
         return !f.remaining();
     }
@@ -87,11 +81,13 @@ struct Art {
         return view;
     }
     void scenery(Ink view,const Motion &m) const {
+        TRAV_ZONE("Parallax scenery");
         const auto &s=scene(m.site);
         sprite(plane(view,s,.38f),s.mid,s.x,s.base-110,1330,110);
         sprite(plane(view,s,.65f),s.near,s.x+285,s.base,670,98);
     }
     void atmosphere(Ink view,const Motion &m,const Lua::Art &lua,bool reduced) const {
+        TRAV_ZONE("Water and atmosphere");
         using namespace Ruins;
         const auto &s=scene(m.site);
         unsigned count=0;
@@ -99,6 +95,7 @@ struct Art {
         for(unsigned i=0;i<count;++i) {
             auto f=source[i];
             const int h=f.basin-f.lip;
+            lua.foot(view,Lua::terreno_calcario_dreno,f.x,f.lip+16,f.w+22,61,226);
             lua.foot(view,Lua::Art::sample(Lua::cascata,float(clock)+f.x*.003f),f.x,f.basin,f.w,h,202);
             sprite(view,i&1?agua_fx_cascata_fina:agua_fx_cascata_larga,f.x,f.lip,
                    f.w,92+int(17*sinf(float(clock)*3+i)),0,false,h);

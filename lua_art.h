@@ -1,4 +1,5 @@
 #pragma once
+#include "profiling.h"
 #include "actor.h"
 #include "combat_fx_art.h"
 #include "lua_data.h"
@@ -18,6 +19,7 @@ inline const char *panorama(int site) {
 struct Art {
     using Atlas = CombatFeedback::Atlas;
     Atlas::Image images[Count];
+    std::vector<uint32_t> silhouette[Count];
     struct Lip { int left, right, y, foundation; bool ledge; };
     std::vector<Lip> lips[Ruins::Count];
 
@@ -32,8 +34,11 @@ struct Art {
         if (!file.read(magic,4) || memcmp(magic,"LUA2",4) ||
             !file.read(&count,4) || count!=Count) return false;
         std::vector<char> packed;
-        for (auto &image : images)
-            if (!Atlas::readImage(file,image,packed,512)) return false;
+        for(int i=0;i<Count;++i) {
+            auto &image=images[i];
+            if (!Atlas::readImage(file,image,packed,512))return false;
+            silhouette[i]=coverage(image);
+        }
         if (file.remaining()) return false;
         for (int site=0;site<Ruins::Count;++site) {
             if (!Ruins::world().contains(site)) continue;
@@ -79,8 +84,19 @@ struct Art {
 
     // Axis-aligned compositor. Decorations are rejected before pixel sampling,
     // and the whole image stays in the shared bank across adjacent rooms.
+    static std::vector<uint32_t> coverage(const Atlas::Image &image){
+        std::vector<uint32_t> result(image.h);
+        for(int y=0;y<image.h;++y) {
+            const auto *row=image.pixels.data()+y*image.w;
+            int a=0,b=image.w;
+            while(a<b && !(row[a]>>24))++a;
+            while(b>a && !(row[b-1]>>24))--b;
+            result[y]=unsigned(a)<<16|unsigned(b);
+        }
+        return result;
+    }
     void rect(Ink view,Frame frame,int x,int y,int wide,int tall,int alpha=256) const {
-        rectImage(view,images[frame],x,y,wide,tall,alpha);
+        rectImage(view,images[frame],x,y,wide,tall,alpha,nullptr,silhouette[frame].data());
     }
 
     static void rectImage(Ink view,const Atlas::Image &s,int x,int y,int wide,int tall,int alpha,
@@ -160,6 +176,7 @@ struct Art {
     }
 
     void scenery(Ink view,const Motion &m) const {
+        TRAV_ZONE("Painted scenery");
         using namespace Ruins;
         const auto &level=Ruins::level(m.site);
         const auto &style=family(m.site);
@@ -207,6 +224,7 @@ struct Art {
     }
 
     void terrain(Ink view,const Motion &m) const {
+        TRAV_ZONE("Playable terrain");
         const auto &style=family(m.site);
         // Supports end on the nearest floor; they sit behind both playable
         // terrain and the character. Keep deep shafts open in the middle.

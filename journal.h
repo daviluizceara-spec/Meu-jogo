@@ -6,6 +6,15 @@
 #include <utility>
 #ifdef _WIN32
 #include <SDL2/SDL_rwops.h>
+#include <SDL2/SDL_stdinc.h>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#undef near
+#undef far
+#else
+#include <unistd.h>
 #endif
 #ifdef PS4
 #include <orbis/SaveData.h>
@@ -124,7 +133,7 @@ struct Journal {
         return publish(std::move(next));
     }
     bool publish(Record next) {
-        if (!next.valid()) return false;
+        if (!next.valid() || next.revision<=current.revision) return false;
         auto bytes = encode(next);
         Record checked;
         if (!decode(bytes, checked) || !transfer(slotName(next.revision & 1), bytes, true)) return false;
@@ -216,6 +225,22 @@ private:
         r.project();
         return true;
     }
+    static bool replaceFile(const char *source,const char *target) {
+#ifdef _WIN32
+        auto from=reinterpret_cast<wchar_t *>(SDL_iconv_string("UTF-16LE","UTF-8",source,strlen(source)+1));
+        auto to=reinterpret_cast<wchar_t *>(SDL_iconv_string("UTF-16LE","UTF-8",target,strlen(target)+1));
+        const bool ok=from && to && MoveFileExW(from,to,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+        if(!ok && from)DeleteFileW(from);
+        SDL_free(from);
+        SDL_free(to);
+        return ok;
+#else
+        if(rename(source,target)==0)return true;
+        remove(source);
+        return false;
+#endif
+    }
+
     bool transfer(const char *name, std::string &bytes, bool write) {
         const char *base = folder;
 #ifdef PS4
@@ -235,11 +260,14 @@ private:
 #endif
         char path[1080];
         snprintf(path, sizeof path, "%s/%s", base, name);
+        char pending[1090];
+        snprintf(pending,sizeof pending,"%s.tmp",path);
+        const char *file=write?pending:path;
         bool ok = false;
         const char *mode = write ? "wb" : "rb";
 #ifdef _WIN32
         // SDL resolves wide profile paths on Windows.
-        if (auto f = SDL_RWFromFile(path, mode)) {
+        if (auto f = SDL_RWFromFile(file, mode)) {
             if (write) ok = SDL_RWwrite(f, bytes.data(), 1, bytes.size()) == bytes.size();
             else {
                 auto size = SDL_RWsize(f);
@@ -251,8 +279,9 @@ private:
             if (SDL_RWclose(f)) ok = false;
         }
 #else
-        if (auto f = fopen(path, mode)) {
-            if (write) ok = fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();
+        if (auto f = fopen(file, mode)) {
+            if (write) ok = fwrite(bytes.data(),1,bytes.size(),f)==bytes.size() &&
+                           fflush(f)==0 && fsync(fileno(f))==0;
             else if (!fseek(f, 0, SEEK_END)) {
                 long size = ftell(f);
                 if (size > 0 && size <= long(maxBytes) && !fseek(f, 0, SEEK_SET)) {
@@ -263,6 +292,7 @@ private:
             if (fclose(f)) ok = false;
         }
 #endif
+        if(write && ok) ok=replaceFile(pending,path);
 #ifdef PS4
         OrbisSaveDataMountPoint point{};
         memcpy(point.data, result.mountPathName, sizeof point.data);

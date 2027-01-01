@@ -429,8 +429,6 @@ inline void Combat::step(Motion &m, Input input, Cut request, EncounterHook isol
         isolated(context,*this,m,current);
     else if (m.sanctum)
         battle(m,current);
-    else if (m.arena)
-        duel(m,current);
     else if (action.kind != Cut::None)
         collide(current);
     groundFeedback(m,current);

@@ -1,4 +1,5 @@
 #pragma once
+#include "profiling.h"
 #include "ink.h"
 #include "nascente.h"
 #include "spring_stream.h"
@@ -75,6 +76,7 @@ struct GuardianArt {
         }
     }
     void background(Ink i,const Guardian &b) const {
+        TRAV_ZONE("Boss arena composition");
         using namespace Forgotten;
         constexpr float scale=2.06f, W=1672*scale,H=941*scale;
         const float left=1380-W*.5f, top=900-743*scale;
@@ -120,7 +122,8 @@ struct GuardianArt {
                 i.disc(int(mark)-i.cx,int(b.y)-i.cy-5,7,b.second?0xffa7bd:0xffdfa4,pulse);
             }
         }
-        const float retreat=b.state==Guardian::Hurt?-b.face*18*sinf(b.age*pi/34.f):0;
+        const float retreat=b.state==Guardian::Hurt?-b.face*18*sinf(b.age*pi/34.f):
+                            b.recoil?-b.face*9*sinf(b.recoil*pi/11.f):0;
         stamp(i,b.frame(),{b.x+retreat,b.y},1.53f,b.face,b.state==Guardian::Gone?170:256);
         if(b.state==Guardian::Strike) {
             const int opacity=int(245*(1-Motion::ease((b.age-5)/31.f)));

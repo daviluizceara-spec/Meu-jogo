@@ -1,4 +1,5 @@
 #pragma once
+#include "fauna.h"
 #include "actor.h"
 #include "journal.h"
 #include "passage.h"
@@ -15,6 +16,7 @@ struct Journey {
     int checkpoint = Ruins::Spring, flags = 0;
     std::set<int> visits;
     std::vector<unsigned char> defeated;
+    Fauna::Field wild{0};
     bool visited(int id) const { return visits.count(id) != 0; }
     int banner=0, bellKick=0, bellCooldown=0;
     int timer = 0, note = 0, toast = 0, toastSpan=300;
@@ -204,11 +206,11 @@ struct Journey {
         auto life = c.life;
         auto &l = level(id);
         if (defeated.size() != world().levels.size()) defeated.resize(world().levels.size(), 0);
-        auto v = l.find(Moth), n = l.find(Jelly);
+        wild=Fauna::Field(0);
         if (battle)
             fight(c, m, l);
         else {
-            c.restart(m, true, n != nullptr);
+            c.restart(m, false);
             m.terrain = {l.count, l.blocks};
             m.mapW = l.w;
             m.mapH = l.h;
@@ -216,42 +218,17 @@ struct Journey {
             m.y = y;
             m.face = x > l.w - 500 ? -1 : 1;
             m.followMap(true,c.lab.movement);
-            unsigned dead = defeated[id];
-            if (id == Choir && (flags & Chorus))
-                dead = 3;
-            if (v && !(dead & 1)) {
-                auto &f = c.foe;
-                f.origin = f.x = v->x;
-                f.y = v->y - 290;
-                f.base = v->y - 900;
-                f.left = 180;
-                f.right = l.w - 180;
-                for (auto b : m.layout()) {
-                    if (b.ledge || b.y >= v->y - 95 || b.y + b.h <= v->y - 480)
-                        continue;
-                    if (b.x + b.w <= v->x)
-                        f.left = fmaxf(f.left, b.x + b.w + 165);
-                    if (b.x >= v->x)
-                        f.right = fminf(f.right, b.x - 165);
+            for(int i=0;i<l.n;++i){
+                const auto &p=l.points[i];
+                if(p.kind!=CascoSpawn && p.kind!=JuncoSpawn && p.kind!=EsporoSpawn)continue;
+                auto species=p.kind==CascoSpawn?Fauna::Casco:p.kind==JuncoSpawn?Fauna::Junco:Fauna::Esporo;
+                auto &enemy=wild.enemies[wild.count];
+                enemy=Fauna::Enemy(species,p.x,p.y,x>p.x?1:-1);
+                if((defeated[id]&(1u<<wild.count)) || (id==Choir && (flags&Chorus))){
+                    enemy.hp=0;enemy.enter(Fauna::Defeated);enemy.age=500;
+                    ++wild.cleared;
                 }
-            } else {
-                c.foe.hp = 0;
-                c.foe.phase = Vespera::Gone;
-            }
-            if (n && !(dead & 2)) {
-                auto &a = c.nacar;
-                a.x = a.origin = n->x;
-                a.y = n->y;
-                a.right = l.w;
-                int ground = l.h;
-                for (auto b : m.layout())
-                    if (!b.ledge && b.x <= n->x && b.x + b.w > n->x && b.y >= n->y && b.y < ground)
-                        ground = b.y;
-                a.base = ground - 900;
-                a.patrol = x < n->x ? -1 : 1;
-            } else {
-                c.nacar.hp = 0;
-                c.nacar.phase = Nacar::Gone;
+                ++wild.count;
             }
         }
         if (!refill) {
@@ -395,8 +372,7 @@ struct Journey {
     bool canRead(const Combat &c,const Motion &m) const {
         return !fade && !wait && !timer && m.site>=0 && !m.sanctum && m.grounded && !m.stun && !m.burst &&
                !c.lab.open && !c.freeze && c.life.alive() && !c.life.channel && c.action.kind==Cut::None && !near(m) &&
-               (c.foe.phase==Vespera::Gone || hypotf(c.foe.x-m.x,c.foe.y-m.y+132)>=750) &&
-               (!c.pair || c.nacar.phase==Nacar::Gone || hypotf(c.nacar.x-m.x,c.nacar.y-m.y+132)>=750);
+               !wild.threatens(m);
     }
     int encounter(const Combat &c,const Motion &m) const {
         return canRead(c,m)?book.closest(m,journal.current.story()):-1;
@@ -491,7 +467,7 @@ struct Journey {
     void stepWorld(Combat &c, Motion &m, Input in, Cut cut, bool use) {
         using namespace Ruins;
         if (m.site < 0) {
-            c.step(m, in, cut);
+            c.step(m,in,cut);
             if(m.sanctum&&c.boss.state==Guardian::Gone&&fabsf(m.x-c.boss.coreX)<80)
                 c.boss.coreTaken=true;
             return;
@@ -565,10 +541,12 @@ struct Journey {
             return;
         }
         float lastY=m.y;
-        bool mothPresent = c.foe.phase != Vespera::Gone;
-        bool jellyPresent = c.nacar.phase != Nacar::Gone;
+        const int cleared=wild.cleared;
         const bool frozen=c.freeze>0;
-        c.step(m, in, cut);
+        c.step(m,in,cut,m.sanctum?nullptr:+[](void *ctx,Combat &combat,Motion &hero,Blade blade){
+            auto &field=*static_cast<Fauna::Field *>(ctx);
+            field.tick(combat,hero,blade);
+        },&wild);
         if(!frozen&&!book.open()&&!m.sanctum&&c.life.alive()&&interactives.step(m,c,&c.feedback)){
             flags|=Discovered;
             barriers(m);
@@ -623,17 +601,9 @@ struct Journey {
         }
         challenges(c, m);
         auto &dead = defeated[m.site];
-        const unsigned before = dead;
-        if (c.foe.phase == Vespera::Gone) dead |= 1;
-        if (c.nacar.phase == Nacar::Gone) dead |= 2;
-        if (m.knows(Abilities::Echo)) {
-            unsigned changed = before ^ dead;
-            if ((changed & 1) && mothPresent)
-                c.life.add(2);
-            if ((changed & 2) && jellyPresent)
-                c.life.add(2);
-        }
-        if (m.site == Choir && !(flags & Chorus) && c.cleared()) {
+        for(int i=0;i<wild.count;++i) if(!wild.enemies[i].alive()) dead|=1u<<i;
+        if(m.knows(Abilities::Echo) && wild.cleared>cleared)c.life.add(2*(wild.cleared-cleared));
+        if (m.site == Choir && !(flags & Chorus) && wild.count && wild.cleared==wild.count) {
             reward(c, m, Chorus, "CORO   SANTUARIO ABERTO");
             c.sounds |= Guardian::Toll;
         }

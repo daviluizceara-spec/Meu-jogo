@@ -84,7 +84,7 @@ struct Environment {
                       c.boss.state==Guardian::Fracture?.85f:
                       c.boss.state==Guardian::Fall?.26f:
                       c.boss.second?1:.52f;
-        else if(c.foe.committed() || (c.pair && c.nacar.committed()))
+        else if(j.wild.committed())
             intensity=.28f;
         int track=site<0?int(Score::Silence):type;
         if(m.sanctum){

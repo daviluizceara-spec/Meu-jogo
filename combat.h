@@ -128,11 +128,10 @@ struct Combat {
     int respite = 0;
     bool cleared() const { return foe.phase == Vespera::Gone && (!pair || nacar.phase == Nacar::Gone); }
     void switchRoom(Motion &m) {
-        // Sanctum -> paired trial -> single duel -> platforms -> sanctum.
         if (!m.arena)
             startBoss(m);
         else
-            restart(m, m.sanctum || pair, m.sanctum);
+            restart(m,false);
     }
     void startBoss(Motion &m) {
         restart(m, true);

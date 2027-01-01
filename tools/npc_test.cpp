@@ -92,7 +92,7 @@ int main(){
     testController();
     at(3,316);assert(j.near(m) && j.near(m)->kind==Dock && j.encounter(c,m)<0);
     at(6);assert(j.encounter(c,m)==6);
-    c.foe.phase=Vespera::Dive;c.foe.x=m.x;c.foe.y=m.y-200;
+    j.wild.enemies[0]=Fauna::Enemy(Fauna::Casco,m.x,m.y,-1);j.wild.count=1;
     assert(j.encounter(c,m)<0);
     puts("Priority: dock, nearby threat OK");
     for(int id=0;id<Count;id++){

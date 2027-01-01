@@ -5,7 +5,7 @@ enum Image {img_fase1_dormant=0, img_fase1_rise=1, img_fase1_idle_00=2, img_fase
 struct Clip { int frames[6], ends[6], n, active, recover; bool loop; };
 constexpr Clip entrada{{0,32,1,2},{180,216,288,360},4,0,360,false};
 constexpr Clip fase1_idle{{2,3},{50,101},2,0,101,true};
-constexpr Clip fase1_walk{{4,33,5,6,33,7},{17,22,42,59,64,84},6,0,84,true};
+constexpr Clip fase1_walk{{4,33,5,6,7},{17,25,42,63,84},5,0,84,true};
 constexpr Clip investida{{8,34,9,35,14,2},{50,62,91,106,133,155},6,62,91,false};
 constexpr Clip vertical{{10,36,11,37,14,2},{65,78,96,110,143,163},6,78,96,false};
 constexpr Clip arco{{12,38,13,39,14,2},{46,58,77,91,119,133},6,58,77,false};
@@ -16,7 +16,7 @@ constexpr Clip fase2_walk{{20,21,22,23},{16,31,47,62},4,0,62,true};
 constexpr Clip raiz{{24,43,25,44,18},{52,66,88,125,140},5,66,88,false};
 constexpr Clip projetil{{26,45,27,19,18},{49,62,80,113,131},5,62,80,false};
 constexpr Clip area{{28,46,29,19,18},{84,102,124,174,196},5,102,124,false};
-constexpr Clip derrota{{30,47,31},{60,90,222},3,0,222,false};
+constexpr Clip derrota{{30,47,31},{68,126,396},3,0,222,false};
 constexpr Clip fase2_hurt{{41,42,18},{12,24,34},3,0,34,false};
 constexpr int entryEnd=960;
 constexpr int entry0=0;

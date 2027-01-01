@@ -56,8 +56,8 @@ enum Feature {
     Throne,
     Floor,
     Boss,
-    Moth,
-    Jelly,
+    CascoSpawn,
+    JuncoSpawn,
     Hint,
     Secret,
     Arrival,
@@ -71,7 +71,9 @@ enum Feature {
     Landing,
     Crystal,
     Resonator,
-    Landmark
+    Landmark,
+    EsporoSpawn,
+    Moth=CascoSpawn, Jelly=JuncoSpawn // historical route test aliases
 };
 enum Side { Inside, Left, Right, Top, Bottom };
 using WorldEvents = std::set<std::string>;

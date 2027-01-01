@@ -20,6 +20,7 @@ struct Room {
     Calcario stone;
     Nascente props;
     Gallery gallery;
+    Lua::Art lua;
     Scatter::Garden decor;
     Vfx::System vfx;
     CombatFeedback::Atlas combatArt;
@@ -83,7 +84,7 @@ struct Room {
         progress("02   Personagens");
         if (!npcs.load())return false;
         progress("03   Panoramas");
-        if (!gallery.load() || !interactiveArt.load())return false;
+        if (!gallery.load() || !interactiveArt.load() || !lua.load())return false;
         progress("04   Nascente");
         if (!stone.load() || !props.loadProps())return false;
         progress("05   Protagonista");
@@ -284,17 +285,25 @@ struct Room {
                 unsigned distant=lit?lighting.pal.far:0xffffff;
                 if(curve)distant=Grading::modulate(distant,curve->distant);
                 g.background(distant,curve?curve->lift:0);
-                g.compose(m,journey ? &journey->journal.events : nullptr);
+                const bool revised=Lua::panorama(m.site) && !m.sanctum;
+                if(revised) lua.scenery(g.view,m);
+                else g.compose(m,journey ? &journey->journal.events : nullptr);
                 if(lit&&!m.sanctum)Light::Reflection::draw(lighting.cfg,g.view,m.site,m.time);
                 g.view=world;
-                if(!m.sanctum && !pilot) decor.draw(g);
-                if (m.site==Ruins::Spring) {
+                if(revised) {
+                    lua.terrain(world,m);
+                    lua.props(world,m,journey,rest);
+                    if(journey) g.landmarks(journey->journal.events,journey->memory,journey->hatchOpening);
+                    Scenery::markers(world,m);
+                } else if (m.site==Ruins::Spring) {
+                    if (!pilot) decor.draw(g);
                     spring->draw(world,m,stone,rest,true,enhanced);
                     if (!(m.flags & Ruins::Victory))
                         if(auto p=Ruins::level(m.site).find(Ruins::Lift))
                             g.put(35,p->x,p->y,226);
                 }
                 else {
+                    if(!m.sanctum && !pilot) decor.draw(g);
                     g.terrain(m,curve?grading.rooms[Ruins::profileOf(m.site)].soften:0,decor.enabled && !m.sanctum);
                     auto &l=Ruins::level(m.site);
                     if (auto p=l.find(Ruins::Seat)) {
@@ -494,7 +503,7 @@ struct Room {
             combatArt.draw(ink,m,*fight,vfx.cfg.quality,lighting.cfg,true);
             if (inRegion && m.grounded)
                 Nascente::lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
-            actor.draw(dst, m, fight->action, zoom, actorScale, ambient, journey ? &journey->heroAnimation : nullptr, source.face);
+            lua.hero(actor,ink,m,*fight,journey ? &journey->heroAnimation : nullptr,actorScale,ambient,source.face);
             Hud::petals(ink, m, fight->life);
             ink.recoil(m);
             if (combatArt.ready && vfx.cfg.quality)
@@ -507,8 +516,10 @@ struct Room {
         }
         gallery.tint=lit?lighting.pal.near:0xffffff;
         if(curve)gallery.tint=Grading::modulate(gallery.tint,curve->foreground);
-        if(m.site==Ruins::Spring&&!m.sanctum) spring->foreground(ink,gallery.tint);
-        if(inRegion&&!blockout&&!m.sanctum) gallery.foreground(m);
+        if(inRegion&&!blockout&&!m.sanctum) {
+            if (Lua::panorama(m.site)) lua.foreground(ink,m,reducedGraphics);
+            else gallery.foreground(m);
+        }
         gallery.tint=0xffffff;
         gallery.walker=nullptr;
         ink.debug(m, *fight);

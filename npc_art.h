@@ -28,9 +28,9 @@ struct NpcArt {
     bool gamepad=false;
     bool load(){
 #ifdef PS4
-        Data f("/app0/assets/npc.bin");
+        Data f("/app0/assets/lua-npc.bin");
 #else
-        Data f("assets/npc.bin");
+        Data f("assets/lua-npc.bin");
 #endif
         char tag[4];
         if(!f.read(tag,4) || memcmp(tag,"NPC2",4)) return false;
@@ -170,6 +170,11 @@ struct NpcArt {
             u.rect(x,y,w,height,night,a*242/255);
             u.corners(x-12,y-12,w+24,height+24,a);
             u.stamp(Filigree,960,y-29,a);
+            if (n && portrait) {
+                const int side=Tale::people[active].size;
+                auto face=reinterpret_cast<const unsigned*>(portrait)+side*side*6+218*218*n->portrait;
+                blit(ui,face,x-222,y+(height-218)/2,218,218,0xffffff,a);
+            }
             u.center(Menu,y+63,b.local?b.localTitle:Tale::people[active].name,ivory,a);
             int spoken=u.wrap(Body,x+85,y+123,w-170,b.local?b.local[b.page]:n->line[b.page],ivory);
             int first=y+126+std::max(2,spoken)*43;

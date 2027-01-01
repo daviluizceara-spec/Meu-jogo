@@ -79,7 +79,7 @@ struct Trial {
         ink.trail(combat);
         const int quality=room.vfx.cfg.quality;
         room.combatArt.draw(ink,view,combat,quality,room.lighting.cfg,true);
-        room.actor.draw(dst,view,combat.action,Room::zoom,Attacks::visualScale(view.site),0xffffff,&pose,motion.face);
+        room.lua.hero(room.actor,ink,view,combat,&pose,Attacks::visualScale(view.site),0xffffff);
         if (room.combatArt.ready && quality)
             room.combatArt.draw(ink,view,combat,quality,room.lighting.cfg,false);
         else {

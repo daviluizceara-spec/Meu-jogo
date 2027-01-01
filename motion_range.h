@@ -80,7 +80,8 @@ struct Trial {
     void draw(Room &room,unsigned *dst,bool pad)const {
         using namespace Interface;
         Room::graybox(dst,motion,int(motion.cam+.5f),int(motion.camY+.5f));
-        room.actor.draw(dst,motion,{},Room::zoom,Attacks::visualScale(Ruins::Spring),ivory,&pose);
+        room.lua.hero(room.actor,{dst,int(motion.cam+.5f),int(motion.camY+.5f),Room::zoom},motion,poseContext,
+                      &pose,Attacks::visualScale(Ruins::Spring),ivory);
         Canvas ui{dst};
         ui.rect(76,56,930,202,night,236);
         ui.text(Menu,110,117,"Pista de movimento",ivory);

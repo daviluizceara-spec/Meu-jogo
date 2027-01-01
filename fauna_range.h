@@ -13,9 +13,9 @@ struct Pack {
     bool load() {
         if(ready) return true;
 #ifdef PS4
-        Data art("/app0/assets/fauna-art.bin"), audio("/app0/assets/fauna-sfx.bin");
+        Data art("/app0/assets/lua-fauna.bin"), audio("/app0/assets/fauna-sfx.bin");
 #else
-        Data art("assets/fauna-art.bin"), audio("assets/fauna-sfx.bin");
+        Data art("assets/lua-fauna.bin"), audio("assets/fauna-sfx.bin");
 #endif
         auto header=[](Data &file,const char *tag,unsigned count) {
             char magic[4];
@@ -128,7 +128,7 @@ struct Trial {
         Ink brush=ink;
         brush.spectral(view);
         brush.trail(combat);
-        room.actor.draw(dst,view,combat.action,Room::zoom,1,0xffffff,&pose,motion.face);
+        room.lua.hero(room.actor,ink,view,combat,&pose,1,0xffffff);
         if(room.combatArt.ready && quality) room.combatArt.draw(ink,view,combat,quality,room.lighting.cfg,false);
         else {brush.effects(combat);brush.perfectStep(view,combat);}
         brush.recoil(view);

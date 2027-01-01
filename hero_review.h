@@ -92,7 +92,7 @@ struct Review {
         Motion view=motion;
         view.cam=0; view.camY=-257;
         Room::graybox(dst,view,0,-257);
-        room.actor.draw(dst,view,{},Room::zoom,1.31f,0xffffff,&animation,view.face);
+        room.lua.hero(room.actor,{dst,0,-257,Room::zoom},view,combat,&animation,1.31f,0xffffff);
     }
     void draw(Room &room,unsigned *dst,bool pad)const {
         paint(room,dst);

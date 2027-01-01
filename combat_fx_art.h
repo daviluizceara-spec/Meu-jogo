@@ -16,9 +16,9 @@ struct Atlas {
     bool load() {
         if (ready) return true;
 #ifdef PS4
-        Data file("/app0/assets/combat-vfx.bin");
+        Data file("/app0/assets/lua-combat.bin");
 #else
-        Data file("assets/combat-vfx.bin");
+        Data file("assets/lua-combat.bin");
 #endif
         char tag[4];
         uint32_t count=0;
@@ -51,7 +51,7 @@ struct Atlas {
     void stamp(Ink ink,Sprite id,Point2 at,float scale,float angle,int face,int opacity) const {
         if (id!=Sprite::Count) paint(ink,images[unsigned(id)],at,scale,angle,face,opacity);
     }
-    static void paint(Ink ink,const Image &s,Point2 at,float scale,float angle,int face,int opacity) {
+    static void paint(Ink ink,const Image &s,Point2 at,float scale,float angle,int face,int opacity,unsigned tint=0xffffff) {
         if (opacity<3 || scale<=0 || s.pixels.empty()) return;
         float x=(at.x-ink.cx)*ink.zoom,y=(at.y-ink.cy)*ink.zoom;
         const float size=scale*ink.zoom;
@@ -73,7 +73,8 @@ struct Atlas {
                 if (u<0 || u>=s.w || v<0 || v>=s.h) continue;
                 unsigned src=s.pixels[int(v)*s.w+int(u)];
                 if ((src>>24)<3) continue;
-                src=blend2(0,src,opacity);
+                if (tint!=0xffffff) src=Grading::modulate(src,tint);
+                if (opacity!=256) src=blend2(0,src,opacity);
                 *dst=s.additive ? add(*dst,src) : Nascente::over(*dst,src);
             }
         }

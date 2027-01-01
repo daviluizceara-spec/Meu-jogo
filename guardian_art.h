@@ -16,9 +16,9 @@ struct GuardianArt {
     }
     bool load() {
 #ifdef PS4
-        Data file("/app0/assets/forgotten-art.bin");
+        Data file("/app0/assets/lua-guardian.bin");
 #else
-        Data file("assets/forgotten-art.bin");
+        Data file("assets/lua-guardian.bin");
 #endif
         char magic[4];
         uint32_t count=0;

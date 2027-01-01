@@ -12,9 +12,9 @@ struct Art {
     Frame frames[spriteCount];
     bool load(){
 #ifdef PS4
-        Data file("/app0/assets/interativos.bin");
+        Data file("/app0/assets/lua-interactive.bin");
 #else
-        Data file("assets/interativos.bin");
+        Data file("assets/lua-interactive.bin");
 #endif
         char tag[4];
         if(!file.read(tag,4)||memcmp(tag,"INT8",4))return false;

@@ -1,6 +1,7 @@
 #pragma once
 #include "gallery.h"
 #include "guardian_art.h"
+#include "lua_art.h"
 #include "npc_art.h"
 #include <array>
 #include <memory>
@@ -51,9 +52,9 @@ struct RoomStream {
     static Key keyFor(int site,bool duel){
         if(site==-1) return {-1,-1,{},false,duel,true};
         if(!Ruins::world().contains(site)) return {};
-        Key key{Gallery::skyId(site),Tale::resident(site),{},site==Ruins::Spring,site==Ruins::Shrine,true};
+        Key key{Gallery::skyId(site),Tale::resident(site),{},site==Ruins::Spring && !Lua::panorama(site),site==Ruins::Shrine,true};
         key.local=Special::group(site);
-        const auto &external=Ruins::level(site).panorama;
+        const std::string external=Lua::panorama(site)?Lua::panorama(site):Ruins::level(site).panorama;
         if(external.size()>=key.external.size()) return {};
         std::copy(external.begin(),external.end(),key.external.begin());
         return key;

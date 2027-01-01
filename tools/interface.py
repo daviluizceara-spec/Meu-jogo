@@ -64,9 +64,15 @@ sprites = [
     ("reliquia_folha",116,132),
 ]
 assert set(i[0] for i in sprites) | {"titulo", "menus"} == set(assets)
+revised = src / "lua"
+def drawing(name):
+    extension = ".jpg" if name in ("titulo", "menus") else ".png"
+    override = revised / ({"titulo": "menu_titulo", "menus": "menu_secundario"}.get(name,name) + extension)
+    return override if override.is_file() else src / assets[name]["file"]
+
 journal_inputs = [Path(__file__), src / "manifesto.json", src / "integracao/layout.json",
                   src / "fontes/manifesto_fontes.json"]
-journal_inputs.extend(src / item["file"] for item in assets.values())
+journal_inputs.extend(drawing(name) for name in assets)
 journal_inputs.extend(src / item["arquivo"] for item in fonts)
 if target.exists() and target.stat().st_mtime > max(p.stat().st_mtime for p in journal_inputs):
     raise SystemExit
@@ -74,7 +80,7 @@ tmp = target.resolve().with_suffix(".tmp")
 with tmp.open("wb") as out:
     out.write(b"TUI3")
     for name, w, h in sprites:
-        with Image.open(src / assets[name]["file"]) as original:
+        with Image.open(drawing(name)) as original:
             image = original.convert("RGBa")
             # The boss rail is rebuilt from the approved painted ends. Its long
             # center repeats only a narrow slice of the horizontal stroke.
@@ -92,10 +98,9 @@ with tmp.open("wb") as out:
             out.write(Image.merge("RGBA", (blue, green, red, alpha)).tobytes())
     for name in ("titulo", "menus"):
         jpeg = io.BytesIO()
-        with Image.open(src / assets[name]["file"]) as image:
+        with Image.open(drawing(name)) as image:
             bg=image.convert("RGB")
-            if console:
-                bg=bg.resize((960,540),Image.Resampling.LANCZOS)
+            bg=bg.resize((960,540) if console else (1920,1080),Image.Resampling.LANCZOS)
             bg.save(jpeg, "JPEG", quality=92, subsampling=0)
         out.write(struct.pack("<I",jpeg.tell()) + jpeg.getvalue())
     face = {entry["id"]:entry["arquivo"] for entry in fonts}

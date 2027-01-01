@@ -76,10 +76,11 @@ struct Guardian {
         return {{x-face*4,y-91},91};
     }
     void enter(State value) {state=value;age=0;gait=0;walking=false;}
-    int hurt(int, Cut, bool) {
+    int hurt(int, Cut, bool,int damage=1) {
         if(!vulnerable()||tagged) return 0;
         tagged=true;
-        if(!--hp) {
+        hp=hp>damage ? hp-damage : 0;
+        if(!hp) {
             shotLife=0;
             coreX=limit(x+face*123,385,2400);
             enter(Fall);

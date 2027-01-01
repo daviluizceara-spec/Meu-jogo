@@ -1,0 +1,25 @@
+{
+ "schema":1,
+ "stage":"1.11",
+ "currency":{"id":"currency.travessia","display_pt":"Marcas","alias_rule":"preserve existing currency ID and save balance if implemented; rename presentation only","icon":"economia.items.moeda","world_drop":"economia.items.moeda","cap":99999,"initial_balance":0,"sources":[{"type":"ordinary_enemy","range":[2,5]},{"type":"elite_enemy","range":[7,12]},{"type":"small_secret","range":[15,25]},{"type":"large_secret","range":[30,50]}],"rules":"Fictional earn-and-spend only. No real money, random purchases, paid loot, or wagering. Initial tuning; adapt after playtest. Permanent treasure per stable ID, enemies follow current respawn policy."},
+ "equipment_slots":{"relic_capacity_initial":2,"relic_capacity_max_initial_target":4,"equip_at":"checkpoint or safe menu as existing system permits","unique":true,"stacking":"No duplicate relic; modifiers capped and tested; preserve current abilities and progression."},
+ "items":[
+  {"id":"currency.marcas","asset":"economia.items.moeda","type":"currency","price":0,"description":"Bronze perfurado dos antigos caminhos."},
+  {"id":"reward.bolsa_marcas","asset":"economia.items.bolsa","type":"currency_bundle","price":0,"amount":25,"description":"Bolsa encontrada num desvio."},
+  {"id":"relic.folha_viajante","asset":"economia.items.reliquia_folha","type":"relic","price":30,"description":"Aumenta discretamente o controle no ar, sem ampliar alcance máximo.","effect":{"air_control_multiplier":1.08},"slots":1},
+  {"id":"upgrade.vida_fragmento","asset":"economia.items.fragmento_vida","type":"permanent_fragment","price":0,"description":"Três fragmentos formam uma melhoria de vida; preserve a regra existente se já implementada.","fragments_per_upgrade":3},
+  {"id":"upgrade.energia_fragmento","asset":"economia.items.fragmento_energia","type":"permanent_fragment","price":0,"description":"Três fragmentos formam uma melhoria de energia; preserve a regra existente se já implementada.","fragments_per_upgrade":3},
+  {"id":"upgrade.espada_1","asset":"economia.items.espada","type":"permanent_upgrade","price":80,"description":"Ajuste de fio, sem alterar alcance nem quadro de impacto.","effect":{"damage_multiplier":1.12},"requires":["existing_story_milestone","material_fragmento_metal"]},
+  {"id":"upgrade.manto_1","asset":"economia.items.manto","type":"permanent_upgrade","price":60,"description":"Costura mais resistente; reduz a duração do recuo recebido sem alterar invulnerabilidade.","effect":{"hitstun_multiplier":0.92},"requires":["existing_story_milestone"]},
+  {"id":"upgrade.corda_1","asset":"economia.items.corda","type":"permanent_upgrade","price":55,"description":"Melhora resposta da corda sem mudar o alcance de rotas bloqueadas por progressão.","effect":{"rope_retract_speed_multiplier":1.15},"requires":["rope_unlocked"]},
+  {"id":"relic.catavento","asset":"economia.items.catavento","type":"relic","price":45,"description":"Favorece recuperação de movimento após aterrissagem, sem alterar o pulo.","effect":{"landing_recovery_multiplier":0.9},"slots":1},
+  {"id":"relic.lente","asset":"economia.items.lente","type":"relic","price":40,"description":"Realça discretamente pistas de segredos próximos, não revela local exato.","effect":{"secret_hint_radius_multiplier":1.15},"slots":1},
+  {"id":"relic.ancora","asset":"economia.items.ancora","type":"relic","price":40,"description":"Dá mais controle de balanço após desbloquear corda; sem alterar comprimento máximo.","effect":{"rope_air_control_multiplier":1.08},"requires":["rope_unlocked"],"slots":1},
+  {"id":"relic.semente","asset":"economia.items.semente","type":"relic","price":35,"description":"Aumenta recurso obtido em golpes válidos; não recupera vida automaticamente.","effect":{"resource_gain_multiplier":1.08},"slots":1},
+  {"id":"map.fragmento_local","asset":"economia.items.mapa","type":"map","price":18,"description":"Registra o contorno de caminhos visitáveis na região atual. Não revela segredos."},
+  {"id":"quest.registro","asset":"economia.items.registro","type":"quest_item","price":0,"description":"Documento encontrado. Não consumível, não vendável."},
+  {"id":"container.tesouro","asset":"economia.items.bau_fechado","type":"world_container","price":0,"description":"Recipiente persistente; recompensa fixa, uma vez por save."},
+  {"id":"container.tesouro_aberto","asset":"economia.items.bau_aberto","type":"world_container_state","price":0,"description":"Aparência após coleta. Não entrega recompensa de novo."}
+ ],
+ "price_tuning":"Prices and balance are proposals, not fixed design. Avoid grind: first useful relic affordable naturally, map inexpensive, upgrades after progression. Resolve existing item IDs with semantic aliases rather than duplicates. No new abilities locked by money only; important keys are found or earned through gameplay."
+}

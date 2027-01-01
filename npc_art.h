@@ -22,10 +22,13 @@ struct NpcArt {
             if(data && stbi_zlib_decode_buffer((char*)data,size,source,packed)==size) return true;
             release();return false;
         }
-    } banks[5];
+    } banks[8];
     int active=-1;
     const unsigned char *portrait=nullptr;
     bool gamepad=false;
+    static int side(int i){return i<4?Tale::people[i].size:Economy::vendors[i-4].side;}
+    static constexpr int coinSize=36, itemSize=64, propW=300, propH=210;
+    static constexpr int coinOffset=16*itemSize*itemSize, propOffset=coinOffset+16*coinSize*coinSize;
     bool load(){
 #ifdef PS4
         Data f("/app0/assets/lua-npc.bin");
@@ -33,16 +36,18 @@ struct NpcArt {
         Data f("assets/lua-npc.bin");
 #endif
         char tag[4];
-        if(!f.read(tag,4) || memcmp(tag,"NPC2",4)) return false;
+        if(!f.read(tag,4) || memcmp(tag,"NPC3",4)) return false;
         for(auto &b:banks) if(!b.read(f)) return false;
-        for(int i=0;i<4;i++){
-            int w=Tale::people[i].size;
+        for(int i=0;i<6;i++){
+            int w=side(i);
             if(banks[i].size!=4*(w*w*6+218*218*3)) return false;
         }
-        auto &shared=banks[4];
-        if(!shared.expand()) return false;
-        free(shared.source);shared.source=nullptr;
-        return shared.size==88*88*4*8;
+        for(int i=6;i<8;++i){
+            auto &shared=banks[i];
+            if(!shared.expand())return false;
+            free(shared.source);shared.source=nullptr;
+        }
+        return banks[6].size==88*88*4*8 && banks[7].size==4*(propOffset+2*propW*propH);
     }
     unsigned char *decodePortrait(int id) const {
         const auto &b=banks[id];
@@ -52,35 +57,59 @@ struct NpcArt {
         free(rgba);
         return nullptr;
     }
-    static void blit(Ink ui,const unsigned *src,int x,int y,int w,int h,unsigned color=0xffffff,unsigned opacity=256){
+    static void blit(Ink ui,const unsigned *src,int x,int y,int w,int h,unsigned color=0xffffff,unsigned opacity=256,float sway=0,int feet=0){
         for(int j=y<0?-y:0;j<h && y+j<height;j++){
-            for(int i=x<0?-x:0;i<w && x+i<width;i++){
-                unsigned &d=ui.buf[(y+j)*width+x+i];
+            const float t=feet ? limit((feet-j)/float(feet),0.f,1.f):0.f;
+            // Leave the base and mask stable. The middle rows flex a few pixels at most.
+            const int px=x+int(roundf(sway*16*t*t*(1-t)*(1-t)));
+            for(int i=px<0?-px:0;i<w && px+i<width;i++){
                 unsigned p=src[j*w+i];
+                if(!p)continue;
+                unsigned &d=ui.buf[(y+j)*width+px+i];
                 p=color==0xffffff?p:Grading::modulate(p,color);
                 d=Nascente::over(d,opacity==256?p:blend2(0,p,opacity));
             }
         }
     }
     void icon(Ink ui,int id,int x,int y,unsigned opacity=256) const {
-        blit(ui,(unsigned*)banks[4].data+id*88*88,x-44,y-44,88,88,0xffffff,opacity);
+        blit(ui,(unsigned*)banks[6].data+id*88*88,x-44,y-44,88,88,0xffffff,opacity);
     }
     void world(Ink ink,const Motion &m,const Journey *j,unsigned color=0xffffff) {
         if(m.site<0 || m.sanctum) return;
         Tale::Book idle;
         const auto &b=j?j->book:idle;
-        if(active>=0){
-            auto &a=Tale::anchors[active];
-            int x=ink.project(a.x-ink.cx),y=ink.project(a.y-ink.cy);
-            int w=Tale::people[active].size;
-            using S=ruins_npc::State;
-            auto pose=ruins_npc::sample(b.npc==active?S::Talk:b.gesture?S::Interact:S::Idle,
-                                         uint64_t(b.clock)*1000/120);
-            Nascente::lightPool(ink,x,y,w/3,11,0xff050811,197);
-            auto src=reinterpret_cast<const unsigned*>(portrait)+pose.frame*w*w;
-            blit(ink,src,x-w/2,y-(w*430+224)/448,w,w,color);
+        const auto *extras=reinterpret_cast<const unsigned*>(banks[7].data);
+        if(active>=0 && portrait){
+            const bool seller=active>=4;
+            const auto *v=seller?&Economy::vendors[active-4]:nullptr;
+            const int ax=seller?v->x:Tale::anchors[active].x;
+            const int ay=seller?v->y:Tale::anchors[active].y;
+            const int x=ink.project(ax-ink.cx),y=ink.project(ay-ink.cy);
+            if(seller){
+                const int propX=ink.project(v->propX-ink.cx);
+                if(propX+propW/2>0 && propX-propW/2<width)
+                    blit(ink,extras+propOffset+(active-4)*propW*propH,propX-propW/2,y-206,propW,propH,color);
+            }
+            const int w=side(active),base=(w*430+224)/448;
+            if(x+w/2>0 && x-w/2<width && y+16>0 && y-w<height){
+                const bool talking=b.npc==active || (j && j->shop.seller==active);
+                const int pose=talking ? (j && j->shop.confirm?4:2) :
+                               b.gesture ? (b.clock<65?4:5) : 0;
+                const float sway=2.25f*sinf(2*pi*(m.time/(3.1f+.18f*active)+active*.17f));
+                Nascente::lightPool(ink,x,y,w/3,11,0xff050811,185);
+                const auto *src=reinterpret_cast<const unsigned*>(portrait)+pose*w*w;
+                blit(ink,src,x-w/2,y-base,w,w,color,256,sway,base);
+            }
         }
         if(!j) return;
+        for(const auto &coin:j->coins){
+            if(!coin.value)continue;
+            const int x=ink.project(coin.x-ink.cx)-coinSize/2;
+            const int y=ink.project(coin.y-ink.cy)-coinSize/2+int(3*sinf(coin.age*.11f));
+            if(x+coinSize<=0||x>=width||y+coinSize<=0||y>=height)continue;
+            const int f=(coin.age/5)%16;
+            blit(ink,extras+coinOffset+f*coinSize*coinSize,x,y,coinSize,coinSize,color);
+        }
         for(auto &a:Tale::anchors){
             if(a.site!=m.site || a.goal<0) continue;
             auto &goal=Tale::people[a.person].goals[a.goal];
@@ -151,11 +180,64 @@ struct NpcArt {
                                          (gamepad?"Direcional · Folhear    Círculo · Voltar":"Setas · Folhear    Esc · Voltar");
         u.footer(navigation,alpha);
     }
+    void shopOverlay(Ink ui,const Journey &j,bool reduced) const{
+        using namespace Interface;
+        Canvas u{ui.buf};
+        const auto &shop=j.shop;
+        const int seller=shop.seller;
+        const char *name=seller>=4?Economy::vendors[seller-4].name:Tale::people[seller].name;
+        const int y=492+(reduced?0:int(UiAnim::sample(7,0,j.book.age/13.0)));
+        const int x=473,w=1000,h=484;
+        const auto *extra=reinterpret_cast<const unsigned*>(banks[7].data);
+        u.rect(x,y,w,h,night,242);
+        u.corners(x-12,y-12,w+24,h+24);
+        u.stamp(Filigree,960,y-29);
+        if(active==seller && portrait){
+            const int side=NpcArt::side(active);
+            const auto *face=reinterpret_cast<const unsigned*>(portrait)+side*side*6+218*218;
+            blit(ui,face,x-224,y+98,218,218);
+        }
+        u.center(Menu,y+56,name,ivory);
+        const int count=Economy::offers(seller);
+        if(seller>=4)u.wrap(Small,x+92,y+94,w-184,Economy::vendors[seller-4].hello,muted);
+        const auto balance=std::to_string(j.journal.marks)+" Marcas";
+        const int balanceX=x+w-60;
+        blit(ui,extra,balanceX-u.measure(Label,balance)-itemSize-9,y+8,itemSize,itemSize);
+        u.text(Label,balanceX,y+49,balance,bright,1);
+        for(int k=0;k<count;++k){
+            const int idx=Economy::offer(seller,k);
+            const auto &item=Economy::items[idx];
+            const int row=y+184+k*54;
+            const bool focus=k==shop.row;
+            if(focus)u.stamp(Pointer,x+49,row-7);
+            blit(ui,extra+idx*itemSize*itemSize,x+70,row-42,itemSize,itemSize);
+            u.text(Label,x+148,row,item.name,focus?bright:ivory);
+            const bool owned=Economy::owned(j.journal,idx);
+            const bool locked=(j.shopAccess()&item.required)!=item.required;
+            const char *gate=(item.required&4)?"Requer corda":(item.required&2)?"Requer depósito e presilha":"Requer presilha";
+            auto label=owned?Economy::equipped(j.journal,idx)?"Equipada":"Adquirido":
+                        locked?gate:nullptr;
+            u.text(Label,x+w-62,row,label?std::string(label):std::to_string(item.price),muted,1);
+        }
+        const int item=Economy::offer(seller,shop.row);
+        u.wrap(Body,x+75,y+335,w-150,Economy::items[item].description,ivory);
+        const char *help=gamepad?"Direcional · Escolher    Cruz · Confirmar    Círculo · Voltar":
+                                  "Setas · Escolher    Enter · Confirmar    Esc · Voltar";
+        const char *equip=Economy::equipped(j.journal,item)?"Guardar relíquia":"Equipar relíquia";
+        if(shop.confirm)
+            u.center(Label,y+415,"Confirmar compra por "+std::to_string(Economy::items[item].price)+" Marcas?",bright);
+        else if(shop.status)
+            u.center(Label,y+415,shop.status,bright);
+        else if(Economy::owned(j.journal,item)&&Economy::items[item].relic)
+            u.center(Small,y+415,std::string(equip)+" · "+std::to_string(Economy::slots(j.journal))+"/2 encaixes",bright);
+        u.center(Small,y+455,help,muted);
+    }
     void overlay(Ink ui,const Journey &j,const Motion &m,const Combat &c,bool reduced=false)const{
         using namespace Interface;
         Canvas u{ui.buf};
         auto &b=j.book;
         if(m.site<0||m.sanctum||j.fade||c.lab.open)return;
+        if(b.market){shopOverlay(ui,j,reduced);return;}
         unsigned bits=j.journal.current.story();
         if(b.record>=0){diary(ui.buf,bits,b.record);return;}
         if(b.local || (b.npc>=0 && b.npc==active)){
@@ -185,6 +267,8 @@ struct NpcArt {
             }
             const char *help=rows?(gamepad?"Direcional · Escolher    Cruz · Responder":"Setas · Escolher    Enter · Responder"):
                                    (gamepad?"Cruz · Continuar":"Enter · Continuar");
+            if(n && !rows && Economy::offers(b.npc))
+                u.text(Small,x+60,y+height-30,gamepad?"Cima · Ofertas":"Seta cima · Ofertas",bright);
             u.text(Small,x+w-59,y+height-30,
                    b.failure?"Falha ao salvar. Confirme para tentar novamente.":help,muted,1,a);
             return;
@@ -194,10 +278,23 @@ struct NpcArt {
         if(k>=0){
             bool person=Tale::anchors[k].goal<0;
             u.hint(960,960,gamepad?"Cima":"E",person?"Conversar":"Examinar");
+        }else if(j.vendorNear(c,m)>=0){
+            u.hint(960,960,gamepad?"Cima":"E","Conversar");
         }else if(target!=Special::None){
             const char *label=target==Special::Pilgrim?"Conversar":target==Special::Winch?"Operar guincho":
                               target==Special::Diary||target==Special::Inscription?"Ler":"Examinar";
             u.hint(960,960,gamepad?"Cima":"E",label);
+        }
+        if(j.uses(Economy::Lens) && k<0 && target==Special::None && !j.toast){
+            const auto &l=Ruins::level(m.site);
+            for(int i=0;i<l.n;++i){
+                const auto &p=l.points[i];
+                if((p.kind==Ruins::Secret || (p.kind==Ruins::Exit && !p.visible(j.flags,&j.journal.events))) &&
+                   hypotf(m.x-p.x,m.y-p.y)<370){
+                    u.center(Small,909,"A lente percebe uma cavidade próxima",muted);
+                    break;
+                }
+            }
         }
         if(b.notice>0 && !j.toast){
             const char *label=b.failure?"Falha ao salvar. Tente novamente.":"Missão aceita";

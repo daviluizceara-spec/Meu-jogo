@@ -83,9 +83,9 @@ struct Enemy {
         float crouch=species==Junco&&(state==Windup||state==Recover)?16:0;
         return {{x+xPart[species][i]*face,y-hPart[species][i]+crouch},radii[species][i]};
     }
-    unsigned hurt(int dir,Cut cut,bool) {
+    unsigned hurt(int dir,Cut cut,bool,int damage=1) {
         tagged=true;
-        --hp;
+        hp=hp>damage ? hp-damage : 0;
         enter(hp ? Hurt : Defeated);
         vx=(cut==Cut::Across ? 175.f : 90.f)*dir;
         if(species==Junco && !floor) vy=fminf(vy,160);

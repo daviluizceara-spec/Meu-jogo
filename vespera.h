@@ -102,7 +102,7 @@ struct Vespera {
         startX = x;
         startY = y;
     }
-    int hurt(int direction, Cut kind, bool aerial) {
+    int hurt(int direction, Cut kind, bool aerial,int damage=1) {
         if (!alive() || tagged)
             return 0;
         inheritedCoil = coil();
@@ -120,7 +120,7 @@ struct Vespera {
         else if (hp == 2)
             woundLength = 19;
         vx = direction * (kind == Cut::Across ? (aerial ? 760 : 655) : kind == Cut::Up ? 246 : 315);
-        --hp;
+        hp=hp>damage ? hp-damage : 0;
         enter(hp ? Wound : Fall);
         return !hp ? Fade : kind == Cut::Up ? Lift : kind == Cut::Down ? Crush : Crack;
     }

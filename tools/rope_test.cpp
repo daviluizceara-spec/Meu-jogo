@@ -70,6 +70,7 @@ int main(int argc,char **argv){
     e.walk(896,992);
     press(0,false,false,true);
     assert(j.journal.events.count(Rope::springLoot));
+    assert(j.journal.marks==25 && j.journal.events.count(Economy::lumeFragments[0]));
 
     // Both authored canal anchors are used in one visit.
     enter(Canal,4190,2112);
@@ -80,6 +81,8 @@ int main(int argc,char **argv){
     assert((j.rope.used&12)==12&&m.y==1632);
     e.walk(6176,1632);
     press(0,false,false,true);assert(j.journal.events.count(Rope::canalLoot));
+    assert(j.journal.marks==70 && j.journal.events.count(Economy::healthFragments[0]));
+    press(0,false,false,true);assert(j.journal.marks==70);
 
     enter(Canal,6130,2336);
     press(1,false,true);
@@ -108,7 +111,7 @@ int main(int argc,char **argv){
 
     assert(j.journal.commit(Bell,0,j.journal.current.story(),j.learned,j.journal.current.inactive()));
     Journal restored;
-    assert(restored.open(argv[1])&&(restored.current.powers()&Abilities::Rope));
+    assert(restored.open(argv[1])&&(restored.current.powers()&Abilities::Rope) && restored.marks==70);
     for(auto key:{Rope::springLoot,Rope::canalLoot,Rope::bridge,Rope::crossing})
         assert(restored.events.count(key));
     j.enterSaved(c,m);e.settle();

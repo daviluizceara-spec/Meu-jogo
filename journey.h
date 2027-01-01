@@ -4,7 +4,7 @@
 #include "actor.h"
 #include "journal.h"
 #include "passage.h"
-#include "story.h"
+#include "economy.h"
 #include "interativos.h"
 #include "special.h"
 #include <initializer_list>
@@ -12,6 +12,11 @@
 struct Journey {
     Journal journal;
     Tale::Book book;
+    Economy::Shop shop;
+    Economy::Coin coins[3]{};
+    int markFlashes=0;
+    Point2 markPoint{};
+    int relicMask=-1;
     HeroAnimation::Player heroAnimation;
     Interactive::State interactives;
     int checkpoint = Ruins::Spring, flags = 0;
@@ -36,6 +41,26 @@ struct Journey {
     int discovery = 0;
     unsigned discoverySerial = 0;
     Abilities::Mask known() const {return Progression::earned(flags,learned);}
+    void refreshEconomy(){
+        relicMask=0;
+        for(int i:{Economy::Leaf,Economy::Sword,Economy::Cloak,Economy::Reel,Economy::Vane,
+                   Economy::Lens,Economy::Anchor,Economy::Seed})
+            if(Economy::items[i].relic ? Economy::equipped(journal,i) : Economy::owned(journal,i))
+                relicMask |= 1<<i;
+    }
+    bool uses(int i) const {return relicMask>=0 && (relicMask & (1<<i));}
+    int healthFragments() const {
+        const auto &e=journal.events;
+        return int(e.count(Economy::healthFragments[0])||e.count(Rope::canalLoot))+
+               int(e.count(Economy::healthFragments[1])||e.count(Special::chamber))+
+               int(e.count(Economy::healthFragments[2])||(flags&Ruins::Feather));
+    }
+    int lumeFragments() const {
+        const auto &e=journal.events;
+        return int(e.count(Economy::lumeFragments[0])||e.count(Rope::springLoot))+
+               int(e.count(Economy::lumeFragments[1])||e.count(Special::items[Special::Sino].claimed))+
+               int(e.count(Economy::lumeFragments[2])||(flags&Ruins::Clasp));
+    }
     void abilities(Combat &c, Motion &m) {
         const auto found = known();
         m.flags = flags;
@@ -44,7 +69,15 @@ struct Journey {
         m.twinDash = m.knows(Abilities::DoubleDash);
         m.swift = m.knows(Abilities::Wind);
         c.life.quick = m.knows(Abilities::Glass);
-        c.life.reserve = Progression::maxLume(found)+int(journal.events.count(Rope::springLoot));
+        c.life.reserve = Progression::maxLume(found)+int(journal.events.count(Rope::springLoot))+
+                         int(lumeFragments()==3);
+        m.airControl=uses(Economy::Leaf)?1.08f:1.f;
+        m.landRecovery=uses(Economy::Vane)?0.9f:1.f;
+        m.recoilTicks=uses(Economy::Cloak)?24:26;
+        rope.retract=uses(Economy::Reel)?1.15f:1.f;
+        m.ropeControl=uses(Economy::Anchor)?1.08f:1.f;
+        c.fineEdge=uses(Economy::Sword);
+        c.seedRelic=uses(Economy::Seed);
         c.life.add(0);
     }
     const Progression::Discovery *nearAbility(const Motion &m) const {
@@ -81,10 +114,21 @@ struct Journey {
         reveal(c,power);
         if(power!=Abilities::Rope)store(m);
     }
-    void reward(Combat &c, Motion &m, int bit, const char *text) {
-        if (flags & bit) return;
+    bool reward(Combat &c, Motion &m, int bit, const char *text,
+                unsigned marks=0,const char *fragment=nullptr) {
+        if (flags & bit) return false;
         const auto prior = known();
+        const unsigned balance=journal.marks;
         flags |= bit;
+        if(fragment){
+            Economy::earn(journal,marks);
+            if(!remember({fragment})){
+                journal.marks=balance; flags&=~bit;
+                announce("Falha ao salvar a descoberta. Tente novamente.");
+                return false;
+            }
+            markPoint={m.x,m.y-125};markFlashes=26;
+        }
         abilities(c, m);
         announce(text);
         const auto unlocked = Abilities::resolve(known()) & ~Abilities::resolve(prior);
@@ -93,7 +137,8 @@ struct Journey {
         constexpr Abilities::Mask techniques = Abilities::moves;
         reveal(c,unlocked & techniques ? unlocked & techniques : unlocked);
         c.sounds |= Vitality::Mend;
-        store(m);
+        if(!fragment)store(m);
+        return true;
     }
     void challenges(Combat &c, Motion &m) {
         using namespace Ruins;
@@ -209,6 +254,10 @@ struct Journey {
         banner=216;
         bellKick=bellCooldown=0;
         book.resetRoom();
+        shop={};
+        for(auto &coin:coins)coin={};
+        markFlashes=0;
+        refreshEconomy();
         specialSite=Special::group(id);
         memory=hatchOpening=0;
         pilgrimGift=chamberAttempt=false;
@@ -249,7 +298,8 @@ struct Journey {
             life.released = false;
             c.life = life;
         } else {
-            int hearts = Progression::maxHealth(known())+int(journal.events.count(Rope::canalLoot));
+            int hearts = std::min(int(Vitality::slots),Progression::maxHealth(known())+
+                int(journal.events.count(Rope::canalLoot))+int(healthFragments()==3));
             if (c.lab.capacity < hearts)
                 c.lab.capacity = hearts;
             c.life.reset(c.lab.capacity);
@@ -317,13 +367,58 @@ struct Journey {
         if(!use||!loot||!m.grounded||m.stun||fabsf(m.x-loot->x)>120||fabsf(m.y-loot->y)>4)return;
         const unsigned required=m.site==Ruins::Spring?2:12;
         if((rope.used&required)!=required||journal.events.count(loot->key))return;
-        if(!remember({loot->key.c_str()})){announce("Falha ao salvar o depósito. Tente novamente.");return;}
+        if(!treasure(c,m,loot->key.c_str(),m.site==Ruins::Spring?25:45,
+                     m.site==Ruins::Spring?Economy::lumeFragments[0]:Economy::healthFragments[0])){
+            announce("Falha ao salvar o depósito. Tente novamente.");return;
+        }
         if(m.site==Ruins::Canal){
             if(c.lab.capacity<Vitality::slots)++c.lab.capacity;
             if(c.life.maximum<Vitality::slots){++c.life.maximum;++c.life.hp;}
-            announce("Pena do aqueduto");
+            updateFragmentHealth(c);
+            announce("Pena do aqueduto · 45 Marcas");
         }
-        else {abilities(c,m);c.life.add(1);announce("Lume do reservatório");}
+        else {abilities(c,m);c.life.add(1);announce("Lume do reservatório · 25 Marcas");}
+    }
+    bool treasure(Combat &c,Motion &m,const char *key,unsigned value,const char *fragment){
+        if(journal.events.count(fragment) || journal.events.count(key))return true;
+        const auto balance=journal.marks;
+        Economy::earn(journal,value);
+        if(!remember({key,fragment})){journal.marks=balance;return false;}
+        abilities(c,m);
+        markPoint={m.x,m.y-125};
+        markFlashes=26;
+        return true;
+    }
+    void updateFragmentHealth(Combat &c){
+        if(healthFragments()!=3)return;
+        const int count=std::min(int(Vitality::slots),Progression::maxHealth(known())+
+                                 int(journal.events.count(Rope::canalLoot))+1);
+        if(c.life.maximum<count){
+            c.life.hp+=count-c.life.maximum;
+            c.life.maximum=c.lab.capacity=count;
+        }
+    }
+    void coinStep(const Motion &m){
+        if(markFlashes)--markFlashes;
+        for(auto &coin:coins){
+            if(!coin.value)continue;
+            ++coin.age;
+            coin.vy=std::min(580.f,coin.vy+1550*dt);
+            float next=coin.y+coin.vy*dt;
+            if(coin.vy>0)for(auto b:m.layout())
+                if(coin.x>=b.x && coin.x<=b.x+b.w && coin.y<=b.y-30 && next>=b.y-30){
+                    next=b.y-30;
+                    coin.vy=0;
+                }
+            coin.y=next;
+            if(coin.y>m.mapH+180){coin={};continue;}
+            if(coin.age>14 && fabsf(m.x-coin.x)<127 && fabsf(m.y-100-coin.y)<135 &&
+               m.clearLine(m.x,m.y-100,coin.x,coin.y)){
+                Economy::earn(journal,coin.value);
+                markPoint={coin.x,coin.y};markFlashes=26;
+                coin={};
+            }
+        }
     }
     bool remember(std::initializer_list<const char *> states){
         const char *added[4]={};
@@ -336,9 +431,14 @@ struct Journey {
     }
     bool specialReward(int place){
         const auto &item=Special::items[place];
+        const auto balance=journal.marks;
+        if(!journal.events.count(item.claimed))Economy::earn(journal,place==Special::Sino?25:20);
         bool success=place==Special::Peregrinos
             ? remember({item.claimed,item.id,Special::conversation})
-            : remember({item.claimed,item.id});
+            : place==Special::Sino
+                ? remember({item.claimed,item.id,Economy::lumeFragments[1]})
+                : remember({item.claimed,item.id});
+        if(!success)journal.marks=balance;
         if(success) announce(item.entry.name);
         return success;
     }
@@ -484,10 +584,57 @@ struct Journey {
         default: return false;
         }
     }
+    int vendorNear(const Combat &c,const Motion &m) const {
+        if(!canRead(c,m))return -1;
+        for(int i=0;i<Economy::merchantCount;++i){
+            const auto &v=Economy::vendors[i];
+            if(v.site==m.site && fabsf(m.x-v.x)<157 && fabsf(m.y-v.y)<6 &&
+               m.clearLine(m.x,m.y-110,v.x,v.y-110))return i+4;
+        }
+        return -1;
+    }
+    int shopAccess() const {
+        return ((flags & Ruins::Clasp)?1:0) | (journal.events.count(Rope::canalLoot)?2:0) |
+               ((known()&Abilities::Rope)?4:0);
+    }
+    void openShop(int seller){
+        shop={}; shop.seller=seller;
+        book.market=true;
+    }
+    void shopInput(Tale::Command cmd){
+        if(cmd.cancel || (cmd.back && !shop.confirm)){
+            shop={}; book.market=false; book.clock=0; return;
+        }
+        if(cmd.back || (shop.confirm && (cmd.up || cmd.down))){shop.confirm=false;return;}
+        const int rows=Economy::offers(shop.seller);
+        if(cmd.up || cmd.down){
+            shop.row=(shop.row+rows+(cmd.up?-1:1))%rows;
+            shop.status=nullptr;
+        }
+        if(!cmd.confirm)return;
+        const int id=Economy::offer(shop.seller,shop.row);
+        const bool owned=Economy::owned(journal,id);
+        if(!owned && !shop.confirm){shop.confirm=true;return;}
+        shop.confirm=false;
+        const bool equipped=Economy::equipped(journal,id);
+        switch(Economy::transact(journal,checkpoint,flags,learned,id,shopAccess(),owned)){
+        case Economy::Done: refreshEconomy(); shop.status=owned?(equipped?"Relíquia guardada":"Relíquia equipada"):"Aquisição registrada";break;
+        case Economy::Locked: shop.status="Ainda não disponível";break;
+        case Economy::Sold: shop.status="Adquirido · estoque esgotado";break;
+        case Economy::Poor: shop.status="Marcas insuficientes";break;
+        case Economy::Full: shop.status="Dois encaixes ocupados";break;
+        case Economy::Failed: shop.status="Falha ao salvar. Tente novamente.";break;
+        }
+    }
     // Called once per input poll, not once per physics substep.
     bool interact(const Combat &c,Motion &m,Tale::Command cmd,bool use,int steps) {
         book.tick(steps);
+        if(book.market){shopInput(cmd);return true;}
         if (book.open()) {
+            if(!cmd.cancel && !cmd.back && cmd.up && book.npc>=0 && book.record<0 &&
+               Economy::offers(book.npc) && (!book.last() || !book.line().count)){
+                openShop(book.npc);return true;
+            }
             if(m.site<0 || fade || (book.npc>=0 && Tale::people[book.npc].site!=m.site))
                 cmd.cancel=true;
             if(pilgrimGift && book.local && cmd.confirm && !cmd.cancel && !cmd.back && book.page+1==book.pages &&
@@ -509,6 +656,8 @@ struct Journey {
         if(!use) return false;
         int k=encounter(c,m);
         if(k<0){
+            const int seller=vendorNear(c,m);
+            if(seller>=0){openShop(seller);heroAnimation.advance(m,c,{},true,true);return true;}
             if(!useSpecial(specialNear(c,m),m)) return false;
         }else book.start(k,journal,checkpoint,flags);
         heroAnimation.advance(m,c,{},true,true);
@@ -667,7 +816,13 @@ struct Journey {
         }
         challenges(c, m);
         auto &dead = defeated[m.site];
-        for(int i=0;i<wild.count;++i) if(!wild.enemies[i].alive()) dead|=1u<<i;
+        for(int i=0;i<wild.count && i<3;++i) {
+            const auto &enemy=wild.enemies[i];
+            if(enemy.alive() || (dead&(1u<<i)))continue;
+            dead|=1u<<i;
+            if(enemy.age<20)coins[i]={enemy.x,enemy.y-75,-120,0,3+int(enemy.species)};
+        }
+        if(!frozen&&c.life.alive())coinStep(m);
         if(m.knows(Abilities::Echo) && wild.cleared>cleared)c.life.add(2*(wild.cleared-cleared));
         if (m.site == Choir && !(flags & Chorus) && wild.count && wild.cleared==wild.count) {
             reward(c, m, Chorus, "CORO   SANTUARIO ABERTO");
@@ -750,12 +905,17 @@ struct Journey {
             store(m);
             break;
         case Crest:
-        case Relic:
-            if (c.lab.capacity < Vitality::slots)
-                ++c.lab.capacity;
-            c.life.reset(c.lab.capacity);
-            reward(c, m, p->kind == Crest ? Plume : Feather, "PENA   MAIS UMA VIDA");
+        case Relic: {
+            const bool garden=m.site==Garden;
+            if(reward(c,m,p->kind==Crest?Plume:Feather,garden?"Pena do Jardim · 20 Marcas":"PENA   MAIS UMA VIDA",
+                      garden?20:0,garden?Economy::healthFragments[2]:nullptr)){
+                if(c.lab.capacity<Vitality::slots)++c.lab.capacity;
+                c.life.reset(c.lab.capacity);
+                updateFragmentHealth(c);
+                abilities(c,m);
+            }
             break;
+        }
         case Font:
             if (c.life.energy < c.life.reserve) {
                 c.life.add(c.life.reserve);
@@ -766,14 +926,16 @@ struct Journey {
         case Objective:
             if (!p->state.empty()) {
                 journal.events.insert(p->state);
-                c.sounds |= Vitality::Gather;
                 store(m);
+                c.sounds |= Vitality::Gather;
                 break;
             }
             reward(c, m, p->lock,
                    p->lock == Clasp  ? "PRESILHA   SANTUARIO ABERTO"
                    : p->lock == Gate ? "ESCADA   ATRIO E PONTE"
-                                     : "RAIZES   JARDIM E PONTE");
+                                     : "RAIZES   JARDIM E PONTE",
+                   m.site==Archive && p->lock==Clasp?20:0,
+                   m.site==Archive && p->lock==Clasp?Economy::lumeFragments[2]:nullptr);
             c.sounds |= p->lock == Clasp ? int(Guardian::Toll) : int(Vitality::Gather);
             break;
         default:

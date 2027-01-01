@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "style": "Original stylized masked inhabitants; profiles and portrait must match each other; matte cel shading, distinct silhouettes, no realistic faces.",
+  "placement": "Use existing stable IDs, map records and quest flags for four legacy NPCs. New merchants need real accessible shop locations on continuous floor near safe routes, not floating platforms. Select actual LDtk coordinates during integration, retain collision and passable passages.",
+  "npcs": [
+    {
+      "id": "arquivista",
+      "legacy": true,
+      "name": "Arquivista",
+      "function": "Records, regional maps and lore; sells map fragments after reaching region; does not demand fetch quests for every greeting.",
+      "asset_group": "npc4",
+      "height_vs_hero": 1.12,
+      "palette": "violet, antique ivory",
+      "inventory": [
+        "map.fragmento_local"
+      ],
+      "dialogue": {
+        "first": "Ah. Mais um caminho que se recusa a terminar.",
+        "return": "As margens do mapa não são o fim do mundo, apenas o fim do que sabemos.",
+        "shop": "Leve um mapa. O resto terá de descobrir por si."
+      },
+      "sprites": {
+        "idle": "economia.npc4.arquivista_idle",
+        "talk": "economia.npc4.arquivista_talk",
+        "work": "economia.npc4.arquivista_work"
+      },
+      "portraits": {
+        "neutral": "economia.portraits.arquivista_neutral",
+        "talk": "economia.portraits.arquivista_talk"
+      },
+      "legacy_candidate_ids": [
+        "npc_full.arquivista_00",
+        "npc_full.arquivista_01",
+        "npc_full.arquivista_02",
+        "npc_full.arquivista_03",
+        "npc_portraits.arquivista_neutral",
+        "npc_portraits.arquivista_attentive",
+        "npc_portraits.arquivista_solemn"
+      ]
+    },
+    {
+      "id": "barqueiro",
+      "legacy": true,
+      "name": "Barqueiro",
+      "function": "Transport and traversal hints; preserves existing ferry unlock and existing fare if implemented; first activation not a currency paywall.",
+      "asset_group": "npc4",
+      "height_vs_hero": 0.9,
+      "palette": "teal, driftwood",
+      "dialogue": {
+        "first": "As águas mudam, mas as margens lembram.",
+        "return": "O cais já conhece o seu peso.",
+        "locked": "Ainda não há passagem segura. Procure o outro cais."
+      },
+      "sprites": {
+        "idle": "economia.npc4.barqueiro_idle",
+        "talk": "economia.npc4.barqueiro_talk",
+        "work": "economia.npc4.barqueiro_work"
+      },
+      "portraits": {
+        "neutral": "economia.portraits.barqueiro_neutral",
+        "talk": "economia.portraits.barqueiro_talk"
+      },
+      "legacy_candidate_ids": [
+        "npc_full.barqueiro_00",
+        "npc_full.barqueiro_01",
+        "npc_full.barqueiro_02",
+        "npc_full.barqueiro_03",
+        "npc_portraits.barqueiro_neutral",
+        "npc_portraits.barqueiro_attentive",
+        "npc_portraits.barqueiro_solemn"
+      ]
+    },
+    {
+      "id": "jardineira",
+      "legacy": true,
+      "name": "Jardineira",
+      "function": "Converts collected vitality or energy fragments into existing upgrades if appropriate; seed and leaf relics; preserve narrative.",
+      "asset_group": "npc4",
+      "height_vs_hero": 0.92,
+      "palette": "moss, russet",
+      "inventory": [
+        "relic.folha_viajante",
+        "relic.semente"
+      ],
+      "dialogue": {
+        "first": "Cuidado com as raízes. Elas encontram caminho até pela pedra.",
+        "return": "Trouxe algo que ainda pulsa?",
+        "upgrade": "Não é a força que sustenta uma vida. É o que decide conservar."
+      },
+      "sprites": {
+        "idle": "economia.npc4.jardineira_idle",
+        "talk": "economia.npc4.jardineira_talk",
+        "work": "economia.npc4.jardineira_work"
+      },
+      "portraits": {
+        "neutral": "economia.portraits.jardineira_neutral",
+        "talk": "economia.portraits.jardineira_talk"
+      },
+      "legacy_candidate_ids": [
+        "npc_full.jardineira_00",
+        "npc_full.jardineira_01",
+        "npc_full.jardineira_02",
+        "npc_full.jardineira_03",
+        "npc_portraits.jardineira_neutral",
+        "npc_portraits.jardineira_attentive",
+        "npc_portraits.jardineira_solemn"
+      ]
+    },
+    {
+      "id": "peregrino",
+      "legacy": true,
+      "name": "Peregrino",
+      "function": "Guide and changing environmental story observations; no forced quest/shop.",
+      "asset_group": "npc4",
+      "height_vs_hero": 1.08,
+      "palette": "faded red, ivory",
+      "dialogue": {
+        "first": "Se a luz desaparecer, olhe para onde o vento entra.",
+        "return": "Já passei por ali. A passagem que procurei estava sob os meus pés."
+      },
+      "sprites": {
+        "idle": "economia.npc4.peregrino_idle",
+        "talk": "economia.npc4.peregrino_talk",
+        "work": "economia.npc4.peregrino_work"
+      },
+      "portraits": {
+        "neutral": "economia.portraits.peregrino_neutral",
+        "talk": "economia.portraits.peregrino_talk"
+      },
+      "legacy_candidate_ids": [
+        "npc_full.peregrino_00",
+        "npc_full.peregrino_01",
+        "npc_full.peregrino_02",
+        "npc_full.peregrino_03",
+        "npc_portraits.peregrino_neutral",
+        "npc_portraits.peregrino_attentive",
+        "npc_portraits.peregrino_solemn"
+      ]
+    },
+    {
+      "id": "merchant.teo",
+      "legacy": false,
+      "name": "Téo",
+      "function": "Traveling merchant with humor and limited stock; finds a home near a refuge after meeting.",
+      "asset_group": "merchant",
+      "height_vs_hero": 0.88,
+      "palette": "ochre, muted green",
+      "inventory": [
+        "relic.catavento",
+        "relic.lente",
+        "relic.ancora"
+      ],
+      "dialogue": {
+        "first": "Olha só, um viajante! Minha primeira visita desde que a ponte decidiu tirar férias.",
+        "return": "Ainda aqui? Ótimo. Eu tinha saudade de um cliente que não era uma mariposa.",
+        "shop": "Nada de mistério: o preço está na etiqueta.",
+        "no_funds": "Esse aí fica comigo por enquanto. Não se preocupe, eu também ando contando as Marcas."
+      },
+      "sprites": {
+        "idle": "economia.merchant.teo_idle",
+        "talk": "economia.merchant.teo_talk",
+        "show": "economia.merchant.teo_show",
+        "return": "economia.merchant.teo_return"
+      },
+      "portraits": {
+        "neutral": "economia.merchant.teo_portrait"
+      }
+    },
+    {
+      "id": "artisan.mara",
+      "legacy": false,
+      "name": "Mara",
+      "function": "Artisan who provides deterministic equipment upgrades once story requirements are met.",
+      "asset_group": "merchant",
+      "height_vs_hero": 1.04,
+      "palette": "slate, copper",
+      "inventory": [
+        "upgrade.espada_1",
+        "upgrade.manto_1",
+        "upgrade.corda_1"
+      ],
+      "dialogue": {
+        "first": "A espada está inteira. O manto, nem tanto. Vamos ver o que dá para fazer.",
+        "return": "Ferramentas não fazem um viajante. Mas uma boa ferramenta evita muita caminhada.",
+        "locked": "Traga as peças certas. Não vou estragar seu equipamento por pressa."
+      },
+      "sprites": {
+        "idle": "economia.merchant.mara_idle",
+        "talk": "economia.merchant.mara_talk",
+        "work": "economia.merchant.mara_work",
+        "return": "economia.merchant.mara_return"
+      },
+      "portraits": {
+        "neutral": "economia.merchant.mara_portrait"
+      }
+    }
+  ],
+  "dialogue_rule": "PT-BR draft text displayed as subtitle. Preserve prior approved dialogue and invented-language audio; material here for optional additions after reviewing story. Do not overwrite existing quest conversations. Use portraits at readable scale, no generic boxes, no forced long dialogue.",
+  "stock_rule": "Unique purchases persist by stable shop+item ID, only successful atomic transaction deducts currency; permanent items never sold twice. Inventory visibility depends on actual unlock; show concise reason when locked."
+}

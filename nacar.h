@@ -49,7 +49,7 @@ struct Nacar {
         startX = x;
         startY = y;
     }
-    int hurt(int dir, Cut kind, bool air) {
+    int hurt(int dir, Cut kind, bool air,int damage=1) {
         if (tagged || !alive())
             return 0;
         tagged = true;
@@ -59,7 +59,8 @@ struct Nacar {
         recoilAngle = kind == Cut::Up ? -.56f : kind == Cut::Down ? .56f : .40f * dir * face;
         vx = dir * (kind == Cut::Across ? (air ? 940 : 740) : 370);
         vy = kind == Cut::Down ? 620 : kind == Cut::Up ? -960 : air ? -420 : -230;
-        enter(--hp ? Wound : Shatter);
+        hp=hp>damage ? hp-damage : 0;
+        enter(hp ? Wound : Shatter);
         return hp ? Chink : Burst;
     }
     void driftTo(float X, float Y, float speed) {

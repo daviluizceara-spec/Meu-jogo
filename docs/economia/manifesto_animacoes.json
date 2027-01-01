@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "npc_idle": {
+    "driver": "anchored mesh deformation, no rigid whole-character translation",
+    "feet_pivot": "alpha_bounds bottom; refine foot midpoint on pose, avoid using lantern or oar as ground",
+    "period_seconds": [
+      2.8,
+      4.4
+    ],
+    "amplitude_px_at_100px_height": [
+      1.2,
+      2.4
+    ],
+    "phase": "stable per instance",
+    "note": "Pose images are expressive gesture states, not a 4-frame 60fps flipbook; use continuous mesh or rig at 60Hz between state changes. Keep face stable, root feet fixed; authored states need final in-game matching, no ghosting crossfade."
+  },
+  "coin": {
+    "frames": [
+      "economia.moeda_animada.moeda_00",
+      "economia.moeda_animada.moeda_01",
+      "economia.moeda_animada.moeda_02",
+      "economia.moeda_animada.moeda_03",
+      "economia.moeda_animada.moeda_04",
+      "economia.moeda_animada.moeda_05",
+      "economia.moeda_animada.moeda_06",
+      "economia.moeda_animada.moeda_07",
+      "economia.moeda_animada.moeda_08",
+      "economia.moeda_animada.moeda_09",
+      "economia.moeda_animada.moeda_10",
+      "economia.moeda_animada.moeda_11",
+      "economia.moeda_animada.moeda_12",
+      "economia.moeda_animada.moeda_13",
+      "economia.moeda_animada.moeda_14",
+      "economia.moeda_animada.moeda_15"
+    ],
+    "fps": 24,
+    "loop": true,
+    "cycle_seconds": 0.6666666666666666,
+    "pivot_px": [
+      32,
+      32
+    ],
+    "note": "Projected face/mirrored reverse, not independent drawings. Use identical canvas, bob with continuous sine, visibility culling."
+  },
+  "pickup_fx": {
+    "existing_refs": [
+      "corda.fx.faisca_00",
+      "corda.fx.faisca_01",
+      "corda.fx.faisca_02",
+      "corda.fx.faisca_03"
+    ],
+    "timing_s": [
+      0.04,
+      0.05,
+      0.05,
+      0.07
+    ],
+    "rule": "Reuse approved soft gold sparkle once on actual collection, avoid screen flash or coin spam."
+  },
+  "treasure": {
+    "closed": "economia.items.bau_fechado",
+    "opened": "economia.items.bau_aberto",
+    "note": "These are inventory illustrations; world chest remains existing environment sprite, switch actual chest state through previous existing assets."
+  }
+}

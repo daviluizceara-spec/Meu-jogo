@@ -119,8 +119,8 @@ int main(){
         auto begin=std::chrono::steady_clock::now();
         assert(scene.stream.prime(m.site));
         double t=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-begin).count();
-        int bytes=art.banks[4].size+art.banks[i].size;
-        for(int k=0;k<4;k++){
+        int bytes=art.banks[6].size+art.banks[7].size+art.banks[i].size;
+        for(int k=0;k<6;k++){
             assert(!art.banks[k].data);
             bytes+=art.banks[k].packed;
         }

@@ -550,6 +550,15 @@ struct Menus {
                     int x=a.x+int(p.x*scale),y=a.y+int(p.y*scale);
                     if(x>=left+12&&x<right-12&&y>=top+12&&y<bottom-12)u.stamp(Ring,x,y,185);
                 }
+                if(Economy::owned(j.journal,Economy::Map)){
+                    for(int k=0;k<l.n;++k){
+                        const auto &p=l.points[k];
+                        if(p.kind!=Seat && p.kind!=Dock && p.kind!=Landmark)continue;
+                        const int x=a.x+int(p.x*scale),y=a.y+int(p.y*scale);
+                        if(x>=left+16&&x<right-16&&y>=top+16&&y<bottom-16)
+                            u.stamp(p.kind==Seat?Bench:p.kind==Dock?Interface::Passage:Ring,x,y,200);
+                    }
+                }
                 if(i==j.checkpoint){
                     auto rest=l.find(Seat);
                     if(rest){

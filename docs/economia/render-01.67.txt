@@ -1,0 +1,8 @@
+NASCENTE first 37.76 ms p50 8.53 ms p95 9.50 ms max 45.62 ms over 3/120
+CANAL first 12.95 ms p50 7.64 ms p95 8.44 ms max 9.82 ms over 0/120
+ABISMO first 49.04 ms p50 8.20 ms p95 9.04 ms max 14.37 ms over 0/120
+JARDIM first 58.89 ms p50 9.82 ms p95 10.98 ms max 17.06 ms over 1/120
+CORO first 33.97 ms p50 7.74 ms p95 8.70 ms max 12.07 ms over 0/120
+VIGILIA first 39.73 ms p50 8.21 ms p95 11.47 ms max 13.82 ms over 0/120
+SANTUARIO first 125.89 ms p50 7.96 ms p95 9.88 ms max 14.50 ms over 0/120
+RSS pico: 204580 KiB

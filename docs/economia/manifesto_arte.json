@@ -1,0 +1,1701 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "id": "economia.npc4.arquivista_idle",
+      "path": "economia/arte/npc4/arquivista_idle.png",
+      "size": [
+        153,
+        248
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        149,
+        243
+      ],
+      "pivot_px": [
+        76.5,
+        243
+      ],
+      "sha256": "7038b75f35e69324be2ea7b064b916fb9155cc482c3d0481caed944323a388d7",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        77,
+        17,
+        202,
+        335
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.barqueiro_idle",
+      "path": "economia/arte/npc4/barqueiro_idle.png",
+      "size": [
+        242,
+        248
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        238,
+        243
+      ],
+      "pivot_px": [
+        121.5,
+        243
+      ],
+      "sha256": "c9ddea9333357cdaa00b7904c8df828bfc2217ecdc008001f57abdb9fb9f8a88",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        374,
+        42,
+        301,
+        309
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.jardineira_idle",
+      "path": "economia/arte/npc4/jardineira_idle.png",
+      "size": [
+        182,
+        248
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        178,
+        244
+      ],
+      "pivot_px": [
+        91.5,
+        244
+      ],
+      "sha256": "ab17e951409a3a2ca3bbae7e670fed8b5084ecc0226791e697815c47ffbf0b81",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        785,
+        51,
+        217,
+        300
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.peregrino_idle",
+      "path": "economia/arte/npc4/peregrino_idle.png",
+      "size": [
+        183,
+        248
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        179,
+        244
+      ],
+      "pivot_px": [
+        91.5,
+        244
+      ],
+      "sha256": "48136650065dc432a335b882083047ee3c71599b162a14443470fa7d39d08d73",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        1134,
+        11,
+        248,
+        340
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.arquivista_talk",
+      "path": "economia/arte/npc4/arquivista_talk.png",
+      "size": [
+        178,
+        248
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        174,
+        244
+      ],
+      "pivot_px": [
+        89.0,
+        244
+      ],
+      "sha256": "28873c38459f1a53795a7fc891cfc8de1554effde4a3563b85fec468682c07cb",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        79,
+        374,
+        236,
+        333
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.barqueiro_talk",
+      "path": "economia/arte/npc4/barqueiro_talk.png",
+      "size": [
+        244,
+        248
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        240,
+        243
+      ],
+      "pivot_px": [
+        122.0,
+        243
+      ],
+      "sha256": "9d365209960a1160a51b0ce3d9b2bc323e04bd9cc0e2df21260fe8def4f4cf7c",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        395,
+        397,
+        305,
+        310
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.jardineira_talk",
+      "path": "economia/arte/npc4/jardineira_talk.png",
+      "size": [
+        189,
+        248
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        185,
+        244
+      ],
+      "pivot_px": [
+        94.5,
+        244
+      ],
+      "sha256": "6a0700af8f724c24ec1d2a0f8d2d6620dfca0eecddcc5bea63842d99962cc17b",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        793,
+        406,
+        226,
+        299
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.peregrino_talk",
+      "path": "economia/arte/npc4/peregrino_talk.png",
+      "size": [
+        202,
+        248
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        198,
+        243
+      ],
+      "pivot_px": [
+        101.5,
+        243
+      ],
+      "sha256": "753fab1d5a2c22963d7e1d985fdc6bce625e235810df1dde8c3e8acf1ef8eaac",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        1121,
+        375,
+        268,
+        332
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.arquivista_work",
+      "path": "economia/arte/npc4/arquivista_work.png",
+      "size": [
+        158,
+        248
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        154,
+        243
+      ],
+      "pivot_px": [
+        79.0,
+        243
+      ],
+      "sha256": "9384855ce250c978c80ac721888e212c6379626cc668cd6e1f22def6c1e6256e",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        76,
+        731,
+        213,
+        341
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.barqueiro_work",
+      "path": "economia/arte/npc4/barqueiro_work.png",
+      "size": [
+        197,
+        248
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        193,
+        244
+      ],
+      "pivot_px": [
+        99.0,
+        244
+      ],
+      "sha256": "36f1e3e09ad63c2bb4be71f7f403beace8e3b7693379db32772d5a201216f046",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        385,
+        745,
+        256,
+        325
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.jardineira_work",
+      "path": "economia/arte/npc4/jardineira_work.png",
+      "size": [
+        182,
+        248
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        178,
+        243
+      ],
+      "pivot_px": [
+        91.0,
+        243
+      ],
+      "sha256": "6d963bde6fc4946d2b9d83bce170f21439019790cbf40ed995bfb8334e73e6e3",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        775,
+        763,
+        222,
+        306
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.npc4.peregrino_work",
+      "path": "economia/arte/npc4/peregrino_work.png",
+      "size": [
+        168,
+        248
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        164,
+        244
+      ],
+      "pivot_px": [
+        84.0,
+        244
+      ],
+      "sha256": "4fe03e7d1f69aa48b802c5c5cfdcf6a91d5dadc0d7b940ba5ae40cc4fd12ed46",
+      "source_sha256": "734da45f250f1d005e61ac4792f3d8f524d33a076d61fddedc9620f5a7b394a0",
+      "source_rect": [
+        1141,
+        736,
+        223,
+        334
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.moeda",
+      "path": "economia/arte/items/moeda.png",
+      "size": [
+        136,
+        135
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        132,
+        131
+      ],
+      "pivot_px": [
+        68.0,
+        67.5
+      ],
+      "sha256": "7badbf4a5ab00099f117ea057067a99e1ec0fddca60613c40ed001a63ae73c46",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        26,
+        33,
+        265,
+        263
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.bolsa",
+      "path": "economia/arte/items/bolsa.png",
+      "size": [
+        136,
+        135
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        132,
+        131
+      ],
+      "pivot_px": [
+        68.0,
+        67.5
+      ],
+      "sha256": "bfd254bfb8cfa6af9b55fca0b9102bc74791b5d523f30c7a5232813491a083d7",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        333,
+        27,
+        277,
+        275
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.reliquia_folha",
+      "path": "economia/arte/items/reliquia_folha.png",
+      "size": [
+        125,
+        136
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        121,
+        132
+      ],
+      "pivot_px": [
+        62.5,
+        68.0
+      ],
+      "sha256": "0bbe9d3a2965bb0809fae92164d63c44589d91831118f4c3a6ab1d484ec30fd0",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        663,
+        16,
+        264,
+        290
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.fragmento_vida",
+      "path": "economia/arte/items/fragmento_vida.png",
+      "size": [
+        108,
+        136
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        104,
+        132
+      ],
+      "pivot_px": [
+        54.0,
+        68.0
+      ],
+      "sha256": "ab15aab60c2784d366b7de0b7094744fe177d7600ed52261c25d297857e26878",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        1004,
+        18,
+        226,
+        288
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.fragmento_energia",
+      "path": "economia/arte/items/fragmento_energia.png",
+      "size": [
+        88,
+        136
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        84,
+        132
+      ],
+      "pivot_px": [
+        44.0,
+        68.0
+      ],
+      "sha256": "e795707ff6660fa7ed57e57a02a2138e451c7422139ade99a6829a81ecf210a0",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        66,
+        327,
+        182,
+        292
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.espada",
+      "path": "economia/arte/items/espada.png",
+      "size": [
+        101,
+        136
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        97,
+        132
+      ],
+      "pivot_px": [
+        50.5,
+        68.0
+      ],
+      "sha256": "f9fa3e6aaeae41162eb985511a5f71b61a70d2b258a1fa37d18dfba32af8347d",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        353,
+        329,
+        210,
+        288
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.manto",
+      "path": "economia/arte/items/manto.png",
+      "size": [
+        136,
+        129
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        132,
+        125
+      ],
+      "pivot_px": [
+        68.0,
+        64.5
+      ],
+      "sha256": "74ac9631deb5370a05b7f17e4a19afccd951be98c3637490fcc69a432f33450d",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        628,
+        333,
+        299,
+        283
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.corda",
+      "path": "economia/arte/items/corda.png",
+      "size": [
+        122,
+        136
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        118,
+        132
+      ],
+      "pivot_px": [
+        61.0,
+        68.0
+      ],
+      "sha256": "5577601e607b0e43aa10ca28072160d20a493c11a15cd5dec87295b3b4e758de",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        984,
+        339,
+        247,
+        277
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.catavento",
+      "path": "economia/arte/items/catavento.png",
+      "size": [
+        136,
+        134
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        132,
+        130
+      ],
+      "pivot_px": [
+        68.0,
+        67.0
+      ],
+      "sha256": "62d96c6033c02a9dee39e4bc7c7e1a12cf65911b47253c51b7c93b017f53f1d4",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        25,
+        647,
+        275,
+        271
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.lente",
+      "path": "economia/arte/items/lente.png",
+      "size": [
+        130,
+        136
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        126,
+        132
+      ],
+      "pivot_px": [
+        65.0,
+        68.0
+      ],
+      "sha256": "5e708d7ea89f428e3341e3bda3a739b376085cbc12554860f1579ff55fd02070",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        339,
+        644,
+        262,
+        274
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.ancora",
+      "path": "economia/arte/items/ancora.png",
+      "size": [
+        113,
+        136
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        109,
+        132
+      ],
+      "pivot_px": [
+        56.5,
+        68.0
+      ],
+      "sha256": "5e7ee9bcc96246bf31cb69ebef85570e70487370ef42509105eebccb83e364ff",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        672,
+        634,
+        240,
+        292
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.semente",
+      "path": "economia/arte/items/semente.png",
+      "size": [
+        124,
+        136
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        120,
+        132
+      ],
+      "pivot_px": [
+        62.0,
+        68.0
+      ],
+      "sha256": "cbbbe8ec30ef9c6faca6f5f7e6f73a4f0c2d74c8d5338518ce89d94ea41a2452",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        981,
+        639,
+        248,
+        273
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.mapa",
+      "path": "economia/arte/items/mapa.png",
+      "size": [
+        136,
+        128
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        132,
+        124
+      ],
+      "pivot_px": [
+        68.0,
+        64.0
+      ],
+      "sha256": "b89ccde568e434d443012d07670266d477aebaa2f1465bd3baa5466aa3904502",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        12,
+        938,
+        302,
+        282
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.registro",
+      "path": "economia/arte/items/registro.png",
+      "size": [
+        136,
+        128
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        132,
+        124
+      ],
+      "pivot_px": [
+        68.0,
+        64.0
+      ],
+      "sha256": "9f734db0ecc5df0917cd2463484417bae6f3c90d406819e7fcbe4a6b89180a3d",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        330,
+        960,
+        279,
+        261
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.bau_fechado",
+      "path": "economia/arte/items/bau_fechado.png",
+      "size": [
+        136,
+        103
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        132,
+        99
+      ],
+      "pivot_px": [
+        68.0,
+        51.5
+      ],
+      "sha256": "c718802f6dbb5ceb9156ab0e5d8f7cbc9295b6b29aef78a445cb111aa1df26c5",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        641,
+        978,
+        293,
+        218
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.items.bau_aberto",
+      "path": "economia/arte/items/bau_aberto.png",
+      "size": [
+        135,
+        136
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        131,
+        132
+      ],
+      "pivot_px": [
+        67.5,
+        68.0
+      ],
+      "sha256": "0c29180133fe1520ccb3542866ff58310b4fec5a369fa04f0d521311b20f0e16",
+      "source_sha256": "830810a7ed3e2f41d189ed9a078b183249723d96582dadc4eed60154c84f4585",
+      "source_rect": [
+        973,
+        932,
+        279,
+        282
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.moeda_animada.moeda_00",
+      "path": "economia/arte/moeda_animada/moeda_00.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        60,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "803a9192d7e435e9e91ff65b0053ada4f62965e9ba19d71b418756d2fcc28b54",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_01",
+      "path": "economia/arte/moeda_animada/moeda_01.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        6,
+        4,
+        58,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "d8801a8cc27fbdc59e14f93ef619c1d39e626088d57357087e4c1c652002f763",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_02",
+      "path": "economia/arte/moeda_animada/moeda_02.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        12,
+        4,
+        52,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "507abfb5bd2c0738bd14e969a1ce63e55193b6e38f456688ae173d65a9b4d2f3",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_03",
+      "path": "economia/arte/moeda_animada/moeda_03.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        21,
+        4,
+        42,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "b5d9fb2df11b04bbb28d92e651d08ca2df22bb842d4092e0f0ca8f37c2e0f6bd",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_04",
+      "path": "economia/arte/moeda_animada/moeda_04.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        28,
+        4,
+        36,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "a49e6074cd53af740dfee240b4e70e12c098496750ed5924e3dfae2153193926",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_05",
+      "path": "economia/arte/moeda_animada/moeda_05.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        21,
+        4,
+        42,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "d98e5d21029d432d0e1fd48cc1a4e232d3533c3555e90feeccebee5bd0d7e3ea",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_06",
+      "path": "economia/arte/moeda_animada/moeda_06.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        12,
+        4,
+        52,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "3beee6b316e0a1dbea08dfcb0a2310acc65b0134c1531c1ac0d99994467e98fc",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_07",
+      "path": "economia/arte/moeda_animada/moeda_07.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        6,
+        4,
+        58,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "15e2289eeb4ad72e6cac847c7399daa92a3c628f9fa0ddaae77270243dceebc1",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_08",
+      "path": "economia/arte/moeda_animada/moeda_08.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        60,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "8cbd6214081936fb9ad546ebd303d03b12bb05d8d018eb228f3dcae86c667bdd",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_09",
+      "path": "economia/arte/moeda_animada/moeda_09.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        6,
+        4,
+        58,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "15e2289eeb4ad72e6cac847c7399daa92a3c628f9fa0ddaae77270243dceebc1",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_10",
+      "path": "economia/arte/moeda_animada/moeda_10.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        12,
+        4,
+        52,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "3beee6b316e0a1dbea08dfcb0a2310acc65b0134c1531c1ac0d99994467e98fc",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_11",
+      "path": "economia/arte/moeda_animada/moeda_11.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        21,
+        4,
+        42,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "d98e5d21029d432d0e1fd48cc1a4e232d3533c3555e90feeccebee5bd0d7e3ea",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_12",
+      "path": "economia/arte/moeda_animada/moeda_12.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        28,
+        4,
+        36,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "73cd9b3ec17a47fbd444122110fb1e1592432fc7f860fb43bd28e36a090a4b54",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_13",
+      "path": "economia/arte/moeda_animada/moeda_13.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        21,
+        4,
+        42,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "b5d9fb2df11b04bbb28d92e651d08ca2df22bb842d4092e0f0ca8f37c2e0f6bd",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_14",
+      "path": "economia/arte/moeda_animada/moeda_14.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        12,
+        4,
+        52,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "507abfb5bd2c0738bd14e969a1ce63e55193b6e38f456688ae173d65a9b4d2f3",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.moeda_animada.moeda_15",
+      "path": "economia/arte/moeda_animada/moeda_15.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_bounds": [
+        6,
+        4,
+        58,
+        60
+      ],
+      "pivot_px": [
+        32,
+        32
+      ],
+      "sha256": "d8801a8cc27fbdc59e14f93ef619c1d39e626088d57357087e4c1c652002f763",
+      "derived_from": "economia.items.moeda",
+      "derived_method": "horizontal projection of original coin face, mirrored reverse, min thickness",
+      "collision": false
+    },
+    {
+      "id": "economia.portraits.arquivista_neutral",
+      "path": "economia/arte/portraits/arquivista_neutral.png",
+      "size": [
+        189,
+        228
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        185,
+        224
+      ],
+      "pivot_px": [
+        94.5,
+        114.0
+      ],
+      "sha256": "205924ab2e1920832c504b52132a969506230a59821812050545d9bc930f32fe",
+      "source_sha256": "941a3f6c3ed83d6d0ec1c562095b308cb01d90dbd4c5cb5fca6d3ce28534a3a9",
+      "source_rect": [
+        55,
+        42,
+        311,
+        377
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.portraits.barqueiro_neutral",
+      "path": "economia/arte/portraits/barqueiro_neutral.png",
+      "size": [
+        228,
+        212
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        224,
+        207
+      ],
+      "pivot_px": [
+        114.5,
+        105.5
+      ],
+      "sha256": "6265fa1e5febffadc92705f64073fadf6e10346bee7c0becc948133e6cdf6382",
+      "source_sha256": "941a3f6c3ed83d6d0ec1c562095b308cb01d90dbd4c5cb5fca6d3ce28534a3a9",
+      "source_rect": [
+        456,
+        52,
+        392,
+        364
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.portraits.jardineira_neutral",
+      "path": "economia/arte/portraits/jardineira_neutral.png",
+      "size": [
+        216,
+        228
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        212,
+        224
+      ],
+      "pivot_px": [
+        108.5,
+        114.0
+      ],
+      "sha256": "cd67f426699588f2f3dca754b68ed1ee311a0d4545d90dae60f58e2e4c2133a0",
+      "source_sha256": "941a3f6c3ed83d6d0ec1c562095b308cb01d90dbd4c5cb5fca6d3ce28534a3a9",
+      "source_rect": [
+        919,
+        63,
+        335,
+        355
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.portraits.peregrino_neutral",
+      "path": "economia/arte/portraits/peregrino_neutral.png",
+      "size": [
+        224,
+        228
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        220,
+        224
+      ],
+      "pivot_px": [
+        112.0,
+        114.0
+      ],
+      "sha256": "96d1ecff23d4400f67304fa8100021e747900cde08c173e8f4559e8c89568b90",
+      "source_sha256": "941a3f6c3ed83d6d0ec1c562095b308cb01d90dbd4c5cb5fca6d3ce28534a3a9",
+      "source_rect": [
+        1345,
+        32,
+        377,
+        384
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.portraits.arquivista_talk",
+      "path": "economia/arte/portraits/arquivista_talk.png",
+      "size": [
+        218,
+        228
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        214,
+        224
+      ],
+      "pivot_px": [
+        109.0,
+        114.5
+      ],
+      "sha256": "1857951d41f573750d86cdc8a90dfdf38f6443186ed6b7e5c31063f1060adc29",
+      "source_sha256": "941a3f6c3ed83d6d0ec1c562095b308cb01d90dbd4c5cb5fca6d3ce28534a3a9",
+      "source_rect": [
+        53,
+        468,
+        365,
+        382
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.portraits.barqueiro_talk",
+      "path": "economia/arte/portraits/barqueiro_talk.png",
+      "size": [
+        228,
+        198
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        224,
+        194
+      ],
+      "pivot_px": [
+        114.0,
+        99.0
+      ],
+      "sha256": "811b613eceea3d891e2024806e1ae3f5d5dafff8769dad18b566aafe60bad2e6",
+      "source_sha256": "941a3f6c3ed83d6d0ec1c562095b308cb01d90dbd4c5cb5fca6d3ce28534a3a9",
+      "source_rect": [
+        465,
+        486,
+        425,
+        367
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.portraits.jardineira_talk",
+      "path": "economia/arte/portraits/jardineira_talk.png",
+      "size": [
+        220,
+        228
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        216,
+        224
+      ],
+      "pivot_px": [
+        110.0,
+        114.0
+      ],
+      "sha256": "737793b7ac4e44b12062ad21f80bcd232be30ffd0395b73f87bfda8b5ad8dfd4",
+      "source_sha256": "941a3f6c3ed83d6d0ec1c562095b308cb01d90dbd4c5cb5fca6d3ce28534a3a9",
+      "source_rect": [
+        920,
+        489,
+        350,
+        363
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.portraits.peregrino_talk",
+      "path": "economia/arte/portraits/peregrino_talk.png",
+      "size": [
+        228,
+        211
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        224,
+        207
+      ],
+      "pivot_px": [
+        114.0,
+        105.5
+      ],
+      "sha256": "dd2feb2f499b7b51c808c3dceec08b4895b4cc295f253481835ad41668f1bad8",
+      "source_sha256": "941a3f6c3ed83d6d0ec1c562095b308cb01d90dbd4c5cb5fca6d3ce28534a3a9",
+      "source_rect": [
+        1333,
+        469,
+        421,
+        389
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.teo_idle",
+      "path": "economia/arte/merchant/teo_idle.png",
+      "size": [
+        217,
+        258
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        213,
+        253
+      ],
+      "pivot_px": [
+        109.0,
+        253
+      ],
+      "sha256": "694318e1e615476efba574357337ecb6c87f6570170444513c8db22793e87cc8",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        59,
+        39,
+        242,
+        290
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.teo_talk",
+      "path": "economia/arte/merchant/teo_talk.png",
+      "size": [
+        221,
+        258
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        217,
+        254
+      ],
+      "pivot_px": [
+        110.5,
+        254
+      ],
+      "sha256": "44efdb94363710e9335cc958950d776ac6e3c5ca19b05112883a1816d061651f",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        407,
+        42,
+        244,
+        286
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.teo_show",
+      "path": "economia/arte/merchant/teo_show.png",
+      "size": [
+        248,
+        258
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        244,
+        253
+      ],
+      "pivot_px": [
+        124.0,
+        253
+      ],
+      "sha256": "41a8ce564a506236136c8055aa6343d6cdf2494f6dbbadda646645f6d562b610",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        748,
+        29,
+        288,
+        300
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.teo_return",
+      "path": "economia/arte/merchant/teo_return.png",
+      "size": [
+        231,
+        258
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        226,
+        254
+      ],
+      "pivot_px": [
+        115.0,
+        254
+      ],
+      "sha256": "50954d1697aabbb35be71bd0906167de224c4781e58a6ab72ee913e7123fc3e5",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        1114,
+        52,
+        246,
+        276
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.mara_idle",
+      "path": "economia/arte/merchant/mara_idle.png",
+      "size": [
+        174,
+        258
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        170,
+        254
+      ],
+      "pivot_px": [
+        87.0,
+        254
+      ],
+      "sha256": "9665dcd779bae0994bf85d49795abab4c15085ee02096095c1499a85f783901a",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        55,
+        353,
+        238,
+        358
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.mara_talk",
+      "path": "economia/arte/merchant/mara_talk.png",
+      "size": [
+        201,
+        258
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        196,
+        253
+      ],
+      "pivot_px": [
+        100.0,
+        253
+      ],
+      "sha256": "6dc68e01a6f75489fe93771df5ae0c0bd7226983f8e751162980c7e0efa2904c",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        417,
+        355,
+        274,
+        355
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.mara_work",
+      "path": "economia/arte/merchant/mara_work.png",
+      "size": [
+        197,
+        258
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        192,
+        253
+      ],
+      "pivot_px": [
+        98.0,
+        253
+      ],
+      "sha256": "a4c324963ea0671b2462eeb338faf4ae7aa6e86fdc81e853eca3151e6fb001fc",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        740,
+        359,
+        266,
+        352
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.mara_return",
+      "path": "economia/arte/merchant/mara_return.png",
+      "size": [
+        229,
+        258
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        225,
+        253
+      ],
+      "pivot_px": [
+        114.5,
+        253
+      ],
+      "sha256": "0c5af1838358d429f8964d2c4d5e8e3972d9182f16c731039ce4e75c34ddcf4c",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        1097,
+        381,
+        289,
+        327
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.teo_portrait",
+      "path": "economia/arte/merchant/teo_portrait.png",
+      "size": [
+        230,
+        258
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        226,
+        254
+      ],
+      "pivot_px": [
+        115.5,
+        129.0
+      ],
+      "sha256": "47d006d67842f84aad63b6c19369efeceaf064819411e68cace037b6cbb0259c",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        35,
+        760,
+        259,
+        292
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.mara_portrait",
+      "path": "economia/arte/merchant/mara_portrait.png",
+      "size": [
+        247,
+        258
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        243,
+        254
+      ],
+      "pivot_px": [
+        124.0,
+        129.0
+      ],
+      "sha256": "389dc23cc4f612e8e2aae2f9420375dd39424a6a4f59d53579b1f1cea8bdd9ea",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        314,
+        741,
+        293,
+        307
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.banca",
+      "path": "economia/arte/merchant/banca.png",
+      "size": [
+        258,
+        215
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        254,
+        211
+      ],
+      "pivot_px": [
+        129.0,
+        211
+      ],
+      "sha256": "b24b83a6456dad1e5070ced69d6caea4a32072cc874d1cfe3988fd04ab5a1503",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        617,
+        736,
+        389,
+        322
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "economia.merchant.oficina",
+      "path": "economia/arte/merchant/oficina.png",
+      "size": [
+        258,
+        211
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        254,
+        207
+      ],
+      "pivot_px": [
+        129.0,
+        207
+      ],
+      "sha256": "9dd3a1132cc99aa49947a51c317022cf7e747af1ef46b721b3d38b1fb4793346",
+      "source_sha256": "f4ba22a4eff9499a8249892f3775e44c496bdd48837760426b8da484fb8cc131",
+      "source_rect": [
+        1057,
+        755,
+        369,
+        299
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    }
+  ]
+}

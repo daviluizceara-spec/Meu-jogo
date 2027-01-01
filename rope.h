@@ -19,6 +19,7 @@ struct Line {
     float length=0, angular=0;
     unsigned used=0;
     bool tug=false;
+    float retract=1;
 
     static unsigned mark(const Ruins::Point *p) {
         if(!p)return 0;
@@ -153,7 +154,7 @@ struct Line {
             }
         } else if(phase==Swing) {
             if(!lineOfSight(m,end)){enter(Returning);return;}
-            length=limit(length+(in.down?480.f:in.up?-535.f:0)*dt,minLength,float(reach));
+            length=limit(length+(in.down?480.f:in.up?-535.f*retract:0)*dt,minLength,float(reach));
             constrain(m);
         } else if(phase==Pulling) {
             if(enemy>=0) {

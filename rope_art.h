@@ -26,6 +26,12 @@ struct Art {
     void world(Ink ink,const Motion &m,const Journey &j) const {
         using namespace Ruins;
         if(m.site<0||m.sanctum)return;
+        if(j.markFlashes){
+            const int age=26-j.markFlashes;
+            const int frame=age<5?0:age<11?1:age<17?2:3;
+            stamp(ink,ArtId(faisca_00+frame),j.markPoint,76.f+age*1.25f,0,1,
+                  std::min(256,j.markFlashes*20),0xffe5ad);
+        }
         const auto &level=Ruins::level(m.site);
         for(int i=0;i<level.n;++i){
             const auto &a=level.points[i];

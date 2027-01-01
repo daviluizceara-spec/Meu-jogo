@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Economia e habitantes · build 01.67
+
+[Windows x64 (.exe)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.67-economia-builds/docs/economia/Travessia-167-economia.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.67-economia-builds/docs/economia/Travessia-167-economia.pkg) · [Capturas e testes](docs/economia/IMPLEMENTACAO_111.md)
+
 ## Animação do protagonista · build 01.58
 
 [Windows x64 (.exe)](https://github.com/daviluizceara-spec/Meu-jogo/raw/refs/tags/v01.58-animacao-windows/docs/animacao-158/Travessia-158-animacao.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.58-animacao-ps4/docs/animacao-158/Travessia-158-animacao.pkg) · [Visor e revisão](docs/animacao-158/)

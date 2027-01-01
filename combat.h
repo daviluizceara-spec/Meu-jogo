@@ -216,6 +216,8 @@ struct Combat {
     int freeze = 0, shakeLife = 0, queue = 0;
     int pendingFace = 1;
     Cut pending = Cut::None;
+    bool fineEdge=false,seedRelic=false;
+    int edgeCarry=0,lumeCarry=0;
     bool jumpQueued = false, hurtQueued = false;
     int dashQueued = 0, dodgeQueued = 0, dodgeAge = 0, dodgeCooldown = 0, dodgeFace = 1, riposte = 0;
     int groundCombo = 0, comboTime = 0, airCombo = 0, chargeTicks = 0;
@@ -381,8 +383,11 @@ template <class Enemy> inline void Combat::strike(Enemy &target, const Enemy &ol
                 if (hypotf(p.x - center.x, p.y - center.y) <= part.radius + lab.edge) {
                     int previous = freeze;
                     burstAt(p,surface(target),action.kind,action.direction);
-                    life.add(1);
-                    sounds |= target.hurt(action.direction, action.kind, action.aerial);
+                    int damage=1,gain=1;
+                    if(fineEdge && (edgeCarry+=12)>=100){edgeCarry-=100;++damage;}
+                    if(seedRelic && (lumeCarry+=8)>=100){lumeCarry-=100;++gain;}
+                    sounds |= target.hurt(action.direction, action.kind, action.aerial,damage);
+                    if(target.tagged)life.add(gain);
                     lethal = !target.alive();
                     pogoContact = true;
                     int weight = lethal ? Attacks::lethalStopPercent : action.timing().stopPercent;

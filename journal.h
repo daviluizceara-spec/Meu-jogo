@@ -64,6 +64,7 @@ static_assert(sizeof(PreferenceRecord) == 20, "Settings format");
 struct Journal {
     struct Record {
         uint32_t revision = 0;
+        unsigned marks = 0;
         int rest = -1;
         std::set<int> visited;
         Ruins::WorldEvents progress, quests, learned, unequipped, events;
@@ -85,6 +86,8 @@ struct Journal {
     Ruins::WorldEvents events;
     char folder[1024]{};
     bool available = false;
+    unsigned marks = 0;
+    static constexpr unsigned marksCap = 99999;
     static constexpr size_t maxBytes = 1024 * 1024;
 
     bool open(const char *base) {
@@ -102,6 +105,7 @@ struct Journal {
         }
         visited = current.visited;
         events = current.events;
+        marks = current.marks;
         return true;
     }
     bool restart() {
@@ -129,6 +133,7 @@ struct Journal {
         next.visited = visited;
         next.visited.insert(rest);
         next.events = events;
+        next.marks = marks;
         SaveKeys::update(next.progress, SaveKeys::region, flags);
         SaveKeys::update(next.quests, SaveKeys::story, story);
         SaveKeys::update(next.learned, SaveKeys::power, powers);
@@ -144,6 +149,7 @@ struct Journal {
         current = std::move(next);
         visited = current.visited;
         events = current.events;
+        marks = current.marks;
         return true;
     }
     bool preferences(PreferenceRecord &r, bool write) {
@@ -165,6 +171,7 @@ private:
     static std::string encode(const Record &r) {
         std::string data = "TRAVESSIA-WORLD 1\n";
         data += "revision " + std::to_string(r.revision) + '\n';
+        if (r.marks) data += "marks " + std::to_string(r.marks) + '\n';
         data += "rest " + Ruins::level(r.rest).key + '\n';
         auto field = [&](const char *type, const Ruins::WorldEvents &keys) {
             for (const auto &key : keys) data += std::string(type) + ' ' + key + '\n';
@@ -210,6 +217,13 @@ private:
                 }
                 if (!value || value > UINT32_MAX) return false;
                 r.revision = uint32_t(value);
+            } else if (type == "marks") {
+                if (r.marks || key.size() > 5 || key.front() == '0') return false;
+                for (char digit : key) {
+                    if (digit < '0' || digit > '9') return false;
+                    r.marks = r.marks * 10 + digit - '0';
+                }
+                if (r.marks > marksCap) return false;
             } else if (type == "rest" || type == "room") {
                 int id = world.find(key);
                 if (id < 0) return false;

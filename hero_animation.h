@@ -236,7 +236,7 @@ struct Player {
             return m.brace > .23f ? Brace : Fall;
         }
         float speed = fabsf(m.vx);
-        if (m.landings != landings || (state == Land && age < (speed > 430 ? 9 : 25)))
+        if (m.landings != landings || (state == Land && age < (speed > 430 ? 9 : 25)*m.landRecovery))
             return Land;
         if(c.life.bloom>=32 && speed<30 && fabsf(in.axis)<.12f) return HealEnd;
         if (weave && speed < 30 && fabsf(in.axis) < .12f)

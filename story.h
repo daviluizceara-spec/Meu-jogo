@@ -54,11 +54,11 @@ struct Command { bool confirm=false, back=false, up=false, down=false, log=false
 struct Book {
     int npc=-1,node=0,page=0,cursor=0,record=-1,age=0,notice=0,item=-1;
     int clock=0, gesture=0;
-    bool failure=false;
+    bool failure=false, market=false;
     const char *localTitle=nullptr;
     const char *const *local=nullptr;
     int pages=0;
-    bool open() const {return npc>=0 || record>=0 || local;}
+    bool open() const {return npc>=0 || record>=0 || local || market;}
     void startLocal(const char *title,const char *const *lines,int count){
         localTitle=title; local=lines; pages=count;
         page=age=0; failure=false;

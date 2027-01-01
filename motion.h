@@ -127,6 +127,8 @@ struct Motion {
     };
     Echo echoes[9]{};
     unsigned nextEcho = 0;
+    float airControl=1, ropeControl=1, landRecovery=1;
+    int recoilTicks=26;
     int launches = 0, landings = 0;
     struct Foot {
         float offset, lift = 0, pitch = 0, plantedX = 0;
@@ -365,7 +367,7 @@ struct Motion {
         hitX = x;
         hitY = y;
         burst = kickAge = buffer = dashBuffer = wallGrace = grace = 0;
-        stun = 26;
+        stun = recoilTicks;
         immunity = 82;
         vx = direction * tune.recoil;
         wall = 0;
@@ -455,13 +457,13 @@ struct Motion {
         } else if (input.evadeVelocity) {
             vx = input.evadeVelocity;
         } else if(input.swinging) {
-            vx=limit(vx+input.axis*1620*dt,-1440,1440);
+            vx=limit(vx+input.axis*1620*dt*ropeControl,-1440,1440);
         } else if (kickAge <= 18) {
             float aim = input.axis * feel.speed;
             float accel = aim*vx<0 ? (grounded?feel.groundTurn:feel.airTurn)
                          : aim==0 ? (grounded?feel.groundBrake:feel.airBrake)
                                   : (grounded?feel.groundAccel:feel.airAccel);
-            vx = approach(vx, aim, accel * dt);
+            vx = approach(vx, aim, accel * dt * (grounded?1.f:airControl));
         }
         if (!stun && fabsf(vx) > 5)
             face = vx > 0 ? 1 : -1;
@@ -524,7 +526,7 @@ struct Motion {
         surge = burst ? sinf(pi * (20 - burst) / 20.f) : 0;
         wallPose = approach(wallPose, wall ? 1 : 0, wall ? .14f : .18f);
         kickPose = ease((32 - kickAge) / 5.f) * ease(kickAge / 22.f);
-        hurtPose = ease((26 - stun) / 4.f) * ease(stun / 18.f);
+        hurtPose = ease((recoilTicks - stun) / 4.f) * ease(stun / 18.f);
         time += dt;
         animate(speed, oldVelocity, previousFace, !was && grounded, input.axis, feel);
     }

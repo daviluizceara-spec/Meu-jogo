@@ -1,0 +1,2 @@
+docs/economia/Travessia-167-economia.exe filter=lfs diff=lfs merge=lfs -text
+docs/economia/Travessia-167-economia.pkg filter=lfs diff=lfs merge=lfs -text

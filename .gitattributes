@@ -1,0 +1,2 @@
+docs/mundo-vivo/Travessia-164-mundo-vivo.exe filter=lfs diff=lfs merge=lfs -text
+docs/mundo-vivo/Travessia-164-mundo-vivo.pkg filter=lfs diff=lfs merge=lfs -text

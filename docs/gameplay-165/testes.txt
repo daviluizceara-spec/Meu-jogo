@@ -1,0 +1,46 @@
+01.64, Linux, 1920 x 1080, roteiro de câmera
+NASCENTE first 46.51 ms p50 8.38 ms p95 9.47 ms max 15.81 ms over 0/120
+CANAL first 11.15 ms p50 7.45 ms p95 8.35 ms max 9.05 ms over 0/120
+ABISMO first 69.98 ms p50 8.41 ms p95 9.27 ms max 13.45 ms over 0/120
+JARDIM first 54.50 ms p50 9.99 ms p95 10.67 ms max 11.11 ms over 0/120
+CORO first 36.05 ms p50 10.98 ms p95 12.30 ms max 13.99 ms over 0/120
+VIGILIA first 38.09 ms p50 8.11 ms p95 8.70 ms max 9.00 ms over 0/120
+SANTUARIO first 147.87 ms p50 7.88 ms p95 8.50 ms max 8.85 ms over 0/120
+
+01.65, mesmo roteiro
+NASCENTE first 28.92 ms p50 8.12 ms p95 9.12 ms max 35.39 ms over 2/120
+CANAL first 11.75 ms p50 7.26 ms p95 7.86 ms max 8.47 ms over 0/120
+ABISMO first 40.76 ms p50 8.20 ms p95 8.86 ms max 16.48 ms over 0/120
+JARDIM first 34.64 ms p50 9.95 ms p95 10.81 ms max 11.45 ms over 0/120
+CORO first 32.67 ms p50 7.58 ms p95 7.92 ms max 15.39 ms over 0/120
+VIGILIA first 37.22 ms p50 8.11 ms p95 8.48 ms max 8.60 ms over 0/120
+SANTUARIO first 88.72 ms p50 7.61 ms p95 8.00 ms max 12.14 ms over 0/120
+
+Dez salas, 29 direções e validação funcional
+01-Nascente load 17.67 p50 8.27 p95 9.17 ms
+02-Atrio load 17.89 p50 9.26 p95 9.74 ms
+03-Ponte load 14.03 p50 7.27 p95 8.78 ms
+04-Abismo load 11.31 p50 8.76 p95 8.98 ms
+05-Arquivo load 19.61 p50 9.71 p95 12.83 ms
+06-Canal load 13.61 p50 6.90 p95 7.05 ms
+07-Jardim load 20.11 p50 9.16 p95 9.34 ms
+08-Coro load 23.17 p50 9.22 p95 9.84 ms
+09-Vigilia load 26.78 p50 8.40 p95 10.37 ms
+10-Santuario load 86.55 p50 7.69 p95 8.59 ms
+29 configured directed room passages streamed and committed | slowest 185.10 ms
+Lua shared 41733092 bytes | largest regional bundle 46640956 bytes
+6 campaign spawns, three species engaged and rendered; checkpoint, quest and boss reward survived reopen and write failure.
+Scene init 322.2 ms
+SDL virtual controller: conversation, hold, choice, journal, cancel, disconnect OK
+Priority: dock, nearby threat OK
+All anchors with no unlocks and with all regional unlocks OK
+Bank load 2.85 ms, art 3764116 bytes, CPU draw world 8.73 ms, conversation 10.39 ms
+Peregrino Velado: branches, cancellation, retry, idempotence and reload OK, bank 1365264 bytes
+Bank load 24.96 ms, art 3919564 bytes, CPU draw world 8.82 ms, conversation 9.03 ms
+O Arquivista: branches, cancellation, retry, idempotence and reload OK, bank 1520712 bytes
+Bank load 20.52 ms, art 3670924 bytes, CPU draw world 10.77 ms, conversation 12.47 ms
+Jardineira do Silêncio: branches, cancellation, retry, idempotence and reload OK, bank 1272072 bytes
+Bank load 52.28 ms, art 3967924 bytes, CPU draw world 7.29 ms, conversation 7.83 ms
+Barqueiro Sem Nome: branches, cancellation, retry, idempotence and reload OK, bank 1569072 bytes
+176 runtime rule combinations OK
+44 nodes, 75 pages; 13 anchors; named save, all 17 quest states, victory OK

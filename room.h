@@ -325,7 +325,7 @@ struct Room {
                 if(revised) {
                     lua.terrain(world,m);
                     lua.props(world,m,journey,rest);
-                    vivo.life(world,m,reducedGraphics);
+                    vivo.life(world,m,reducedGraphics,&prologueArt.continuity);
                     if(journey)ropeArt.world(world,m,*journey);
                     if(journey) g.landmarks(journey->journal.events,journey->memory,journey->hatchOpening);
                     Scenery::markers(world,m);
@@ -533,7 +533,7 @@ struct Room {
             if (inRegion && m.grounded)
                 Nascente::lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
             if(intro>=0 && openingPose>=0)prologueArt.wake(ink,m,openingPose);
-            else if(!journey||!ropeArt.actor(ink,m,journey->rope,ambient))lua.hero(actor,ink,m,*fight,journey ? &journey->heroAnimation : nullptr,actorScale,ambient,source.face);
+            else if(!journey||!ropeArt.actor(ink,m,journey->rope,ambient,&journey->heroAnimation))lua.hero(actor,ink,m,*fight,journey ? &journey->heroAnimation : nullptr,actorScale,ambient,source.face);
             Hud::petals(ink, m, fight->life);
             ink.recoil(m);
             if (combatArt.ready && vfx.cfg.quality)

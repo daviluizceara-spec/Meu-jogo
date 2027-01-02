@@ -1,4 +1,5 @@
 #pragma once
+#include "animation_bank.h"
 #include "profiling.h"
 #include "lua_art.h"
 #include "vivo_data.h"
@@ -116,7 +117,7 @@ struct Art {
         if(m.site==Steps||m.site==Garden)
             sprite(view,agua_fx_nevoa,s.x+int(80*sinf(float(clock)*.31f)),s.base-20,780,74);
     }
-    void life(Ink view,const Motion &m,bool reduced){
+    void life(Ink view,const Motion &m,bool reduced,const AnimationBank::Bank<8> *animation=nullptr){
         using namespace Ruins;
         const auto &s=scene(m.site);
         const auto &l=level(m.site);
@@ -155,7 +156,11 @@ struct Art {
             frame=flying?wings[unsigned(age*13)%4]:vida_extra_mariposa_repouso;
         }
         const float u=sinf(t*pi);
-        sprite(view,frame,x+int(u*u*270),y-int(u*232+u*sinf(t*18)*19),bird?66:34,232);
+        const int px=x+int(u*u*270),py=y-int(u*232+u*sinf(t*18)*19);
+        if(!bird && animation){
+            const float phase=flying?fmodf(age*3,1.f):Motion::ease((age-4)/.34f);
+            animation->paint(view,flying?5:6,phase,{float(px),float(py)},.48f,1,232);
+        }else sprite(view,frame,px,py,bird?66:34,232);
     }
     void foreground(Ink view,const Motion &m,bool reduced) const {
         if(reduced)return;

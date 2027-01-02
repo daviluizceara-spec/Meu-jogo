@@ -494,7 +494,10 @@ struct Actor {
         using Authored = HeroAnimation::Pose;
         const auto gesture = cut.gesture();
         const bool usePose = animation && cut.kind == Cut::None && animation->state != HeroAnimation::Attack;
-        const Authored authored = usePose ? animation->pose : Authored{};
+        Authored authored = usePose ? animation->pose : Authored{};
+        if(animation && !usePose)
+            for(auto channel:{Authored::Mantle,Authored::Hem,Authored::Ribbon,Authored::Head})
+                authored[channel]=animation->pose[channel];
         for (auto &part : piece) {
             part.ambient=ambient;
             part.zoom = zoom * scale;

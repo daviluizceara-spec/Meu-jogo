@@ -72,7 +72,7 @@ struct Art {
             }
         }
     }
-    bool actor(Ink ink,const Motion &m,const Line &line,unsigned tint) const {
+    bool actor(Ink ink,const Motion &m,const Line &line,unsigned tint,const HeroAnimation::Player *anim=nullptr) const {
         using namespace travessia::corda;
         if(line.phase==Free || ((line.phase==Release||line.phase==Returning)&&line.age>=13) || m.collapse||m.stun)
             return false;
@@ -82,6 +82,7 @@ struct Art {
         auto local=[&](float x,float y){return V{origin.x+x*scale*face,origin.y+y*scale};};
         const float angle=atan2f((origin.x-line.end.x)*face, fmaxf(50,origin.y-line.end.y));
         auto pose=swing(angle,line.angular*face,m.time);
+        if(anim)pose.cloak+=.40f*anim->pose[HeroAnimation::Pose::Hem];
         float blend=1;
         if(line.phase==Casting)blend=.25f+.75f*Motion::ease(line.age/19.f);
         if(line.phase==Release||line.phase==Returning)blend=1-Motion::ease(line.age/18.f);

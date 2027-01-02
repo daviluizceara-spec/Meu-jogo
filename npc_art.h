@@ -61,9 +61,14 @@ struct NpcArt {
         for(int j=y<0?-y:0;j<h && y+j<height;j++){
             const float t=feet ? limit((feet-j)/float(feet),0.f,1.f):0.f;
             // Leave the base and mask stable. The middle rows flex a few pixels at most.
-            const int px=x+int(roundf(sway*16*t*t*(1-t)*(1-t)));
-            for(int i=px<0?-px:0;i<w && px+i<width;i++){
-                unsigned p=src[j*w+i];
+            const float shift=sway*16*t*t*(1-t)*(1-t);
+            const int offset=int(floorf(shift));
+            const unsigned fraction=unsigned((shift-offset)*256);
+            const int px=x+offset;
+            for(int i=px<0?-px:0;i<w+int(fraction!=0) && px+i<width;i++){
+                const auto *row=src+j*w;
+                unsigned p=i<w?row[i]:0;
+                if(fraction)p=blend2(p,i>0?row[i-1]:0,fraction);
                 if(!p)continue;
                 unsigned &d=ui.buf[(y+j)*width+px+i];
                 p=color==0xffffff?p:Grading::modulate(p,color);
@@ -95,7 +100,8 @@ struct NpcArt {
                 const bool talking=b.npc==active || (j && j->shop.seller==active);
                 const int pose=talking ? (j && j->shop.confirm?4:2) :
                                b.gesture ? (b.clock<65?4:5) : 0;
-                const float sway=2.25f*sinf(2*pi*(m.time/(3.1f+.18f*active)+active*.17f));
+                const float clock=talking?b.age/120.f:m.time;
+                const float sway=(talking?2.6f:1.9f)*sinf(2*pi*(clock/(3.1f+.18f*active)+active*.17f));
                 Nascente::lightPool(ink,x,y,w/3,11,0xff050811,185);
                 const auto *src=reinterpret_cast<const unsigned*>(portrait)+pose*w*w;
                 blit(ink,src,x-w/2,y-base,w,w,color,256,sway,base);

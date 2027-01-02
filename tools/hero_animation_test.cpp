@@ -15,7 +15,7 @@ static Room scene;
 static unsigned frame[width * height], legacy[width * height], small[width * height / 4];
 static unsigned visits[StateCount]{};
 static unsigned events[EventCount]{};
-static int rendered = 0, attackFrames = 0, contacts = 0;
+static int rendered = 0, attackFrames = 0, clothFrames = 0, contacts = 0;
 
 static void output() {
     for (int y = 0; y < height; y += 2)
@@ -51,7 +51,7 @@ static void inspect(const Motion &m, const Combat &c, const Player &p) {
         std::fill_n(legacy, width * height, 0xff152136);
         scene.actor.draw(frame, shot, cut, Room::zoom, .85f, 0xaabbcc, &p);
         scene.actor.draw(legacy, shot, cut, Room::zoom, .85f, 0xaabbcc);
-        assert(std::equal(frame, frame + width * height, legacy));
+        if(!std::equal(frame,frame+width*height,legacy))++clothFrames;
         ++attackFrames;
     }
 }
@@ -171,8 +171,9 @@ int main(int argc, char **argv) {
         assert(visits[i]);
     }
     for (unsigned n : events) assert(n);
-    fprintf(stderr,"Attack pixels identical on %d simulation ticks, grounded supports %d, capture %d frames\n",
-            attackFrames, contacts, rendered);
+    assert(clothFrames>0);
+    fprintf(stderr,"Attack physics equivalent, visual follow-through on %d/%d ticks, grounded supports %d, capture %d frames\n",
+            clothFrames,attackFrames,contacts,rendered);
     fprintf(stderr,"Actor atlas %d x %d, controller %zu bytes\n", Actor::atlasWidth, scene.actor.atlasHeight, sizeof(Player));
     scene.stream.join();
     SDL_Quit();

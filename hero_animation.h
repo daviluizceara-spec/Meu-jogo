@@ -1,6 +1,7 @@
 #pragma once
 #include "combat.h"
 #include "ui_animation.h"
+#include "animation_continuity.hpp"
 
 namespace HeroAnimation {
 enum State { Idle, Walk, Run, Stop, Takeoff, Rise, Apex, Fall, Brace, Land,
@@ -37,8 +38,24 @@ struct Clip {
             ++next;
         if (next == count)
             return keys[count - 1].pose;
-        const Key &a = keys[next - 1], &b = keys[next];
-        return Pose::blend(a.pose, b.pose, Motion::ease((tick - a.tick) / (b.tick - a.tick)));
+        const int i = next - 1, j = next;
+        const Key &a = keys[i], &b = keys[j];
+        const float h = float(b.tick - a.tick), u = (tick - a.tick)/h;
+        const bool periodic = clock == Loop || clock == Stride;
+        const int prev = i > 0 ? i-1 : (periodic && count > 2 ? count-2 : i);
+        const int later = j+1 < count ? j+1 : (periodic && count > 2 ? 1 : j);
+        const float h0 = i > 0 ? float(a.tick-keys[prev].tick) :
+                         (periodic ? float(keys[count-1].tick-keys[prev].tick) : 0.f);
+        const float h1 = j+1 < count ? float(keys[later].tick-b.tick) :
+                         (periodic ? float(keys[later].tick-keys[0].tick) : 0.f);
+        Pose result;
+        for (int k=0;k<Pose::Count;++k) {
+            float d=(b.pose.p[k]-a.pose.p[k])/h;
+            float ma=h0>0?TravessiaAnim::slope((a.pose.p[k]-keys[prev].pose.p[k])/h0,d,h0,h):0.f;
+            float mb=h1>0?TravessiaAnim::slope(d,(keys[later].pose.p[k]-b.pose.p[k])/h1,h,h1):0.f;
+            result.p[k]=TravessiaAnim::cubic(a.pose.p[k],b.pose.p[k],ma,mb,h,u);
+        }
+        return result;
     }
 };
 template<int N> constexpr Clip clip(const Key (&keys)[N], int blendTicks, Clip::Clock clock = Clip::Age) {
@@ -258,7 +275,7 @@ struct Player {
         if (weave) --weave;
         auto next = choose(m,c,in);
         if (next != state) {
-            from = state == Attack ? Pose{} : pose;
+            from = pose;
             state = next;
             age = loopTick = 0;
         } else {
@@ -295,9 +312,25 @@ struct Player {
         }
         if (state == Dodge) sample = 45.f*c.dodgeAge/Attacks::dodgeLength;
         if (state == Attack) {
-            pose = {};
+            // Preserve the physical blade path and attack timing. Only cloth/head are authored here.
+            const auto &cut=c.action;
+            const float w=cut.weight(), travel=cut.sweep();
+            const float sign=cut.kind==Cut::Up?-.85f:cut.kind==Cut::Down?1.1f:1.f;
+            Pose attackVisual{};
+            attackVisual[Pose::Head]=.020f*sign*w*sinf(pi*travel);
+            const Pose::Channel cloth[]={Pose::Mantle,Pose::Hem,Pose::Ribbon};
+            const float goals[]={.065f*sign*w*sinf(pi*travel),
+                                .12f*sign*w*sinf(pi*travel-.36f),
+                                .19f*sign*w*sinf(pi*travel-.72f)};
+            const float stiffness[]={36.f,26.f,20.f};
+            for (int k=0;k<3;++k) {
+                Motion::spring(cape[k],capeVelocity[k],goals[k],stiffness[k]);
+                attackVisual[cloth[k]]=limit(cape[k],-.31f,.31f);
+            }
+            pose=Pose::blend(from,attackVisual,UiAnim::reveal(age+1,9));
             return;
         }
+        for(int k=0;k<3;++k)Motion::spring(cape[k],capeVelocity[k],0,24);
         if (sample <= end && cues.clock == Clip::Age)
             for (int i = 0; i < cues.count; ++i)
                 if (cues.keys[i].event >= 0 && cues.keys[i].tick == age)

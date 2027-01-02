@@ -3,23 +3,26 @@
 #include "ink.h"
 #include "nascente.h"
 #include "spring_stream.h"
-#include "combat_fx_art.h"
+#include "animation_bank.h"
 
 struct GuardianArt {
     using Atlas=CombatFeedback::Atlas;
     Atlas::Image images[Forgotten::Images];
+    AnimationBank::Bank<6> continuity;
     struct Span {int first,last;};
     std::vector<Span> silhouette[2];
     size_t residentBytes() const {
-        size_t n=0;
+        size_t n=continuity.bytes();
         for(const auto &frame:images)n+=frame.pixels.size()*sizeof(unsigned);
         return n;
     }
     bool load() {
 #ifdef PS4
         Data file("/app0/assets/lua-guardian.bin");
+        const char *animation="/app0/assets/anim-guard.bin";
 #else
         Data file("assets/lua-guardian.bin");
+        const char *animation="assets/anim-guard.bin";
 #endif
         char magic[4];
         uint32_t count=0;
@@ -37,7 +40,7 @@ struct GuardianArt {
                 silhouette[layer].push_back({first,last});
             }
         }
-        return true;
+        return continuity.load(animation);
     }
     void stamp(Ink i,int image,Point2 p,float scale,int face=1,int alpha=256,float tilt=0) const {
         Atlas::paint(i,images[image],p,scale,tilt,face,alpha);
@@ -124,7 +127,18 @@ struct GuardianArt {
         }
         const float retreat=b.state==Guardian::Hurt?-b.face*18*sinf(b.age*pi/34.f):
                             b.recoil?-b.face*9*sinf(b.recoil*pi/11.f):0;
-        stamp(i,b.frame(),{b.x+retreat,b.y},1.53f,b.face,b.state==Guardian::Gone?170:256);
+        if(b.state==Guardian::Stalk || b.state==Guardian::Hurt){
+            const auto &c=b.clip();
+            const int tick=b.walking && b.state==Guardian::Stalk?b.gait:b.age;
+            const float phase=c.loop?AnimationBank::loop(tick,c.ends[c.n-1]):float(tick)/c.ends[c.n-1];
+            const int offset=b.second?3:0;
+            const auto &idle=b.second?fase2_idle:fase1_idle;
+            const float scale=1.53f*images[idle.frames[0]].h/214.f;
+            // The recoil deforms the silhouette about the feet, without changing stance geometry.
+            const float settle=b.state==Guardian::Hurt?.025f*sinf(pi*limit(phase,0,1))*b.face:0.f;
+            continuity.paint(i,offset+(b.state==Guardian::Hurt?2:int(b.walking)),phase,
+                             {b.x,b.y},scale,b.face,256,settle);
+        }else stamp(i,b.frame(),{b.x+retreat,b.y},1.53f,b.face,b.state==Guardian::Gone?170:256);
         if(b.state==Guardian::Strike) {
             const int opacity=int(245*(1-Motion::ease((b.age-5)/31.f)));
             if(b.move==Guardian::Reap||b.move==Guardian::Rush)

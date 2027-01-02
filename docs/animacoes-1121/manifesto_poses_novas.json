@@ -1,0 +1,1513 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "id": "novo.locomocao.00",
+      "path": "assets/poses_novas/novo_locomocao_00.png",
+      "size": [
+        253,
+        307
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        249,
+        303
+      ],
+      "sha256": "2712e3094d1da6a836a540cb7e230bb6084191337ffab0ca22456772e8506167",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        78,
+        27,
+        245,
+        299
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.01",
+      "path": "assets/poses_novas/novo_locomocao_01.png",
+      "size": [
+        283,
+        307
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        279,
+        303
+      ],
+      "sha256": "a26966f72ae32a93b30ac4f3a4dbad0f5e0e519cce38adc80bee32d9d3b45f2e",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        417,
+        27,
+        275,
+        299
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.02",
+      "path": "assets/poses_novas/novo_locomocao_02.png",
+      "size": [
+        293,
+        309
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        289,
+        305
+      ],
+      "sha256": "a85e73dbeaa4543dc723629751d0f2d51ae04283dd193016463944aaad1f3ec6",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        772,
+        25,
+        285,
+        301
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.03",
+      "path": "assets/poses_novas/novo_locomocao_03.png",
+      "size": [
+        294,
+        309
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        290,
+        305
+      ],
+      "sha256": "f07f1a120647fee2681a53d0c61da5cb864a67bc5664ebe651c6a765df4f6e75",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        1132,
+        25,
+        286,
+        301
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.04",
+      "path": "assets/poses_novas/novo_locomocao_04.png",
+      "size": [
+        291,
+        305
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        287,
+        301
+      ],
+      "sha256": "7393de400b03f3201a12c9a49ab8483267ce5dd782143ab7f28ac70c05df77c7",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        53,
+        388,
+        283,
+        297
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.05",
+      "path": "assets/poses_novas/novo_locomocao_05.png",
+      "size": [
+        296,
+        300
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        292,
+        296
+      ],
+      "sha256": "584332fd1e8c50090e41fe55dbc8d47c0e2a0e89f625c8135c5a29ad94026fb4",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        412,
+        393,
+        288,
+        292
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.06",
+      "path": "assets/poses_novas/novo_locomocao_06.png",
+      "size": [
+        320,
+        287
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        316,
+        283
+      ],
+      "sha256": "028b1317aa805433640d39b65d5f7ca32cb677939fee30a373d4f0fbd07b397d",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        752,
+        406,
+        312,
+        279
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.07",
+      "path": "assets/poses_novas/novo_locomocao_07.png",
+      "size": [
+        319,
+        274
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        315,
+        270
+      ],
+      "sha256": "40208eadc7a291a4ec47fc21f1209898603da3eb33697361c8b24c3d36d06944",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        1110,
+        419,
+        311,
+        266
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.08",
+      "path": "assets/poses_novas/novo_locomocao_08.png",
+      "size": [
+        332,
+        288
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        328,
+        284
+      ],
+      "sha256": "eb9146622857e6a14a19c6716c5080212a0894c23244a759128377bfabae6dc2",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        19,
+        773,
+        324,
+        280
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.09",
+      "path": "assets/poses_novas/novo_locomocao_09.png",
+      "size": [
+        318,
+        271
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        314,
+        267
+      ],
+      "sha256": "6c5741889fe2c4d2c376f07695084f53fcae11d8dbf3cc4723fd5fc5953bea65",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        389,
+        756,
+        310,
+        263
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.10",
+      "path": "assets/poses_novas/novo_locomocao_10.png",
+      "size": [
+        329,
+        288
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        325,
+        284
+      ],
+      "sha256": "77748b8d001abc88c04067bf9d97280b4c4bc3da5ae757fe0de5355b7e5fe1ad",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        741,
+        768,
+        321,
+        280
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.locomocao.11",
+      "path": "assets/poses_novas/novo_locomocao_11.png",
+      "size": [
+        314,
+        285
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        310,
+        281
+      ],
+      "sha256": "a43ff9767a794e8b08c72ee2ad39b1daf9f41cd13f1cb80a36ff130972929b06",
+      "source_sheet": "exec-d3e8d896-2d0e-404c-8b93-209011835951.png",
+      "source_rect": [
+        1112,
+        770,
+        306,
+        277
+      ],
+      "source_sha256": "144610d1e09da7cae771826fbde56507e46c76d6c4fb32764cc99ba235fe479a",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.00",
+      "path": "assets/poses_novas/novo_combate_00.png",
+      "size": [
+        249,
+        298
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        245,
+        294
+      ],
+      "sha256": "d2c4925566c43fa955a47f4f31d433a5ae3bd4b153335cfe7c749b1fac56dc32",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        50,
+        20,
+        241,
+        290
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.01",
+      "path": "assets/poses_novas/novo_combate_01.png",
+      "size": [
+        310,
+        293
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        306,
+        289
+      ],
+      "sha256": "37a5ed4c3d436b4b38aaeab681719b5e799fa5a7b638d8a0d1212d3e026f0c82",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        365,
+        21,
+        302,
+        285
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.02",
+      "path": "assets/poses_novas/novo_combate_02.png",
+      "size": [
+        340,
+        254
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        336,
+        250
+      ],
+      "sha256": "09e789f0f9ef244c1e163231c0f71b9af0d86e2f3abebd7afdddf7bfd7fc5775",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        703,
+        54,
+        332,
+        246
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.03",
+      "path": "assets/poses_novas/novo_combate_03.png",
+      "size": [
+        335,
+        251
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        331,
+        247
+      ],
+      "sha256": "4c9328bb2cb1929222811a3928afc57b5203aeff0f3612cbca6d89d09e36872a",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        1071,
+        57,
+        327,
+        243
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.04",
+      "path": "assets/poses_novas/novo_combate_04.png",
+      "size": [
+        298,
+        270
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        294,
+        266
+      ],
+      "sha256": "d439b80c303138d43361e6b365582d4811f41e79f88a4f3e8e9b4f924b404396",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        31,
+        397,
+        290,
+        262
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.05",
+      "path": "assets/poses_novas/novo_combate_05.png",
+      "size": [
+        269,
+        276
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        265,
+        272
+      ],
+      "sha256": "72808d5fac65d7594ade022aa4a29a38fd49faae55d8b551a9ac156d9731721e",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        376,
+        390,
+        261,
+        268
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.06",
+      "path": "assets/poses_novas/novo_combate_06.png",
+      "size": [
+        329,
+        291
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        325,
+        287
+      ],
+      "sha256": "e5a6dda0078ba4d9210b654403fa643cc5e85103268b87e16fd4f9f922b37914",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        708,
+        379,
+        321,
+        283
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.07",
+      "path": "assets/poses_novas/novo_combate_07.png",
+      "size": [
+        308,
+        269
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        304,
+        265
+      ],
+      "sha256": "52be0676369c04c6a0eb3f82bfba21f78f33d1cb9ca646ab3ac226c09cbf2630",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        1067,
+        401,
+        300,
+        261
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.08",
+      "path": "assets/poses_novas/novo_combate_08.png",
+      "size": [
+        309,
+        285
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        305,
+        281
+      ],
+      "sha256": "ac3b7e22e5954ea33c1f1a4faa53ca2dfdae2579ce08e011b2921d184557b0ea",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        29,
+        735,
+        301,
+        277
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.09",
+      "path": "assets/poses_novas/novo_combate_09.png",
+      "size": [
+        261,
+        271
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        257,
+        267
+      ],
+      "sha256": "c241ce185dbb77eaa09d0dd7acc58aeb4746532d7dd60ab44865c6918e713d1c",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        374,
+        737,
+        253,
+        263
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.10",
+      "path": "assets/poses_novas/novo_combate_10.png",
+      "size": [
+        303,
+        282
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        299,
+        278
+      ],
+      "sha256": "a1b5bd5e0e04958779f17ac45c90ebfe688a73b1d928e2553b27a2610a3a89d1",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        695,
+        766,
+        295,
+        274
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.combate.11",
+      "path": "assets/poses_novas/novo_combate_11.png",
+      "size": [
+        321,
+        245
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        317,
+        241
+      ],
+      "sha256": "48965cca4ff7aa2135ae419bbf46019ba312d8702fefa76edc743c8b05ae6397",
+      "source_sheet": "exec-66adaa79-48ee-4b96-b550-e380a8d5175d.png",
+      "source_rect": [
+        1059,
+        787,
+        313,
+        237
+      ],
+      "source_sha256": "14cb705c1cc9c6910a6b12dd93f62b5127a18df923339dbd731b46977f823129",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.00",
+      "path": "assets/poses_novas/novo_inimigos_00.png",
+      "size": [
+        215,
+        196
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        211,
+        192
+      ],
+      "sha256": "f05bf33ceca716ee5628516c3fa6da3bd607099695ffc2c41fa68733bb1ed53e",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        124,
+        12,
+        207,
+        188
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.01",
+      "path": "assets/poses_novas/novo_inimigos_01.png",
+      "size": [
+        212,
+        176
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        208,
+        172
+      ],
+      "sha256": "971d1b9d97d611627c48757dcb1844446a539c48268d7fa5467ff7fe297afc3f",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        565,
+        28,
+        204,
+        168
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.02",
+      "path": "assets/poses_novas/novo_inimigos_02.png",
+      "size": [
+        213,
+        196
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        209,
+        192
+      ],
+      "sha256": "86b2c51b31251ab53209df11b607c0e25475992b469ef974a77e2f3aeb7dd812",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        1000,
+        11,
+        205,
+        188
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.03",
+      "path": "assets/poses_novas/novo_inimigos_03.png",
+      "size": [
+        216,
+        199
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        212,
+        195
+      ],
+      "sha256": "a1784f3b1332556d24ae7d301da5afaba7867e2786a62d7fb4b24a3ca08ef279",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        1441,
+        8,
+        208,
+        191
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.04",
+      "path": "assets/poses_novas/novo_inimigos_04.png",
+      "size": [
+        219,
+        193
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        215,
+        189
+      ],
+      "sha256": "9adbc1003ed0e79e2077c1e970936a3c9db402477e2433109a3e052cf69fe336",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        125,
+        233,
+        211,
+        185
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.05",
+      "path": "assets/poses_novas/novo_inimigos_05.png",
+      "size": [
+        230,
+        174
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        226,
+        170
+      ],
+      "sha256": "f49381594768d53971b9fce4a1ba7500fafd299fe36477a1cc8c9fa4ded9ee75",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        562,
+        247,
+        222,
+        166
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.06",
+      "path": "assets/poses_novas/novo_inimigos_06.png",
+      "size": [
+        226,
+        173
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        222,
+        169
+      ],
+      "sha256": "ff43f535fcfc48a986b6ac9fafa932737d2af41d8c1aa136ab2316648a455897",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        1008,
+        247,
+        218,
+        165
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.07",
+      "path": "assets/poses_novas/novo_inimigos_07.png",
+      "size": [
+        225,
+        193
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        221,
+        189
+      ],
+      "sha256": "cd340ca56b7ff5718c120ae9174f8988d77b77e9566e7de3fc5327c48d044262",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        1451,
+        230,
+        217,
+        185
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.08",
+      "path": "assets/poses_novas/novo_inimigos_08.png",
+      "size": [
+        242,
+        197
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        238,
+        193
+      ],
+      "sha256": "f2c1824e3982e7ff67761c6f8805b236f4f4f6d1e851dbd5da63c3beb9b52649",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        103,
+        450,
+        234,
+        189
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.09",
+      "path": "assets/poses_novas/novo_inimigos_09.png",
+      "size": [
+        255,
+        163
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        251,
+        159
+      ],
+      "sha256": "17b3d61b037e2320114834d6980427b9931392e677064c3af56944a0bc1af7f2",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        539,
+        479,
+        247,
+        155
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.10",
+      "path": "assets/poses_novas/novo_inimigos_10.png",
+      "size": [
+        244,
+        177
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        240,
+        173
+      ],
+      "sha256": "08053a25a4d8cdaf619c6a1e3bb595aed22b511200df7a307173a6c30b1482d8",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        985,
+        454,
+        236,
+        169
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.11",
+      "path": "assets/poses_novas/novo_inimigos_11.png",
+      "size": [
+        234,
+        181
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        230,
+        177
+      ],
+      "sha256": "6f7e5124422bb2e1aa566997c2d4daf3394a64a6fa553e526595dcc9cd0031da",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        1425,
+        442,
+        226,
+        173
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.12",
+      "path": "assets/poses_novas/novo_inimigos_12.png",
+      "size": [
+        200,
+        212
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        196,
+        208
+      ],
+      "sha256": "f2c2cced1dadab43d6dbc9204df3a0489ff788f4cb29cba3ea3b643fd74c55c9",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        133,
+        661,
+        192,
+        204
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.13",
+      "path": "assets/poses_novas/novo_inimigos_13.png",
+      "size": [
+        197,
+        202
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        193,
+        198
+      ],
+      "sha256": "9fbae6dbff242c9311e3a0211441aee47cfe10cd1f94770bb60433ab84497e62",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        577,
+        669,
+        189,
+        194
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.14",
+      "path": "assets/poses_novas/novo_inimigos_14.png",
+      "size": [
+        210,
+        203
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        206,
+        199
+      ],
+      "sha256": "5894f9480d5205822ebaac2eb2726d4b123b6efedb2d80f0e7f5331d20bf7802",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        1009,
+        669,
+        202,
+        195
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.inimigos.15",
+      "path": "assets/poses_novas/novo_inimigos_15.png",
+      "size": [
+        208,
+        212
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        204,
+        208
+      ],
+      "sha256": "25d5a7fbf615a7a213471502903fa55e62aa72c4fb7d1ab0d1da06ce5a3cd996",
+      "source_sheet": "exec-36dbfd88-3938-4f56-90c7-46941070b5e6.png",
+      "source_rect": [
+        1442,
+        663,
+        200,
+        204
+      ],
+      "source_sha256": "f60e0a643c955626a9225e3b6f6d19e2ca7ffbbbca6b6f73302883a27835fbb7",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.00",
+      "path": "assets/poses_novas/novo_guardiao_00.png",
+      "size": [
+        236,
+        290
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        232,
+        286
+      ],
+      "sha256": "7682ba05a475b383d5ab0e2cecf6ef5a893bd4567f902a5c5067df6f307cc403",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        48,
+        29,
+        228,
+        282
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.01",
+      "path": "assets/poses_novas/novo_guardiao_01.png",
+      "size": [
+        304,
+        254
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        300,
+        250
+      ],
+      "sha256": "5630b451f11f3efd5884c9b95bc13e00736141db5a682348db8db64eedd30a90",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        393,
+        65,
+        296,
+        246
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.02",
+      "path": "assets/poses_novas/novo_guardiao_02.png",
+      "size": [
+        347,
+        206
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        343,
+        202
+      ],
+      "sha256": "14826c2901d117a44976e6187fce83f4895a768c9e95603b3a72308e613db334",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        730,
+        114,
+        339,
+        198
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.03",
+      "path": "assets/poses_novas/novo_guardiao_03.png",
+      "size": [
+        348,
+        161
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        344,
+        157
+      ],
+      "sha256": "0c07133fede1a91fd9b282ac7a74367aaa8a30b4d522809ceba971c8a79ba19b",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        1086,
+        158,
+        340,
+        153
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.04",
+      "path": "assets/poses_novas/novo_guardiao_04.png",
+      "size": [
+        275,
+        268
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        271,
+        264
+      ],
+      "sha256": "af2b471f18d2594455949400603b250a5d40cf511ec1bf4b608dcde98eca511b",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        38,
+        391,
+        267,
+        260
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.05",
+      "path": "assets/poses_novas/novo_guardiao_05.png",
+      "size": [
+        254,
+        259
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        250,
+        255
+      ],
+      "sha256": "da5bef4f451e69e2cbe874ba76d1d0816172bf0925594cdebd3333314eceea73",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        407,
+        398,
+        246,
+        251
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.06",
+      "path": "assets/poses_novas/novo_guardiao_06.png",
+      "size": [
+        252,
+        268
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        248,
+        264
+      ],
+      "sha256": "6bbbcbe6b8d3d5c8efa8877fd4b38b43f18aaa858e29a606c59f415ab51d2627",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        767,
+        390,
+        244,
+        260
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.07",
+      "path": "assets/poses_novas/novo_guardiao_07.png",
+      "size": [
+        259,
+        266
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        255,
+        262
+      ],
+      "sha256": "0a639a1f31e12290751b49566fbb35723d8207783fdb964731b9a1e2feeb3a50",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        1123,
+        392,
+        251,
+        258
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.08",
+      "path": "assets/poses_novas/novo_guardiao_08.png",
+      "size": [
+        318,
+        216
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        314,
+        212
+      ],
+      "sha256": "71a6817729c8ef35f59dab8ce553af777871273c4ae461a91d41075a6d49a10c",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        31,
+        793,
+        310,
+        208
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.09",
+      "path": "assets/poses_novas/novo_guardiao_09.png",
+      "size": [
+        222,
+        279
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        218,
+        275
+      ],
+      "sha256": "e49821d211502e1327a68ba4eafa07fec7ac7072bf43f5faa2f95161ae72dd4d",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        385,
+        730,
+        214,
+        271
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.10",
+      "path": "assets/poses_novas/novo_guardiao_10.png",
+      "size": [
+        353,
+        196
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        349,
+        192
+      ],
+      "sha256": "3e316b68552dfa0d40b0efb6f1e3a7e725d0903834d97725b50fd599f45e94e7",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        699,
+        813,
+        345,
+        188
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "novo.guardiao.11",
+      "path": "assets/poses_novas/novo_guardiao_11.png",
+      "size": [
+        327,
+        169
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        323,
+        165
+      ],
+      "sha256": "0b2a8358c741f89cbe0343bfc48dca158838f85bc6799ca34f3eff7b2ef01b31",
+      "source_sheet": "exec-dbc4f28b-1fc2-4ca4-967b-7d7eb79b0005.png",
+      "source_rect": [
+        1093,
+        841,
+        319,
+        161
+      ],
+      "source_sha256": "2ba1246428d2fb39b9abd755804913e5633dfcf524fa4ebf36b2f87095b51ec9",
+      "edge_pixels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

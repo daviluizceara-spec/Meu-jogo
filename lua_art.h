@@ -349,57 +349,7 @@ struct Art {
 
     void hero(Actor &rig,Ink view,const Motion &m,const Combat &combat,const HeroAnimation::Player *anim,
               float scale,unsigned color,int motionFace=0) const {
-        const auto &attack=combat.action;
-        Frame frame=Hero_idle_00;
-        int age=anim?anim->age:0;
-        if (attack.kind!=Cut::None) {
-            const auto style=attack.style();
-            // Three complete painted sets were supplied. Retain the original
-            // authored articulation for the other attacks' distinct poses.
-            if (style!=Attacks::Standing && style!=Attacks::Rising && style!=Attacks::Plunge) {
-                rig.draw(view.buf,m,attack,view.zoom,scale,color,anim,motionFace);
-                return;
-            }
-            const Frame across[]={Hero_attack_windup,Hero_attack_strike,Hero_attack_follow,Hero_attack_recover};
-            const Frame up[]={Hero_up_windup,Hero_up_strike,Hero_up_extend,Hero_up_recover};
-            const Frame down[]={Hero_down_windup,Hero_down_strike,Hero_down_strike,Hero_down_recover};
-            const auto &timing=attack.timing();
-            const auto *poses=attack.kind==Cut::Up?up:attack.kind==Cut::Down?down:across;
-            frame=poses[attack.tick<timing.first?0:attack.tick<=timing.last?1:attack.tick<timing.cancel?2:3];
-            if (attack.rebound>1) frame=Hero_pogo_rebound;
-        } else {
-            auto state=anim?anim->state:!combat.life.alive()?HeroAnimation::Death:
-                combat.evading()?HeroAnimation::Dodge:m.stun?HeroAnimation::Hurt:
-                !m.grounded?(m.vy<0?HeroAnimation::Rise:HeroAnimation::Fall):
-                fabsf(m.vx)>460?HeroAnimation::Run:fabsf(m.vx)>28?HeroAnimation::Walk:HeroAnimation::Idle;
-            using namespace HeroAnimation;
-            const int stride=std::min(3,std::max(0,int(m.phase*4)));
-            switch (state) {
-            case Idle: frame=sample(player_idle,m.time);break;
-            case Walk: frame=Frame(Hero_walk_00+stride);break;
-            case Run: frame=Frame(Hero_run_00+stride);break;
-            case Stop: frame=age<10?Hero_land_00:Hero_land_01;break;
-            case Takeoff: frame=Hero_jump_takeoff;break;
-            case Rise: frame=Hero_jump_rise;break;
-            case Apex: frame=Hero_jump_apex;break;
-            case Fall: case Brace: frame=Hero_jump_fall;break;
-            case Land: frame=age<8?Hero_land_00:Hero_land_01;break;
-            case GroundDash:case AirDash: frame=Hero_dash;break;
-            case WallSlide: frame=age%36<18?Hero_wall_slide:Hero_wall_slide_alt;break;
-            case WallJump: frame=age<6?Hero_wall_push:Hero_wall_jump;break;
-            case Heal: frame=age<15?Hero_heal_start:Hero_heal_hold;break;
-            case HealEnd: frame=Hero_heal_end;break;
-            case Hurt: frame=age<10?Hero_hurt_00:Hero_hurt_01;break;
-            case Death: frame=Hero_defeat;break;
-            case Interact: frame=Hero_crouch;break;
-            case Charge: frame=Hero_attack_windup;break;
-            case Dodge: frame=Hero_dodge;break;
-            default: break;
-            }
-        }
-        if (m.immunity && !m.collapse && (int(m.time*18)&1))
-            color=Grading::modulate(color,0xe1d3d6);
-        Atlas::paint(view,images[frame],{m.x,m.y},scale,0,m.face,256,color);
+        rig.draw(view.buf,m,combat.action,view.zoom,scale,color,anim,motionFace);
     }
 };
 }

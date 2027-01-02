@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Refinamento de animações · build 01.70
+
+[Windows x64 (.exe)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.70-animacoes-builds/docs/animacoes-1121/Travessia-170-animacoes.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.70-animacoes-builds/docs/animacoes-1121/Travessia-170-animacoes.pkg) · [Gameplay](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.70-animacoes-builds/docs/animacoes-1121/Travessia-170-gameplay.mp4) · [Integração e testes](docs/animacoes-1121/IMPLEMENTACAO.md)
+
 ## Câmera do prólogo · build 01.69
 
 [Windows x64 (.exe)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.69-camera-builds/docs/prologo/Travessia-169-camera.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.69-camera-builds/docs/prologo/Travessia-169-camera.pkg) · [Captura do novo enquadramento](docs/prologo/camera-169.jpg)

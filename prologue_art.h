@@ -1,25 +1,29 @@
 #pragma once
 #include "prologue_data.h"
 #include "lua_art.h"
+#include "animation_bank.h"
 #include "vivo_motion.h"
 
 namespace Prologue {
 struct Art {
     using Atlas=CombatFeedback::Atlas;
     Atlas::Image images[ArtCount];
+    AnimationBank::Bank<8> continuity;
 
     bool load(){
 #ifdef PS4
         Data file("/app0/assets/prologo.bin");
+        const char *animated="/app0/assets/anim-fauna.bin";
 #else
         Data file("assets/prologo.bin");
+        const char *animated="assets/anim-fauna.bin";
 #endif
         char tag[4];
         uint32_t count=0;
         if(!file.read(tag,4) || memcmp(tag,"PRO1",4) || !file.read(&count,4) || count!=ArtCount)return false;
         std::vector<char> packed;
         for(auto &art:images)if(!Atlas::readImage(file,art,packed,1152))return false;
-        return !file.remaining();
+        return !file.remaining() && continuity.load(animated);
     }
     void at(Ink ink,ArtId id,float x,float y,float h,int opacity=256,int face=1) const {
         const auto &art=images[id];
@@ -82,8 +86,10 @@ struct Art {
         const auto broken=[&](const char *key){return j&&j->journal.events.count(key);};
         if(room==0){
             if(age>=24 || age<0)at(ink,intro_decor_flores_rocha,752,1088,17,180);
-            if(age<24)at(ink,age<0?intro_fauna_lagarto_idle:intro_fauna_lagarto_alerta,752,1088,46);
-            else if(age<114)at(ink,ArtId(intro_fauna_lagarto_run_00+(age/8)%2),752-112*ease((age-24)/90.f),1088,31,256,-1);
+            if(age<0)continuity.paint(ink,0,fmodf(m.time/1.1f,1.f),{752,1088},46.f/68,1);
+            else if(age<24)at(ink,intro_fauna_lagarto_alerta,752,1088,46);
+            else if(age<114)continuity.paint(ink,1,AnimationBank::loop(age-24,32),
+                                             {752-112*ease((age-24)/90.f),1088},46.f/68,-1);
             if(second>=0 && second<216)
                 at(ink,intro_decor_luz,1216,1095,215,int(31*sinf(pi*second/216.f)));
             if(broken(wall))at(ink,intro_terreno_entulho,416,1088,35);
@@ -99,11 +105,12 @@ struct Art {
             else objects.paint(ink,Interactive::profiles[0].art+2,480,1216,.92f,0);
             if(!broken(cache))at(ink,agua_fx_lume,2608,1110,27,230);
             if(age>=19)at(ink,intro_terreno_entulho,1500,1216,28,200);
-            if(age<19)at(ink,age<0?intro_fauna_ave_pousada:intro_fauna_ave_prepara,1500,1216,88);
+            if(age<0)continuity.paint(ink,2,fmodf(m.time,1.f),{1500,1216},88.f/68,1);
+            else if(age<19)at(ink,intro_fauna_ave_prepara,1500,1216,88);
             else if(age<236){
                 constexpr Point2 points[]={{1500,1216},{1610,1040},{1850,850},{2200,615}};
                 const auto p=path(points,ease((age-19)/216.f));
-                at(ink,(age/8)%2?intro_fauna_ave_asa_alta:intro_fauna_ave_asa_baixa,p.x,p.y,72);
+                continuity.paint(ink,3,AnimationBank::loop(age-19,17),p,72.f/68,1);
             }
             if(second>=0 && second<336)for(int k=0;k<4;++k){
                 const float u=limit((second-k*10)/306.f,0.f,1.f);
@@ -114,8 +121,8 @@ struct Art {
             else if(age<384){
                 constexpr Point2 points[]={{608,1020},{670,950},{720,980},{820,900}};
                 const auto p=path(points,ease(age/384.f));
-                at(ink,(age/7)%2?intro_fauna_mariposa_aberta:intro_fauna_mariposa_fechada,
-                   p.x,p.y+7*sinf(age*.084f),36,int(256*(1-ease((age-322)/62.f))));
+                continuity.paint(ink,4,AnimationBank::loop(age,14),{p.x,p.y+7*sinf(age*.084f)},
+                                 36.f/68,1,int(256*(1-ease((age-322)/62.f))));
             }
             const int n=reduced?6:18;
             for(int k=0;k<n;++k){
@@ -132,8 +139,7 @@ struct Art {
         }
     }
     void wake(Ink ink,const Motion &m,int frame)const{
-        const auto id=ArtId(intro_despertar_wake_00+frame);
-        at(ink,id,m.x,m.y,184.f*images[id].h/303.f);
+        continuity.paint(ink,7,frame/11.f,{m.x,m.y},184.f/190,1);
     }
     static void overlay(unsigned *dst,const Journey &j,const Motion &m,bool pad,bool reduced){
         if(Ruins::prologueRoom(m.site)<0 || j.book.open() || j.fade || j.crossing)return;

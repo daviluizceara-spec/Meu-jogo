@@ -29,6 +29,13 @@ var feather: Sprite2D
 
 func _ready() -> void:
 	Controls.setup()
+	if not get_tree().has_meta(&"opened_hero_lab") and ("--lab" in OS.get_cmdline_user_args() or "--verify-hero" in OS.get_cmdline_user_args()):
+		get_tree().set_meta(&"opened_hero_lab",true)
+		get_tree().call_deferred("change_scene_to_file","res://scenes/hero_lab.tscn")
+		return
+	var ring := get_node_or_null("Markers/AnelDeCorda13")
+	if ring:
+		ring.add_to_group(&"rope_anchor")
 	if "--verify" in OS.get_cmdline_user_args():
 		save_path = "user://verify_nascente.cfg"
 	RoomEffects.build(self)
@@ -38,6 +45,7 @@ func _ready() -> void:
 	ui.dialogue_ended.connect(close_dialogue)
 	ui.story_flags_changed.connect(write_save)
 	read_save()
+	ui.sync_technique_buttons()
 	spawn_feather()
 	if seen:
 		player.restore(checkpoint)
@@ -72,6 +80,11 @@ func finish_intro() -> void:
 	ui.set_intro(false)
 	seen = true
 	write_save()
+
+func _input(event: InputEvent) -> void:
+	if not intro and not player.inputs_locked and event.is_action_pressed(&"laboratory"):
+		get_viewport().set_input_as_handled()
+		get_tree().call_deferred("change_scene_to_file","res://scenes/hero_lab.tscn")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if intro and (event.is_action_pressed(&"cancel") or event.is_action_pressed(&"interact") 			or (event is InputEventScreenTouch and event.pressed)):
@@ -117,6 +130,7 @@ func interact_at_marker() -> void:
 			ui.begin_dialogue(flags)
 		"dash":
 			player.has_dash = true
+			ui.sync_technique_buttons()
 			ui.notify("Passo da Corrente")
 			write_save()
 		"feather":

@@ -6,19 +6,13 @@ import json
 import re
 import shutil
 import struct
+import sys
+import wave
 import zlib
 from PIL import Image
 
 root = Path("godot")
 art = root/"art"
-room = next(r for r in json.loads(Path("ldtk/Ruinas-do-Silencio.ldtk").read_text())["levels"] if r["identifier"]=="A_Nascente")
-w,h = room["pxWid"],room["pxHei"]
-layer = next(l for l in room["layerInstances"] if l["__identifier"]=="Collision")
-grid, cols, step = layer["intGridCsv"],layer["__cWid"],layer["__gridSize"]
-points = next(l for l in room["layerInstances"] if l["__identifier"]=="Pontos")["entityInstances"]
-(root/"scenes/markers.json").write_text(json.dumps([
-    {"feature":p["__identifier"], "iid":p["iid"], "px":p["px"]} for p in points],indent=2))
-
 def rgba(raw,w,h):
     b=bytearray(raw)
     for i in range(0,len(b),4):
@@ -40,7 +34,6 @@ def atlas(filename):
     return frame
 
 lua=atlas("assets/lua-art.bin")
-fauna=atlas("assets/lua-fauna.bin")
 names=re.findall(r"\b\w+\b",Path("lua_data.h").read_text().split("enum Frame {")[1].split("};")[0])
 
 def save(im,p):
@@ -72,13 +65,118 @@ def frames(name,bank,clips,scale):
         '\n'.join(f'[ext_resource type="Texture2D" path="{p}" id="{i+1}"]' for i,p in enumerate(ext))+
         '\n\n[resource]\nanimations = ['+',\n'.join(animations)+']\n')
 
-hero=[
-("idle","idle_00 idle_01 idle_02 idle_03 idle_02 idle_01",5,True),
-("walk","walk_00 walk_01 walk_02 walk_03",9,True),("run","run_00 run_01 run_02 run_03",13,True),
-("rise","jump_takeoff jump_rise",10,False),("fall","jump_apex jump_fall",9,False),("land","land_00 land_01",16,False),
-("attack","attack_windup attack_strike attack_follow attack_recover",12,False),("dash","dash",12,False),
-("hurt","hurt_00 hurt_01",10,False),("death","defeat",10,False),("heal","heal_start heal_hold heal_end",4,False)]
-frames("hero",lua,[(k,[names.index("Hero_"+n) for n in s.split()],f,l) for k,s,f,l in hero],.85)
+hero = [
+    ("idle", "idle_00 idle_01 idle_02 idle_03 idle_02 idle_01", 5, True),
+    ("walk", "walk_00 walk_01 walk_02 walk_03", 9, True),
+    ("run", "run_00 run_01 run_02 run_03", 13, True),
+    ("brake", "run_03 land_00 land_01", 20, False),
+    ("rise", "jump_takeoff jump_rise", 14, False),
+    ("fall", "jump_apex jump_fall", 12, False),
+    ("land", "land_00 land_01", 18, False),
+    ("dash", "jump_takeoff dash jump_fall", 22, False),
+    ("dodge", "crouch dodge land_00 land_01", 22, False),
+    ("wall", "wall_slide wall_slide_alt", 7, True),
+    ("wall_jump", "wall_push wall_jump jump_rise", 16, False),
+    ("pogo", "down_strike pogo_rebound jump_rise", 20, False),
+    ("hurt", "hurt_00 hurt_01", 10, False),
+    ("death", "hurt_00 defeat", 10, False),
+    ("heal", "heal_start heal_hold heal_end", 4, False),
+    ("charge", "crouch attack_windup", 8, False),
+    ("stand", "attack_windup attack_strike attack_follow attack_recover", 12, False),
+    ("moving", "run_03 attack_strike attack_follow attack_recover", 12, False),
+    ("air", "jump_rise attack_strike attack_follow jump_fall", 12, False),
+    ("up", "up_windup up_strike up_extend up_recover", 12, False),
+    ("down", "down_windup down_strike down_recover jump_fall", 12, False),
+    ("low", "crouch attack_strike down_recover attack_recover", 12, False),
+    ("return", "attack_follow attack_strike up_extend attack_recover", 12, False),
+    ("finish", "down_windup attack_strike attack_follow land_00", 12, False),
+    ("air_return", "jump_apex attack_follow up_extend jump_fall", 12, False),
+    ("charged", "crouch attack_strike attack_follow attack_recover", 12, False),
+    ("counter", "dodge up_strike up_extend attack_recover", 12, False),
+]
+
+def hero_atlas():
+    cells = list(dict.fromkeys(frame for _, clip, _, _ in hero for frame in clip.split()))
+    ext, regions = [], []
+    for start in range(0, len(cells), 20):
+        page = cells[start:start+20]
+        sheet = Image.new("RGBA", (1920, 400*((len(page)+3)//4)))
+        for i, name in enumerate(page):
+            im, pivot = lua(names.index("Hero_"+name))
+            im = im.resize((round(im.width*.85), round(im.height*.85)), Image.Resampling.LANCZOS)
+            cell = Image.new("RGBA", (480,400))
+            cell.alpha_composite(im, (round(240-pivot[0]*.85), round(350-pivot[1]*.85)))
+            x, y = i%4*480, i//4*400
+            sheet.paste(cell, (x,y))
+            regions.append(f'[sub_resource type="AtlasTexture" id="{name}"]\natlas = ExtResource("{start//20}")\nregion = Rect2({x}, {y}, 480, 400)\nfilter_clip = true')
+        path = save(sheet, f"hero_atlas/page_{start//20}")
+        ext.append(f'[ext_resource type="Texture2D" path="{path}" id="{start//20}"]')
+    clips = []
+    for name, sequence, speed, loop in hero:
+        keys = ", ".join('{"duration": 1.0, "texture": SubResource("%s")}' % frame for frame in sequence.split())
+        clips.append('{"frames": [%s], "loop": %s, "name": &"%s", "speed": %.2f}' % (keys, str(loop).lower(), name, speed))
+    (root/"actors/hero_frames.tres").write_text("\n\n".join(
+        ['[gd_resource type="SpriteFrames" format=3]', *ext, *regions,
+         '[resource]\nanimations = ['+',\n'.join(clips)+']'])+'\n')
+
+def stamped_bank(filename, header, symbols, selected, folder):
+    raw = Path(filename).read_bytes()
+    tag, count = struct.unpack_from("<4sI", raw)
+    assert tag == header and count == len(symbols), filename
+    pos, pivots = 8, {}
+    for name in symbols:
+        w,h,x,y,_,n = struct.unpack_from("<HHffBI", raw, pos)
+        pos += 17
+        if name in selected:
+            save(rgba(zlib.decompress(raw[pos:pos+n]),w,h),folder+"/"+name)
+            pivots[name] = [x,y]
+        pos += n
+    assert pos == len(raw)
+    return pivots
+
+def combat_audio():
+    raw = Path("assets/combat-sfx.bin").read_bytes()
+    tag, count = struct.unpack_from("<4sI", raw)
+    names = enum_names("combat_fx_data.h", "enum class Clip")
+    assert tag == b"C14A" and count == len(names)
+    pos = 8
+    folder = art/"hero_sfx"
+    folder.mkdir(exist_ok=True)
+    selected = {"slash_light","slash_heavy","slash_up","slash_down","slash_charged",
+                "hit_wood","hit_armor","dash","dodge","dodge_perfect","magic_release","player_damage"}
+    for name in names:
+        frames, = struct.unpack_from("<I", raw, pos)
+        pos += 4
+        if name in selected:
+            with wave.open(str(folder/(name+".wav")), "wb") as sound:
+                sound.setparams((1,2,48000,frames,"NONE","not compressed"))
+                sound.writeframes(raw[pos:pos+frames*2])
+        pos += frames*2
+    assert pos == len(raw)
+
+def enum_names(filename, enum):
+    text = Path(filename).read_text().split(enum)[1].split("{",1)[1].split("Count")[0]
+    return re.findall(r"\b\w+\b", text)
+
+hero_atlas()
+rope_pivots = stamped_bank("assets/corda.bin", b"CRD1", enum_names("corda_data.h","enum ArtId"),
+             set("cabeca torso manto_cauda manto_painel braco antebraco mao_fechada mao_aberta coxa canela bota bainha ancora_teto gancho corda_segmento roldana_roda".split()),"rope")
+(art/"rope/pivots.json").write_text(json.dumps(rope_pivots,indent=2)+'\n')
+stamped_bank("assets/lua-combat.bin", b"C14V", enum_names("combat_fx_data.h","enum class Sprite"),
+             set("slash_light slash_heavy slash_crescent hit_spark dodge_twist dash_distortion lume_flare parry_ring".split()),"hero_fx")
+combat_audio()
+if "--hero-only" in sys.argv:
+    sys.exit()
+
+room = next(r for r in json.loads(Path("ldtk/Ruinas-do-Silencio.ldtk").read_text())["levels"] if r["identifier"]=="A_Nascente")
+w,h = room["pxWid"],room["pxHei"]
+layer = next(l for l in room["layerInstances"] if l["__identifier"]=="Collision")
+grid, cols, step = layer["intGridCsv"],layer["__cWid"],layer["__gridSize"]
+points = next(l for l in room["layerInstances"] if l["__identifier"]=="Pontos")["entityInstances"]
+(root/"scenes/markers.json").write_text(json.dumps([
+    {"feature":p["__identifier"], "iid":p["iid"], "px":p["px"]} for p in points],indent=2))
+
+fauna=atlas("assets/lua-fauna.bin")
 frames("casco",fauna,[("idle",[0,1,0,2],4,True),("walk",[4,5,6,7],8,True),("windup",[8,9],4.8,False),
       ("attack",[10],8,False),("recover",[11,1,0],7.4,False),("hurt",[12,13],10,False),("death",[14,15],4.6,False)],.96)
 
@@ -186,7 +284,7 @@ for n,x,y,p in [("Player",288,1456,"actors/player"),("Casco",1840,1872,"actors/c
     node(n,"",".",*([] if n=="Interface" else [f"position = Vector2({x}, {y})"]),instance=ext(f"res://{p}.tscn","PackedScene"))
 node("Opening","AnimationPlayer",".")
 (root/"scenes/nascente.tscn").write_text("\n\n".join(["[gd_scene format=3]"]+
- [f'[ext_resource type="{t}" path="{p}" id="{i+1}"]' for i,(t,p) in enumerate(exts)]+subs+nodes]).rstrip()+"\n")
+ [f'[ext_resource type="{t}" path="{p}" id="{i+1}"]' for i,(t,p) in enumerate(exts)]+subs+nodes).rstrip()+"\n")
 
 for filename in ("Lora_400Regular.ttf","CormorantGaramond_400Regular.ttf","OFL-Lora.txt","OFL-Cormorant.txt"):
     cp("ui/v3/fontes/"+filename,"ui/"+filename)

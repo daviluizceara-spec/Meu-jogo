@@ -34,6 +34,7 @@ var pad := false
 var touchscreen := false
 var ready_for_dialogue := false
 var touch_buttons: Node2D
+var action_buttons: Dictionary[StringName, TouchScreenButton] = {}
 
 func _ready() -> void:
 	story = JSON.parse_string(FileAccess.get_file_as_string("res://scenes/peregrino.json"))
@@ -76,8 +77,14 @@ func make_touch_controls() -> void:
 		[&"jump",Vector2(1205,640),"Pulo",""],
 		[&"attack",Vector2(1100,640),"","espada"],[&"dash",Vector2(1205,528),"","investida"],
 		[&"heal",Vector2(998,640),"","cristal"],[&"interact",Vector2(1100,528),"Usar",""],
+		[&"up",Vector2(125,546),"↑",""],[&"down",Vector2(290,643),"↓",""],
+		[&"rope",Vector2(1100,416),"Corda",""],[&"evade",Vector2(998,528),"Esquiva",""],
+		[&"laboratory",Vector2(1212,66),"Treino",""],
+		[&"training_mode",Vector2(1090,66),"Modo",""],
 	]
 	for cfg in configs:
+		if cfg[0] == &"training_mode" and get_parent().name != &"HeroLab":
+			continue
 		var touch := TouchScreenButton.new()
 		touch.action = cfg[0]
 		touch.position = cfg[1]
@@ -86,6 +93,7 @@ func make_touch_controls() -> void:
 		touch.shape = area
 		touch.passby_press = true
 		var emblem := Sprite2D.new()
+		touch.add_child(emblem)
 		if not cfg[3].is_empty():
 			emblem.texture = load("res://art/ui/"+cfg[3]+".png")
 			emblem.scale = Vector2.ONE * 52.0 / emblem.texture.get_width()
@@ -101,8 +109,19 @@ func make_touch_controls() -> void:
 			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			touch.add_child(caption)
-		touch.add_child(emblem)
+		touch.pressed.connect(func(): emblem.modulate = Color(1.18,1.10,0.84))
+		touch.released.connect(func(): emblem.modulate = Color.WHITE)
 		touch_buttons.add_child(touch)
+		action_buttons[touch.action] = touch
+	sync_technique_buttons()
+
+func sync_technique_buttons() -> void:
+	if not touchscreen or not get_parent().has_node("Player"):
+		return
+	var actor = get_parent().get_node("Player")
+	for action in [&"dash",&"evade",&"rope"]:
+		action_buttons[action].visible = actor.has_rope if action == &"rope" else actor.has_dash
+
 
 func set_intro(active: bool) -> void:
 	title.visible = active
@@ -130,7 +149,7 @@ func fill_icons(row: HBoxContainer, textures: Array, count: int, filled: int, di
 
 func show_hint(text: String, with_action := true) -> void:
 	prompt.visible = not text.is_empty() and not dialogue.visible
-	var suffix := "Usar" if touchscreen else "↑ / △" if pad else "E"
+	var suffix := "Usar" if touchscreen else "△" if pad else "E"
 	prompt.text = (suffix + "  ·  " if with_action else "") + text
 
 func notify(text: String) -> void:

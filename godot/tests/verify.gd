@@ -152,6 +152,8 @@ func run() -> void:
 	check(file.load(room.save_path)==OK and file.get_value("nascente","dash",false)
 		and file.get_value("nascente","checkpoint",Vector2.ZERO)==Vector2(624,1456),"save local reabre com checkpoint e dash")
 	print("FPS apresentados neste ambiente: ", Engine.get_frames_per_second(), " | física: ", Engine.physics_ticks_per_second)
+	# Let the dummy audio driver drain the final cure cue before engine shutdown.
+	await get_tree().create_timer(1.0).timeout
 	get_tree().quit(1 if failed else 0)
 
 func casco_reset() -> void:

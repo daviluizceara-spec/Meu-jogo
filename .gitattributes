@@ -1,0 +1,2 @@
+docs/prologo/Travessia-169-camera.exe filter=lfs diff=lfs merge=lfs -text
+docs/prologo/Travessia-169-camera.pkg filter=lfs diff=lfs merge=lfs -text

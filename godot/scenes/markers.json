@@ -1,0 +1,138 @@
+[
+  {
+    "feature": "Balsa",
+    "iid": "0a6fe546-a45f-5475-983b-55251c93d069",
+    "px": [
+      1024,
+      1408
+    ]
+  },
+  {
+    "feature": "Guincho",
+    "iid": "a549a75f-218e-534e-89a0-3d4ba1b1053b",
+    "px": [
+      3344,
+      1664
+    ]
+  },
+  {
+    "feature": "Retorno",
+    "iid": "9e6f35d9-a35e-556a-bdfc-8d2d777a2e93",
+    "px": [
+      3488,
+      672
+    ]
+  },
+  {
+    "feature": "Pluma",
+    "iid": "8dc81d48-47c5-592b-aef3-e59f84bf587b",
+    "px": [
+      2576,
+      480
+    ]
+  },
+  {
+    "feature": "Reserva",
+    "iid": "3dbaa4ed-f478-50d6-96b0-face0a094b49",
+    "px": [
+      336,
+      1456
+    ]
+  },
+  {
+    "feature": "Inicio",
+    "iid": "d4332d92-7af9-56c3-8a65-b8db47e673e8",
+    "px": [
+      288,
+      1456
+    ]
+  },
+  {
+    "feature": "Descanso",
+    "iid": "abb2731f-f88a-5a1a-8a1f-36f4a9b55d32",
+    "px": [
+      624,
+      1456
+    ]
+  },
+  {
+    "feature": "Marco",
+    "iid": "23a24388-7222-5590-8f11-4c6f8521fecc",
+    "px": [
+      1424,
+      1248
+    ]
+  },
+  {
+    "feature": "Passagem",
+    "iid": "60ddd461-aab1-50b8-a30c-902730d64f8a",
+    "px": [
+      3712,
+      1216
+    ]
+  },
+  {
+    "feature": "Chegada",
+    "iid": "841699f9-dcc2-51e3-9f56-ce902770d08d",
+    "px": [
+      3600,
+      1664
+    ]
+  },
+  {
+    "feature": "Passagem",
+    "iid": "7a88dc53-a4a0-5f8d-b259-f5fcc64c4e09",
+    "px": [
+      1712,
+      2784
+    ]
+  },
+  {
+    "feature": "Chegada",
+    "iid": "9f188e29-4b57-5e98-ba24-b919df8975d8",
+    "px": [
+      2256,
+      2784
+    ]
+  },
+  {
+    "feature": "CascoDeVertente",
+    "iid": "c75e00af-05f6-56bc-8747-86bb1deb9362",
+    "px": [
+      1840,
+      1872
+    ]
+  },
+  {
+    "feature": "AnelDeCorda",
+    "iid": "3f1e4151-ac75-5282-a253-f83c9cbb7366",
+    "px": [
+      1088,
+      645
+    ]
+  },
+  {
+    "feature": "DepositoDeCorda",
+    "iid": "29add311-298d-5516-9b84-abc1979bad3a",
+    "px": [
+      896,
+      992
+    ]
+  },
+  {
+    "feature": "Chegada",
+    "iid": "d9ab2a17-63cb-5bf1-9fbc-cccab1628bd2",
+    "px": [
+      288,
+      1456
+    ]
+  },
+  {
+    "feature": "Passagem",
+    "iid": "9f2c58b9-e5e2-58d7-be87-7a0e11a8a018",
+    "px": [
+      0,
+      1184
+    ]
+  }
+]

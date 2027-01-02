@@ -1,0 +1,26 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://art/casco/0.png" id="1"]
+[ext_resource type="Texture2D" path="res://art/casco/1.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/casco/2.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/casco/4.png" id="4"]
+[ext_resource type="Texture2D" path="res://art/casco/5.png" id="5"]
+[ext_resource type="Texture2D" path="res://art/casco/6.png" id="6"]
+[ext_resource type="Texture2D" path="res://art/casco/7.png" id="7"]
+[ext_resource type="Texture2D" path="res://art/casco/8.png" id="8"]
+[ext_resource type="Texture2D" path="res://art/casco/9.png" id="9"]
+[ext_resource type="Texture2D" path="res://art/casco/10.png" id="10"]
+[ext_resource type="Texture2D" path="res://art/casco/11.png" id="11"]
+[ext_resource type="Texture2D" path="res://art/casco/12.png" id="12"]
+[ext_resource type="Texture2D" path="res://art/casco/13.png" id="13"]
+[ext_resource type="Texture2D" path="res://art/casco/14.png" id="14"]
+[ext_resource type="Texture2D" path="res://art/casco/15.png" id="15"]
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": ExtResource("1")}, {"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("1")}, {"duration": 1.0, "texture": ExtResource("3")}], "loop": true, "name": &"idle", "speed": 4.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("4")}, {"duration": 1.0, "texture": ExtResource("5")}, {"duration": 1.0, "texture": ExtResource("6")}, {"duration": 1.0, "texture": ExtResource("7")}], "loop": true, "name": &"walk", "speed": 8.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("8")}, {"duration": 1.0, "texture": ExtResource("9")}], "loop": false, "name": &"windup", "speed": 4.80},
+{"frames": [{"duration": 1.0, "texture": ExtResource("10")}], "loop": false, "name": &"attack", "speed": 8.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("11")}, {"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("1")}], "loop": false, "name": &"recover", "speed": 7.40},
+{"frames": [{"duration": 1.0, "texture": ExtResource("12")}, {"duration": 1.0, "texture": ExtResource("13")}], "loop": false, "name": &"hurt", "speed": 10.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("14")}, {"duration": 1.0, "texture": ExtResource("15")}], "loop": false, "name": &"death", "speed": 4.60}]

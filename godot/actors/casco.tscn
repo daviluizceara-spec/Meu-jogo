@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/casco.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://actors/casco_frames.tres" id="2"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(102, 120)
+
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(174, 143)
+
+[sub_resource type="RectangleShape2D" id="attack"]
+size = Vector2(140, 77)
+
+[node name="Casco" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 1
+floor_snap_length = 4.0
+script = ExtResource("1")
+
+[node name="Body" type="CollisionShape2D" parent="."]
+position = Vector2(0,-60)
+shape = SubResource("body")
+
+[node name="Art" type="AnimatedSprite2D" parent="."]
+position = Vector2(-240,-350)
+centered = false
+sprite_frames = ExtResource("2")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Hurt" type="Area2D" parent="."]
+position = Vector2(0,-75)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Hurt"]
+shape = SubResource("hurt")
+
+[node name="Strike" type="Area2D" parent="."]
+position = Vector2(-117,-91)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Strike"]
+shape = SubResource("attack")
+
+[node name="Edge" type="RayCast2D" parent="."]
+position = Vector2(62,-7)
+target_position = Vector2(0,32)

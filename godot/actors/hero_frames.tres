@@ -1,0 +1,44 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://art/hero/16.png" id="1"]
+[ext_resource type="Texture2D" path="res://art/hero/17.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/hero/18.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/hero/19.png" id="4"]
+[ext_resource type="Texture2D" path="res://art/hero/36.png" id="5"]
+[ext_resource type="Texture2D" path="res://art/hero/37.png" id="6"]
+[ext_resource type="Texture2D" path="res://art/hero/38.png" id="7"]
+[ext_resource type="Texture2D" path="res://art/hero/39.png" id="8"]
+[ext_resource type="Texture2D" path="res://art/hero/28.png" id="9"]
+[ext_resource type="Texture2D" path="res://art/hero/29.png" id="10"]
+[ext_resource type="Texture2D" path="res://art/hero/30.png" id="11"]
+[ext_resource type="Texture2D" path="res://art/hero/31.png" id="12"]
+[ext_resource type="Texture2D" path="res://art/hero/23.png" id="13"]
+[ext_resource type="Texture2D" path="res://art/hero/22.png" id="14"]
+[ext_resource type="Texture2D" path="res://art/hero/20.png" id="15"]
+[ext_resource type="Texture2D" path="res://art/hero/21.png" id="16"]
+[ext_resource type="Texture2D" path="res://art/hero/24.png" id="17"]
+[ext_resource type="Texture2D" path="res://art/hero/25.png" id="18"]
+[ext_resource type="Texture2D" path="res://art/hero/3.png" id="19"]
+[ext_resource type="Texture2D" path="res://art/hero/2.png" id="20"]
+[ext_resource type="Texture2D" path="res://art/hero/0.png" id="21"]
+[ext_resource type="Texture2D" path="res://art/hero/1.png" id="22"]
+[ext_resource type="Texture2D" path="res://art/hero/5.png" id="23"]
+[ext_resource type="Texture2D" path="res://art/hero/14.png" id="24"]
+[ext_resource type="Texture2D" path="res://art/hero/15.png" id="25"]
+[ext_resource type="Texture2D" path="res://art/hero/6.png" id="26"]
+[ext_resource type="Texture2D" path="res://art/hero/13.png" id="27"]
+[ext_resource type="Texture2D" path="res://art/hero/12.png" id="28"]
+[ext_resource type="Texture2D" path="res://art/hero/11.png" id="29"]
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": ExtResource("1")}, {"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}, {"duration": 1.0, "texture": ExtResource("4")}, {"duration": 1.0, "texture": ExtResource("3")}, {"duration": 1.0, "texture": ExtResource("2")}], "loop": true, "name": &"idle", "speed": 5.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("5")}, {"duration": 1.0, "texture": ExtResource("6")}, {"duration": 1.0, "texture": ExtResource("7")}, {"duration": 1.0, "texture": ExtResource("8")}], "loop": true, "name": &"walk", "speed": 9.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("9")}, {"duration": 1.0, "texture": ExtResource("10")}, {"duration": 1.0, "texture": ExtResource("11")}, {"duration": 1.0, "texture": ExtResource("12")}], "loop": true, "name": &"run", "speed": 13.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("13")}, {"duration": 1.0, "texture": ExtResource("14")}], "loop": false, "name": &"rise", "speed": 10.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("15")}, {"duration": 1.0, "texture": ExtResource("16")}], "loop": false, "name": &"fall", "speed": 9.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("17")}, {"duration": 1.0, "texture": ExtResource("18")}], "loop": false, "name": &"land", "speed": 16.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("19")}, {"duration": 1.0, "texture": ExtResource("20")}, {"duration": 1.0, "texture": ExtResource("21")}, {"duration": 1.0, "texture": ExtResource("22")}], "loop": false, "name": &"attack", "speed": 12.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("23")}], "loop": false, "name": &"dash", "speed": 12.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("24")}, {"duration": 1.0, "texture": ExtResource("25")}], "loop": false, "name": &"hurt", "speed": 10.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("26")}], "loop": false, "name": &"death", "speed": 10.00},
+{"frames": [{"duration": 1.0, "texture": ExtResource("27")}, {"duration": 1.0, "texture": ExtResource("28")}, {"duration": 1.0, "texture": ExtResource("29")}], "loop": false, "name": &"heal", "speed": 4.00}]

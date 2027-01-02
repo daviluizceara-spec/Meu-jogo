@@ -1,0 +1,281 @@
+{
+  "id": "peregrino",
+  "display_name": "Peregrino Velado",
+  "room": "A",
+  "site_cpp": "Spring",
+  "placement": "Adicionar ponto narrativo em superfície já existente, segura e acessível; não alterar IntGrid nem bloquear passagem. Conferir marcador real/âncora no projeto.",
+  "height_relative_to_player": 0.92,
+  "quest": {
+    "id": "ecos_do_passado",
+    "title": "Ecos do Passado",
+    "accepted_flag": "ecos_do_passado.accepted",
+    "completed_flag": "ecos_do_passado.rewarded",
+    "objectives": [
+      {
+        "id": "archive_seen",
+        "description": "Visite o Arquivo (E) e examine os registros disponíveis.",
+        "event_flag": "archive_seen"
+      }
+    ],
+    "reward": {
+      "id": "fragmento_memoria",
+      "name": "Fragmento de memória",
+      "integration_rule": "Registro narrativo no diário, sem bônus de combate."
+    }
+  },
+  "entries": [
+    {
+      "node": "post",
+      "all": [
+        "ecos_do_passado.rewarded",
+        "guardian_defeated"
+      ],
+      "none": []
+    },
+    {
+      "node": "done",
+      "all": [
+        "ecos_do_passado.rewarded"
+      ],
+      "none": []
+    },
+    {
+      "node": "ready",
+      "all": [
+        "ecos_do_passado.accepted",
+        "archive_seen"
+      ],
+      "none": [
+        "ecos_do_passado.rewarded"
+      ]
+    },
+    {
+      "node": "active_late",
+      "all": [
+        "ecos_do_passado.accepted",
+        "guardian_defeated"
+      ],
+      "none": [
+        "ecos_do_passado.rewarded"
+      ]
+    },
+    {
+      "node": "active",
+      "all": [
+        "ecos_do_passado.accepted"
+      ],
+      "none": [
+        "ecos_do_passado.rewarded"
+      ]
+    },
+    {
+      "node": "first_late",
+      "all": [
+        "guardian_defeated"
+      ],
+      "none": [
+        "ecos_do_passado.accepted"
+      ]
+    },
+    {
+      "node": "first",
+      "all": [],
+      "none": [
+        "ecos_do_passado.accepted"
+      ]
+    }
+  ],
+  "nodes": {
+    "first": {
+      "portrait": "neutral",
+      "lines": [
+        "…Você voltou.",
+        "Não como eu esperava, mas voltou. Há ecos em você que estas pedras reconhecem."
+      ],
+      "choices": [
+        {
+          "text": "Ouvir o pedido",
+          "next": "offer"
+        },
+        {
+          "text": "Perguntar sobre as ruínas",
+          "next": "question"
+        },
+        {
+          "text": "Partir",
+          "next": "defer"
+        }
+      ],
+      "on_finish": []
+    },
+    "first_late": {
+      "portrait": "solemn",
+      "lines": [
+        "O Santuário se calou. Mesmo assim, seu passo ainda me é familiar.",
+        "Não é tarde para procurar o que foi esquecido."
+      ],
+      "choices": [
+        {
+          "text": "Ouvir o pedido",
+          "next": "offer"
+        },
+        {
+          "text": "Perguntar sobre as ruínas",
+          "next": "question"
+        },
+        {
+          "text": "Partir",
+          "next": "defer"
+        }
+      ],
+      "on_finish": []
+    },
+    "offer": {
+      "portrait": "attentive",
+      "lines": [
+        "No Arquivo, procure o que restou dos registros. Não a palavra mais antiga: a que alguém tentou apagar.",
+        "Traga consigo a lembrança do que leu. Eu aguardarei aqui."
+      ],
+      "choices": [
+        {
+          "text": "Vou procurar",
+          "next": "accept"
+        },
+        {
+          "text": "Talvez depois",
+          "next": "defer"
+        }
+      ],
+      "on_finish": []
+    },
+    "question": {
+      "portrait": "attentive",
+      "lines": [
+        "Eu conheci alguém que carregava a mesma promessa. Não sei se você é essa pessoa.",
+        "A água leva os nomes; as pedras guardam o peso de cada escolha."
+      ],
+      "choices": [
+        {
+          "text": "Ouvir o pedido",
+          "next": "offer"
+        },
+        {
+          "text": "Partir",
+          "next": "defer"
+        }
+      ],
+      "on_finish": []
+    },
+    "accept": {
+      "portrait": "neutral",
+      "lines": [
+        "Então leve estas palavras consigo."
+      ],
+      "choices": [
+        {
+          "text": "Encerrar",
+          "next": null
+        }
+      ],
+      "on_finish": [
+        {
+          "type": "set_flag",
+          "flag": "ecos_do_passado.accepted"
+        }
+      ]
+    },
+    "defer": {
+      "portrait": "neutral",
+      "lines": [
+        "Não faça uma promessa por minha causa. Vá quando puder."
+      ],
+      "choices": [
+        {
+          "text": "Encerrar",
+          "next": null
+        }
+      ],
+      "on_finish": []
+    },
+    "active": {
+      "portrait": "attentive",
+      "lines": [
+        "O caminho do Arquivo guarda mais perguntas do que respostas.",
+        "Procure os registros antes de voltar."
+      ],
+      "choices": [
+        {
+          "text": "Encerrar",
+          "next": null
+        }
+      ],
+      "on_finish": []
+    },
+    "active_late": {
+      "portrait": "solemn",
+      "lines": [
+        "O Guardião caiu, mas os registros ainda podem falar.",
+        "Uma vitória não devolve tudo que foi perdido."
+      ],
+      "choices": [
+        {
+          "text": "Encerrar",
+          "next": null
+        }
+      ],
+      "on_finish": []
+    },
+    "ready": {
+      "portrait": "attentive",
+      "lines": [
+        "Então você viu os registros. Alguém apagou a promessa, mas conservou a cerimônia.",
+        "Guarde este fragmento. Não é uma resposta; é a primeira lembrança que você escolheu manter."
+      ],
+      "choices": [
+        {
+          "text": "Encerrar",
+          "next": null
+        }
+      ],
+      "on_finish": [
+        {
+          "type": "complete_quest_once",
+          "quest": "ecos_do_passado",
+          "require_all": [
+            "ecos_do_passado.accepted",
+            "archive_seen"
+          ],
+          "set_flag": "ecos_do_passado.rewarded",
+          "reward_id": "fragmento_memoria"
+        }
+      ]
+    },
+    "done": {
+      "portrait": "neutral",
+      "lines": [
+        "Você voltou a escolher o próprio caminho. É o suficiente, por agora."
+      ],
+      "choices": [
+        {
+          "text": "Encerrar",
+          "next": null
+        }
+      ],
+      "on_finish": []
+    },
+    "post": {
+      "portrait": "solemn",
+      "lines": [
+        "Ele caiu. O ciclo mudou, não acabou.",
+        "O que espera além destas ruínas talvez não conheça seu nome. Vá assim mesmo."
+      ],
+      "choices": [
+        {
+          "text": "Encerrar",
+          "next": null
+        }
+      ],
+      "on_finish": []
+    }
+  }
+}

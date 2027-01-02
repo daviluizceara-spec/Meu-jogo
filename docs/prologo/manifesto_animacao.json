@@ -1,0 +1,16 @@
+{
+ "schema":1,
+ "enemy":{"id":"enemy.prologo.vigia","name":"Vigia de Pedra","role":"Slow grounded training enemy; not a boss; no health bar",
+ "sprite_scale_vs_hero":0.92,"pivot":"feet; refine for each frame; do not resize collision to varying art",
+ "initial_tuning":{"health_hits_to_defeat":[3,4],"patrol_width_px":96,"attack_range_px":72,"telegraph_s":0.65,"active_s":0.14,"recovery_s":0.65,"cooldown_s":0.4,"hitstop_ms":45},
+ "clips":{
+  "idle":{"frames":["idle_00","idle_01"],"durations_s":[0.35,0.35],"loop":true},
+  "walk":{"frames":["walk_00","walk_01"],"durations_s":[0.16,0.16],"loop":true},
+  "attack":{"frames":["windup_00","windup_01","attack","recovery"],"durations_s":[0.3,0.35,0.14,0.65],"hitbox_active":[0.65,0.79],"loop":false},
+  "hurt":{"frames":["hurt_00","hurt_01"],"durations_s":[0.10,0.20],"loop":false},
+  "defeat":{"frames":["defeat_00","defeat_01"],"durations_s":[0.2,0.45],"loop":false}},
+ "visual_motion":"12 distinct poses, not complete hand-drawn inbetweens; use anchored subtle breath, motion matching, anticipation and recovery curves. Do not fake swing by rotating whole sprite. Use correct hitbox phase. No teleport; preserve existing engine difficulty model. Blend in-game using matching pose pivots, no ghosting.",
+ "spawn":"Use three PrologoSentinela markers in candidate LDtk; never respawn inside checkpoint radius. No return of Nacar or Vespera."},
+ "environment":{"animations":"Reuse 1.9 Mundo Vivo water, fire, leaves, fog, parallax, local ambience; do not introduce audio or music final at this stage.","layers":{"far":0.14,"mid":0.38,"near":0.65,"gameplay":1,"foreground":1.15}},
+ "tutorial":{"hints":"contextual, optional, input device mapped to actual configured binding; hide after success, do not stop simulation","strings_pt":{"move":"Mover","jump":"Saltar","attack":"Atacar","dodge":"Esquivar","rest":"Descansar"},"show_after_idle_s":1.2,"minimum_action_count":1,"fade_seconds":0.18,"dismiss_on_success":true,"persistent_across_save":true}
+}

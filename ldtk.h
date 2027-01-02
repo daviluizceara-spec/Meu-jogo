@@ -207,6 +207,8 @@ inline bool populate(World &map, V root) {
         auto &l = map.levels[slot];
         if (!l.key.empty()) return false;
         l.key = key;
+        constexpr const char *prologueKeys[]={"P0_Limiar","P1_Passagem","P2_Terraco"};
+        for(int k=0;k<3;++k)if(key==prologueKeys[k])l.prologue=k;
         auto blockout = ldt.field("Blockout");
         l.blockout = blockout.is(JSMN_PRIMITIVE) && blockout.len() == 4 && !memcmp(blockout.text(), "true", 4);
         l.panorama = ldt.field("Panorama").str();
@@ -256,18 +258,18 @@ inline bool populate(World &map, V root) {
                                    "Objetivo",   "Limiar",   "PisoDuelo", "Guardiao",   "CascoDeVertente", "SaltadorDeJunco",
                                    "Marco",      "Segredo",  "Chegada",   "Balsa",      "Guincho", "Retorno",
                                    "Pluma",      "Badalo",   "Sino",      "Impulso",    "Pouso",   "Vidro",
-                                   "Ressonador", "Farol", "Esporideo", "Carretel", "AnelDeCorda", "TensorDeCorda", "PonteDeCorda", "PortaoDeCorda", "DepositoDeCorda"};
+                                   "Ressonador", "Farol", "Esporideo", "Carretel", "AnelDeCorda", "TensorDeCorda", "PonteDeCorda", "PortaoDeCorda", "DepositoDeCorda", "DicaContextual", "QuebravelPrologo", "PrologoSentinela"};
             auto type = e["__identifier"];
             int f = 0;
-            while (f <= RopeLoot && !type.eq(types[f]))
+            while (f <= SentinelSpawn && !type.eq(types[f]))
                 ++f;
-            if (f > RopeLoot)
+            if (f > SentinelSpawn)
                 continue;
             if ((f == Seat || f == Start || f == Throne || f == Boss ||
                  f == Floor) &&
                 l.find(Feature(f)))
                 return false;
-            if((f==CascoSpawn||f==JuncoSpawn||f==EsporoSpawn) && ++spawns>3)return false;
+            if((f==CascoSpawn||f==JuncoSpawn||f==EsporoSpawn||f==SentinelSpawn) && ++spawns>3)return false;
             refs[r].push_back(e);
             Point &p = l.points[l.n++];
             p.kind = Feature(f);
@@ -285,6 +287,11 @@ inline bool populate(World &map, V root) {
                 if (number.len() != 1 || number.text()[0] < '1' || number.text()[0] > '3')
                     return false;
                 p.id = number.text()[0] - '0';
+            }
+            if(f>=TutorialHint){
+                if(l.prologue<0)return false;
+                p.key=e.field("Nome").str();
+                if(!validKey(p.key))return false;
             }
             if (f == Exit) {
                 p.key = e.field("PassagemId").str();
@@ -344,7 +351,7 @@ inline bool populate(World &map, V root) {
                 p.state = e.field("Estado").str();
                 if (!p.state.empty() && !validKey(p.state)) return false;
             }
-            if(f>=RopeGift) {
+            if(f>=RopeGift && f<=RopeLoot) {
                 p.key=e.field("Nome").str();
                 if(!validKey(p.key))return false;
                 for(int k=0;k+1<l.n;++k)
@@ -403,8 +410,10 @@ inline bool populate(World &map, V root) {
             for (int k = 1; k <= 3; ++k)
                 if (!l.find(BellStep, k)) return false;
         if (l.find(Start)) {
-            if (map.start >= 0 || !l.find(Seat)) return false;
-            map.start = r;
+            if(!l.find(Seat))return false;
+            if(map.start<0)map.start=r;
+            else if(l.prologue==0 && map.start==Spring)map.start=r;
+            else if(!(r==Spring && map.levels[map.start].prologue==0))return false;
         }
     }
     for (int r : map.rooms) {

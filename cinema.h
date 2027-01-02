@@ -7,8 +7,8 @@ extern "C" {
 #include <libavcodec/avcodec.h>
 extern const unsigned char labels[];
 #ifdef _WIN32
-extern const unsigned char filmStart[], filmEnd[];
-asm(".section .rdata,\"dr\"\nfilmStart:\n.incbin \"video/Abertura_final.mp4\"\nfilmEnd:");
+extern const unsigned char filmStart[], filmEnd[], prologueStart[], prologueEnd[];
+asm(".section .rdata,\"dr\"\nfilmStart:\n.incbin \"video/Abertura_final.mp4\"\nfilmEnd:\nprologueStart:\n.incbin \"video/Abertura_Prologo.mp4\"\nprologueEnd:");
 #else
 asm(".section .rodata");
 #endif
@@ -25,6 +25,9 @@ struct FilmTrack {
     int index = -1;
     int64_t offset = 0, size = 0;
     FILE *file = nullptr;
+#ifdef _WIN32
+    const unsigned char *memory=nullptr;
+#endif
     bool draining = false;
     ~FilmTrack() {
         av_packet_free(&packet);
@@ -44,7 +47,7 @@ struct FilmTrack {
         if (n > s.size - s.offset)
             n = int(s.size - s.offset);
 #ifdef _WIN32
-        memcpy(dst, filmStart + s.offset, n);
+        memcpy(dst, s.memory + s.offset, n);
 #else
         n = int(fread(dst, 1, n, s.file));
         if (!n)
@@ -67,14 +70,15 @@ struct FilmTrack {
 #endif
         return s.offset = base + pos;
     }
-    bool open(AVMediaType type) {
+    bool open(AVMediaType type,bool prologue=false) {
 #ifdef _WIN32
-        size = uintptr_t(filmEnd) - uintptr_t(filmStart);
+        memory = prologue ? prologueStart : filmStart;
+        size = uintptr_t(prologue?prologueEnd:filmEnd)-uintptr_t(memory);
 #else
 #ifdef PS4
-        file = fopen("/app0/video/Abertura_final.mp4", "rb");
+        file = fopen(prologue?"/app0/video/Abertura_Prologo.mp4":"/app0/video/Abertura_final.mp4", "rb");
 #else
-        file = fopen("video/Abertura_final.mp4", "rb");
+        file = fopen(prologue?"video/Abertura_Prologo.mp4":"video/Abertura_final.mp4", "rb");
 #endif
         if (!file || fseek(file, 0, SEEK_END))
             return false;

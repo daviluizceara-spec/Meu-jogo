@@ -54,15 +54,16 @@ struct Motion {
     bool knows(Abilities::Mask power) const {return (powers & power) == power;}
     int mapW = 0, mapH = 0;
     static constexpr int viewW = 2880, viewH = 1620;
+    int cameraW=viewW,cameraH=viewH;
     void followMap(bool snap,const Locomotion &tune={}) {
-        float tx=x-viewW*.5f+lookAhead;
-        float ty=y-viewH*.61f;
+        float tx=x-cameraW*.5f+lookAhead;
+        float ty=y-cameraH*(cameraH==viewH?.61f:.85f);
         if(!snap){
             tx=cam+softZone(tx-cam,34);
             ty=camY+softZone(ty+fallLead()-camY,grounded?36:82);
         }else ty+=fallLead();
-        tx=limit(tx,0,fmaxf(0,mapW-viewW));
-        ty=limit(ty,0,fmaxf(0,mapH-viewH));
+        tx=limit(tx,0,fmaxf(0,mapW-cameraW));
+        ty=limit(ty,0,fmaxf(0,mapH-cameraH));
         cam=followX=snap?tx:mix(cam,tx,tune.cameraFollow*.01f);
         camY=followY=snap?ty:mix(camY,ty,(vy>0?tune.cameraDrop:tune.cameraFollow)*.01f);
     }

@@ -11,6 +11,7 @@
 #include "combat_fx_art.h"
 #include "interativos_art.h"
 #include "room_stream.h"
+#include "prologue_art.h"
 #include "vivo.h"
 #include "fauna_art.h"
 #include "rope_art.h"
@@ -24,6 +25,8 @@ struct Room {
     Gallery gallery;
     Lua::Art lua;
     Vivo::Art vivo;
+    Prologue::Art prologueArt;
+    int openingPose=-1;
     Rope::Art ropeArt;
     Scatter::Garden decor;
     Vfx::System vfx;
@@ -88,6 +91,7 @@ struct Room {
         if (!npcs.load())return false;
         progress("03   Panoramas");
         if (!gallery.load() || !interactiveArt.load() || !lua.load() || !vivo.load() || !ropeArt.load())return false;
+        if(!prologueArt.load())return false;
         progress("04   Nascente");
         if (!stone.load() || !props.loadProps())return false;
         progress("05   Protagonista");
@@ -211,6 +215,8 @@ struct Room {
         draw(dst, m, &c, j.wait, !j.book.open(), &j);
         if (!j.book.open()) Scenery::overlay(dst, m, c, j,npcs.gamepad,reduceUi);
         npcs.overlay({dst,0,0,1},j,m,c,reduceUi);
+        if(m.site>=0 && !m.sanctum && c.life.alive() && !c.lab.open)
+            Prologue::Art::overlay(dst,j,m,npcs.gamepad,reduceUi);
         if(j.crossing){
             // Composite last so neither the HUD nor prompts flash at the cut.
             float u=j.leaving ? float(j.fade-1)/(Crossing::fadeOut-1)
@@ -229,6 +235,17 @@ struct Room {
             if (live || !stream.prime(source.site,source.sanctum)) return;
         }
         Motion m = source;
+        const int intro=Ruins::prologueRoom(m.site);
+        float zoom=Room::zoom;
+        if(intro>=0){
+            const float reveal=journey&&!reduceUi?journey->prologue.camera:0;
+            zoom=float(width)/m.cameraW*(1-.12f*reveal);
+            const auto &l=Ruins::level(m.site);
+            const float vw=width/zoom,vh=height/zoom;
+            m.cam=limit(m.cam+(m.cameraW-vw)*.5f+
+                        limit(2640-(m.cam+m.cameraW*.5f),-125,125)*reveal,0,fmaxf(0,l.w-vw));
+            m.camY=limit(m.camY+(m.cameraH-vh)*.64f-40*reveal,0,fmaxf(0,l.h-vh));
+        }
         vivo.advance(m);
         auto *spring=stream.resident.spring.get();
         auto *guardian=stream.resident.boss.get();
@@ -265,6 +282,12 @@ struct Room {
         } else if (m.sanctum && guardian && fight) {
             Ink hall{dst,cx,cy,zoom};
             guardian->background(hall,fight->boss);
+        } else if (intro>=0) {
+            Ink world{dst,cx,cy,zoom};
+            curve=nullptr;
+            prologueArt.background(world,m,intro);
+            prologueArt.scenery(world,m,journey,intro,false,reducedGraphics);
+            prologueArt.life(world,m,journey,interactiveArt,intro,reducedGraphics);
         } else if (m.site >= 0) {
             if (sky) {
                 free(sky);
@@ -480,7 +503,8 @@ struct Room {
             }
             lighting.apply(m, reducedGraphics ? nullptr : curve, pulse.r ? &pulse : nullptr,journey ? &journey->journal.events : nullptr);
         } else if(curve&&!reducedGraphics) Light::System::gradeOnly(dst,*curve);
-        unsigned ambient=curve?curve->character:0xffffff;
+        unsigned ambient=curve?curve->character:intro>=0?
+                        blend2(0xffffffff,Prologue::compositions[intro].ambient|0xff000000,37)&0xffffff:0xffffff;
         npcs.world({dst,cx,cy,zoom},m,journey,ambient);
         if (!fight) {
             actor.draw(dst, m, {}, zoom,1,ambient);
@@ -491,7 +515,8 @@ struct Room {
             guardian->draw(ink, fight->boss, fight->lab.boxes);
         }
         else if (m.site>=0 && journey)
-            fauna.draw(ink,m,journey->wild,combatArt,vfx.cfg.quality,fight->lab.boxes);
+            fauna.draw(ink,m,journey->wild,combatArt,vfx.cfg.quality,fight->lab.boxes,
+                       intro>=0?prologueArt.images+Prologue::intro_sentinela_idle_00:nullptr);
         else if (m.site<0)
             for (auto &t : fight->targets)
                 ink.gong(t);
@@ -507,7 +532,8 @@ struct Room {
             combatArt.draw(ink,m,*fight,vfx.cfg.quality,lighting.cfg,true);
             if (inRegion && m.grounded)
                 Nascente::lightPool(ink, ink.project(m.x - ink.cx), ink.project(m.y - ink.cy), 60, 10, 0xff070b18, 185);
-            if(!journey||!ropeArt.actor(ink,m,journey->rope,ambient))lua.hero(actor,ink,m,*fight,journey ? &journey->heroAnimation : nullptr,actorScale,ambient,source.face);
+            if(intro>=0 && openingPose>=0)prologueArt.wake(ink,m,openingPose);
+            else if(!journey||!ropeArt.actor(ink,m,journey->rope,ambient))lua.hero(actor,ink,m,*fight,journey ? &journey->heroAnimation : nullptr,actorScale,ambient,source.face);
             Hud::petals(ink, m, fight->life);
             ink.recoil(m);
             if (combatArt.ready && vfx.cfg.quality)
@@ -521,7 +547,8 @@ struct Room {
         gallery.tint=lit?lighting.pal.near:0xffffff;
         if(curve)gallery.tint=Grading::modulate(gallery.tint,curve->foreground);
         if(inRegion&&!blockout&&!m.sanctum) {
-            if (Lua::panorama(m.site)) vivo.foreground(ink,m,reducedGraphics);
+            if(intro>=0)prologueArt.scenery(ink,m,journey,intro,true,reducedGraphics);
+            else if (Lua::panorama(m.site)) vivo.foreground(ink,m,reducedGraphics);
             else gallery.foreground(m);
         }
         gallery.tint=0xffffff;

@@ -1,0 +1,15 @@
+{
+ "schema":1,
+ "room_local_px":true,
+ "events":[
+  {"id":"prologo.p0.fauna.lagarto","room":"P0_Limiar","spawn_feet":[752,1088],"trigger":{"type":"player_near","radius_px":144},"asset":"intro.fauna.lagarto_idle","action":{"kind":"alert_then_flee","alert_s":0.2,"run_s":0.75,"direction":-1,"ground_follow":true,"hide_at":[640,1088]},"repeat":"after room re-entry only"},
+  {"id":"prologo.p0.relevo","room":"P0_Limiar","trigger":{"type":"player_near","point":[1216,1088],"radius_px":152},"action":{"kind":"subtle_light_reveal","duration_s":1.8,"asset":"intro.decor.luz","max_alpha_delta":0.12},"repeat":"once per entry; no lock"},
+  {"id":"prologo.p0.poeira","room":"P0_Limiar","trigger":{"type":"always_visible","point":[800,600],"radius_px":400},"action":{"kind":"slow_motes","asset":"intro.decor.poeira","max_count":12,"lifetime_s":[4,8],"parallax":0.65},"repeat":"continuous while visible"},
+  {"id":"prologo.p1.ave","room":"P1_Passagem","spawn_feet":[1500,1216],"trigger":{"type":"player_near","radius_px":210},"asset":"intro.fauna.ave_pousada","action":{"kind":"takeoff","anticipation_s":0.16,"flight_s":1.8,"path_local":[[1500,1216],[1610,1040],[1850,850],[2200,615]],"wing_hz":7},"repeat":"after room re-entry only"},
+  {"id":"prologo.p1.flores","room":"P1_Passagem","trigger":{"type":"player_passes","point":[2470,1184],"radius_px":90},"action":{"kind":"petal_drift","asset":"intro.fauna.petala","count":4,"duration_s":2.8,"no_collision":true},"repeat":"cooldown_6s"},
+  {"id":"prologo.p2.mariposa","room":"P2_Terraco","spawn_feet":[608,1056],"trigger":{"type":"player_near","radius_px":128},"asset":"intro.fauna.mariposa_fechada","action":{"kind":"flutter","path_local":[[608,1020],[670,950],[720,980],[820,900]],"duration_s":3.2,"wings_hz":9},"repeat":"after room re-entry only"},
+  {"id":"prologo.p2.agua","room":"P2_Terraco","trigger":{"type":"always_visible","point":[1728,1056],"radius_px":400},"action":{"kind":"water_flow","source":[1728,950],"basin":[1728,1120],"asset":"intro.decor.cascata","surface":"intro.decor.reflexos","flow_cycles_s":1.4,"droplet_asset":"agua_fx.gota","max_particles":18},"repeat":"continuous while visible"},
+  {"id":"prologo.p2.revelacao","room":"P2_Terraco","trigger":{"type":"player_enter","rect":[2208,736,256,320],"requires":"first_visit_only"},"action":{"kind":"world_reveal","target_point":[2640,744],"camera_zoom_from":1.0,"camera_zoom_to":0.88,"duration_s":2.8,"ease_in_s":0.6,"ease_out_s":0.75,"hold_s":1.45,"input":"retain_player_control; skip/abort on damage, jump, user preference or leaving camera safe area","title":"Ruínas do Silêncio","persist":"prologo.reveal_seen"},"repeat":"once per save"}
+ ],
+ "global":{"no_gameplay_collision":true,"max_particles_visible":48,"max_fauna_visible":6,"culling_margin_px":128,"audio":"Deferred; no added music or SFX. Reuse existing approved ambient if integration already has one."}
+}

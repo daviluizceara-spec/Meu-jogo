@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "fps_desenhos": 12,
+  "timeline": {
+    "anticipation_s": 0.8,
+    "rise_s": 1,
+    "settle_s": 0.5
+  },
+  "frames": [
+    {
+      "id": "intro.despertar.wake_00",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.68,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_01",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.68,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_02",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.68,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_03",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.68,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_04",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.68,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_05",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.68,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_06",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.68,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_07",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.68,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_08",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.68,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_09",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.54,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_10",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.54,
+        0.99
+      ]
+    },
+    {
+      "id": "intro.despertar.wake_11",
+      "hold_s": 0.08333333333333333,
+      "foot_anchor_norm": [
+        0.54,
+        0.99
+      ]
+    }
+  ],
+  "final_idle": "protagonista.idle_00",
+  "scale_world_height_at_full_stand": 184,
+  "interpolation": "camera continuously eased at 60Hz; pose holds at authored 12Hz; final 0.2s dissolve to original sprite; no claim of 60 unique drawings",
+  "foot_lock": true,
+  "no_collision_change": true,
+  "fauna": {
+    "lagarto": [
+      "lagarto_idle",
+      "lagarto_alerta",
+      "lagarto_run_00",
+      "lagarto_run_01"
+    ],
+    "ave": [
+      "ave_pousada",
+      "ave_prepara",
+      "ave_asa_alta",
+      "ave_asa_baixa"
+    ],
+    "mariposa": [
+      "mariposa_fechada",
+      "mariposa_aberta"
+    ],
+    "perch_note": "idle/alert art includes tiny illustrated stone base; keep a fixed underlying rock as fauna leaves; do not attach stone to flight sprites."
+  }
+}

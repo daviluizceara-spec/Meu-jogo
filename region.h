@@ -73,6 +73,7 @@ enum Feature {
     Resonator,
     Landmark,
     EsporoSpawn, RopeGift, RopeAnchor, RopePull, RopeBridge, RopeGate, RopeLoot,
+    TutorialHint, PrologueBreakable, SentinelSpawn,
     Moth=CascoSpawn, Jelly=JuncoSpawn // historical route test aliases
 };
 enum Side { Inside, Left, Right, Top, Bottom };
@@ -97,6 +98,7 @@ struct Point {
 };
 struct Level {
     static constexpr int maxBlocks = 512, maxPoints = 64;
+    int prologue=-1;
     Block blocks[maxBlocks];
     Point points[maxPoints];
     int w, h, count, n;
@@ -151,6 +153,7 @@ inline World &world() {
 inline const Level &level(int id) {
     return world().levels[id];
 }
+inline int prologueRoom(int id){return world().contains(id)?level(id).prologue:-1;}
 inline const Point *restPoint(int id) {
     return world().contains(id)?level(id).find(id==Shrine?Throne:Seat):nullptr;
 }

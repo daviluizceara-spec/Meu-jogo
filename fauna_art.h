@@ -38,12 +38,15 @@ struct Pack {
         Atlas::paint(ink,images[id],at,scale,angle,face,alpha);
     }
     void listen(Sound &sound,const Motion &m,Field &field) const;
-    void draw(Ink ink,const Motion &view,const Field &field,const Atlas &effects,int quality,bool debugBoxes)const{
+    void draw(Ink ink,const Motion &view,const Field &field,const Atlas &effects,int quality,bool debugBoxes,const Atlas::Image *sentinel=nullptr)const{
         for(const auto &e:field) {
             if(!e.alive() && e.age>=duration(*e.profile().defeat)+60)continue;
             if(!Encounter::visible(view,e.x,e.y-96,285)) continue;
             int alpha=e.alive()?256:int(256-120*Motion::ease((e.age-duration(*e.profile().defeat))/60.f));
-            stamp(ink,e.frame(),{e.x,e.y},e.profile().pixelScale,e.face,alpha);
+            if(e.species==Sentinel){
+                if(!sentinel)continue;
+                Atlas::paint(ink,sentinel[e.frame()],{e.x,e.y},1,0,-e.face,alpha);
+            }else stamp(ink,e.frame(),{e.x,e.y},e.profile().pixelScale,e.face,alpha);
             if(quality && effects.ready && e.species==Junco && e.state==Recover && e.landed>0) {
                 float u=1-e.landed/19.f;
                 effects.stamp(ink,CombatFeedback::Sprite::dust_medium,{e.x,e.y},1.13f+.65f*u,0,

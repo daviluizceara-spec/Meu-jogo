@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "prologo.abertura_v2",
+  "video": "cinematica/Abertura_Prologo.mp4",
+  "silent": true,
+  "fps": 60,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "duration_seconds": 12,
+  "shots": [
+    {
+      "id": "caverna",
+      "seconds": [
+        0,
+        3.0
+      ],
+      "description": "Panorâmica cavernosa, partículas suaves, luz respirando; travelling lento sem cortar abruptamente."
+    },
+    {
+      "id": "despertar",
+      "seconds": [
+        3.0,
+        7.6
+      ],
+      "description": "12 desenhos sequenciais de despertar (12 desenhos/s), pés ancorados; câmera e micro-movimento a 60 Hz."
+    },
+    {
+      "id": "handoff",
+      "seconds": [
+        7.6,
+        12.0
+      ],
+      "description": "Câmera recua até enquadramento jogável no ponto Inicio_Prologo. Última pose em idle, câmera e fundo estabilizados para handoff."
+    }
+  ],
+  "handoff": {
+    "room": "P0_Limiar",
+    "player_feet_world_px": [
+      576,
+      1088
+    ],
+    "facing": "right",
+    "camera_world_center_px": [
+      640,
+      832
+    ],
+    "logical_view_px": [
+      1280,
+      720
+    ],
+    "grounded": true,
+    "control_enabled_when": "video end or skip, level ready, transition settled; never force input",
+    "crossfade_s": 0.42,
+    "last_frame": "cinematica/Ultimo_Quadro.png",
+    "avoid": "Do not fade to black between last frame and game; match camera scale, hero feet and composition. Use 0.42s blend to actual gameplay if slight backend mismatch."
+  },
+  "revelation": "See composicao/eventos.json; triggered in P2 in engine, separately visualized in previas/Revelacao.mp4.",
+  "notes": "Silent opening variant. Existing approved cinematic can remain available as legacy; do not delete old video or voice assets. Use this visual opening first in new campaigns if user approves. Dialogue/story continuity revalidated in narrative stage."
+}

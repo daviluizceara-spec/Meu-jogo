@@ -161,16 +161,17 @@ struct Game {
         return scene.init(path);
     }
     static double seconds() { return double(SDL_GetPerformanceCounter()) / SDL_GetPerformanceFrequency(); }
-    void movie(Sound &sound, Controls &keys, bool &done) {
+    bool movie(Sound &sound, Controls &keys, bool &done,bool prologue=false) {
         FilmTrack picture, track;
-        if (!picture.open(AVMEDIA_TYPE_VIDEO) || !picture.next()) {
+        if (!picture.open(AVMEDIA_TYPE_VIDEO,prologue) || !picture.next()) {
             SDL_Log("Abertura: falha no video");
-            return;
+            return false;
         }
         auto *image = (unsigned *)SDL_malloc(bytes);
         auto *ring = new (std::nothrow) FilmAudio;
         auto dev = sound.device;
-        bool audio = ring && dev && track.open(AVMEDIA_TYPE_AUDIO) && ring->clock(dev, track) >= 0;
+        bool audio = !prologue && ring && dev && track.open(AVMEDIA_TYPE_AUDIO) && ring->clock(dev, track) >= 0;
+        if(prologue && ring)ring->eof=true;
         bool ready = image && picture.rgb(image);
         bool pending = ready && picture.next();
         if (dev) {
@@ -206,7 +207,7 @@ struct Game {
                 }
                 break;
             }
-            if (keys.captions && !toggle) {
+            if (!prologue && keys.captions && !toggle) {
                 prefs.captions = !prefs.captions;
                 notice = now + 1;
             }
@@ -242,7 +243,7 @@ struct Game {
                 if (changed)
                     ++shown;
                 memcpy(pixels(), image, bytes);
-                if (prefs.captions)
+                if (!prologue && prefs.captions)
                     FilmText::caption(pixels(), t);
                 if (hold >= 0 || notice > now) {
                     FilmText::shade(pixels(), 0, 185, .68f);
@@ -267,14 +268,69 @@ struct Game {
         if (SDL_getenv("TRAVESSIA_TRACE")) {
             FILE *trace = fopen("abertura.log", "a");
             if (trace) {
-                fprintf(trace, "time=%.3f wall=%.3f decoded=%d shown=%d audio=%d underruns=%d subtitles=%d\n",
-                        t, seconds() - start, decoded, shown, audio, ring ? ring->underruns : -1, prefs.captions);
+                fprintf(trace, "prologue=%d time=%.3f wall=%.3f decoded=%d shown=%d audio=%d underruns=%d subtitles=%d\n",
+                        prologue,t, seconds() - start, decoded, shown, audio, ring ? ring->underruns : -1, prefs.captions);
                 fclose(trace);
             }
         }
 #endif
+        if(prologue && hold>=0 && ready){
+            // Skipping keeps the decoded image as a valid source for the handoff.
+            muteJump=true;
+        }
         delete ring;
         SDL_free(image);
+        return ready && shown>0;
+    }
+    void prologueFallback(Controls &keys,bool &done,const Motion &m,const Combat &c,const Journey &j){
+        const double start=seconds();
+        double hold=-1;
+        bool armed=false;
+        while(!done){
+            const float t=float(seconds()-start);
+            if(t>=12)break;
+            bool unused=false;
+            const auto in=poll(keys,unused,done);
+            if(!in.jump){armed=true;hold=-1;}
+            else if(armed&&hold<0)hold=seconds();
+            if(hold>=0&&seconds()-hold>=.8)break;
+            Motion shot=m;
+            const float ease=Motion::ease((t-7.6f)/4.4f);
+            shot.camY=m.camY+118*(1-ease);
+            shot.cam=m.cam+30*(1-ease);
+            shot.time=t;
+            room.openingPose=t<3.7?0:t<4?1:t<4.25?2:t<5?std::min(11,3+int((t-4.25)*12)) : t<5.5?11:-1;
+            room.draw(pixels(),shot,&c,0,false,&j);
+            if(!present())done=true;
+            SDL_Delay(16);
+        }
+        room.openingPose=-1;
+    }
+    void prologueHandoff(Controls &keys,bool &done,Motion &m,Combat &c,Journey &j){
+        auto *from=static_cast<unsigned*>(SDL_malloc(bytes));
+        auto *to=static_cast<unsigned*>(SDL_malloc(bytes));
+        if(from&&to){
+            memcpy(from,pixels(),bytes);
+            room.explore(to,m,c,j);
+            const double begin=seconds();
+            while(!done){
+                bool unused=false;
+                poll(keys,unused,done);
+                menuDown=keys.menu;
+                const unsigned alpha=unsigned(256*Motion::ease(float((seconds()-begin)/.42)));
+                auto dst=pixels();
+                for(int i=0;i<width*height;++i)dst[i]=blend2(from[i],to[i],alpha);
+                if(!present())done=true;
+                if(alpha>=256)break;
+                SDL_Delay(10);
+            }
+        }else{
+            room.explore(pixels(),m,c,j);
+            if(!present())done=true;
+        }
+        SDL_free(to);
+        SDL_free(from);
+        muteJump=true;
     }
     void dissolve(Controls &keys, bool &done, Motion &m, Combat &c, Journey &j, bool fresh) {
         if(prefs.reduceMotion){
@@ -582,7 +638,12 @@ struct Game {
         Journal saved=j.journal;
         j=Journey{};j.journal=saved;c=Combat{};m=Motion{};
         auto p=Ruins::level(start).find(Ruins::Start);
+        j.checkpoint=start;
         j.enter(c,m,start,p->x,p->y,true);
+        if(Ruins::prologueRoom(start)==0){
+            m.cam=m.followX=0;
+            m.camY=m.followY=832-Prologue::viewH/2;
+        }
         SDL_FillRect(buffer,nullptr,0);
 #ifdef TRAV_SERIAL_BOOT
         // Diagnostic build. Replay remains available from the pause menu.
@@ -590,9 +651,17 @@ struct Game {
         j.fade=Journey::span;
         muteJump=true;
 #else
-        opening(keys,done,j);
-        sound.update(m,c,j);
-        dissolve(keys,done,m,c,j,true);
+        if(Ruins::prologueRoom(start)==0){
+            if(!movie(sound,keys,done,true) && !done)prologueFallback(keys,done,m,c,j);
+            if(!done){
+                sound.update(m,c,j);
+                prologueHandoff(keys,done,m,c,j);
+            }
+        }else{
+            opening(keys,done,j);
+            sound.update(m,c,j);
+            dissolve(keys,done,m,c,j,true);
+        }
 #endif
         return true;
     }

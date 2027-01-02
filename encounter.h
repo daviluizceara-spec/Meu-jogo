@@ -14,8 +14,8 @@ constexpr FlightProfile moth{815, 1230, 94, 75, 125, 100};
 constexpr FlightProfile jelly{784, 1420, 78, 85, 115, 124};
 
 inline bool visible(const Motion &m, float x, float y, float margin) {
-    return !m.mapW || (x >= m.cam - margin && x <= m.cam + Motion::viewW + margin &&
-                       y >= m.camY - margin && y <= m.camY + Motion::viewH + margin);
+    return !m.mapW || (x >= m.cam - margin && x <= m.cam + m.cameraW + margin &&
+                       y >= m.camY - margin && y <= m.camY + m.cameraH + margin);
 }
 inline bool present(const Motion &m, Point2 p, const FlightProfile &profile) {
     return fabsf(m.x - p.x) <= profile.territory && fabsf(m.y - 136 - p.y) < 840 &&

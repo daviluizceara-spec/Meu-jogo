@@ -9,7 +9,7 @@ struct Clip { Frame frames[4]; int count; bool loop; };
 #include "fauna_data.h"
 
 namespace Fauna {
-enum Species { Casco, Junco, Esporo };
+enum Species { Casco, Junco, Esporo, Sentinel };
 enum State { Idle, Patrol, Alert, Approach, Windup, Launch, Active, Recover, Hurt, Defeated };
 struct Profile {
     int hp;
@@ -17,6 +17,15 @@ struct Profile {
     const Clip *idle,*walk,*alert,*windup,*active,*recover,*hurt,*defeat;
     SoundId step,warning,attack,hit,death;
 };
+// Local sheet indices for the supplied twelve sentinel drawings.
+constexpr Clip sentinelIdle={{{0,42,false},{1,84,false}},2,true};
+constexpr Clip sentinelWalk={{{2,19,true},{3,38,true}},2,true};
+constexpr Clip sentinelAlert={{{0,24,false}},1,false};
+constexpr Clip sentinelWindup={{{4,36,false},{5,78,false}},2,false};
+constexpr Clip sentinelAttack={{{6,17,false}},1,false};
+constexpr Clip sentinelRecover={{{7,78,false}},1,false};
+constexpr Clip sentinelHurt={{{8,12,false},{9,36,false}},2,false};
+constexpr Clip sentinelDefeat={{{10,24,false},{11,78,false}},2,false};
 constexpr Profile profiles[]={
     {4,115,235,211,660,470,.96f,&casco_de_vertente_idle,&casco_de_vertente_walk,&casco_de_vertente_alert,
      &casco_de_vertente_windup,&casco_de_vertente_attack,&casco_de_vertente_recovery,
@@ -27,7 +36,10 @@ constexpr Profile profiles[]={
      snd_saltador_step,snd_saltador_windup,snd_saltador_launch,snd_saltador_hurt,snd_saltador_defeat},
     {3,70,120,550,780,330,.98f,&esporideo_idle,&esporideo_crawl,&esporideo_alert,&esporideo_windup,
      &esporideo_shoot,&esporideo_recoil,&esporideo_hurt,&esporideo_defeat,
-     snd_esporideo_root_step,snd_esporideo_windup,snd_esporideo_seed_release,snd_esporideo_hurt,snd_esporideo_defeat}
+     snd_esporideo_root_step,snd_esporideo_windup,snd_esporideo_seed_release,snd_esporideo_hurt,snd_esporideo_defeat},
+    {3,80,155,176,520,220,1.f,&sentinelIdle,&sentinelWalk,&sentinelAlert,&sentinelWindup,&sentinelAttack,
+     &sentinelRecover,&sentinelHurt,&sentinelDefeat,snd_casco_step_a,snd_casco_alert_gravel,
+     snd_casco_forelimb_swing,snd_casco_shell_hurt,snd_casco_collapse}
 };
 inline int duration(const Clip &clip) {return clip.frames[clip.count-1].end;}
 inline int frameAt(const Clip &clip,int age) {
@@ -77,9 +89,9 @@ struct Enemy {
         return false;
     }
     Disc body(int i) const {
-        constexpr float xPart[][3]={{-50,1,55},{-53,0,52},{-49,0,59}};
-        constexpr float hPart[][3]={{78,108,102},{54,71,93},{56,79,121}};
-        constexpr float radii[][3]={{43,64,41},{33,55,43},{34,48,45}};
+        constexpr float xPart[][3]={{-50,1,55},{-53,0,52},{-49,0,59},{-21,9,30}};
+        constexpr float hPart[][3]={{78,108,102},{54,71,93},{56,79,121},{53,103,151}};
+        constexpr float radii[][3]={{43,64,41},{33,55,43},{34,48,45},{38,49,34}};
         float crouch=species==Junco&&(state==Windup||state==Recover)?16:0;
         return {{x+xPart[species][i]*face,y-hPart[species][i]+crouch},radii[species][i]};
     }
@@ -93,12 +105,13 @@ struct Enemy {
     }
     Blade attack() const {
         if(species==Junco) return {{x+face*49,y-105},{x+face*112,y-89}};
+        if(species==Sentinel)return {{x+face*38,y-102},{x+face*125,y-112}};
         const float reach=mix(80,174,Motion::ease(age/7.f));
         return {{x+face*54,y-113},{x+face*reach,y-78}};
     }
     bool active() const {
         return state==Active && !spent && species!=Esporo &&
-               (species==Casco || (age<duration(saltador_lunge) && !floor));
+               (species==Casco || species==Sentinel || (age<duration(saltador_lunge) && !floor));
     }
     bool moving(const Motion &m,float dx,bool ledgeGuard) {
         if(ledgeGuard && floor && !occupies(x+(dx>0?64.f:-64.f),m)) return false;
@@ -174,7 +187,7 @@ struct Field {
 };
 }
 inline Combat::Material Combat::surface(const Fauna::Enemy &e) {
-    return e.species==Fauna::Casco ? Armour : e.species==Fauna::Esporo ? Pearl : Shell;
+    return (e.species==Fauna::Casco || e.species==Fauna::Sentinel) ? Armour : e.species==Fauna::Esporo ? Pearl : Shell;
 }
 
 namespace Fauna {
@@ -220,6 +233,7 @@ inline void Field::enemy(Enemy &e,const Motion &m,bool free,bool playerAlive) {
     const bool visible=playerAlive && fabsf(m.y-e.y)<250 && dist<p.senses &&
                        Encounter::visible(m,e.x,e.y-90,-62) &&
                        m.clearLine(e.x,e.y-110,m.x,m.y-127);
+    const float patrolWidth=e.species==Sentinel?96.f:180.f;
     float walk=0;
     switch(e.state) {
     case Idle:
@@ -229,7 +243,7 @@ inline void Field::enemy(Enemy &e,const Motion &m,bool free,bool playerAlive) {
         break;
     case Patrol:
         if(visible)e.enter(Alert);
-        else if(fabsf(e.x-e.home)>180 && (e.x-e.home)*e.face>0)e.face=-e.face;
+        else if(fabsf(e.x-e.home)>patrolWidth && (e.x-e.home)*e.face>0)e.face=-e.face;
         else walk=e.face*p.pace;
         break;
     case Alert:
@@ -238,7 +252,7 @@ inline void Field::enemy(Enemy &e,const Motion &m,bool free,bool playerAlive) {
         break;
     case Approach:
         if(!visible || fabsf(e.x-e.home)>p.territory) {
-            if(fabsf(e.x-e.home)>180) e.face=e.x>e.home?-1:1;
+            if(fabsf(e.x-e.home)>patrolWidth) e.face=e.x>e.home?-1:1;
             e.enter(Patrol);
             break;
         }
@@ -285,7 +299,7 @@ inline void Field::enemy(Enemy &e,const Motion &m,bool free,bool playerAlive) {
         break;
     case Recover:
         if(e.age>=duration(*p.recover)) {
-            e.readyIn=38;
+            e.readyIn=e.species==Sentinel?48:38;
             e.enter(visible?Approach:Idle);
         }
         break;
@@ -335,7 +349,7 @@ inline void Field::tick(Combat &c,Motion &m,Blade blade) {
         if(touches(range,m,e.species==Casco?24:19) && m.clearLine(e.x,e.y-98,m.x,m.y-121) &&
            m.clearLine(range.grip.x,range.grip.y,range.tip.x,range.tip.y)) {
             e.spent=true;
-            if(e.species==Casco) {
+            if(e.species==Casco || e.species==Sentinel) {
                 e.stoneContact=Combat::nearest(range,m.x,m.y-105);
                 e.stoneAge=20;
             }

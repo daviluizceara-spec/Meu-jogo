@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Prólogo jogável · build 01.68
+
+[Windows x64 (.exe)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.68-prologo-builds/docs/prologo/Travessia-168-prologo.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.68-prologo-builds/docs/prologo/Travessia-168-prologo.pkg) · [Vídeo em jogo](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.68-prologo-builds/docs/prologo/Travessia-168-gameplay.mp4) · [Testes](docs/prologo/IMPLEMENTACAO_112.md)
+
 ## Economia e habitantes · build 01.67
 
 [Windows x64 (.exe)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.67-economia-builds/docs/economia/Travessia-167-economia.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.67-economia-builds/docs/economia/Travessia-167-economia.pkg) · [Capturas e testes](docs/economia/IMPLEMENTACAO_111.md)

@@ -1,0 +1,463 @@
+{
+  "schema": 1,
+  "source_blob_github": "50f6494f986aaad89a70c14164c0474f489e7c05",
+  "grid": 16,
+  "region": "Ruinas_do_Silencio",
+  "subarea": "Limiar",
+  "note": "Three connected multi-screen rooms before A_Nascente, not a new micro-biome. Rectangles are collision only, art has separate layers. Coordinates are room-local, feet on top surface.",
+  "rooms": [
+    {
+      "id": "P0_Limiar",
+      "code": "P0",
+      "name": "O Limiar",
+      "size": [
+        2560,
+        1440
+      ],
+      "world": [
+        -8640,
+        3248
+      ],
+      "floor": [
+        [
+          0,
+          832,
+          1088
+        ],
+        [
+          832,
+          880,
+          1120
+        ],
+        [
+          880,
+          1328,
+          1088
+        ],
+        [
+          1328,
+          1456,
+          1072
+        ],
+        [
+          1456,
+          1568,
+          1040
+        ],
+        [
+          1568,
+          1856,
+          1040
+        ],
+        [
+          1856,
+          1984,
+          1072
+        ],
+        [
+          1984,
+          2560,
+          1088
+        ]
+      ],
+      "walls": [
+        [
+          0,
+          0,
+          48,
+          1088
+        ]
+      ],
+      "entry": [
+        576,
+        1088
+      ],
+      "exit": [
+        2432,
+        816,
+        128,
+        272
+      ],
+      "arrival_from_next": [
+        2304,
+        1088
+      ],
+      "entities": [
+        {
+          "type": "Inicio",
+          "name": "Inicio_Prologo",
+          "px": [
+            576,
+            1088
+          ]
+        },
+        {
+          "type": "DicaContextual",
+          "name": "Mover",
+          "px": [
+            688,
+            1088
+          ],
+          "text": "Só mostrar ícone de mover quando jogador estiver parado; desaparecer após ação."
+        },
+        {
+          "type": "DicaContextual",
+          "name": "Saltar",
+          "px": [
+            736,
+            1088
+          ],
+          "text": "Fenda rasa à frente. Primeiro salto sem risco; nunca obrigar jogador a ler."
+        },
+        {
+          "type": "Marco",
+          "name": "Relevo_Travessia",
+          "px": [
+            1216,
+            1088
+          ],
+          "text": "Relevo de viajantes e caminho na direção da luz."
+        },
+        {
+          "type": "Descanso",
+          "name": "Banco_Limiar",
+          "px": [
+            2080,
+            1088
+          ],
+          "text": "Checkpoint explícito, sem bloquear exploração."
+        },
+        {
+          "type": "QuebravelPrologo",
+          "name": "Parede_Segredo",
+          "px": [
+            416,
+            1088
+          ],
+          "text": "Parede fina visualmente fissurada, quebra opcional; não bloquear caminho principal."
+        },
+        {
+          "type": "Segredo",
+          "name": "Relevo_Limiar",
+          "px": [
+            160,
+            1088
+          ],
+          "text": "Alcova atrás da parede; fragmento narrativo e 15 Marcas se economia existente."
+        }
+      ],
+      "art": {
+        "background": "intro.fundo_caverna",
+        "composition": "Caverna da última cena; piso contínuo, arco quebrado, feixe quente, goteira e folhas discretas. Primeiro plano escuro movendo devagar. Vista do caminho ao sair."
+      }
+    },
+    {
+      "id": "P1_Passagem",
+      "code": "P1",
+      "name": "Passagem dos Vigias",
+      "size": [
+        3200,
+        1600
+      ],
+      "world": [
+        -6080,
+        3120
+      ],
+      "floor": [
+        [
+          0,
+          560,
+          1216
+        ],
+        [
+          560,
+          688,
+          1184
+        ],
+        [
+          688,
+          1104,
+          1152
+        ],
+        [
+          1104,
+          1232,
+          1184
+        ],
+        [
+          1232,
+          2112,
+          1216
+        ],
+        [
+          2112,
+          2192,
+          1264
+        ],
+        [
+          2192,
+          2400,
+          1216
+        ],
+        [
+          2400,
+          2528,
+          1184
+        ],
+        [
+          2528,
+          2688,
+          1152
+        ],
+        [
+          2688,
+          2816,
+          1184
+        ],
+        [
+          2816,
+          3200,
+          1216
+        ]
+      ],
+      "walls": [],
+      "entry": [
+        256,
+        1216
+      ],
+      "exit": [
+        3072,
+        944,
+        128,
+        272
+      ],
+      "exit_prev": [
+        0,
+        944,
+        128,
+        272
+      ],
+      "arrival_from_next": [
+        2944,
+        1216
+      ],
+      "entities": [
+        {
+          "type": "DicaContextual",
+          "name": "Ataque",
+          "px": [
+            432,
+            1216
+          ],
+          "text": "Vaso quebrável seguro, mostra ícone somente se necessário."
+        },
+        {
+          "type": "QuebravelPrologo",
+          "name": "Vaso_Pratico",
+          "px": [
+            480,
+            1216
+          ]
+        },
+        {
+          "type": "PrologoSentinela",
+          "name": "Vigia_01",
+          "px": [
+            848,
+            1152
+          ],
+          "text": "Patrulha lenta de 96px, antecipação longa; primeira batalha, pode contornar."
+        },
+        {
+          "type": "DicaContextual",
+          "name": "Esquiva",
+          "px": [
+            1392,
+            1216
+          ],
+          "text": "Use apenas habilidade disponível; dica após ameaça, não durante hit."
+        },
+        {
+          "type": "PrologoSentinela",
+          "name": "Vigia_02",
+          "px": [
+            1744,
+            1216
+          ],
+          "text": "Arena ampla, chão estável; testar combate."
+        },
+        {
+          "type": "Recompensa",
+          "name": "Bolsa_Limiar",
+          "px": [
+            2608,
+            1152
+          ],
+          "text": "Recompensa na rota, não segredo; 15 Marcas se economia disponível."
+        }
+      ],
+      "art": {
+        "background": "intro.fundo_ridge",
+        "composition": "Passagem ventilada e semiaberta, pilares sustentados, degraus de alvenaria. Não repetir blocos; combate em clareira. A vista da região nova guia a saída."
+      }
+    },
+    {
+      "id": "P2_Terraco",
+      "code": "P2",
+      "name": "Terraço das Águas",
+      "size": [
+        2880,
+        1440
+      ],
+      "world": [
+        -2880,
+        3280
+      ],
+      "floor": [
+        [
+          0,
+          640,
+          1056
+        ],
+        [
+          640,
+          768,
+          1024
+        ],
+        [
+          768,
+          1472,
+          1024
+        ],
+        [
+          1472,
+          1600,
+          1056
+        ],
+        [
+          1600,
+          1712,
+          1088
+        ],
+        [
+          1712,
+          1840,
+          1120
+        ],
+        [
+          1840,
+          1968,
+          1088
+        ],
+        [
+          1968,
+          2880,
+          1056
+        ]
+      ],
+      "walls": [],
+      "entry": [
+        256,
+        1056
+      ],
+      "exit": [
+        2752,
+        784,
+        128,
+        272
+      ],
+      "exit_prev": [
+        0,
+        784,
+        128,
+        272
+      ],
+      "arrival_from_next": [
+        2624,
+        1056
+      ],
+      "entities": [
+        {
+          "type": "Descanso",
+          "name": "Banco_Terraco",
+          "px": [
+            384,
+            1056
+          ],
+          "text": "Zona de descanso; sem inimigos próximos."
+        },
+        {
+          "type": "PrologoSentinela",
+          "name": "Vigia_03",
+          "px": [
+            1120,
+            1024
+          ],
+          "text": "Vigia em espaço amplo, combina telegráficos; sem barra de vida."
+        },
+        {
+          "type": "Marco",
+          "name": "Vista_Nascente",
+          "px": [
+            2336,
+            1056
+          ],
+          "text": "Câmera revela a Nascente por breve look-ahead, sem retirar controle."
+        },
+        {
+          "type": "Segredo",
+          "name": "Relevo_Oculto",
+          "px": [
+            608,
+            1056
+          ],
+          "text": "Inscrição opcional, não recompensa obrigatória."
+        }
+      ],
+      "art": {
+        "background": "intro.fundo_ridge",
+        "composition": "Terraço descendo para a água. Água animada em bacia real, luz gradualmente mais fria; vista da Nascente ao fundo."
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "P0",
+      "to": "P1",
+      "number": 901
+    },
+    {
+      "from": "P1",
+      "to": "P2",
+      "number": 902
+    },
+    {
+      "from": "P2",
+      "to": "A",
+      "number": 903
+    }
+  ],
+  "nascente": {
+    "id": "A_Nascente",
+    "expected_iid": "436781b1-8e99-5bbd-8cb9-faf92bceee38",
+    "arrival": [
+      288,
+      1456
+    ],
+    "old_inicio_iid": "d4332d92-7af9-56c3-8a65-b8db47e673e8",
+    "return_trigger": [
+      0,
+      1184,
+      128,
+      272
+    ],
+    "carve_left_wall": [
+      0,
+      1184,
+      48,
+      272
+    ],
+    "note": "Open 48px wall only at entrance; preserve floor at 1456 and all current paths. No button. Keep original Inicio marker as legacy; switch new campaign start to P0 in registry."
+  },
+  "validation": "All main surfaces rise/fall <=48px, shallow depressions are walk/jump safe with current base controls; no isolated platforms, no mandatory corda/dash. Confirm real controller reachability; generated geometry is proposal, not validated gameplay."
+}

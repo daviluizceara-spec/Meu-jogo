@@ -53,6 +53,7 @@ struct RoomStream {
         if(site==-1) return {-1,-1,{},false,duel,true};
         if(!Ruins::world().contains(site)) return {};
         Key key{Gallery::skyId(site),Economy::resident(site),{},site==Ruins::Spring && !Lua::panorama(site),site==Ruins::Shrine,true};
+        if(Ruins::prologueRoom(site)>=0)key.sky=-1;
         key.local=Special::group(site);
         const std::string external=Lua::panorama(site)?Lua::panorama(site):Ruins::level(site).panorama;
         if(external.size()>=key.external.size()) return {};

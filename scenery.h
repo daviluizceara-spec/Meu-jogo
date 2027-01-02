@@ -374,10 +374,10 @@ struct Scenery {
                     hint = j.timer ? nullptr : "Voo sobre a fenda";
                     break;
                 case Seat:
-                    hint = "Descansar";
+                    hint = l.prologue>=0 && j.prologue.hint==Prologue::Rest && j.prologue.opacity?nullptr:"Descansar";
                     break;
                 case Relic:
-                    hint = "Pena do Jardim";
+                    hint = l.prologue==1?"Recolher bolsa":"Pena do Jardim";
                     break;
                 case Font:
                     hint = "Repor Lume";

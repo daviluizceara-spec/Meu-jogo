@@ -1,0 +1,21 @@
+Entered ruinas.nascente by walking at 305.1 1456.0
+Entered P2_Terraco by walking at 2606.9 1056.0
+Entered ruinas.nascente by walking at 305.1 1456.0
+Entered P2_Terraco by walking at 2606.9 1056.0
+Entered ruinas.nascente by walking at 305.1 1456.0
+Entered P2_Terraco by walking at 2606.9 1056.0
+Entered ruinas.nascente by walking at 305.1 1456.0
+Entered P2_Terraco by walking at 2606.9 1056.0
+alcove 156.28 1088.00 grounded=1 marks=15 toast=Relevo do Limiar · 15 Marcas fade=0
+Entered P1_Passagem by walking at 273.1 1216.0
+Vigia telegraph and damage verified (5 -> 4)
+Entered P1_Passagem by walking at 273.1 1216.0
+Entered P2_Terraco by walking at 273.1 1056.0
+Terrace inscription x=588.3 y=1056.0 gr=1 moth=105 saved=1
+Entered ruinas.nascente by walking at 305.1 1456.0
+Entered P2_Terraco by walking at 2606.9 1056.0
+Entered P1_Passagem by walking at 2926.9 1216.0
+Entered P0_Limiar by walking at 2282.4 1088.0
+PASS: 6 directional transitions, alcove, wall, pot, coins, three sentinels, water, fauna, reveal, checkpoint, save. CPU scene p50 4.51 ms p95 6.43 ms (432 frames)
+SDL virtual gamepad: axis, Cruz, Quadrado and Cima OK
+Vigia took basic hits and reached defeat pose 11 with the normal attack path

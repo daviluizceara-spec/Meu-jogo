@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "working_space": "sRGB sprites; premultiplied alpha optional only when backend supports it",
+  "global": {
+    "max_local_lights_visible": 4,
+    "max_light_quads_visible": 8,
+    "blend": "additive for subtle light texture; normal alpha for illustrated shadows; clamp intensity",
+    "quality_low": "use prepainted art + 1 local glow; disable optional reflections; preserve cues",
+    "no_runtime_shader_required": true
+  },
+  "rooms": [
+    {
+      "id": "P0_Limiar",
+      "ambient_rgb": [
+        162,
+        158,
+        196
+      ],
+      "grade_strength": 0.16,
+      "lights": [
+        {
+          "id": "p0.lampiao",
+          "position_px": [
+            2290,
+            1042
+          ],
+          "radius_px": 130,
+          "color_rgb": [
+            255,
+            180,
+            112
+          ],
+          "intensity": 0.3,
+          "flicker_amplitude": 0.035
+        },
+        {
+          "id": "p0.feixe",
+          "position_px": [
+            800,
+            100
+          ],
+          "radius_px": 420,
+          "color_rgb": [
+            227,
+            200,
+            255
+          ],
+          "intensity": 0.19,
+          "asset": "intro.decor.luz",
+          "flicker_amplitude": 0.02
+        }
+      ]
+    },
+    {
+      "id": "P1_Passagem",
+      "ambient_rgb": [
+        171,
+        154,
+        195
+      ],
+      "grade_strength": 0.12,
+      "lights": [
+        {
+          "id": "p1.coluna",
+          "position_px": [
+            1500,
+            805
+          ],
+          "radius_px": 260,
+          "color_rgb": [
+            255,
+            209,
+            167
+          ],
+          "intensity": 0.18,
+          "flicker_amplitude": 0.02
+        }
+      ]
+    },
+    {
+      "id": "P2_Terraco",
+      "ambient_rgb": [
+        192,
+        168,
+        201
+      ],
+      "grade_strength": 0.1,
+      "lights": [
+        {
+          "id": "p2.horizonte",
+          "position_px": [
+            2336,
+            110
+          ],
+          "radius_px": 480,
+          "color_rgb": [
+            255,
+            211,
+            148
+          ],
+          "intensity": 0.25,
+          "asset": "intro.decor.luz",
+          "flicker_amplitude": 0.015
+        },
+        {
+          "id": "p2.agua",
+          "position_px": [
+            1744,
+            1118
+          ],
+          "radius_px": 92,
+          "color_rgb": [
+            167,
+            194,
+            239
+          ],
+          "intensity": 0.2,
+          "asset": "intro.decor.reflexos",
+          "flicker_amplitude": 0.04
+        }
+      ]
+    }
+  ]
+}

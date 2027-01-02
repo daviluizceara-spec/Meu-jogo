@@ -7,11 +7,13 @@
 #include "economy.h"
 #include "interativos.h"
 #include "special.h"
+#include "prologue.h"
 #include <initializer_list>
 
 struct Journey {
     Journal journal;
     Tale::Book book;
+    Prologue::State prologue;
     Economy::Shop shop;
     Economy::Coin coins[3]{};
     int markFlashes=0;
@@ -206,7 +208,7 @@ struct Journey {
     }
     Ruins::Side direction=Ruins::Inside;
     int blendTime()const {return crossing?0:fade;}
-    Block arena[Ruins::Level::maxBlocks + 4];
+    Block arena[Ruins::Level::maxBlocks + 5];
     void begin(Combat &c, Motion &m, const char *folder) {
         journal.open(folder);
         enterSaved(c,m);
@@ -276,14 +278,16 @@ struct Journey {
             m.terrain = {l.count, l.blocks};
             m.mapW = l.w;
             m.mapH = l.h;
+            m.cameraW = l.prologue>=0?Prologue::viewW:Motion::viewW;
+            m.cameraH = l.prologue>=0?Prologue::viewH:Motion::viewH;
             m.x = x;
             m.y = y;
             m.face = x > l.w - 500 ? -1 : 1;
             m.followMap(true,c.lab.movement);
             for(int i=0;i<l.n;++i){
                 const auto &p=l.points[i];
-                if(p.kind!=CascoSpawn && p.kind!=JuncoSpawn && p.kind!=EsporoSpawn)continue;
-                auto species=p.kind==CascoSpawn?Fauna::Casco:p.kind==JuncoSpawn?Fauna::Junco:Fauna::Esporo;
+                if(p.kind!=CascoSpawn && p.kind!=JuncoSpawn && p.kind!=EsporoSpawn && p.kind!=SentinelSpawn)continue;
+                auto species=p.kind==SentinelSpawn?Fauna::Sentinel:p.kind==CascoSpawn?Fauna::Casco:p.kind==JuncoSpawn?Fauna::Junco:Fauna::Esporo;
                 auto &enemy=wild.enemies[wild.count];
                 enemy=Fauna::Enemy(species,p.x,p.y,x>p.x?1:-1);
                 if((defeated[id]&(1u<<wild.count)) || (id==Choir && (flags&Chorus))){
@@ -305,6 +309,8 @@ struct Journey {
             c.life.reset(c.lab.capacity);
         }
         m.site = id;
+        prologue.enter(x,y);
+        if(l.prologue>=0)banner=0;
         heroAnimation = {};
         m.flags = flags;
         interactives.enter(m,flags);
@@ -326,11 +332,13 @@ struct Journey {
         const bool wall=interactives.closed();
         const bool hatch=specialSite==Special::Colosso && !journal.events.count(Special::shortcut);
         const auto *gate=gateAge>=42?nullptr:l.find(Ruins::RopeGate);
+        const auto *panel=l.prologue==0 && !journal.events.count(Prologue::wall)?l.find(Ruins::PrologueBreakable):nullptr;
         const auto *span=bridgeAge>=72?l.find(Ruins::RopeBridge):nullptr;
         m.terrain={l.count,l.blocks};
-        if(hatch || wall || gate || span){
+        if(hatch || wall || gate || span || panel){
             std::copy_n(l.blocks,l.count,arena);
             int count=l.count;
+            if(panel)arena[count++]={panel->x-31,panel->y-240,62,240,false};
             if(wall) arena[count++]=interactives.barrier();
             if(hatch) arena[count++]=Special::hatch;
             if(gate){
@@ -443,6 +451,9 @@ struct Journey {
         return success;
     }
     void store(Motion &m) {
+        if(Ruins::prologueRoom(m.site)>=0)
+            for(int i=0;i<Prologue::Count;++i)
+                if(prologue.acted&(1u<<i))journal.events.insert(Prologue::learned[i]);
         m.flags = flags;
         failed = !journal.commit(checkpoint,flags,journal.current.story(),learned,journal.current.inactive());
         notice = failed ? 360 : 124;
@@ -456,6 +467,94 @@ struct Journey {
         leaving = true;
         duel = battle;
         fade = 1;
+    }
+    void stepPrologue(Combat &c,Motion &m,Input in,bool use,int oldLaunches){
+        using namespace Prologue;
+        const auto &l=Ruins::level(m.site);
+        const int room=l.prologue;
+        auto &s=prologue;
+        const unsigned priorLessons=s.acted;
+        if(fabsf(m.vx)<14 && m.grounded)++s.idle;
+        else s.idle=0;
+        if(fabsf(m.x-s.originX)>36)s.complete(Move);
+        if(m.launches!=oldLaunches)s.complete(Jump);
+        if(c.action.active())s.complete(Attack);
+        if(c.evading())s.complete(Dodge);
+        // Learned controls travel with the ordinary save or the next atomic discovery.
+        for(int i=0;i<Prologue::Count;++i)
+            if((s.acted&~priorLessons)&(1u<<i))journal.events.insert(Prologue::learned[i]);
+        auto nearPoint=[&](int x,int y,int distance){
+            return fabsf(m.x-x)<distance && fabsf(m.y-y)<132;
+        };
+        if(s.breakAge>0)--s.breakAge;
+        if(auto p=l.find(Ruins::PrologueBreakable)){
+            const auto *key=room==0?wall:pot;
+            const int half=room==0?37:46, top=room==0?242:126;
+            const bool bladeContact=Interactive::intersects(c.blade,p->x-half,p->y-top,p->x+half,p->y);
+            if(c.action.active() && bladeContact && !journal.events.count(key)){
+                if(remember({key})){
+                    barriers(m);
+                    s.breakAge=32;
+                    c.burstAt({float(p->x),p->y-(room==0?111.f:38.f)},Combat::Armour,c.action.kind,m.face);
+                }
+            }
+        }
+        auto reward=[&](const char *key,unsigned value,const char *message){
+            if(journal.events.count(key))return;
+            const auto balance=journal.marks;
+            Economy::earn(journal,value);
+            if(remember({key})){
+                markPoint={m.x,m.y-100};markFlashes=26;
+                announce(message);
+            }else{journal.marks=balance;announce("Falha ao salvar. Tente novamente.");}
+        };
+        if(room==0 && journal.events.count(wall) && m.grounded && nearPoint(160,1088,72))
+            reward(alcove,15,"Relevo do Limiar · 15 Marcas");
+        if(room==1 && use && m.grounded && nearPoint(2608,1152,120) && c.action.kind==Cut::None)
+            reward(cache,15,"Bolsa do Limiar · 15 Marcas");
+        if(room==2 && use && m.grounded && nearPoint(576,1056,72) && c.action.kind==Cut::None)
+            reward(inscription,0,"Relevo oculto");
+        auto stepEvent=[&](int id,bool hit,int duration,int reset=0){
+            auto &age=s.eventAge[id];
+            if(age>=0 && age<duration)++age;
+            else if(age<0 && hit)age=0;
+            else if(reset && age>=duration && !hit)age=-1;
+        };
+        if(room==0){
+            stepEvent(0,nearPoint(752,1088,144),114);
+            stepEvent(1,nearPoint(1216,1088,152),216);
+        }else if(room==1){
+            stepEvent(0,nearPoint(1500,1216,210),236);
+            stepEvent(1,nearPoint(2470,1184,90),720,720);
+        }else{
+            stepEvent(0,nearPoint(608,1056,128),384);
+            if(s.reveal<0 && m.grounded && !in.tap && !m.stun && !journal.events.count(seen) && m.x>=2208 && m.x<=2464 && m.y>=736 && m.y<=1058){
+                if(remember({seen}))s.reveal=0;
+            }
+            if(s.reveal>=0){
+                if(s.retreat || m.struck || !m.grounded || in.tap || m.x<2080 || m.x>2630){
+                    ++s.retreat;
+                    s.camera=approach(s.camera,0.f,1.f/38);
+                    if(s.camera<=0)s.reveal=336;
+                }else{
+                    ++s.reveal;
+                    s.camera=Motion::ease(s.reveal/72.f)*Motion::ease((336-s.reveal)/90.f);
+                }
+                if(s.reveal>=336){s.reveal=-1;s.camera=0;}
+            }
+        }
+        int next=-1;
+        if(!c.life.channel && !m.stun && !book.open() && !fade && !crossing){
+            if(room==0 && s.idle>=144 && m.x<840 && !s.knows(Move,journal.events))next=Move;
+            else if(room==0 && nearPoint(736,1088,150) && !s.knows(Jump,journal.events))next=Jump;
+            else if(room==1 && nearPoint(432,1216,190) && !s.knows(Attack,journal.events))next=Attack;
+            else if(room==1 && m.knows(Abilities::Dash) && !wild.threatens(m) &&
+                    nearPoint(1392,1216,170) && !s.knows(Dodge,journal.events))next=Dodge;
+            else if(auto seat=l.find(Ruins::Seat)){
+                if(nearPoint(seat->x,seat->y,200) && !s.knows(Rest,journal.events))next=Rest;
+            }
+        }
+        s.stepHint(next);
     }
     bool arrivalDue() const {
         return leaving && fade >= (crossing ? Crossing::fadeOut : span-1);
@@ -510,7 +609,8 @@ struct Journey {
                 continue;
             if (p.kind == Lever && (flags & p.lock))
                 continue;
-            if (p.kind == Relic && (flags & Feather))
+            if (p.kind == Relic && ((l.prologue==1 && journal.events.count(Prologue::cache)) ||
+                                    (l.prologue<0 && (flags & Feather))))
                 continue;
             if (p.kind == Throne)
                 continue;
@@ -649,6 +749,12 @@ struct Journey {
             return true;
         }
         if(cmd.cancel) return false;
+        if(cmd.log && cmd.down && Ruins::prologueRoom(m.site)>=0 && !fade && !wait && !c.lab.open){
+            prologue.reoffer=!prologue.reoffer;
+            prologue.acted=0;
+            announce(prologue.reoffer?"Dicas de controle reativadas":"Dicas de controle restauradas");
+            return true;
+        }
         if(cmd.log && !fade && !wait && !timer && !c.lab.open && m.site>=0 && !m.sanctum && c.life.alive()) {
             book.input(cmd,journal,checkpoint,flags);
             return true;
@@ -688,7 +794,7 @@ struct Journey {
         if(crossing && leaving){
             if(++fade<=Crossing::fadeOut)return;
             float vx=m.vx,vy=m.vy,clock=m.time;
-            float screenX=m.x-m.cam,screenY=m.y-m.camY;
+            float screenX=(m.x-m.cam)/m.cameraW,screenY=(m.y-m.camY)/m.cameraH;
             auto animation=heroAnimation;
             origin=m.site;
             int face=m.face,burst=m.burst,cool=m.cooldown,immune=m.immunity;
@@ -721,9 +827,9 @@ struct Journey {
             // Align the cross-axis with the departure view, limited to nearby
             // framing and the valid camera bounds of the destination.
             if(direction==Left||direction==Right)
-                m.camY=m.followY=limit(limit(m.y-screenY,m.camY-190,m.camY+190),0,fmaxf(0,m.mapH-Motion::viewH));
+                m.camY=m.followY=limit(limit(m.y-screenY*m.cameraH,m.camY-190,m.camY+190),0,fmaxf(0,m.mapH-m.cameraH));
             else
-                m.cam=m.followX=limit(limit(m.x-screenX,m.cam-190,m.cam+190),0,fmaxf(0,m.mapW-Motion::viewW));
+                m.cam=m.followX=limit(limit(m.x-screenX*m.cameraW,m.cam-190,m.cam+190),0,fmaxf(0,m.mapW-m.cameraW));
             return;
         }
         if(crossing && !--crossing) origin=-1;
@@ -750,6 +856,7 @@ struct Journey {
             return;
         }
         float lastY=m.y;
+        const int oldLaunches=m.launches;
         const int cleared=wild.cleared;
         const bool readyRope=!m.sanctum&&!book.open()&&!c.freeze;
         if(readyRope)rope.prepare(m,in,c,cut,level(m.site),wild);
@@ -758,6 +865,8 @@ struct Journey {
             auto &field=*static_cast<Fauna::Field *>(ctx);
             field.tick(combat,hero,blade);
         },&wild);
+        if(!frozen && !m.sanctum && c.life.alive() && level(m.site).prologue>=0)
+            stepPrologue(c,m,in,use,oldLaunches);
         if(readyRope) {
             rope.step(m,in,wild);
             ropeEvents(c,m,use);
@@ -820,7 +929,7 @@ struct Journey {
             const auto &enemy=wild.enemies[i];
             if(enemy.alive() || (dead&(1u<<i)))continue;
             dead|=1u<<i;
-            if(enemy.age<20)coins[i]={enemy.x,enemy.y-75,-120,0,3+int(enemy.species)};
+            if(enemy.age<20)coins[i]={enemy.x,enemy.y-75,-120,0,enemy.species==Fauna::Sentinel?3:3+int(enemy.species)};
         }
         if(!frozen&&c.life.alive())coinStep(m);
         if(m.knows(Abilities::Echo) && wild.cleared>cleared)c.life.add(2*(wild.cleared-cleared));
@@ -897,6 +1006,7 @@ struct Journey {
             wait = 96;
             m.vx = 0;
             checkpoint = m.site;
+            if(level(m.site).prologue>=0)prologue.complete(Prologue::Rest);
             std::fill(defeated.begin(), defeated.end(), 0);
             c.life.reset(c.lab.capacity);
             abilities(c, m);
@@ -906,6 +1016,7 @@ struct Journey {
             break;
         case Crest:
         case Relic: {
+            if(level(m.site).prologue==1)break;
             const bool garden=m.site==Garden;
             if(reward(c,m,p->kind==Crest?Plume:Feather,garden?"Pena do Jardim · 20 Marcas":"PENA   MAIS UMA VIDA",
                       garden?20:0,garden?Economy::healthFragments[2]:nullptr)){

@@ -1,0 +1,1907 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "id": "intro.terreno.piso",
+      "path": "arte/terreno/piso.png",
+      "size": [
+        368,
+        150
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        364,
+        145
+      ],
+      "pivot_px": [
+        184.5,
+        145
+      ],
+      "sha256": "77c462ddeab16081c7e5200a6644692093e5ebc16616d7323e8b20b16bf27d23",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        14,
+        192,
+        370,
+        146
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.parede",
+      "path": "arte/terreno/parede.png",
+      "size": [
+        310,
+        316
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        305,
+        311
+      ],
+      "pivot_px": [
+        155.0,
+        311
+      ],
+      "sha256": "59c9f343b0594054ae49dd9b5772585777d59430fdee1468a8f65609af6677c8",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        396,
+        31,
+        302,
+        308
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.rampa",
+      "path": "arte/terreno/rampa.png",
+      "size": [
+        368,
+        185
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        364,
+        181
+      ],
+      "pivot_px": [
+        184.5,
+        181
+      ],
+      "sha256": "d3b61b7a97c540c45a04fb005ccb4f14b409b3ab42adbbd58429e8a6866b6e72",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        719,
+        160,
+        361,
+        177
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.arco",
+      "path": "arte/terreno/arco.png",
+      "size": [
+        318,
+        325
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        313,
+        320
+      ],
+      "pivot_px": [
+        159.0,
+        320
+      ],
+      "sha256": "5cf18d32ed03112f03186ec40d63c1baae16bcfaa4c1e36ac9a7b806e989517e",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        1112,
+        21,
+        310,
+        317
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.porta",
+      "path": "arte/terreno/porta.png",
+      "size": [
+        357,
+        350
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        352,
+        345
+      ],
+      "pivot_px": [
+        178.5,
+        345
+      ],
+      "sha256": "6d848ca5d092b4973c5d45185ba8b7c03bc5087932ab8824c13c458ce8d4f442",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        16,
+        379,
+        349,
+        342
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.banco",
+      "path": "arte/terreno/banco.png",
+      "size": [
+        354,
+        237
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        349,
+        232
+      ],
+      "pivot_px": [
+        177.0,
+        232
+      ],
+      "sha256": "79ae0d65b239ff7139acf4140d7632d40b33467abbb34e0742f108ae3ee2c05c",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        385,
+        488,
+        346,
+        229
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.escada",
+      "path": "arte/terreno/escada.png",
+      "size": [
+        346,
+        247
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        341,
+        242
+      ],
+      "pivot_px": [
+        173.0,
+        242
+      ],
+      "sha256": "9ab9f042a9e2df486d84d3a6d6744cd9eb0824ca551a5789a4124024a85c82fe",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        748,
+        484,
+        338,
+        239
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.beiral",
+      "path": "arte/terreno/beiral.png",
+      "size": [
+        338,
+        350
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        333,
+        344
+      ],
+      "pivot_px": [
+        169.0,
+        344
+      ],
+      "sha256": "6bb70368e8aec5a344910c468bce30e8f1fca08c5d972ceb75095e1afd224e92",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        1101,
+        386,
+        330,
+        342
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.barricada",
+      "path": "arte/terreno/barricada.png",
+      "size": [
+        368,
+        180
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        363,
+        175
+      ],
+      "pivot_px": [
+        184.0,
+        175
+      ],
+      "sha256": "fc514fff67918618b9f7e0cec8502d8a740b2793166e5f62e9a9f1c3051ac90e",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        11,
+        849,
+        372,
+        178
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.entulho",
+      "path": "arte/terreno/entulho.png",
+      "size": [
+        360,
+        165
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        355,
+        160
+      ],
+      "pivot_px": [
+        180.0,
+        160
+      ],
+      "sha256": "fa89f180acff5cd18060881a65bb5bf050dbc89888ba37be834f8de32342fff7",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        404,
+        863,
+        352,
+        157
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.lampiao",
+      "path": "arte/terreno/lampiao.png",
+      "size": [
+        173,
+        213
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        168,
+        208
+      ],
+      "pivot_px": [
+        86.5,
+        208
+      ],
+      "sha256": "9f1c2eb2ce0562765432a8cd0e39a30f2104c6a3223925bac28dd416fb46ceb9",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        826,
+        824,
+        165,
+        205
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.terreno.relevo",
+      "path": "arte/terreno/relevo.png",
+      "size": [
+        368,
+        242
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        363,
+        236
+      ],
+      "pivot_px": [
+        184.0,
+        236
+      ],
+      "sha256": "1c3d47a2b1932ce2ec23ba44a5bc00fccdf389d9b041fe43df1a6587aa066cd4",
+      "source_sha256": "948a4399c1789d8fc792afca4b5f12e01029ec6c5b5f4cb117c83f5f18e8699c",
+      "source_rect": [
+        1055,
+        791,
+        371,
+        241
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.idle_00",
+      "path": "arte/sentinela/idle_00.png",
+      "size": [
+        259,
+        287
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        254,
+        282
+      ],
+      "pivot_px": [
+        129.5,
+        282
+      ],
+      "sha256": "5b644caff723999ecc8ffd8e9b54b32d4b1adfb023e3bb72f6634c1678c3561b",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        63,
+        30,
+        251,
+        279
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.idle_01",
+      "path": "arte/sentinela/idle_01.png",
+      "size": [
+        249,
+        285
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        244,
+        279
+      ],
+      "pivot_px": [
+        124.5,
+        279
+      ],
+      "sha256": "cae9f6add161ce3bb643608195f263202f3db78068425e3b86fba3fb0abd3f1a",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        434,
+        32,
+        241,
+        277
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.walk_00",
+      "path": "arte/sentinela/walk_00.png",
+      "size": [
+        253,
+        283
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        248,
+        278
+      ],
+      "pivot_px": [
+        126.5,
+        278
+      ],
+      "sha256": "1fb9ae6cb5e645039d401625ee21aa7b36905b5a296fa7d88e89d6081002fccd",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        786,
+        34,
+        245,
+        275
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.walk_01",
+      "path": "arte/sentinela/walk_01.png",
+      "size": [
+        247,
+        288
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        243,
+        283
+      ],
+      "pivot_px": [
+        124.0,
+        283
+      ],
+      "sha256": "5744c3390210d1a24a3f7b34f85699dd3e19cf84c173d31f4cd7877a112bee60",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        1150,
+        25,
+        240,
+        281
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.windup_00",
+      "path": "arte/sentinela/windup_00.png",
+      "size": [
+        266,
+        283
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        261,
+        278
+      ],
+      "pivot_px": [
+        133.0,
+        278
+      ],
+      "sha256": "6a6ec26d1e401c0d06738e4a93ea3d8c71bee5858f2de584e2eb9533695071ea",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        57,
+        394,
+        258,
+        275
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.windup_01",
+      "path": "arte/sentinela/windup_01.png",
+      "size": [
+        285,
+        288
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        280,
+        283
+      ],
+      "pivot_px": [
+        142.5,
+        283
+      ],
+      "sha256": "48667c00248f995fb4c8a1a14d80e6bcbfd9681f308342d5037d64f1e4f2dc29",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        405,
+        388,
+        280,
+        283
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.attack",
+      "path": "arte/sentinela/attack.png",
+      "size": [
+        288,
+        246
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        284,
+        241
+      ],
+      "pivot_px": [
+        144.0,
+        241
+      ],
+      "sha256": "8b0433fab0fbf0de1c4101da0623fa759f2b5596ddc37c02ce03f51b7215cb09",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        731,
+        398,
+        317,
+        269
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.recovery",
+      "path": "arte/sentinela/recovery.png",
+      "size": [
+        278,
+        268
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        273,
+        263
+      ],
+      "pivot_px": [
+        139.0,
+        263
+      ],
+      "sha256": "f5f2849273ecab8a8479ade91f85c66fb1b6bf830deb8c13a12df99f20dddae3",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        1132,
+        406,
+        270,
+        260
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.hurt_00",
+      "path": "arte/sentinela/hurt_00.png",
+      "size": [
+        288,
+        275
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        283,
+        270
+      ],
+      "pivot_px": [
+        143.5,
+        270
+      ],
+      "sha256": "cd72f04dbd2335ebf177efa5ccd91cdde89a09cc22be19e378fdb83dedb879dc",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        48,
+        753,
+        290,
+        277
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.hurt_01",
+      "path": "arte/sentinela/hurt_01.png",
+      "size": [
+        287,
+        269
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        282,
+        264
+      ],
+      "pivot_px": [
+        143.5,
+        264
+      ],
+      "sha256": "3881776c0843102c403db4d367b3a8be1d6005c859ee61439a95ccbfdb439701",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        394,
+        768,
+        279,
+        261
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.defeat_00",
+      "path": "arte/sentinela/defeat_00.png",
+      "size": [
+        288,
+        239
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        284,
+        234
+      ],
+      "pivot_px": [
+        144.5,
+        234
+      ],
+      "sha256": "989101271c21caa24e1cef71548b5c5a424e47f9de8642d633ee80a9ddca6081",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        754,
+        796,
+        284,
+        234
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.sentinela.defeat_01",
+      "path": "arte/sentinela/defeat_01.png",
+      "size": [
+        288,
+        149
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        283,
+        144
+      ],
+      "pivot_px": [
+        144.0,
+        144
+      ],
+      "sha256": "58ca583b95f29997b4a32d631d13627d032db029c246fae46d2b2a65bb85233c",
+      "source_sha256": "000e34a1ff77074218b55def3962adc76a73e6ad91d5cecb8450d6131f1d8c9c",
+      "source_rect": [
+        1082,
+        856,
+        345,
+        174
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fundo_caverna",
+      "path": "arte/fundos/caverna.png",
+      "size": [
+        1599,
+        900
+      ],
+      "opaque": true,
+      "parallax_factor": 0.14,
+      "collision": false,
+      "sha256": "82e77da89695dce3ab9a8147462fe113315c31961a65d113e063a6580928044d"
+    },
+    {
+      "id": "intro.fundo_ridge",
+      "path": "arte/fundos/ridge.png",
+      "size": [
+        1599,
+        900
+      ],
+      "opaque": true,
+      "parallax_factor": 0.14,
+      "collision": false,
+      "sha256": "6cc63a73de1f78855acb1d66e414196e503a0ebd23f5fc5cb6d84808aae3f579"
+    },
+    {
+      "id": "intro.decor.teto_raizes",
+      "path": "arte/decor/teto_raizes.png",
+      "size": [
+        368,
+        220
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        364,
+        215
+      ],
+      "pivot_px": [
+        184.0,
+        110.0
+      ],
+      "sha256": "59670e13c069c38ffbdfd13cd0f741cb776e9f374dad9852a0efd5dad2bcc570",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        11,
+        98,
+        402,
+        237
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.arco_muralha",
+      "path": "arte/decor/arco_muralha.png",
+      "size": [
+        366,
+        309
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        361,
+        304
+      ],
+      "pivot_px": [
+        183.0,
+        154.5
+      ],
+      "sha256": "6b93f0853201178ea960e5f9fe3d46a6db1f7aba7a70a469be4bfb3c7b3fccf4",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        414,
+        29,
+        358,
+        301
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.flores_rocha",
+      "path": "arte/decor/flores_rocha.png",
+      "size": [
+        368,
+        139
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        364,
+        135
+      ],
+      "pivot_px": [
+        184.0,
+        70.0
+      ],
+      "sha256": "030724a6dd394b7102d669e746183f1cbdd678f134072fb1249199445814b2b4",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        788,
+        204,
+        366,
+        133
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.rocha_frente",
+      "path": "arte/decor/rocha_frente.png",
+      "size": [
+        275,
+        305
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        270,
+        299
+      ],
+      "pivot_px": [
+        137.5,
+        152.0
+      ],
+      "sha256": "2aba757d076370d52d3e7dbdeb74f476dc5b2f75d68c5426141e646f8e516dc1",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        1166,
+        30,
+        267,
+        297
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.memorial",
+      "path": "arte/decor/memorial.png",
+      "size": [
+        299,
+        340
+      ],
+      "alpha_bounds": [
+        8,
+        5,
+        293,
+        302
+      ],
+      "pivot_px": [
+        150.5,
+        153.5
+      ],
+      "sha256": "9a152a97aea1eac65ff8397cc5e595caff365735dcc5a84e389ed2e23cef8fbc",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        73,
+        389,
+        291,
+        332
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.coluna",
+      "path": "arte/decor/coluna.png",
+      "size": [
+        191,
+        295
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        186,
+        290
+      ],
+      "pivot_px": [
+        95.5,
+        147.5
+      ],
+      "sha256": "f600d15612faaa0fc45dd7459dfa222dc17966f323640e1a6412c38c9b8262db",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        499,
+        400,
+        183,
+        287
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.bandeira",
+      "path": "arte/decor/bandeira.png",
+      "size": [
+        242,
+        314
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        237,
+        309
+      ],
+      "pivot_px": [
+        121.0,
+        157.0
+      ],
+      "sha256": "bcebc65915cfec38bc6f06a42911648e0bf97026c210f2b217378e9e8cd1c1b6",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        823,
+        401,
+        234,
+        306
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.vinhas_brancas",
+      "path": "arte/decor/vinhas_brancas.png",
+      "size": [
+        181,
+        308
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        176,
+        303
+      ],
+      "pivot_px": [
+        90.5,
+        154.0
+      ],
+      "sha256": "03021358796c167d166db07554dd674243d4920f5ec040c596ef9c21c93b64ad",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        1200,
+        389,
+        173,
+        300
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.luz",
+      "path": "arte/decor/luz.png",
+      "size": [
+        349,
+        368
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        345,
+        364
+      ],
+      "pivot_px": [
+        174.5,
+        184.0
+      ],
+      "sha256": "09e9fe5c3713ec281cb8fe77ed91487b686df6d0a2794dde30be08c76f56bd5f",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        16,
+        721,
+        346,
+        365
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.poeira",
+      "path": "arte/decor/poeira.png",
+      "size": [
+        271,
+        216
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        266,
+        211
+      ],
+      "pivot_px": [
+        135.0,
+        108.0
+      ],
+      "sha256": "aec07c9b58f8ce04dc68ba166939ea028df541a7f7576ea67f426b1cebae097a",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        372,
+        791,
+        263,
+        208
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.reflexos",
+      "path": "arte/decor/reflexos.png",
+      "size": [
+        368,
+        101
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        364,
+        97
+      ],
+      "pivot_px": [
+        184.5,
+        50.5
+      ],
+      "sha256": "6a9f06b3b76587736edf598155479f64df93d89a660386882c0beeb4872cc305",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        725,
+        888,
+        384,
+        99
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.decor.cascata",
+      "path": "arte/decor/cascata.png",
+      "size": [
+        193,
+        356
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        188,
+        352
+      ],
+      "pivot_px": [
+        96.5,
+        178.5
+      ],
+      "sha256": "034198925c65390289f7cd72d7d7cff14beb5b7322274a263eea0f17ff4c2df6",
+      "source_sha256": "fa1a0ab73a1f6dff5c053f9125dd04001fdb634449fa5285910fadf123e24b30",
+      "source_rect": [
+        1180,
+        722,
+        185,
+        348
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_00",
+      "path": "arte/despertar/wake_00.png",
+      "size": [
+        291,
+        249
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        286,
+        244
+      ],
+      "pivot_px": [
+        145.5,
+        124.5
+      ],
+      "sha256": "f80296f10ceb18742b76e49bb9ba1650ee51a1bae49a89cea8f5b93477eae7fc",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        43,
+        94,
+        283,
+        241
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_01",
+      "path": "arte/despertar/wake_01.png",
+      "size": [
+        279,
+        269
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        274,
+        264
+      ],
+      "pivot_px": [
+        139.5,
+        134.5
+      ],
+      "sha256": "da7f4e7b55711d6d8f58e06151cb55797a8d165ab1c053143e76a40ab59c969f",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        404,
+        75,
+        271,
+        261
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_02",
+      "path": "arte/despertar/wake_02.png",
+      "size": [
+        258,
+        284
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        253,
+        279
+      ],
+      "pivot_px": [
+        129.0,
+        142.0
+      ],
+      "sha256": "a9b50456666a08403ac36149fa706a87b1140962dfc85ee9af5dfb9497e66e20",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        770,
+        59,
+        250,
+        276
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_03",
+      "path": "arte/despertar/wake_03.png",
+      "size": [
+        267,
+        290
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        262,
+        285
+      ],
+      "pivot_px": [
+        133.5,
+        145.0
+      ],
+      "sha256": "b85019289effbefa1aec02dafa32a2c9aa544c024b5791ab448e4d4781c3cadb",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        1125,
+        52,
+        259,
+        282
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_04",
+      "path": "arte/despertar/wake_04.png",
+      "size": [
+        280,
+        289
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        275,
+        283
+      ],
+      "pivot_px": [
+        140.0,
+        144.0
+      ],
+      "sha256": "319fc0ca7bf988763d71cbb57ae5dca5e3efc55caa3df14a86600f4526ac0242",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        51,
+        396,
+        272,
+        281
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_05",
+      "path": "arte/despertar/wake_05.png",
+      "size": [
+        276,
+        287
+      ],
+      "alpha_bounds": [
+        5,
+        6,
+        271,
+        282
+      ],
+      "pivot_px": [
+        138.0,
+        144.0
+      ],
+      "sha256": "daa3ec01d56796d4df81d6b0c04c61c16a4ca5bb9ce5777d7e1724b7c1d5c8de",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        416,
+        396,
+        268,
+        279
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_06",
+      "path": "arte/despertar/wake_06.png",
+      "size": [
+        278,
+        297
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        273,
+        292
+      ],
+      "pivot_px": [
+        139.0,
+        148.5
+      ],
+      "sha256": "b6ec2af58ec0a448f0db4090b2c64b18eb1490479830234d0ad31c6b0ff40dfd",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        771,
+        386,
+        270,
+        289
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_07",
+      "path": "arte/despertar/wake_07.png",
+      "size": [
+        254,
+        308
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        250,
+        303
+      ],
+      "pivot_px": [
+        127.0,
+        153.5
+      ],
+      "sha256": "d08829b93bba7681660a7dc5f9571a6d04df22e51c00bf1ea818f10ea1761665",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        1128,
+        360,
+        259,
+        316
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_08",
+      "path": "arte/despertar/wake_08.png",
+      "size": [
+        214,
+        308
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        210,
+        304
+      ],
+      "pivot_px": [
+        107.0,
+        154.5
+      ],
+      "sha256": "eebf7f7217cd5d5db96787f648d2c039baea0454c27b9fae0f4e439f1e34876f",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        60,
+        711,
+        233,
+        340
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_09",
+      "path": "arte/despertar/wake_09.png",
+      "size": [
+        204,
+        308
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        199,
+        304
+      ],
+      "pivot_px": [
+        101.5,
+        154.0
+      ],
+      "sha256": "aa073a72546b51f313f97e55f4d1e67b5a29ba0e9ff14259f7e21b4c348b1d7a",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        416,
+        712,
+        222,
+        339
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_10",
+      "path": "arte/despertar/wake_10.png",
+      "size": [
+        209,
+        308
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        204,
+        304
+      ],
+      "pivot_px": [
+        104.0,
+        154.0
+      ],
+      "sha256": "0e9c390e2364bae8d0c28de7146e52a74e72bd69b31b54b91b6597e1dc0ca91f",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        776,
+        711,
+        228,
+        340
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.despertar.wake_11",
+      "path": "arte/despertar/wake_11.png",
+      "size": [
+        200,
+        308
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        196,
+        304
+      ],
+      "pivot_px": [
+        100.0,
+        154.5
+      ],
+      "sha256": "c22d04f15c3609bf016924ceba915b61453fa8443ce18a67b8ec0975c551c7f7",
+      "source_sha256": "4f08e97b36d93a4e36c198b0a38618423775ab8625aa0efe7a84f3722a7e00f5",
+      "source_rect": [
+        1146,
+        708,
+        223,
+        349
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.lagarto_idle",
+      "path": "arte/fauna/lagarto_idle.png",
+      "size": [
+        188,
+        105
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        184,
+        101
+      ],
+      "pivot_px": [
+        94.0,
+        53.0
+      ],
+      "sha256": "bb660e9aeb8d931ccc7f68d68c7b43221718ccf0523a131dca846371f1b91d2f",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        33,
+        163,
+        296,
+        159
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.lagarto_alerta",
+      "path": "arte/fauna/lagarto_alerta.png",
+      "size": [
+        188,
+        140
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        183,
+        136
+      ],
+      "pivot_px": [
+        93.5,
+        70.5
+      ],
+      "sha256": "28abae11c20f7c0ca13b9e49447b53a0c6ff31fc242784cc7afd28897a455cad",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        386,
+        105,
+        302,
+        221
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.lagarto_run_00",
+      "path": "arte/fauna/lagarto_run_00.png",
+      "size": [
+        188,
+        84
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        184,
+        80
+      ],
+      "pivot_px": [
+        94.0,
+        42.0
+      ],
+      "sha256": "52a88b24cdd85244687e8afbe18c1fe88ce672e5e0a5c136c8ca8abb640685fd",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        737,
+        153,
+        294,
+        124
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.lagarto_run_01",
+      "path": "arte/fauna/lagarto_run_01.png",
+      "size": [
+        188,
+        77
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        184,
+        73
+      ],
+      "pivot_px": [
+        94.0,
+        38.5
+      ],
+      "sha256": "cf63b69796148473712b964e5b2ac48132689e15453271782ee4c3db771df6ee",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        1083,
+        148,
+        332,
+        127
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.ave_pousada",
+      "path": "arte/fauna/ave_pousada.png",
+      "size": [
+        185,
+        188
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        180,
+        184
+      ],
+      "pivot_px": [
+        92.0,
+        94.5
+      ],
+      "sha256": "9e05b63ae14bb4b76abc56aa369cb477eb3eedaa7ba67c38480e82d02b7704bb",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        39,
+        456,
+        256,
+        261
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.ave_prepara",
+      "path": "arte/fauna/ave_prepara.png",
+      "size": [
+        188,
+        161
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        184,
+        157
+      ],
+      "pivot_px": [
+        94.0,
+        80.5
+      ],
+      "sha256": "d968f61f73b3ae4920368cef7c7a83d76aaa6273351626d50f3bb236d3d39713",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        396,
+        481,
+        278,
+        236
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.ave_asa_alta",
+      "path": "arte/fauna/ave_asa_alta.png",
+      "size": [
+        170,
+        188
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        166,
+        183
+      ],
+      "pivot_px": [
+        85.0,
+        93.5
+      ],
+      "sha256": "bcfeb32c4aeb3feb981855af394d6f9237750cbff3a11eae33b010904637d2cc",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        773,
+        374,
+        257,
+        286
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.ave_asa_baixa",
+      "path": "arte/fauna/ave_asa_baixa.png",
+      "size": [
+        188,
+        140
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        184,
+        136
+      ],
+      "pivot_px": [
+        94.0,
+        70.0
+      ],
+      "sha256": "262f1099e718ec361210631d6e028f25205a5dd76ecb377b7d9855565f833751",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        1121,
+        468,
+        295,
+        217
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.mariposa_aberta",
+      "path": "arte/fauna/mariposa_aberta.png",
+      "size": [
+        188,
+        118
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        184,
+        114
+      ],
+      "pivot_px": [
+        94.0,
+        59.0
+      ],
+      "sha256": "46e1b4653b135440bb49e0f54e7e87cc57e5e6d0d1ffe7f91b300c4b4a1b8415",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        45,
+        790,
+        355,
+        217
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.mariposa_fechada",
+      "path": "arte/fauna/mariposa_fechada.png",
+      "size": [
+        114,
+        188
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        110,
+        184
+      ],
+      "pivot_px": [
+        57.5,
+        94.5
+      ],
+      "sha256": "5f5cfc7f11777af85a94300cf9535d07387bbbabaaafa6edea82d78d6d672622",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        516,
+        785,
+        143,
+        242
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.flor",
+      "path": "arte/fauna/flor.png",
+      "size": [
+        188,
+        158
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        184,
+        153
+      ],
+      "pivot_px": [
+        94.5,
+        78.5
+      ],
+      "sha256": "3a0594ef7db1f490dd40225ffff835dbae28af65feb1f33123e8ca10cb6a14cb",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        800,
+        818,
+        231,
+        193
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fauna.petala",
+      "path": "arte/fauna/petala.png",
+      "size": [
+        122,
+        106
+      ],
+      "alpha_bounds": [
+        5,
+        5,
+        117,
+        101
+      ],
+      "pivot_px": [
+        61.0,
+        53.0
+      ],
+      "sha256": "bb5a486ba72d4b53b8aebfc277d5812d43c7455acc190b946933151b445118c1",
+      "source_sha256": "90306206b2398b8ea142269717daf4aadefdef59721166208ce66c92c676fb68",
+      "source_rect": [
+        1192,
+        872,
+        114,
+        98
+      ],
+      "collision": false,
+      "pivot_requires_engine_fit": true
+    },
+    {
+      "id": "intro.fundo_revelacao",
+      "path": "arte/fundos/revelacao.png",
+      "size": [
+        1599,
+        900
+      ],
+      "sha256": "b6df214a368104f28031f4bb714576a3866fc83971311ad5011d08fa3abcd09b",
+      "collision": false,
+      "background": true
+    },
+    {
+      "id": "agua_fx.gota",
+      "path": "arte/dependencias/agua_fx_gota.png",
+      "size": [
+        54,
+        90
+      ],
+      "alpha_bounds": [
+        10,
+        9,
+        45,
+        81
+      ],
+      "pivot_px": [
+        27.5,
+        45.0
+      ],
+      "sha256": "8051dcfd6227ce8310c0eab937e460f4bc96560d5cff229e0733db5d77f0400c",
+      "source_sha256": "a186dbab4678d92da8b774772108c3f1e832bdefd96d2c6be772d45242ee09d0",
+      "source_rect": [
+        160,
+        526,
+        38,
+        74
+      ],
+      "collision": false,
+      "original_path": "mundo_vivo/arte/agua_fx/gota.png",
+      "existing_dependency": true
+    },
+    {
+      "id": "agua_fx.lume",
+      "path": "arte/dependencias/agua_fx_lume.png",
+      "size": [
+        101,
+        118
+      ],
+      "alpha_bounds": [
+        12,
+        12,
+        89,
+        106
+      ],
+      "pivot_px": [
+        50.5,
+        59.0
+      ],
+      "sha256": "a6fcbb59d273cb6c1778e49bb4abd92e01fc64dad64521f32d55c61e16b93c56",
+      "source_sha256": "a186dbab4678d92da8b774772108c3f1e832bdefd96d2c6be772d45242ee09d0",
+      "source_rect": [
+        1217,
+        837,
+        85,
+        102
+      ],
+      "collision": false,
+      "original_path": "mundo_vivo/arte/agua_fx/lume.png",
+      "existing_dependency": true
+    },
+    {
+      "id": "arquitetura.piso_continuo",
+      "path": "arte/dependencias/arquitetura_piso_continuo.png",
+      "size": [
+        512,
+        512
+      ],
+      "pivot_px": [
+        256,
+        480
+      ],
+      "pivot_mode": "solo",
+      "alpha_bounds": [
+        84,
+        292,
+        428,
+        478
+      ],
+      "source_sheet": "exec-d13bd165-994c-4851-aa3e-17cf8501757e.png",
+      "source_rect": [
+        8,
+        115,
+        348,
+        190
+      ],
+      "source_sha256": "bd405458d9ac257a41046982c7f52bb14f925f66388b9fbeaa359ba54a6d50a2",
+      "sha256": "f6921ef78585f6150835aa2fc6d93054ae9165114296faa87640d878537bdfd7",
+      "art_revision": "lua_cel_B",
+      "visual_scale_requires_review": true,
+      "optimization": "indexed PNG max 256 colors, alpha retained",
+      "png_mode": "P",
+      "original_path": "assets/arquitetura/piso_continuo.png",
+      "existing_dependency": true
+    },
+    {
+      "id": "parallax.samambaia_frente",
+      "path": "arte/dependencias/parallax_samambaia_frente.png",
+      "size": [
+        351,
+        302
+      ],
+      "alpha_bounds": [
+        9,
+        9,
+        342,
+        292
+      ],
+      "pivot_px": [
+        175.5,
+        292
+      ],
+      "sha256": "3da8a1a7f2456335fc6eb8aa78ac8ff4da56cdd8d087626a9de44b7fab781825",
+      "source_sha256": "649e4b09dd59f959285318b8940a220309fdfc5df13ba683cdced6aa3455b6bb",
+      "source_rect": [
+        739,
+        54,
+        335,
+        286
+      ],
+      "collision": false,
+      "original_path": "mundo_vivo/arte/parallax/samambaia_frente.png",
+      "existing_dependency": true
+    },
+    {
+      "id": "protagonista.idle_00",
+      "path": "arte/dependencias/protagonista_idle_00.png",
+      "size": [
+        512,
+        512
+      ],
+      "pivot_px": [
+        256,
+        480
+      ],
+      "pivot_mode": "solo",
+      "alpha_bounds": [
+        152,
+        258,
+        350,
+        479
+      ],
+      "source_sheet": "exec-049969bc-a26c-4206-854c-f397e28bbe7d.png",
+      "source_rect": [
+        95,
+        12,
+        211,
+        235
+      ],
+      "source_sha256": "e8c02bcb6bba26c348bfec93f6e7dabdb8c48129eed51e35f7154086f3c91816",
+      "sha256": "208d98a546352997300ed2aeb931f14b9d9db42f705e4eeffc7ed326804a47b0",
+      "art_revision": "lua_cel_C",
+      "visual_scale_requires_review": true,
+      "png_mode": "P",
+      "original_path": "assets/protagonista/idle_00.png",
+      "existing_dependency": true
+    },
+    {
+      "id": "protagonista.idle_01",
+      "path": "arte/dependencias/protagonista_idle_01.png",
+      "size": [
+        512,
+        512
+      ],
+      "pivot_px": [
+        256,
+        480
+      ],
+      "pivot_mode": "solo",
+      "alpha_bounds": [
+        144,
+        257,
+        349,
+        479
+      ],
+      "source_sheet": "exec-049969bc-a26c-4206-854c-f397e28bbe7d.png",
+      "source_rect": [
+        472,
+        11,
+        218,
+        236
+      ],
+      "source_sha256": "e8c02bcb6bba26c348bfec93f6e7dabdb8c48129eed51e35f7154086f3c91816",
+      "sha256": "727c06ceb12caefb31caf689444704f4ab701827d4cfd81dbdcc2432c59ba3ca",
+      "art_revision": "lua_cel_C",
+      "visual_scale_requires_review": true,
+      "png_mode": "P",
+      "original_path": "assets/protagonista/idle_01.png",
+      "existing_dependency": true
+    }
+  ]
+}

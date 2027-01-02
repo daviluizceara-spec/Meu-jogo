@@ -47,6 +47,11 @@ int main(int argc,char **argv){
                 assert(j.rope.length>=Rope::minLength&&j.rope.length<=Rope::reach);
         }
     };
+    if(m.site!=Spring){
+        auto start=level(Spring).find(Start);
+        j.checkpoint=Spring;
+        enter(Spring,start->x,start->y);
+    }
     assert(!m.knows(Abilities::Rope));
     press(0,true,true);assert(j.rope.phase==Rope::Free);
     e.discover(Abilities::Dash);

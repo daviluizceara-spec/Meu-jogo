@@ -5,7 +5,7 @@ namespace Prologue {
 constexpr const char *wall="prologo.parede_aberta", *pot="prologo.vaso_quebrado",
                      *alcove="prologo.alcova", *cache="prologo.bolsa",
                      *inscription="prologo.relevo", *seen="prologo.reveal_seen";
-constexpr int viewW=1280, viewH=720;
+constexpr int viewW=2400, viewH=1350;
 enum Lesson { Move, Jump, Attack, Dodge, Rest, Count };
 constexpr const char *learned[]={ "prologo.dica.mover", "prologo.dica.saltar",
     "prologo.dica.atacar", "prologo.dica.esquivar", "prologo.dica.descansar" };

@@ -1,5 +1,9 @@
 # Meu jogo · Travessia
 
+## Câmera do prólogo · build 01.69
+
+[Windows x64 (.exe)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.69-camera-builds/docs/prologo/Travessia-169-camera.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.69-camera-builds/docs/prologo/Travessia-169-camera.pkg) · [Captura do novo enquadramento](docs/prologo/camera-169.jpg)
+
 ## Prólogo jogável · build 01.68
 
 [Windows x64 (.exe)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.68-prologo-builds/docs/prologo/Travessia-168-prologo.exe) · [PS4 OpenOrbis (.pkg)](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.68-prologo-builds/docs/prologo/Travessia-168-prologo.pkg) · [Vídeo em jogo](https://media.githubusercontent.com/media/daviluizceara-spec/Meu-jogo/v01.68-prologo-builds/docs/prologo/Travessia-168-gameplay.mp4) · [Testes](docs/prologo/IMPLEMENTACAO_112.md)

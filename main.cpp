@@ -640,10 +640,6 @@ struct Game {
         auto p=Ruins::level(start).find(Ruins::Start);
         j.checkpoint=start;
         j.enter(c,m,start,p->x,p->y,true);
-        if(Ruins::prologueRoom(start)==0){
-            m.cam=m.followX=0;
-            m.camY=m.followY=832-Prologue::viewH/2;
-        }
         SDL_FillRect(buffer,nullptr,0);
 #ifdef TRAV_SERIAL_BOOT
         // Diagnostic build. Replay remains available from the pause menu.
